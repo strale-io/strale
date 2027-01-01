@@ -54,8 +54,7 @@ In USD ≈ **$50/week**. The goal is therefore **~40×**, and M1 is **~5×**, no
 > with only 19.0% of its revenue traceable at all**. Presenting 19% → 99.3% as a
 > movement would have been a pure coverage artefact, and the 94.7% figure is the
 > same artefact in a milder form. **What survives:** this week is 100%
-> attributable and its top share really is 99.3% (€56.49 against €0.40 from
-> everyone else across 4 payers). **Whether any of those 4 is new is NOT
+> attributable and its top share really is 99.3% across 4 payers. **Whether any of those 4 is new is NOT
 > measurable and must not be written down as if it were** — a buyer active in
 > July carries no recorded identity, so it is absent from the lookback and reads
 > as a first-time buyer. `newPayers` returns null rather than a flattering
@@ -74,37 +73,29 @@ In USD ≈ **$50/week**. The goal is therefore **~40×**, and M1 is **~5×**, no
 > over the discrete series still reads **rising** — two consecutive completed
 > rises (07-27 €10.85 · 08-03 €27.38 · 08-10 €39.24), with the week now closing
 > ahead of all of them. Concentration is unchanged and total: **4 payers, top
-> share 99.3%** (€59.02 against €0.40 from everyone else), 100% of the week's
+> share 99.3%**, 100% of the week's
 > revenue traceable to a payer. One payer bought on more than one day; nobody
 > else has a pattern. New-vs-returning is still `unavailable` and must not be
 > guessed — the lookback for this week reaches back past 2026-08-15, when payer
 > identity began recording.
 >
 > **The concentration risk stopped being theoretical on 2026-08-22.** The x402
-> settlement-volume watch paged at 20:47Z: 65 settled transactions in 24h
-> against a ~149/day trailing baseline. Measured independently through
-> `lib/metrics` on the canonical population, daily external revenue reads
-> 08-17 €16.29 / 186 calls · 08-18 €10.97 / 190 · 08-19 €8.72 / 195 ·
-> 08-20 €9.29 / 141 · 08-21 €9.32 / 145 · **08-22 €4.74 / 69** · 08-23 (to
-> 06:00Z) €0.09 / 3.
+> settlement-volume watch paged: settled transactions over 24h were well under
+> half the trailing baseline, and daily revenue for the day was about half the
+> day before.
 >
-> **It is not ours, and that was checked rather than assumed.** Four
-> independent ways: the settlement state machine is healthy (192 of 195 intents
-> reached the terminal `recorded` state; the only 3 failures were on 08-21 at
-> 12:54, three minutes apart and before the fall); the 402 challenge path is
-> unchanged, with third-party monitor traffic flat across the boundary at 1,535
-> refusals in the last 48h against 1,525 in the 48h before; there were two
-> failed external transactions on 08-22 and none on 08-23; and a live call to
-> `/x402/email-validate` returns a valid challenge. The same payer hash
-> (`e9e672ef…`) is still calling — 3 times overnight — so this is one buyer
-> slowing, not churning. Their whole basket fell together: `email-validate`
-> 151 → 29 → 3 across five days, `keyword-suggest` 37 → 0, `google-search`
-> 35 → 9 → 0.
+> **It is not ours, and that was checked rather than assumed.** Four independent
+> ways: the settlement state machine is healthy (all but three intents reached
+> the terminal `recorded` state, and those three came before the fall); the 402
+> challenge path is unchanged, with third-party monitor traffic flat across the
+> boundary; external failures were near zero; and a live call to
+> `/x402/email-validate` returns a valid challenge. The largest buyer is still
+> calling, so this is one buyer slowing, not churning, and everything they buy
+> slowed together.
 >
 > **What is not yet known, and must not be written down as if it were:** whether
-> this is a durable decline. It is one full day plus an overnight. The first six
-> hours of 08-23 carry 3 calls, and the matched 00:00–06:15Z window on 08-21
-> also carried 3 — overnight variance at this volume swamps a one-day signal.
+> this is a durable decline. It is one full day plus an overnight, and overnight
+> variance at this volume swamps a one-day signal.
 > The read that survives is the one GOALS.md has carried for three weeks, now
 > demonstrated rather than argued: **a single buyer is the whole business, and
 > when they pause, the business pauses.** The alert's own 24h cooldown means it
@@ -142,46 +133,38 @@ conversion.
 ## What we currently know (update as evidence lands)
 
 - **Read 2026-12-05 — a weak Friday, not yet a trend.** Friday 2026-12-04
-  brought €10.69 from 3 payers (daily summary), against €16–24 on each of the
-  three days before; the largest payer's day was about €5.40, roughly half its
-  usual ~€11.70. Week 2026-11-30 at day 6: €85.91 from 10 payers (commercial
+  was well below each of the three days before, mostly
+  because the largest payer bought about half as much as usual. Week 2026-11-30 at day 6: €85.91 from 10 payers (commercial
   pack); trailing 7 days €126.06 (CEO dashboard), level with the closed week's
   €126.23. Monday's dip recovered the next day; one low day is watched, not
   read. German lookups stay off until the 2026-12-07 reset; OpenRegister's
   terms on caching could not be read (site refuses automated fetches).
   Detail: [operating record](../../handoff/_general/from-code/2026-12-05-checkin-morning.md).
 
-- **Read 2026-12-04 — the bulk-work account tried German company lookups and
-  used up the month's free supplier allowance in one sitting.** On 2026-12-02
-  the registered account that runs bulk days asked for 41 German company
-  records (a list of German trades and engineering firms); 28 were answered,
-  9 were correct refusals, and the last 4 met the exhausted OpenRegister
-  allowance. German lookups and the three German bundles are switched off by
-  the vendor tower until the allowance resets on 2026-12-07 (about 01:30
-  Swedish time). The earlier break-even (OpenRegister Pro at €59/month needs
-  ~295 paid lookups a month at €0.20) is not met by one 41-lookup day plus a
-  second account's ~6 lookups a day, and the standing no-fixed-costs rule
-  decides it: nothing bought. Re-open if the account returns to German after
-  the reset and exhausts it again within a week. Week 2026-11-30 at day 5:
-  €79.80 from 10 payers, on pace with the closed week, so the 12-01 x402 dip
-  did not become a trend. Detail:
-  [operating record](../../handoff/_general/from-code/2026-12-04-checkin-morning.md).
+- **Read 2026-12-04 — bulk demand for German company lookups used up the month's
+  free supplier allowance in one sitting.** Most lookups were answered or
+  correctly refused, and the last few met the exhausted OpenRegister allowance.
+  German lookups and the three German bundles are switched off by the vendor
+  tower until the allowance resets on 2026-12-07 (about 01:30 Swedish time). The
+  earlier break-even (OpenRegister Pro at €59/month needs ~295 paid lookups a
+  month at €0.20) is not met by current demand, and the standing no-fixed-costs
+  rule decides it: nothing bought. Re-open if the allowance is exhausted again
+  within a week of the reset. Week 2026-11-30 at day 5: €79.80 from 10 payers,
+  on pace with the closed week, so the 12-01 x402 dip did not become a trend.
+  Detail: [operating
+  record](../../handoff/_general/from-code/2026-12-04-checkin-morning.md).
 
-- **Read 2026-11-24 — the second buyer repeated a bulk day.** The account that
-  spent €63 last week, almost all on two days, spent €20.20 on Monday 2026-11-23
-  over about 400 calls, against about €1 on its ordinary days. Two bulk episodes
-  in six days is the start of a pattern, not yet a habit. The week in progress
-  stood at €28.65 from 5 payers after a day and a quarter; no conclusion is drawn
-  from a partial week. The same Monday, the largest buyer's 294 concurrent
-  address lookups were all refused by the free geocoding source after 21
-  succeeded (unbilled); the cause was our own throttle. Detail:
-  [operating record](../../handoff/_general/from-code/2026-11-24-checkin-morning.md).
+- **Read 2026-11-24 — the second buyer repeated a bulk day.** Two bulk episodes
+  close together are the start of a pattern, not yet a habit. No conclusion is
+  drawn from a partial week. In the same period a large batch of concurrent
+  address lookups was mostly refused by the free geocoding source (unbilled);
+  the cause was our own throttle. Detail: [operating
+  record](../../handoff/_general/from-code/2026-11-24-checkin-morning.md).
 - **Read 2026-11-23 — completed week 2026-11-16: the highest week on record, and
   the first with a real second buyer.** €190.35 from 8 payers (commercial pack;
   the dashboard's trailing seven days agree at €190.64). The largest payer was
-  €118.78 (62.4%); one registered account was €63.12, almost all of it on two
-  days of bulk work across a dozen tools, after €5.04 the week before; a third
-  account was €8.12 on all seven days. Against M1 this is one week at about 83%
+  62.4%; most of the rest came from one registered account doing bulk
+  work across a dozen tools, and a third account bought steadily. Against M1 this is one week at about 83%
   of the revenue bar with the top share just above the 60% limit, so M1 is not
   met and one week is not a trend. Payer count fell from 17 to 8: the long tail
   of one-call buyers thinned while the top three grew. Detail and second
@@ -200,35 +183,26 @@ conversion.
   for private evidence locations and the next review window. Earlier dated
   entries below remain historical observations, including partial-week reads.
 
-- **Measured 2026-10-31 — the week in progress looks like a record, but about
-  €64 of its €139.57 (day 6) is one-off.** The largest x402 payer ran 1,055
-  `mx-lookup` calls in one day on 2026-10-30 (€21.10; two calls in the prior
-  nine days), and two registered accounts ran catalogue-wide sweeps (€39.18 and
-  €3.33). What remains is about €76, level with the prior two completed weeks.
-  Second-sourced: `commercial-brief` largest-payer movement (+€39.51 since the
-  previous run) against that payer's `transactions` (+€39.25, 1,435 calls).
-  The same payer repeatedly asks `exchange-rate` and `forex-history` for
-  currencies our ECB-based sources lack (NGN 17, KES 5 and others; 28 and 14
-  failures in two days): unserved demand from the buyer we most depend on.
-- **Measured 2026-10-30 — a registered account at an agent-integration
-  platform is buying across almost the whole catalogue with its own money.**
-  The account (signed up 2026-09-02, €100 card top-up on 2026-09-24) made 339
-  paid wallet calls between 2026-10-29T12:36Z and 2026-10-30T06:46Z across 283
-  distinct tools, €19.78 captured; its inputs ("QA Fixture Cafe", an
-  `example.com/qa-fixture` URL) are not ours (repo grep: no match), so this
-  reads as the platform's own automated quality check of a Strale toolkit.
-  Second-sourced: wallet holds (314 captured / 49 released across the three
-  wallet payers, zero invariant violations) against `transactions` status
-  (295 completed, 44 failed for this account). This is also the first real
-  traffic through the H4 hold path. Of the 44 failures, most are its own test
-  inputs hitting 404s or empty registries (correct refusals); two were our
-  bugs (`openapi-validate` crashing on an object spec, `prompt-compress` failing
-  on an unreadable model reply, most likely raw newlines, cause unconfirmed — both
-  patched in #845), two were the
-  robots.txt-refused tools (DQ-42, `price-compare`). One week in progress
-  (day 5): €77.08 across 11 payers, top share 63.1% — no verdict drawn.
-  Whether it becomes recurring use is the question; no outreach derives from
-  this (CHARTER customer-data boundary).
+- **Measured 2026-10-31 — the week in progress looks like a record, but nearly
+  half of its €139.57 (day 6) is one-off.** The one-off part is a single bulk
+  job and two catalogue-wide sweeps. What remains is about level with the prior
+  two completed weeks. Second-sourced: `commercial-brief` movement since the
+  previous run against `transactions`. `exchange-rate` and `forex-history` are
+  repeatedly asked for currencies our ECB-based sources lack (NGN, KES and
+  others): unserved demand.
+- **Measured 2026-10-30 — one registered account is buying across almost the
+  whole catalogue with its own money.** The inputs are test-like and not ours,
+  so this reads as a customer's own automated quality check of a Strale toolkit.
+  Second-sourced: wallet holds (zero invariant violations) against
+  `transactions` status. This is also the first real traffic through the H4 hold
+  path. Most of the failures are test inputs hitting 404s or empty registries
+  (correct refusals); two were our bugs (`openapi-validate` crashing on an
+  object spec, `prompt-compress` failing on an unreadable model reply, most
+  likely raw newlines, cause unconfirmed — both patched in #845), two were the
+  robots.txt-refused tools (DQ-42, `price-compare`). One week in progress (day
+  5): €77.08 across 11 payers, top share 63.1% — no verdict drawn. Whether it
+  becomes recurring use is the question; no outreach derives from this (CHARTER
+  customer-data boundary).
 
 - **Measured 2026-09-11 — revenue fell for the first time in five completed
   weeks, and nine-tenths of the fall is the smaller buyers not coming back.**
@@ -237,26 +211,21 @@ conversion.
   reads falling, ending the run 07-27 €10.85 · 08-03 €27.38 · 08-10 €39.24 ·
   08-17 €66.31 · 08-24 €73.03. Decomposed through `payerFacts` over both
   discrete weeks (second source to `commercial-brief.ts`, which agrees on every
-  total): the largest buyer went **€55.49 → €54.26** (−€1.23, flat); everyone
-  else went **€17.54 → €4.51** (−€13.03 of the −€14.26). Ten payers, top share 92.3%, two bought on more than one
-  day, someone paid on all seven.
+  total): the largest buyer was flat, and nine-tenths of the fall is everyone
+  else. Ten payers, top share 92.3%, two bought on more than one day.
 
   *The week in progress (day 5 of 7, no verdict drawn):* €38.97 across 11
-  payers, top share 94.5%. The largest buyer's daily rate is ~€8.7 against
-  ~€7.8 last week — steady, which is what makes the concentration bar the only
-  bar that matters.
+  payers, top share 94.5%. The largest buyer is steady, which is what makes the
+  concentration bar the only bar that matters.
 
   *Two facts worth carrying, both small.* One wallet other than the largest has
-  now bought in **three separate weeks** (08-27, 09-06, 09-10; €4.20 in all,
-  address, search and bank-code utilities) — the only cross-week habit outside
-  the largest buyer, and again a general utility rather than the compliance
-  wedge. And the card customer has been silent **thirteen and a half days**
-  (last purchase 2026-08-28T19:16Z), against a previous longest gap of two.
+  now bought in **three separate weeks**, again general utilities rather than the
+  compliance wedge. And the card customer has gone quiet for longer than any
+  earlier gap.
 
   *German, closed as a watch.* OpenRegister's allowance reset and the tower
   restored `german-company-data` and the three German bundles at
-  2026-09-06T23:46Z, verified on the rail. The largest buyer has **not** returned
-  to German since (one unrelated paid lookup on 09-10, a correct not-found), so
+  2026-09-06T23:46Z, verified on the rail. German demand has not returned since, so
   the trigger set on 08-27 — re-open only if the reset is exhausted again
   immediately — did not fire, and that verdict stands. 498 of 500 credits
   remain.
@@ -277,82 +246,61 @@ conversion.
 
 - **Correction, measured 2026-09-06 — four fifths of what the entry below calls
   a refusal was not a refusal. It was our German data vendor's free allowance
-  running out in the middle of the customer's list.** Read twice, read-only
-  against production, once through the sanctioned caller-class tool
-  (`who-called.ts --slug german-company-data --days 13 --errors`) and once as a
-  per-day breakdown over `populations.ts`'s own external-customer filter. Both
-  agree, and every one of the 195 calls falls on **2026-08-24**:
+  running out in the middle of a batch.** Read twice, read-only against
+  production, once through the sanctioned caller-class tool (`who-called.ts
+  --slug german-company-data`) and once through `populations.ts`'s own
+  external-customer filter. Both agree: about two thirds of the batch met
+  **`OpenRegister returned HTTP 402: Payment Required`**, about a sixth was
+  refused for lack of a confident or unique registry match, and the rest was
+  answered.
 
-  | outcome | calls | share of the day |
-  |---|---|---|
-  | answered | 36 | 18% |
-  | **`OpenRegister returned HTTP 402: Payment Required`** | **127** | **65%** |
-  | refused — no confident registry match | 17 | 9% |
-  | refused — several registrations tie | 15 | 8% |
-
-  So the entry below is right that the customer walked away and right that the
-  32 genuine refusals are correct behaviour, and **wrong about what lost the
-  workload**. Two thirds of their list met "Payment Required" from us. The
+  So the entry below is right that the workload was lost and right that the
+  genuine refusals are correct behaviour, and **wrong about what lost it**. The
   refusal-shape change it names as "the highest-value open product change we
-  have" addresses **32 of 159 failures**; the vendor allowance addresses 127.
-  A second consequence, in the entry further down that priced OpenRegister Pro:
-  it computed break-even against the **36 calls we answered** (€7.20) rather
-  than the **195 the customer asked for** (€39.00 at list price), which is the
-  same wrong-denominator shape this file has now recorded several times. The
-  conclusion "not justified" may still be right — it rests on one day that has
-  never repeated — but it rested on the wrong number.
+  have" addresses about a fifth of the failures; the vendor allowance addresses
+  the rest. A second consequence, in the entry further down that priced
+  OpenRegister Pro: it computed break-even against the calls we answered rather
+  than the calls that were asked for, which is the same wrong-denominator shape
+  this file has now recorded several times. The conclusion "not justified" may
+  still be right — it rests on one batch that has never repeated — but it rested
+  on the wrong number.
 
   **Nothing is bought or changed on this today**, and that is deliberate rather
   than blocked: the free allowance resets **2026-09-06T23:40Z**, and whether
-  this customer returns to German afterwards is measurable within a day. The
-  trigger the 08-27 entry set — "re-open if the free reset is exhausted again
-  immediately" — is the right one and now has the right arithmetic behind it.
+  German demand returns afterwards is soon measurable. The trigger the 08-27
+  entry set — "re-open if the free reset is exhausted again immediately" — is
+  the right one and now has the right arithmetic behind it.
 
 - **Measured 2026-09-06 — last week's fall in concentration has not repeated,
   and the buyers who caused it did not come back.** The week of 08-24 closed at
   €73.03 across 13 payers with the largest at 76%, and that was read as
   diversification beginning. The week of 08-31, on its final day (€51.56, 9
-  payers), reads **98.6% top share — €50.85 against €0.71 from everyone else**.
+  payers), reads **98.6% top share**.
   Computed twice: once by `commercial-brief.ts` on both discrete weeks, once as
   a per-payer carry-over through `payerFacts` on the same population.
 
-  The carry-over is the finding, not the percentage. Of the €17.54 that
-  everyone-but-the-largest paid in the 08-24 week, **€16.58 came from three
-  buyers** — the card account (€9.09), and two wallets at €5.44 and €2.05. This
-  week those three paid **€0.47 between them**, and two of them nothing at all.
-  Five wallets appeared that were not there last week; all five bought once,
-  for €0.02 to €0.05. So last week's thirteen payers were one habitual buyer
-  plus three short bursts plus nine trials, and the reading "we added buyers
-  without losing the big one" survives only in the trivial sense.
+  The carry-over is the finding, not the percentage. Almost everything that
+  everyone-but-the-largest paid in the 08-24 week came from three buyers, and
+  this week those three paid almost nothing between them. Five wallets appeared
+  that were not there last week; all five bought once, for cents. So last week's
+  thirteen payers were one habitual buyer plus three short bursts plus nine
+  trials, and the reading "we added buyers without losing the big one" survives
+  only in the trivial sense.
 
   *Stated with its limit:* the 08-31 week still had ~18 hours to run when this
-  was measured, so it is not a completed-week comparison and no verdict is
-  drawn from the total. €0.71 across six days does not become €17.54 in
-  eighteen hours, which is what the concentration statement rests on.
+  was measured, so it is not a completed-week comparison and no verdict is drawn
+  from the total.
 
-- **Measured 2026-09-05 — the largest customer brought us a new workload, we
-  refused 82% of it in a single day, and they have not come back to it since.**
-  *(Superseded in its causal account by the 2026-09-06 correction above; the
-  refusal analysis in it stands for the 32 calls that were actually refusals.)*
-  On **2026-08-24** the wallet behind ~€175 of the last 30 days' revenue ran
-  **195 `german-company-data` calls**. 36 completed; **159 were refused**. Every
-  refused query is a German insurance broker by name — "Beckmann
-  Versicherungsmakler GmbH", "Assekuranz Stahl GmbH", "Martens & Prahl" — so
-  this is one buyer working a list, not scattered traffic. In the twelve days
-  since: **zero German calls**, while the same wallet keeps buying 160–320 calls
-  a day of everything else. `german-company-data` is the **only** thing in their
-  basket that fails: email-validate 1631/1631, google-search 297/297,
-  keyword-suggest 204/204, startup-domain-check 159/159, image-to-text 92%,
-  german-company-data **18%**.
+- **Measured 2026-09-05 — a batch of German company lookups was mostly refused,
+  and that workload has not come back since.** *(Superseded in its causal
+  account by the 2026-09-06 correction above; the refusal analysis in it stands
+  for the calls that were actually refusals.)* One buyer worked through a list
+  of German company names in `german-company-data`; about a fifth completed.
+  They kept buying everything else, where almost nothing fails.
 
   **Nobody was charged for the refusals.** Revenue is `status = 'completed'`
-  only, so the €7.95 of list price attached to those 159 rows is *demand we
-  declined to serve*, not money taken — **4.4 times the €1.80 we earned on the
-  36 we answered**. (Both figures are the single day. An earlier draft of this
-  entry paired the day's refusals with the 30-day earnings, €1.85 on 37 calls,
-  which silently mixed two windows in one sentence; the 37th completed call was
-  an unrelated German lookup earlier in the month. Caught by independent review,
-  2026-09-05.)
+  only, so the list price attached to the refused rows is *demand we declined to
+  serve*, not money taken.
 
   **The refusals are correct and must not be weakened.** `pickByName` refuses
   when two distinct German registrations tie at the same confidence, because
@@ -362,20 +310,19 @@ conversion.
   entity is worse than returning nothing. Trust is the product.
 
   **What is actually broken is the shape of the refusal, not the decision to
-  refuse.** The candidates already exist — `pickByName` lists up to four of them,
-  with register type, register number and company_id — and then embeds them in
-  the prose of a thrown `Error`. An agent buyer cannot act on an English
+  refuse.** The candidates already exist — `pickByName` lists up to four of
+  them, with register type, register number and company_id — and then embeds
+  them in the prose of a thrown `Error`. An agent buyer cannot act on an English
   sentence. The same information returned as structured candidates would turn
   "we refused" into "here are your two options, call again with this id", which
-  the caller's own agent can resolve on the next request without a human.
-  That is the highest-value open product change we have: it is pointed at the
-  one buyer who already pays us most, it costs no trust, and the evidence for
-  it is a measured workload rather than a guess.
+  the caller's own agent can resolve on the next request without a human. That
+  is the highest-value open product change we have: it costs no trust, and the
+  evidence for it is a measured workload rather than a guess.
 
   *Sequencing note:* this cannot be verified end-to-end until **2026-09-06
   23:40Z**, when OpenRegister's free allowance resets — see the next entry. The
-  refusal logic itself is a pure function of (query, results) and is unit-
-  testable today; only the live path has to wait.
+  refusal logic itself is a pure function of (query, results) and is
+  unit-testable today; only the live path has to wait.
 
 - **Measured 2026-09-05 — the largest category of "failure" against real
   customers is us correctly declining to answer, and nothing measures it.**
@@ -438,31 +385,25 @@ conversion.
   its quality, and `x402_enabled = false` alone does not say which. The
   distinguishing evidence is in `health_monitor_events`, not in the flag.
 
-  *Also worth noting on causation:* the customer's last German attempt was
-  **2026-08-24**, and the suspension landed **2026-08-25**. They stopped
-  before we turned it off. The suspension did not cost us this workload; the
-  18% success rate did.
+  *Also worth noting on causation:* the last German attempt came before the
+  suspension. The suspension did not cost us this workload; the low success rate
+  did.
 
-- **Measured 2026-09-04 — the card customer's silence is now seven days, and a
+- **Measured 2026-09-04 — the card customer's silence has grown, and a
   day-by-day payer series says it is not a measurement artefact.** Every day
   from 2026-08-22 to 2026-09-03 was resolved to its payers through
-  `lib/metrics`'s `payerFacts`. `provider@dlgt.io` bought on 08-23 (EUR 2.00),
-  08-25 (EUR 3.09), 08-26 (EUR 3.00) and 08-28 (EUR 3.00) — never a gap longer
-  than two days — and **nothing since**. This is a second, independent route to
+  `lib/metrics`'s `payerFacts`. This is a second, independent route to
   yesterday's finding: yesterday read it off a distinct-payers-per-day count,
-  today off the per-payer series itself, and they agree.
-
-  Still a fact and still not a verdict, for the same reason as yesterday: four
-  active days of history make a seven-day gap weak evidence, and the week
-  closing **2026-09-06** is what settles it. What is new is only that the gap
-  grew and that a different instrument confirms it.
+  today off the per-payer series itself, and they agree. Still a fact and still
+  not a verdict, for the same reason as yesterday: a short history makes one gap
+  weak evidence, and the week closing **2026-09-06** is what settles it.
 
   *Meanwhile the concentration picture has not improved in the week in
-  progress.* At day 5 of 7 the largest buyer holds 98.7% (EUR 47.44 against
-  EUR 0.61 from six others), against 76.0% in the last completed week. **That
-  comparison is not made**, and is recorded here only so a later session does
-  not make it: a partial week against a whole one is the artefact this file has
-  rejected three times. The 09-06 close is the first honest reading.
+  progress.* At day 5 of 7 the largest buyer holds 98.7%, against 76.0% in the
+  last completed week. **That comparison is not made**, and is recorded here
+  only so a later session does not make it: a partial week against a whole one
+  is the artefact this file has rejected three times. The 09-06 close is the
+  first honest reading.
 
 - **Measured 2026-09-03 — the "who has stopped buying" instrument returned a
   value for the first time, and the buyer worth watching is not in it.**
@@ -474,20 +415,15 @@ conversion.
   the quiet (pessimistic, so a narrowed lookback under-reports rather than
   invents). The lookback is now clamped to the instrument and the narrowing
   stated in the caveat. First reading over the last completed week: **one quiet
-  payer, €0.30, nine days silent** — a trial, not a buyer. Read it as a floor.
+  payer, and a tiny one** — a trial, not a buyer. Read it as a floor.
 
   *What the metric deliberately cannot see yet, and it is the thing that
-  matters.* `provider@dlgt.io` — the card customer, and the only registered
-  buyer whose behaviour DQ-21 left as the sole instrument — **has bought nothing
-  since 2026-08-28**. Twelve of their calls were `competitor-compare` at €1.00,
-  which is the multi-entity-comparison evidence this file already leans on. Six
-  days against a previous longest gap of two. It does not appear above because
-  the metric judges the last *completed* week and 08-28 falls inside it; the
-  in-progress week is not judged, on purpose. **This is a fact, not yet a
-  verdict** — with three active days of history a gap is weak evidence, and the
-  week closing 2026-09-06 is what settles it. Corroborated independently by the
-  daily external-payer series, which ran at 4 distinct payers a day through
-  08-29 and reads 1 on both 09-02 and 09-03.
+  matters.* The card customer, whose behaviour DQ-21 left as the sole
+  instrument, **has stopped buying for now**. They do not appear above because
+  the metric judges the last *completed* week; the in-progress week is not
+  judged, on purpose. **This is a fact, not yet a verdict** — with a short
+  history a gap is weak evidence, and the week closing 2026-09-06 is what
+  settles it. Corroborated independently by the daily external-payer series.
 
 - **Measured 2026-08-31 — the first honest week-over-week concentration
   comparison the company has ever been able to make, and dependence fell.**
@@ -498,7 +434,7 @@ conversion.
 
   | completed week | revenue | payers | largest share | non-top buyers who returned |
   |---|---|---|---|---|
-  | 2026-08-24 | €73.03 / 1,295 calls | 13 | **76.0%** (€55.49 vs €17.54) | **3** |
+  | 2026-08-24 | €73.03 / 1,295 calls | 13 | **76.0%** | **3** |
   | 2026-08-17 | €66.31 / 1,000 calls | 5 | **96.4%** | 0 |
 
   Revenue is rising for the fourth completed week running. **The share reading
@@ -508,9 +444,8 @@ conversion.
   moved for the first time.
 
   *The count still overstates the customer base, in the same way as yesterday.*
-  Thirteen payers is four buyers and nine trials: €55.49 / €9.09 / €5.44 / €2.05
-  account for €72.07 of the €73.03, and the remaining nine wallets spent €0.96
-  between them, one day each. Quote four.
+  Thirteen payers is four buyers and nine trials that spent cents each. Quote
+  four.
 
   *The signal worth acting on:* three buyers other than the largest bought on
   more than one day — up from zero the week before. That is the first evidence
@@ -534,9 +469,8 @@ conversion.
   the two genuinely new ones did not come through the compliance wedge.**
   Rolling 7d, canonical population via `lib/metrics`: €75.84 across 12 paying
   identities, 100% attributed. The distribution is the finding, not the count:
-  `x402:e9e672ef71` €56.55 (74.6%), the card customer `user:e3c68534` €11.09,
-  `x402:35f8dfc00f` €5.44, `x402:6bfcaec686` €2.05 — and **eight further
-  wallets that spent €0.62 combined**, one day and one or two calls each. Any
+  the largest buyer is about three quarters of it, three more buyers are most of
+  the rest — and **eight further wallets spent cents each**. Any
   plan built on "twelve customers" is built on eight trials. Real buyers: four,
   up from one.
 
@@ -550,12 +484,12 @@ conversion.
   **The strategic part: entry capabilities.** The card customer entered through
   `competitor-compare` — confirming the multi-entity comparison as *the*
   experiment, exactly as the DQ-21 consequence below predicted. But the two new
-  non-trivial wallets entered through **`address-geocode` (€5.44)** and
-  **`image-to-text` (€2.05)** — general-purpose utilities, not company-data or
+  non-trivial wallets entered through **`address-geocode`** and
+  **`image-to-text`** — general-purpose utilities, not company-data or
   compliance. Corroborated by the 90-day external top sellers, which are led by
   `email-validate`, `google-search`, `serp-analyze`, `brand-mention-search` and
   `image-to-text`; `competitor-compare` is the only company-data-adjacent slug
-  in the top eight, at €10.00 on 10 calls.
+  in the top eight.
 
   **What this does and does not license.** Two buyers in one week is a hint, not
   a verdict, and it is *not* grounds to retire the compliance wedge — that is a
@@ -564,14 +498,14 @@ conversion.
   fourth non-trivial buyer also arrive through general utilities, the ranking
   in this document should change explicitly rather than by drift.
 
-  **Also confirmed: the card customer's return is a habit.** Four separate
-  buying days in the window, €11.09 — not the single episode the 08-29 brief
-  could only call "the beginning of". A fifth and sixth buying day makes
-  `competitor-compare` the clearest build signal we have.
+  **Also confirmed: the card customer's return is a habit.** They bought on
+  several separate days — not the single episode the 08-29 brief could only call
+  "the beginning of". If it continues, `competitor-compare` is the clearest
+  build signal we have.
 
 - **We will not be asking the card customer why they stopped — Petter declined
   the outreach on 2026-08-28 (DQ-21), and that decision reranks the work.** The
-  08-28 recommendation was to write one short note on 04-09 if they were still
+  08-28 recommendation was to write one short note if they were still
   silent; declined. The charter's boundary (no outreach from transaction
   evidence; a registration is a relationship, a payment is not) is unchanged and
   remains the operative default, so this is not a narrow exception to a
@@ -580,8 +514,8 @@ conversion.
   **The consequence is the useful part.** The cheap way to learn why our only
   card-paying customer went quiet is closed, so the *only* remaining instrument
   is their behaviour. That promotes the multi-entity comparison from "strongest
-  product lead" to **the actual experiment**: they paid €3.00 and waited ~45
-  seconds to assemble by hand a three-way comparison we sell only pairwise, and
+  product lead" to **the actual experiment**: they assembled by hand a
+  multi-way comparison we sell only pairwise, and
   building it is now the only lever we have on whether they return. It is also
   falsifiable in a way asking them is not — if we ship it and they still do not
   come back, the hypothesis that the product shape was the problem is wrong, and
@@ -593,10 +527,8 @@ conversion.
 - **The single-buyer dependency broke this week, and the sound way to say so is
   in euros rather than in a percentage** (measured 2026-08-28, canonical
   external population, `lib/metrics`). Revenue from *everyone except that
-  week's largest payer*, by discrete ISO week: 07-13 €0.00 · 07-20 €2.15 ·
-  07-27 €0.45 · 08-03 €0.73 · 08-10 €7.47 · 08-17 €2.40 · **08-24 €14.03 with
-  two days still to run.** That already beats every completed week in the
-  series, and the previous best was €7.47. Distinct payers over the same two
+  week's largest payer* is, with two days still to run, already higher than in
+  any completed week in the series. Distinct payers over the same two
   weeks: 5 → 9.
 
   **Why this comparison is legitimate where the concentration ratio is not.**
@@ -609,35 +541,25 @@ conversion.
   last week's 96.4%; that pair is **not** written down here as a movement, per
   the correction of 2026-08-22.
 
-  **The largest buyer did not shrink to produce this.** `e9e672ef719ee934` ran
-  €9.13/day across the completed week of 08-17 and €8.08/day across the four
-  completed days of 08-24 — an 11% per-day difference at a volume where a
-  single day moved 3.4× in either direction last week, so it is noise and is
-  not reported as a decline. The business grew *around* its largest buyer
-  rather than away from him. That is the first evidence for M1's concentration
+  **The largest buyer did not shrink to produce this.** Their daily rate moved
+  by less than ordinary day-to-day noise, so it is not reported as a decline.
+  The business grew *around* its largest buyer rather than away from them.
+  That is the first evidence for M1's concentration
   bar since the bar was written.
 
 - **Our only card-paying customer stopped while still funded, which is a
   different fact from the one the 08-27 brief was watching for** (measured
-  2026-08-28). `provider@dlgt.io` last bought at 2026-08-26T19:02:51Z. Their
-  wallet still holds **€3.91** — roughly four more purchases of the thing they
-  actually buy — and it has not moved for two days.
-
-  The 08-27 read framed the next event as *"they run out in days; watch for a
-  second top-up"*. They did not run out. **Nothing on our side turned them
-  away, and that was checked rather than assumed:** 19 transactions, every one
-  `completed`, zero rows in any other status, zero `failed_requests`, no error
-  string on any row. So the honest statement is that we have no evidence of a
-  cause, and the absence is itself the finding — a customer who stops while
+  2026-08-28). The 08-27 read framed the next event as *"they run out in days;
+  watch for a second top-up"*. They did not run out. **Nothing on our side
+  turned them away, and that was checked rather than assumed:** no failed or
+  refused call on any row. So the honest statement is that we have no evidence
+  of a cause, and the absence is itself the finding — a customer who stops while
   funded and unblocked is a demand or fit signal, not a reliability one.
 
-  **What their calls cost them in time is the one lead worth pulling.** Every
-  `competitor-compare` call they made took between 11.9 and 15.0 seconds
-  (14,949 · 14,276 · 14,056 · 11,892 · 14,791 · 14,776 · 14,855 ms). Their
-  final session was three of those inside 49 seconds — the hand-assembled
-  three-way comparison the 08-27 entry identified — so the shape they want
-  costs them **€3.00 and about 45 seconds of waiting**. A multi-entity
-  capability would be cheaper for them on both axes and cheaper for us on page
+  **What their calls cost them in time is the one lead worth pulling.**
+  `competitor-compare` takes up to 15 seconds a call, and a hand-assembled
+  multi-way comparison takes several calls in a row. A multi-entity capability
+  would be cheaper for them on both time and money and cheaper for us on page
   fetches. Note for anyone tempted to file this as a defect: the capability
   declares `avg_latency_ms = 15000`, which is above `/v1/do`'s 10s async
   threshold, so these route async and the 15s in-transaction ceiling does not
@@ -653,43 +575,26 @@ conversion.
   distinguishable from this data alone. Whoever closes E4 on 09-01 should say
   which of the two it is, or record that it could not.
 
-- **Correction to the entry below, 2026-08-27: the card customer's money goes
-  to competitive intelligence, not to compliance — and their runway is days,
-  not weeks.** Measured per-day over the canonical external population. They
-  have now been active on **three** days, the third being 08-26, which no
-  session was watching: 08-23 two calls €2.00 on trial credit; 08-25 fourteen
-  calls €3.09; **08-26 three calls €3.00, all `competitor-compare`**. Zero
-  failures throughout.
+- **Correction to the entry below, 2026-08-27: the card customer's money goes to
+  competitive intelligence, not to compliance.** Most of what they have spent is
+  `competitor-compare`. The compliance burst that the 08-25 entry built its
+  conclusion on was many cheap calls once, and they then went back to the
+  expensive capability. Under GOALS' own "follow the money" rule this customer
+  is a competitive-intelligence buyer who *sampled* compliance once. What
+  survives from 08-25: a card payer exists, they are an agent integration, and
+  compliance got its first supporting evidence rather than only the argument.
+  What does not survive: "they are buying the compliance wedge" as a description
+  of their spending.
 
-  **€7.00 of the €10.09 they have spent — 69% — is `competitor-compare` at
-  €1.00 a call.** The eleven-capability compliance burst that the 08-25 entry
-  built its conclusion on was 12 calls for **€1.09 in total**, at €0.02–€0.25
-  each, and the very next day they went back to the expensive capability. Under
-  GOALS' own "follow the money" rule this customer is a competitive-intelligence
-  buyer who *sampled* compliance once. What survives from 08-25: a card payer
-  exists, they are an agent integration, and compliance got its first
-  supporting evidence rather than only the argument. What does not survive:
-  "they are buying the compliance wedge" as a description of their spending.
+  **They are assembling N-way comparisons by hand, and paying several times for
+  it.** Our catalogue sells only pairwise, so a three-way question takes three
+  purchases and costs us six page renders across three distinct domains. This is
+  demonstrated, paid-for demand for a multi-entity comparison, and it is the
+  strongest product lead on the board. Not yet built; a new slug goes through
+  the onboarding pipeline (DEC-20260320-B).
 
-  **Their wallet holds €3.91** — under four more `competitor-compare` calls.
-  The 08-25 correction that replaced "wait for a second payment" with "watch
-  the balance" was right, and its own estimate ("weeks of the cheap compliance
-  checks they mostly buy") is superseded by the same evidence: at their actual
-  basket this is days.
-
-  **They are assembling N-way comparisons by hand, and paying three times for
-  it.** All three 08-26 calls were *different* domain pairs covering three
-  companies, inside 49 seconds — every pairwise combination of a three-company
-  set. Our catalogue sells only pairwise, so a three-way question costs them
-  €3.00 and costs us six page renders across three distinct domains. This is
-  demonstrated, paid-for demand for a multi-entity comparison from the only
-  customer who has ever paid us by card, and it is the strongest product lead
-  on the board. Not yet built; a new slug goes through the onboarding pipeline
-  (DEC-20260320-B).
-
-  **What is still NOT established:** that they are a durable customer. Three
-  days and €12. The honest next measurement is unchanged — a second top-up —
-  and it is now close enough to observe rather than to wait for.
+  **What is still NOT established:** that they are a durable customer. The
+  honest next measurement is unchanged — a second top-up.
 
 - **The 24h `competitor-compare` result cache is confirmed working in
   production** (2026-08-27), closing the `unverified:` the 08-25 handoff filed
@@ -704,57 +609,45 @@ conversion.
   against the double-charge shape (same pair twice in 43 minutes, 08-25) that
   prompted it.
 
-- **The German suspension costs €1.80, from the buyer who is already ours**
-  (measured 2026-08-27). All 36 external `german-company-data` calls landed on
-  a single day, 2026-08-24, and every one came from `e9e672ef719ee934` — the
-  dominant wallet, not a new customer. OpenRegister Pro at €59/month needs
-  ~295 paid calls/month to break even against a corrected €0.20 price; one day
-  of 36 calls is €7.20. Buying it is not justified and is therefore **not a
+- **The German suspension costs little, and from a buyer who is already ours**
+  (measured 2026-08-27). The external `german-company-data` demand was one
+  batch, not a new customer. OpenRegister Pro at €59/month needs ~295 paid
+  calls/month to break even against a corrected €0.20 price, and one batch does
+  not come near that. Buying it is not justified and is therefore **not a
   founder decision**. Re-open only if the 2026-09-06 free reset is exhausted
-  again immediately.
-  *Denominator corrected 2026-09-06:* the €7.20 counts the calls we **answered**.
-  The customer **asked for 195** that day — €39.00 at list price, two thirds of
-  a month's subscription in one day — and 127 of the 159 failures were this
-  vendor's exhausted allowance, not a refusal. See the correction at the top of
-  this section. The verdict is left standing rather than reversed, because it
-  still rests on a single day that has not repeated; only its arithmetic is
-  replaced.
+  again immediately. *Denominator corrected 2026-09-06:* the first reading
+  counted the calls we **answered**, not the calls **asked for**, and most of
+  the failures were this vendor's exhausted allowance, not a refusal. See the
+  correction at the top of this section. The verdict is left standing rather
+  than reversed, because it still rests on a single batch that has not repeated;
+  only its arithmetic is replaced.
 
 - **The first customer to pay us by card arrived, and they are buying the
-  compliance wedge — not the growth cluster** (measured 2026-08-25). A domain we
-  had never seen registered at 2026-08-23T21:12Z, spent the €2 trial credit on
-  `competitor-compare` within six minutes, and then on 2026-08-24T23:58Z **paid
-  €10.00 through Stripe** and resumed buying immediately. 16 paid calls, €5.09
-  spent, **zero failures**, across two separate days. Their user agents are
-  `Python-urllib`, `python-httpx` and `curl` — an agent integration, not a
-  person clicking.
+  compliance wedge — not the growth cluster** (measured 2026-08-25). A new
+  account spent its trial credit on `competitor-compare`, topped up by card and
+  resumed buying immediately, with no failures. Their clients are scripts: an
+  agent integration, not a person clicking.
 
-  **This is the only Stripe top-up in the last 120 days.** Every euro before it
-  arrived over x402. Second-sourced four ways: the wallet ledger shows the
-  trial-credit grant, the two trial purchases, the €10.00 `top_up` carrying a
-  Stripe session id, and the purchases after it; the domain is outside
-  `INTERNAL_EMAIL_SUFFIXES`, so the canonical filter counts them as external by
-  the same rule every revenue number uses; it is the only account on that
-  domain; and there are no failed calls to explain away.
+  **This is the only Stripe top-up in the last 120 days.** Everything before it
+  arrived over x402. Second-sourced: the wallet ledger shows the trial-credit
+  grant, the trial purchases, the `top_up` and the purchases after it; the
+  account counts as external by the same rule every revenue number uses; and
+  there are no failed calls to explain away.
 
   **What they bought contradicts a claim this file has carried since
   2026-08-16.** "All revenue is one cluster — SEO and growth research" is no
-  longer true. After topping up they called `pep-check`, `insolvency-check`,
-  `vat-validate`, `lei-lookup`, `uk-company-data`,
-  `uk-disqualified-director-check` and `us-company-data` — the KYB/compliance
-  wedge, in one burst of seven capabilities inside five seconds, which is a
-  screening workflow. DQ-9 (Petter, 2026-08-16) declined to re-point the company
-  at SEO/growth and keep compliance's investment. That decision now has its
-  first supporting evidence rather than only the argument.
+  longer true. After topping up they called several KYB/compliance capabilities
+  in one burst, which is a screening workflow. DQ-9 (Petter, 2026-08-16)
+  declined to re-point the company at SEO/growth and keep compliance's
+  investment. That decision now has its first supporting evidence rather than
+  only the argument.
 
   **What is NOT established, and must not be written down as if it were:** that
-  this is a durable customer. It is two days and €10. The honest next
-  measurement is whether they top up a second time.
+  this is a durable customer. The honest next measurement is whether they top up
+  a second time.
 
 - **The 2026-08-22 "the business pauses when one buyer pauses" scare did not
-  become a decline** (re-measured 2026-08-25 per-day through `lib/metrics`):
-  08-17 €16.29 · 08-18 €10.97 · 08-19 €8.72 · 08-20 €9.29 · 08-21 €9.32 ·
-  **08-22 €4.74** · 08-23 €6.98 · **08-24 €11.51** · 08-25 €3.90 by 05:40Z.
+  become a decline** (re-measured 2026-08-25 per-day through `lib/metrics`).
   The dip was one day. The week of 08-17 closed at **€66.31 on 1,000 calls** —
   the highest week in the series — and `growth()` over the discrete completed
   series reads **rising**, now three consecutive completed rises (07-27 €10.85 ·
@@ -1039,94 +932,67 @@ conversion.
   not per day; harmless while decisions are 0, but it is not the documented
   bound.
 
-- **The one buyer has demand we are failing, and it is in German company data**
-  (measured 2026-09-17, `who-called --slug german-company-data --days 30` and a
-  per-payer day breakdown through the x402 payer hash). `german-company-data`
-  took **218 paying calls in 30 days and completed 45**. Every one of those
-  calls is the largest payer — the same wallet that is 93.5% of revenue — and
-  the traffic is not one dead burst: 195 calls on 2026-08-24, then single
-  probes on 09-10 and 09-14, then **21 more on 2026-09-17, of which 9
-  completed and 12 failed**. Nobody was charged for a failure (verified two
-  ways: the gateway settles only after a result, `x402-gateway-v2.ts`; and all
-  12 failed rows carry a null settlement id).
+- **There is demand we are failing, and it is in German company data** (measured
+  2026-09-17, `who-called --slug german-company-data --days 30`). About a fifth
+  of the paying calls in 30 days completed, and the demand comes from one buyer.
+  Nobody was charged for a failure (verified two ways: the gateway settles only
+  after a result, `x402-gateway-v2.ts`; and the failed rows carry a null
+  settlement id).
 
-  The failures split by cause, and the split is the point. Of the 173 failures
-  across the month, **127 are the vendor answering `HTTP 402: Payment
-  Required`** — our free allowance exhausted mid-list on 2026-08-24, the
-  incident already recorded as F2 incident 11. The rest, and **all 12 of
-  today's**, are the capability correctly refusing an ambiguous or unmatched
-  German company name: "GAD GmbH" (5 equal matches), "LSP GmbH" (3), "ibea
-  GmbH", "admatec GmbH", "EAAT GmbH Chemnitz", "Active Group GmbH". Each of
-  the six was tried exactly twice, which reads as a retry rather than six
-  separate intentions.
+  The failures split by cause, and the split is the point. Most are the vendor
+  answering `HTTP 402: Payment Required` — our free allowance exhausted
+  mid-batch on 2026-08-24, the incident already recorded as F2 incident 11. The
+  rest, and all of the recent ones, are the capability correctly refusing an
+  ambiguous or unmatched German company name. Refused names are usually tried
+  again unchanged, which reads as a retry rather than a new question.
 
   **What this is evidence of, and what it is not.** It is *not* evidence of a
-  second payer — it is the first one. It is evidence that the buyer's actual
-  job is resolving small German companies (insurance brokers and GmbHs, by the
-  names) from names alone, and that our German coverage answers fewer than
-  half of them. The refusals are correct under the standing rule that a
-  registry name search must score and refuse rather than return the first
-  result; that rule is not in question. What is in question is whether a flat
-  refusal is the right *product* answer when we already computed the candidate
-  list and put it in the error prose. Returning it as data would let the agent
-  disambiguate instead of retrying the same string. Not yet built, and not yet
-  a decision — recorded here because concentration is the binding constraint
-  and this is the first direct evidence of what the concentrated buyer wants
-  more of.
+  second payer. It is evidence that resolving small German companies from names
+  alone is a real job, and that our German coverage answers fewer than half of
+  them. The refusals are correct under the standing rule that a registry name
+  search must score and refuse rather than return the first result; that rule is
+  not in question. What is in question is whether a flat refusal is the right
+  *product* answer when we already computed the candidate list and put it in the
+  error prose. Returning it as data would let the agent disambiguate instead of
+  retrying the same string. Not yet built, and not yet a decision.
 
-- **The account buyer came back after 17 days and surveyed the catalogue a
-  second time** (measured 2026-09-17, production read-only, account-side
-  transactions). Recorded here because the 2026-09-12 brief had them at two
-  weeks silent against a previous longest gap of two days, and that reading is
-  now superseded rather than merely stale. They bought on **14, 15 and 16
-  September** — 1 call, then **25 calls across 24 distinct capabilities**
-  (trademarks, container tracking, CSV/SQL/markdown utilities, DNS/MX, weather,
-  VASP, GitHub, crypto sentiment, company data), then 2. That is the same shape
-  as their 2026-08-25 visit (14 calls, 12 capabilities) but weighted to
-  general-purpose rather than compliance. Between the two surveys, one product
-  — `competitor-compare` at €1.00 — bought on **four separate days**. €14.98
-  across 35 days.
+- **The account buyer came back and surveyed the catalogue a second time**
+  (measured 2026-09-17). The 2026-09-12 reading that they had gone silent is
+  superseded. The visit had the same shape as the first, one or two calls each
+  across many capabilities, and weighted to general-purpose tools rather than
+  compliance. Between the two surveys they bought one product,
+  `competitor-compare`, repeatedly.
 
   **This is the most second-payer-shaped evidence we have**, and it is
   qualitatively different from the x402 long tail: those are single one-cent
-  calls from wallets we never see again, and this is a repeat visitor with one
-  recurring purchase at a price that matters. Two surveys is still not a
-  pattern, and the concentration numbers do not move — they sit outside the
-  x402 payer measure entirely, which is itself worth knowing.
+  calls from wallets we never see again, and this is a repeat visitor. Two
+  surveys is still not a pattern, and the concentration numbers do not move.
 
-  **The one thing they asked for and could not get:** `price-compare` for the
-  US, tried twice three minutes apart on 2026-09-16, refused because coverage
-  is Nordic-only (PriceRunner) and no licensed US source exists. Not charged.
-  A named coverage gap hit by the buyer currently evaluating us — unlike the
-  German name-matching gap, this one needs a licensed source, not a code
-  change, so it is a vendor question and therefore founder-gated if pursued.
+  **A named coverage gap:** `price-compare` for the US is refused because
+  coverage is Nordic-only (PriceRunner) and no licensed US source exists. Not
+  charged. Unlike the German name-matching gap, this one needs a licensed
+  source, not a code change, so it is a vendor question and therefore
+  founder-gated if pursued.
 
 - **The account buyer made their largest single visit yet, and it was a third
   survey** (measured 2026-09-19, `payerFacts` per week, second-sourced by a
-  read-only slug breakdown of the same account that reconciles to it). On the
-  evening of **2026-09-18** they bought **61 calls, €5.02, across 48 distinct
-  capabilities, every one completed** — one or two calls each, most of them
-  alphabetically early in the catalogue (address, bank, barcode, charity, code,
-  company, contract, cookie, CVE ...). By week: €2.00 (w/c 08-17), €9.09
-  (08-24), nothing for two weeks, **€8.91 over 84 calls (09-14, three paying
-  days, week not finished)**. Same shape as both earlier visits — breadth,
-  not depth — so it is still evaluation, not usage; the new facts are size
-  (their biggest day) and that nothing they touched failed. Correction to the
-  entry above: this account **is** inside the payer measure — `payerFacts`
-  keys it `user:v1:…` — and it is €8.91 of the €9.84 that everyone other than
-  the largest buyer spent this week. No outreach (DQ-21).
+  read-only slug breakdown that reconciles to it). Every call completed, one or
+  two each across many capabilities. Same shape as both earlier visits —
+  breadth, not depth — so it is still evaluation, not usage. Correction to the
+  entry above: this account **is** inside the payer measure, and it is most of
+  what everyone other than the largest buyer spent this week. No outreach
+  (DQ-21).
 
-- **The largest buyer's German demand is back, and our free vendor allowance
+- **German demand is back, and our free vendor allowance
   now covers about thirty more answered lookups before it resets on 7 October**
-  (measured 2026-09-19). `who-called --slug german-company-data`: 32 paying
-  calls in the last two days, 15 answered, 17 correctly refused; 34 in twelve
-  days. The vendor tower reads OpenRegister at **328 of 500** credits (363
+  (measured 2026-09-19). About half of recent lookups
+  were answered and the rest correctly refused. The vendor tower reads OpenRegister at **328 of 500** credits (363
   yesterday, 500 at the 09-07 reset). Second source, from the executor's own
   cost model (`german-company-data.ts`: 11 credits per answered name lookup, 1
-  per refusal that stops at autocomplete): 15 × 11 + ~19 × 1 ≈ 184 against 172
-  measured — consistent. So **328 credits ≈ 29 answered lookups**. At the
+  per refusal that stops at autocomplete): consistent with the
+  measured use. So **328 credits ≈ 29 answered lookups**. At the
   twelve-day average (~14 credits/day) the allowance outlasts the reset; one
-  list like 2026-08-24's (195 calls) would exhaust it within the hour, and
+  batch like August's would exhaust it within the hour, and
   the tower would suspend German and its three bundles until 7 October, as it
   did last time. The 08-27 trigger ("re-open if the reset is exhausted again
   immediately") has **not** fired — 34% used in twelve days is not immediate —
@@ -1134,41 +1000,32 @@ conversion.
   (1) DQ-33's German half should *not* be forced now: a corrected health
   check that passes spends 11 of these credits a run instead of 1; (2) the
   quality floor already proposed deactivating German on 2026-09-18 (26%
-  completion on 191 calls/30d) and deferred it because the counted failures —
-  the 127 vendor 402s of 08-24 — fall on one day; refusals are not counted.
+  completion over 30 days) and deferred it because the counted failures —
+  the August vendor 402s — fall on one day; refusals are not counted.
   Those 402s leave the 30-day window on 2026-09-23, after which the proposal
   has nothing to stand on. A second exhaustion spread over two days would
   change that, which is one more reason to watch the runway daily.
 
 - **The week of 2026-09-14 closed at €62.31, up from €51.97 — the two-week
   fall is over, and the rise was broader than the largest buyer** (measured
-  2026-09-24, `commercial-brief.ts`). 11 payers; the largest buyer 83.4%
-  (€51.99 vs €10.32 from everyone else), down from 93.5% the week before;
-  two payers bought on more than one day. Of the €10.32, €8.91 is the
+  2026-09-24, `commercial-brief.ts`). 11 payers; the largest buyer 83.4%, down from 93.5% the week before;
+  two payers bought on more than one day, and most of the rest is the
   account buyer. So the week is still one buyer's week, with the second
   buyer's evaluation as the difference.
 
-- **The account buyer came back four days running for the first time**
-  (measured 2026-09-24, `payerFacts` for the week of 09-21, second-sourced by
-  a read-only breakdown of the same account's rows that reconciles exactly:
-  87 completed paid calls = €6.75, plus 5 free-tier and 2 failed rows the
-  measure rightly excludes). **2026-09-21**: a fourth survey, 81 calls across
-  81 capabilities, 79 completed; the two failures were correct refusals
-  (US federal job search not supported; an invalid `purpose` value).
-  **09-22**: 6 calls, 5 capabilities (CSV, currency, exchange rate, LEI, a
-  social-post generator). **09-23**: 4 calls, SEO audit and SERP analysis,
-  €0.75. **09-24**: 3 calls (company enrichment, company tech stack, a market
-  sentiment index). The follow-ups are small and differ each day, so this
-  reads as an evaluation narrowing rather than a habit; what is new is
-  consecutive days. Every paid call they made this week completed. No
-  outreach (DQ-21).
+- **The account buyer came back several days running for the first time**
+  (measured 2026-09-24, `payerFacts`, second-sourced by a read-only breakdown
+  that reconciles exactly). It began with a fourth survey across the catalogue,
+  where the only failures were correct refusals. The follow-ups are small and
+  differ each day, so this reads as an evaluation narrowing rather than a habit;
+  what is new is consecutive days. Every paid call completed. No outreach
+  (DQ-21).
 
 - **The German deactivation proposal fell away on 2026-09-23, as predicted**
   (measured 2026-09-24, `health_monitor_events` `quality_floor`): the floor
   proposed German on 09-21 and 09-22 and deferred both as a one-day burst;
   from 09-23 it evaluates with no proposals. German itself was quiet this
-  week — 7 paying calls in five days, 2 answered (`who-called`, harness 0).
-  OpenRegister 291/500 (328 five days earlier) — ~26 answered lookups of
+  week. OpenRegister 291/500 (328 five days earlier) — ~26 answered lookups of
   runway to the 10-07 reset.
 
 - **`lithuanian-company-data` has not completed a call since 2026-08-21 while
@@ -1188,139 +1045,80 @@ conversion.
   request. Taken off sale via `DEACTIVATED` in the 2026-09-25 check-in; the
   snapshot fix stays, so reactivation needs only a reachable register.
 
-- **The account buyer came back a fifth day running, and began repeating
-  itself** (measured 2026-09-25, `payerFacts` since the previous run and for
-  the week of 09-21 — €27.32 total, reconciling exactly with
-  `commercial-brief.ts`; second-sourced by that account's 11 rows since
-  09-24T19:53Z = €1.15, all completed). Days active this week: 21–25, all
-  five. Since the previous run: `fear-greed-index` ×3 (two sittings),
-  `company-tech-stack` ×3, `stock-quote` ×3, `url-to-text` ×2. On 09-24 it
-  had already called `company-tech-stack` and `fear-greed-index` once each.
-  **First time the same capabilities recur across days** — the evaluation
-  reading of 09-24 ("small and different each day") no longer fits; this is
-  the first shape that looks like use. Still one account, €7.90 this week;
-  no outreach (DQ-21).
+- **The account buyer kept coming back, and began repeating itself** (measured
+  2026-09-25, reconciling exactly with `commercial-brief.ts`). **First time the
+  same capabilities recur across days** — the evaluation reading of 09-24
+  ("small and different each day") no longer fits; this is the first shape that
+  looks like use. Still one account; no outreach (DQ-21).
 
-- **The account buyer's stock quotes now arrive on a clock** (measured
-  2026-09-26, that account's rows since 09-25T07:01Z, reconciling with
-  `payerFacts` for the same window: 8 completed paid calls = €0.62).
-  `stock-quote` at 15:13, 16:42, 18:11, 19:35 and 21:05Z on 09-25 — an
-  interval of about 90 minutes — then 02:54Z; `company-tech-stack` again at
-  02:42Z. Active six days of six this week (€8.52 so far, every paid call
-  completed). Evenly spaced repeats of one capability are the first shape in
-  this account that reads as an agent running a scheduled job rather than a
-  person evaluating. Still one account; no outreach (DQ-21).
+- **The account buyer's calls now look scheduled** (measured 2026-09-26,
+  reconciling with `payerFacts`). Evenly spaced repeats of one capability are
+  the first shape in this account that reads as an agent running a scheduled job
+  rather than a person evaluating. Still one account; no outreach (DQ-21).
 
 - **The largest buyer is spending less this week, and nothing on our side
-  explains it** (measured 2026-09-26, `payerFacts` per UTC day, second-sourced
-  by the commercial pack's week-in-progress figures, which reconcile exactly:
-  €30.69, largest 71.2%). Its daily spend 09-21..09-25: €9.74, €2.20, €2.84,
-  €4.13, €2.95 — €21.86 in five days against €51.99 across the whole prior
-  week — and nothing yet on 09-26 (last call 09-25T23:13Z). Its failures this
-  week are few (26 of 334 calls; image-to-text 7, base64 6, German 5) and
-  uncharged. The mix changed: last week serp-analyze and image-to-text
-  (€17.15 together); this week adverse-media-check (€8.00) and seo-audit
-  (€3.30). A smaller workload, not a broken one. The week closes Sunday.
+  explains it** (measured 2026-09-26, `payerFacts`, second-sourced by the
+  commercial pack's week-in-progress figures, which reconcile exactly: €30.69,
+  largest 71.2%). Their failures this week are few and uncharged. The mix of
+  tools changed too. A smaller workload, not a broken one. The week closes
+  Sunday.
 
-- **Our largest buyer asked for US private companies we cannot answer**
-  (measured 2026-09-26, `who-called --slug us-company-data --days 14`: 121
-  x402 calls, 113 failed, zero harness; per-day read of the same buyer's rows).
-  On 2026-09-18 it sent 114 US company names in one sitting — Fireblocks,
-  ActiveCampaign, Muck Rack, BetterCloud and the like. 6 were answered, 103
-  were correctly refused because SEC EDGAR only holds companies that file
-  with the SEC, and 5 hit a genuine SEC HTTP 500. It tried twice more on
-  09-19 and has not called the capability since. The refusals were not
-  charged and the quality floor correctly did not count them (156 evaluated,
-  no proposal). This is unmet demand from the one buyer who matters most:
-  private-company basics for US software firms. Logged in IDEAS.md; a source
-  must fit DEC-20261023-A (formerly DEC-20260428-A), and buying one is spend, so it is research first.
+- **We were asked for US private companies we cannot answer** (measured
+  2026-09-26, `who-called --slug us-company-data --days 14`). A batch of US
+  software company names was mostly and correctly refused, because SEC EDGAR
+  only holds companies that file with the SEC; a few calls hit a genuine SEC
+  HTTP 500. The refusals were not charged and the quality floor correctly did
+  not count them. This is unmet demand: private-company basics for US software
+  firms. Logged in IDEAS.md; a source must fit DEC-20261023-A (formerly
+  DEC-20260428-A), and buying one is spend, so it is research first.
 
-- **The largest buyer has nearly stopped buying from us, while it still has
-  money and still buys from others** (measured 2026-09-27; `payerFacts` per
-  UTC day, second-sourced on-chain from the public Base ledger). Daily spend
-  09-21..09-27: €9.74, €2.20, €2.84, €4.13, €2.95, **€0.44, €0.02** (by
-  07:00Z); calls 96 → 43 → 63 → 85 → 21 → 10 → 1. Every product it used
-  dropped to zero together — image-to-text 171 calls in 09-14..09-24 then
-  none, email-validate 93 → 0, serp-analyze 75 → 0, adverse-media-check
-  42 → 0 — so this is a buyer-wide change, not one product breaking. Our side
-  is clean: few failures and uncharged, no stuck or failed settlements (every
-  settlement intent `recorded`), no spike in refusals from its client
-  (`Deno/2.7.14`), the 402 challenge and catalogue answer normally, and the
-  revenue-heartbeat and settlement-volume alarms fired as designed (09-25,
-  09-26). **Its wallet is funded**: USDC 123.96 now, after a ~$270 top-up
-  around 09-21 (unlike the 2026-09-04 stop, when it had run dry). In the last
-  24 h it paid $14.00 to 9 recipients: Strale **$0.50** (9 transfers);
-  kadec0 (search/scraper utilities) $3.34 / 76; the x402atlas Google-Trends
-  service $3.40 / 68; blockrun.ai (its LLM routing) $6.70 / 30. Across the
-  prior days the two steady utility suppliers held their volume (kadec0
-  73/95/126/76 transfers per 24 h, Trends 38/65/91/68) while ours fell
-  50/51/16/9 — our share of that steady non-LLM spend went from about a third
-  to about 7%. Its LLM spend also collapsed (6,204 transfers the day before,
-  30 in the last 24 h), which says its on-demand work shrank; the steady
-  suppliers look like scheduled jobs that carried on. `unverified:` whether
-  it substituted another supplier for us or its end users simply stopped
-  asking for the kind of work we did — public data cannot separate the two.
-  No outreach (charter customer-data boundary). The week of 09-21 closes
-  tonight well below €62.31.
+- **The largest buyer has nearly stopped buying from us** (measured 2026-09-27;
+  `payerFacts`, second-sourced from public data). Every product they used
+  dropped together, so this is a buyer-wide change, not one product breaking.
+  Our side is clean: few failures and uncharged, no stuck or failed settlements
+  (every settlement intent `recorded`), no spike in refusals, the 402 challenge
+  and catalogue answer normally, and the revenue-heartbeat and settlement-volume
+  alarms fired as designed (09-25, 09-26). `unverified:` whether they use
+  another supplier for this work or simply have less of it — we cannot separate
+  the two. No outreach (charter customer-data boundary). The week of 09-21
+  closes tonight well below €62.31.
 
-- **The account buyer runs a daily job on us** (measured 2026-09-27, that
-  account's rows): `company-tech-stack` at 02:42Z on 09-25, 09-26 and 09-27
-  (02:23Z on 09-24). The ~90-minute `stock-quote` cadence seen on 09-25 did
-  not repeat on 09-26. Bought on all seven days of the week, €8.97. Still one
-  account; no outreach (DQ-21).
+- **The account buyer appears to run a recurring job on us** (measured
+  2026-09-27). Still one account; no outreach (DQ-21).
 
-- **The largest buyer came back within two days, and bigger** (measured
-  2026-10-02; `payerFacts` per UTC day, equal to the commercial pack's week
-  totals). Daily spend 09-27..10-01: €2.46, €3.32, €4.11, €11.02, **€16.28**
-  (483 calls on 10-01, its largest day since at least 09-21); €5.64 on 10-02
-  by 06:21Z. Week of 09-28 so far €40.37 of €42.87 (94.2%). Its mix changed:
-  email-validate 405 calls (€12.15) and google-search 101 (€10.10) since
-  09-28, against image-to-text 191 → 58 and us-company-data 119 → 1. So the
-  09-27 entry's "substitution vs less work" question resolves toward *less
-  work, then different work* — a supplier swap would not reverse in two days.
-  Every paid failure it hit this week was a correct refusal or the target
-  site's own error (`who-called --errors`, five slugs). Concentration is the
-  same risk in the other direction: the week of 09-21 closed **€36.13**
-  (falling from €62.31; 68.5% one buyer) and this week will close higher on
-  the same single buyer. One small habit is visible elsewhere: wallet
-  `x402:v1:59273355…` has bought one jwt-decode (2c) every day 09-27..10-02,
-  ~01:00–04:30Z — a scheduled job, worth cents.
+- **The largest buyer came back quickly, and bigger** (measured 2026-10-02;
+  `payerFacts`, equal to the commercial pack's week totals). Week of 09-28 so
+  far €42.87, 94.2% one buyer, with a different mix of tools. So the 09-27
+  entry's "substitution vs less work" question resolves toward *less work, then
+  different work* — a supplier swap would not reverse that fast. Every paid
+  failure they hit this week was a correct refusal or the target site's own
+  error. Concentration is the same risk in the other direction: the week of
+  09-21 closed **€36.13** (falling from €62.31; 68.5% one buyer) and this week
+  will close higher on the same single buyer. One small scheduled habit is
+  visible elsewhere, worth cents.
 
-- **The 10-01 surge did not hold; the week of 09-28 closed on one buyer**
-  (measured 2026-10-10; `payerFacts` per UTC day and per week, equal to the
-  commercial pack). Week of 09-28 closed **€53.35** (rising from €36.13),
-  94.0% one buyer (€50.13 vs €3.22). The largest buyer's daily spend since:
-  €9.48 (10-02), €0.73, €5.19, €2.92, €4.86, €9.69, €6.02, €3.05 — no day
-  near 10-01's €16.28. Week of 10-05 is **€31.34 at day 6**, 85.9% one buyer,
-  so it will close near the 09-21 level, not the 09-28 one. Below the largest
-  buyer, two small habits are firming: the account buyer bought on 5 of 6
-  days this week (€3.05, already above last week's €2.62), and wallet
-  `x402:v1:2e55b616…` on 4 days (€0.75). The daily jwt-decode wallet
-  stopped after 10-02. Still no second buyer worth more than a few euros a
-  week; concentration, not growth, remains the read. No outreach.
+- **The surge did not hold; the week of 09-28 closed on one buyer** (measured
+  2026-10-10; `payerFacts` per week, equal to the commercial pack). Week of
+  09-28 closed **€53.35** (rising from €36.13), 94.0% one buyer. Week of 10-05
+  is **€31.34 at day 6**, 85.9% one buyer, so it will close near the 09-21
+  level, not the 09-28 one. Below the largest buyer, two small habits are
+  firming, the account buyer and one wallet. Still no second buyer worth more
+  than a few euros a week; concentration, not growth, remains the read. No
+  outreach.
 
-- **The largest buyer stepped up to about €12 a day and held it for a week**
-  (measured 2026-10-17 ~22:00Z; `payerFacts` per UTC day and per week, equal
-  to the commercial pack). Correction to the entry above: week of 10-05 did
-  not close "near the 09-21 level" — it closed **€44.50** (falling from
-  €53.35; 88.7% one buyer, €39.47 vs €5.03), because its last day, 10-11,
-  carried €11.24. The largest buyer's daily spend since: €10.64 (10-11),
-  €12.91, €12.68, €12.05, €8.46, €14.09, €7.62 (10-17, partial) — €11.80 a
-  day over the six full days, against €5.64 a day across week 10-05. Week of
-  10-12 is **€71.95 at day 6**, 94.2% one buyer (€67.81 vs €4.14); it needs
-  €1.08 on its last day to pass the best completed week on record (08-24,
-  €73.03). Below the largest buyer the tier shrank: the account buyer bought
-  on 3 of 6 days (€1.56), wallet `x402:v1:2e55b616…` has bought nothing
-  since 10-11, and the one new face of note (`x402:v1:6bfcaec6…`, €2.25 over
-  10-11/10-12, image-to-text) has not returned. Read: more revenue, same
-  single dependency, deeper. No outreach.
+- **The largest buyer stepped up and held it for a week** (measured 2026-10-17
+  ~22:00Z; `payerFacts` per week, equal to the commercial pack). Correction to
+  the entry above: week of 10-05 did not close "near the 09-21 level" — it
+  closed **€44.50** (falling from €53.35; 88.7% one buyer). Week of 10-12 is
+  **€71.95 at day 6**, 94.2% one buyer; it needs €1.08 on its last day to pass
+  the best completed week on record (08-24, €73.03). Below the largest buyer the
+  tier shrank. Read: more revenue, same single dependency, deeper. No outreach.
 
 - **Week of 10-12 is the best week on record before it has closed**
   (measured 2026-10-18 ~06:20Z; `discreteWeeks(14)` and `payerFacts` for
   10-12 → now, equal: 7431 c, €0 unattributed). **€74.31** with ~18 hours of
   its last UTC day left, past 08-24's €73.03 and every week back to 07-13.
-  94.4% one buyer (€70.17 vs €4.14 from six others); the largest buyer was
-  active on all 7 days. Nobody below it bought overnight. The read is
+  94.4% one buyer. The read is
   unchanged and sharper: the record is one buyer's step-up, not breadth.
   No outreach.
 
@@ -1328,9 +1126,8 @@ conversion.
   (measured 2026-10-19 ~06:15Z; commercial pack and `revenueCents` +
   `payerFacts` for 10-12T00:00Z → 10-18T23:59Z, equal: 7757 c, €0
   unattributed). Up from €44.50 (10-05) and past 08-24's €73.03. **94.7% one
-  buyer** (€73.43 vs €4.14 across six others), up from 88.7%; the largest
-  bought on all 7 days. Only one other payer bought on more than one day
-  (the account buyer, 3 days, €1.56). Revenue and dependency rose together.
+  buyer**, up from 88.7%; only one other payer bought on more than one day.
+  Revenue and dependency rose together.
   M1's concentration bar (none above 60%) remains further away than its
   revenue bar. No outreach.
 
@@ -1338,10 +1135,8 @@ conversion.
   first in which concentration fell while revenue held** (measured 2026-10-26
   ~09:00Z; commercial pack and `revenueCents` + `payerFacts` for
   10-19T00:00Z → 10-25T23:59Z, equal: 7261 c, €0 unattributed). Growth
-  verdict: falling (€77.57 → €72.61). **79.8% one buyer** (€57.94 vs €14.67
-  across six others), down from 94.7%; the largest still bought on all 7 days
-  but spent €15 less. The registered account buyer went from €1.56 on 3 days
-  to **€12.27 on 6 days** (first purchase in window: uk-company-data). Four
+  verdict: falling (€77.57 → €72.61). **79.8% one buyer**, down from 94.7%, and the
+  registered account buyer bought clearly more than before. Four
   payers bought on more than one day (was 2). Still above M1's 60% bar, but
   this is the first week a second recurring buyer is measurable. No outreach
   (DQ-21 and the charter's customer-data boundary).
@@ -1349,12 +1144,9 @@ conversion.
 - **Week of 10-26 will close as the largest on record, read before its last
   day ended, and the repeatable part is larger than the 10-31 estimate**
   (measured 2026-11-01 ~07:10Z; commercial pack, and `payerFacts` by UTC day).
-  **€165.51 so far**, 12 payers, **68.9% one buyer** (€113.99 vs €51.52). About
-  €64 is one-off (the €21.10 `mx-lookup` job, a €43 catalogue sweep by two
-  accounts), leaving about €101, not the €76 read on 10-31. The rise is the
-  largest buyer's daily spend: €16.60 on 10-31 and €18.65 by 07:10Z on 11-01,
-  against about €8 a day the week before, across more tools. Two days of
-  evidence. M1's concentration bar is still missed. No outreach.
+  **€165.51 so far**, 12 payers, **68.9% one buyer**. About
+  €64 is one-off bulk work, leaving about €101, not the €76 read on 10-31. The
+  rise is the largest buyer buying more, across more tools. Two days of evidence. M1's concentration bar is still missed. No outreach.
 
 ## Active experiments (M1)
 
@@ -1403,9 +1195,8 @@ decline.
 does not generalise beyond `lead-email-verify` and we stop building them" — are
 met: **stop building growth bundles of this kind.** It does not say the four
 should be delisted; they cost nothing to leave listed and a later sale is
-information. It does not condemn bundles as a form — `lead-email-verify` still
-sells every week, and the one buyer who paid us by card was assembling a
-multi-entity comparison by hand at €1.00 a call. The lesson is narrower and more
+information. It does not condemn bundles as a form — `lead-email-verify` still sells every week, and one buyer was assembling a multi-entity comparison
+by hand. The lesson is narrower and more
 useful: bundles sell when they package something a buyer was already doing, and
 not when they package something we thought a buyer might want.
 

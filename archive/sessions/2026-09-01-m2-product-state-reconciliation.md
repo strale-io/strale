@@ -133,8 +133,8 @@ The latest honest completed-week evidence is the 2026-08-24 ISO week:
 The prior completed week was EUR 66.31 on 1,000 calls, five payer identities,
 96.4% largest-buyer share, and no returning non-top buyers. This supports a
 real, comparable improvement in concentration, but not the M1 bar and not PMF.
-The phrase “thirteen customers” would be misleading: nine identities spent less
-than one euro combined.
+The phrase “thirteen customers” would be misleading: most of those identities
+only tried one call.
 
 PR #443 fixed the report path that had incorrectly answered buyer questions
 using Monday's partial week. Canonical state must cite completed windows and

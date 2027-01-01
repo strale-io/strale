@@ -66,8 +66,8 @@ The prior completed week was EUR 66.31 on 1,000 calls, with five payer
 identities, 96.4% largest-buyer share, and no returning non-top buyer. The
 improvement is real across comparable complete windows, but Strale remains far
 below the revenue goal and above the M1 concentration limit. Thirteen payer
-identities must not be reported as thirteen customers: nine spent less than one
-euro combined.
+identities must not be reported as thirteen customers: most of them spent
+very little.
 
 The strongest new signal is broader demand. Material buyers entered through
 `address-geocode` and `image-to-text`, while the card buyer used

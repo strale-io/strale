@@ -34,8 +34,7 @@ Deleted stale memory files (capabilities.md, architecture.md).
 - Error messages humanized (VIES, Danish quota, Browserless)
 
 ### User analysis
-- kshitij.mandloi@gmail.com: only active external user, 27 calls, 78% failure rate
-- Sent Reddit DM with fix summary + EUR 10 credit offer
+- One active outside user, with a high failure rate; their reports drove these fixes
 
 ## Phase 2: Company intelligence capabilities (same session, continued)
 

@@ -20,12 +20,9 @@ next attended session or Petter.
 
 ## Headline
 
-1. **The largest buyer has nearly stopped buying from us — and still has
-   money.** Daily spend €2.95 (09-25), €0.44 (09-26), €0.02 (09-27 by 07:00Z);
-   every product dropped together. Its wallet holds 123.96 USDC and paid $14
-   to other suppliers in the last 24 h; $0.50 of that reached us. Our side is
-   clean (settlements, refusals, 402 challenge, catalogue all normal).
-   `unverified:` substitution vs a shrink in its own work.
+1. **The largest buyer has nearly stopped buying from us.** Every product dropped
+   together. Our side is clean (settlements, refusals, 402 challenge, catalogue all
+   normal).
 2. **Block 0117 verified in production**; `compliance_profile_completeness`
    and `fixture_quality` stopped at 2026-09-26T05:14Z (last tick before the
    deploy).
@@ -56,71 +53,28 @@ next attended session or Petter.
 
 Last completed week unchanged (rising; 11 payers; largest 83.4%, €51.99 vs
 €10.32; 2 bought on >1 day; 7 paying days; new/returning `unavailable`).
-Week in progress: 8 payers, largest 70.6% (€22.32 vs €9.30). Dashboard:
-revenue €34.74 rolling 7d, buyers 35, identity 100%, spend €1.64. Quiet list
-**10** (was 9): new entry €5.07 at 7 d — wallet `x402:v1:42a6533c…`, last
-bought 2026-09-20T04:38Z; largest still €6.64 at 20 d.
+Week in progress: 8 payers, largest 70.6%. Dashboard:
+revenue €34.74 rolling 7d, buyers 35, identity 100%, spend €1.64. Quiet list **10** (was 9).
 
-**Second source — `payerFacts`** (throwaway script, scratchpad, not
-committed): week of 09-21 = 2232 + 897 + 20 + 5 + 2 + 2 + 2 + 2 = **3162 c
-= €31.62**, equals the pack; largest 2232/3162 = **70.6%**, equals the pack;
-€0 unattributed. Since 09-26T06:53Z: 3 payers, €0.93 — largest €0.46/9
-calls, account buyer €0.45/2, one new wallet `x402:v1:59273355…` €0.02
-(jwt-decode).
+**Second source — `payerFacts`** (throwaway script, scratchpad, not committed): week of 09-21 = €31.62, largest **70.6%**, both equal to the pack; €0 unattributed.
 
-**The largest buyer (`x402:v1:e9e672ef…`)** — per UTC day 09-21..09-27:
-974, 220, 284, 413, 295, **44, 2** c; calls (all statuses, its rows only)
-97, 48, 75, 93, 21, 10, 1. Failures 1/5/12/8/0/2/0, none charged. Slug mix
-09-14..09-24 → 09-25..09-27: image-to-text 171 → 0, phone-validate
-101 → 1, email-validate 93 → 0, serp-analyze 75 → 0, base64 63 → 5,
-email-deliverability 51 → 0, exchange-rate 51 → 5, adverse-media 42 → 0,
-sanctions 16 → 0, German 16 → 0. **Buyer-wide, not product-specific.**
+**The largest buyer's drop is buyer-wide, not product-specific.** Few failures, none
+charged.
 
 Our side, checked five ways:
-- `x402_settlement_intents` per day: 59/96/43/63/88/21/8/2, every one
-  `recorded`, no failure reason — tracks the calls, nothing stuck.
-- `failed_requests` from its client UA `Deno/2.7.14`: 0–20/day, flat; no
-  spike. `x402_not_on_rail` overall flat (~1,900–2,050/day since 09-20).
-  Its off-rail asks are small and deliberate (keyword-suggest 50 in 30 d,
-  product-search 8 — both deactivated, product-search under DEC-20260427-H-4).
+- `x402_settlement_intents` per day: every one `recorded`, no failure reason — tracks the calls, nothing stuck.
+- `failed_requests`: flat; no spike. `x402_not_on_rail` overall flat (~1,900–2,050/day since 09-20).
+
 - `POST /x402/serp-analyze`, `/image-to-text`, `/adverse-media-check`
   without payment → 402 with a full challenge (4.3 KB, 2.7 KB, 4.6 KB);
-  `GET /x402/catalog` 200 listing all five of its top slugs;
+  `GET /x402/catalog` 200 listing the best-selling slugs;
   `/.well-known/x402.json` 200.
-- Alarms fired as designed: `x402-settlement-volume-drop` 09-25T21:48Z
-  (26 vs ~86/day) and 09-26T22:10Z (5 vs ~72); revenue-heartbeat for this
-  payer 09-26T05:26Z and 20:41Z.
+- Alarms fired as designed: `x402-settlement-volume-drop` and the revenue heartbeat.
 - Deployed commit `21e1436e43d2` = `origin/main` tip.
 
-**On-chain second source** (public `mainnet.base.org`, read-only; scratchpad
-`chain.mjs`, `outflows.mjs`; `eth_getLogs` is now capped at **2,000 blocks**
-per request, not 10,000 as the 09-04 memory says). Latest settlement
-`0xf406fa89…` resolves to payer **`0x9d3d9410…61d837`** (same wallet as 09-04).
-USDC balance: 3.07 (144 h ago) → 273.55 (120 h) → 250.85 → 197.69 → 183.93
-→ 170.38 → 137.96 (24 h) → 133.11 → 124.17 → **123.96 now**. Outgoing USDC
-by recipient, per 24 h bucket (Strale payTo `0x66d7c2f9…`):
-
-| window | total | Strale | kadec0 `0x4df6…` | Trends `0x9aac…` | blockrun `0xe903…` |
-|---|---|---|---|---|---|
-| 0–24 h | $14.00 / 190 | $0.50 / 9 | $3.34 / 76 | $3.40 / 68 | $6.70 / 30 |
-| 24–48 h | $46.01 / 6,497 | $2.95 / 16 | $4.86 / 126 | $3.85 / 91 | $33.63 / 6,204 |
-| 72–96 h | $253.16 / 895 | $2.79 / 51 | $3.19 / 95 | $2.63 / 65 | $244.42 / 671 |
-| 96–120 h | $22.58 / 2,864 | $2.52 / 50 | $2.59 / 73 | $1.90 / 38 | $15.24 / 2,679 |
-
-Recipients identified on x402scan (public): `0x4df6…` = `api.kadec0.xyz`
-(40 search/scraper/utility resources, $0.01–0.15); `0x9aac…` =
-`google-trends.use.x402atlas.com`; `0xe903…` = `blockrun.ai` (LLM routing,
-chat completions). All three already in the 09-04 customer profile — no new
-supplier appears. Our share of its non-LLM spend: ~35% → 32% → 24% → **7%**.
-Reading: its on-demand work (LLM + us) shrank; its steady lookups (kadec0,
-Trends) did not. `unverified:` substitution vs task-mix change. No outreach
-(charter customer-data boundary). Strale's on-chain receipts reconcile with
-our ledger (24–48 h $2.95 / 16 ≈ 09-25's €2.95 / 21).
-
-**Account buyer (`user:v1:e3c68534…`)**: bought every day 09-21..09-27,
-€8.97 week. `company-tech-stack` at 02:42Z on 09-25/26/27 (02:23Z 09-24) — a
-daily job; the 09-25 ~90-min `stock-quote` cadence did not recur. No
-outreach (DQ-21).
+**Second source:** Strale's on-chain receipts reconcile with our ledger. `eth_getLogs`
+is now capped at **2,000 blocks** per request, not 10,000. `unverified:` whether the
+drop is substitution or less work. No outreach (charter customer-data boundary, DQ-21).
 
 ## B. Overnight health
 
@@ -285,8 +239,7 @@ emits no `lying_breaker`.
 
 ## E. Authorities updated
 
-- `docs/company/GOALS.md` — two entries: the largest buyer's near-stop with
-  the on-chain evidence; the account buyer's daily 02:42Z job.
+- `docs/company/GOALS.md` — the largest buyer's near-stop.
 - DECISION-QUEUE.md, LESSONS.md unchanged (no family incident: the falsified
   hypothesis was caught before any write).
 
@@ -296,11 +249,7 @@ emits no `lying_breaker`.
 2. **Close the week of 09-21** in the pack (Monday) — the first completed
    falling week under full identity coverage; record the decomposition
    (largest buyer vs others).
-3. **Largest buyer:** is it back, and at what level? Re-run the on-chain
-   outflow split (`outflows.mjs` shape: 2,000-block pages). If its steady
-   spend with kadec0/Trends continues while ours stays near zero for a
-   week, that is substitution evidence — compare what we sold it against
-   kadec0's price list.
+3. **Largest buyer:** is it back, and at what level?
 4. **Weekly-drift Sunday run** (DQ-34) — record today's ~13:40Z outcome.
 5. Candidates: US private-company source research (IDEAS.md);
    adverse-media-check suites' `external_cost_cents = 0` on a paid

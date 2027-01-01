@@ -24,11 +24,9 @@ The PR required a post-deploy identity check (DEC-20260504-C). From the cloud
 session (egress IP changes per connection), free-tier `/v1/do` calls showed:
 
 - **Before the deploy:** each request's `ipHash` equalled `sha256` of a real
-  egress IP of the caller (b037cb7a… = 34.75.37.254, d0980acc… = 35.185.16.144,
-  4359b7fa… = 35.243.167.234, 881b8c44… = 34.75.111.51).
+  egress IP of the session, for each of the four addresses it used.
 - **After the deploy:** 9 requests from at least five distinct egress IPs
-  (35.231.82.74, 34.75.37.254, 35.243.167.234, 34.75.182.51, 34.26.112.23) all
-  got one of two identities, `02b796682b34490c` or `f4f82b2843b8c6f7`.
+  all got one of two identities.
 
 The revert was opened about six minutes after the deploy was seen.
 
@@ -64,10 +62,8 @@ per key. The x402 path uses the IP for attribution only.
 
 At 13:56 Swedish time `/health` showed `fb7c24808a37`, the revert's merge
 commit. Six fresh free-tier calls gave six distinct identities. Five are the
-exact `sha256` of a known egress IP of this session: 881b8c44… = 34.75.111.51,
-b8e21d72… = 35.231.82.74, d0980acc… = 35.185.16.144, 4359b7fa… =
-35.243.167.234 and b037cb7a… = 34.75.37.254. Per-client identity is back to
-the left-most rule that held before #910.
+exact `sha256` of a known egress IP of this session. Per-client identity is
+back to the left-most rule that held before #910.
 
 ## 6. What changes
 

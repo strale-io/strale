@@ -43,19 +43,15 @@ in, `mcp-server` + `sdk-typescript` built for the root typecheck.
 ```
 
 Last completed week unchanged from the 10-17 record (10-05: falling, 10
-payers, 88.7%). Week in progress: 7 payers, largest 94.4% (€70.17 vs €4.14).
-Quiet list 10 (largest €6.66 at 17 d). Dashboard: revenue €83.33 rolling 7d,
+payers, 88.7%). Week in progress: 7 payers, largest 94.4%.
+Quiet list 10. Dashboard: revenue €83.33 rolling 7d,
 buyers 22, identity 100%, spend €2.70 (estimated).
 
 **Second source:** `discreteWeeks(14)` (scratchpad `weeks.mts`) — 10-12 =
 7431 c; no week back to 07-13 exceeds 7303 c (08-24). `revenueCents` and
-`payerFacts` over 10-12T00:00Z → now: both 7431 c, €0 unattributed;
-largest `x402:v1:e9e672ef…` 7017 c, active 7 days, last 10-18 05:04Z.
-Others: `x402:v1:6bfcaec6…` 200 c (10-12), `user:v1:e3c68534…` 156 c (3
-days, last 10-17 01:50Z), four others ≤ 29 c. **No payer other than the
+`payerFacts` over 10-12T00:00Z → now: both 7431 c, €0 unattributed. **No payer other than the
 largest bought in the health window.** Revenue-heartbeat alerts in window:
-2 (26.6 h, 151.8 h quiet) — the account buyer and `x402:v1:2e55b616…`, as
-decoded in the 10-17 record. DQ-21 stands: no outreach.
+2, as decoded in the 10-17 record. DQ-21 stands: no outreach.
 
 ## B. Overnight health
 
