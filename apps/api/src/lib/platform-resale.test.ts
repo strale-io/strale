@@ -8,6 +8,8 @@ import { describe, expect, it } from "vitest";
 import yaml from "js-yaml";
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 import data from "./platform-resale.data.json" with { type: "json" };
+import { LINK_ONLY, SHARED_CODE, explained } from "./executor-hosts.explained.js";
+import { parseSource, reachedAddresses } from "./executor-hosts.test-support.js";
 import { PLATFORM_DECISIONS, PLATFORM_LIST_DATE, bundlePlatformResale, listedDecision, platformResale } from "./platform-resale.js";
 import { VENDOR_TERMS_RECORDS } from "./vendor-terms.js";
 
@@ -36,10 +38,19 @@ const OWN_TABLE = ["license-compatibility-check"];
 
 /**
  * The Swiss register's written terms let the data be used further when its origin and any change are
- * named: docs/operations/vendor-permissions/2026-03-20-zefix.md. Every other written permission covers
- * only Strale's own API, so a tool that rests on one stays on the list.
+ * named: docs/operations/vendor-permissions/2026-03-20-zefix.md. Any other tool that rests on a written
+ * permission stays on the list.
  */
 const WRITTEN_TERMS_ALLOW = ["swiss-company-data"];
+
+/** Addresses a tool's code can reach that none of its records covers and no one has explained. */
+function unrecordedAddresses(slug: string, reached: { url: string; host: string; file: string }[]): string[] {
+  const covered = (a: { url: string; host: string }) => recordsOf(slug).some((r) =>
+    r.hosts.includes(a.host) && (!r.url_prefixes || r.url_prefixes.some((prefix) => `${a.url}/`.startsWith(prefix))));
+  return reached.filter((a) => !covered(a) && !explained(a.file, a.host)).map((a) => `${slug}: ${a.url} in ${a.file}`);
+}
+
+const reached = reachedAddresses();
 
 describe("which tools a platform may offer", () => {
   it("has a decision for every registered tool, and none for a tool that is gone", () => {
@@ -67,10 +78,39 @@ describe("which tools a platform may offer", () => {
   it("calls terms open only when every recorded source permits it in its published terms", () => {
     const wrong = decided("open_terms").filter((s) => {
       const records = recordsOf(s);
-      const open = records.every((r) => r.resale === "permitted" && (r.basis === "published_terms" || WRITTEN_TERMS_ALLOW.includes(s)));
+      const open = records.every((r) => r.resale === "permitted" && r.passing_on !== "limited" && (r.basis === "published_terms" || WRITTEN_TERMS_ALLOW.includes(s)));
       return records.length === 0 || !open;
     });
     expect(wrong).toEqual([]);
+  });
+
+  it("lets no tool off the list while its code reaches a source nobody has recorded", () => {
+    const open = Object.keys(PLATFORM_DECISIONS).filter(platformResale);
+    expect(open.filter((s) => !reached.has(s)), "no code found for these").toEqual([]);
+    expect(
+      open.flatMap((s) => unrecordedAddresses(s, reached.get(s) ?? [])),
+      "Record the source in vendor-terms.data.json with its terms, put the tool on the list, or explain the address in executor-hosts.explained.ts.",
+    ).toEqual([]);
+  });
+
+  it("catches an open tool whose first source has no record, through the files it imports", () => {
+    // exchange-rate was called open on Frankfurter's record while lib/fx asked the ECB first.
+    const ecb = (slug: string) => (reached.get(slug) ?? []).filter((a) => a.host === "www.ecb.europa.eu");
+    expect(ecb("exchange-rate").map((a) => a.file)).toEqual(["lib/fx/ecb.ts"]);
+    expect(ecb("forex-history")).toEqual([]);
+    expect(unrecordedAddresses("forex-history", ecb("exchange-rate"))).toEqual([
+      "forex-history: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml in lib/fx/ecb.ts",
+    ]);
+    const cut = parseSource("x.ts", 'registerCapability("x", f); import "./y.js"; fetch(`https://api.example.org/v1/${id}`);');
+    expect(cut).toMatchObject({ slugs: ["x"], imports: ["./y.js"], urls: ["https://api.example.org/v1/"] });
+  });
+
+  it("explains only addresses that are still in the code", () => {
+    const files = new Map<string, string[]>();
+    for (const a of [...reached.values()].flat()) files.set(a.file, [...(files.get(a.file) ?? []), a.host]);
+    const stale = Object.entries(LINK_ONLY).flatMap(([file, { hosts }]) =>
+      hosts === "all" ? (files.has(file) ? [] : [file]) : hosts.filter((h) => !files.get(file)?.includes(h)).map((h) => `${file}: ${h}`));
+    expect([...stale, ...Object.keys(SHARED_CODE).filter((f) => !files.has(f))]).toEqual([]);
   });
 
   it("gives the list a new date when a tool joins it, leaves it or gets another reason", () => {

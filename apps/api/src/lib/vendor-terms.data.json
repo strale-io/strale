@@ -117,7 +117,7 @@
     "deciding_quote": "You can copy, modify, distribute, and perform the work, even for commercial purposes, all without asking permission.",
     "findings": [
       "The data is dedicated to the public domain under CC0 1.0 \"unless otherwise noted\"; works that are not carry a warning in their documentation. No such warning was seen on the drug, device and food enforcement reports, the 510(k) data, the registration and listing data or the drug label data (read 2026-12-24). The terms do say that some data \"may not be public domain, such as copies of copyrightable works made available to the FDA by private entities\", and label text is written by the companies.",
-      "On works that may not be in the public domain the terms say: \"FDA may make these works available under the fair use provision of the Copyright Act or as a result of regulatory directives. Therefore, your rights to use those works may be similarly limited. Works where CC0 do not apply will be clearly marked by a warning in the relevant documentation (for example: \u201cThis data is not in the public domain. Third party copy rights may apply.\u201d).\"",
+      "On works that may not be in the public domain the terms say: \"FDA may make these works available under the fair use provision of the Copyright Act or as a result of regulatory directives. Therefore, your rights to use those works may be similarly limited. Works where CC0 do not apply will be clearly marked by a warning in the relevant documentation (for example: “This data is not in the public domain. Third party copy rights may apply.”).\"",
       "Credit is asked for, not required: \"Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)\". fda-safety-search names openFDA and the FDA as the source; us-medical-device-check and us-drug-label-lookup return the credit line as attribution.",
       "\"If FDA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use openFDA may be temporarily or permanently restricted.\" Without a key: 240 requests a minute and 1,000 a day per IP address, shared by the three tools. Stop on 429; never spread calls over addresses or keys.",
       "GMDN terms on the site belong to The GMDN Agency and need its licence for commercial services built on them. No tool returns GMDN terms or a contact person; us-medical-device-check also drops the US agent and official correspondent, which are personal data."
@@ -484,7 +484,7 @@
       "api.frankfurter.dev"
     ],
     "url_prefixes": [
-      "https://api.frankfurter.dev/v2/rate/"
+      "https://api.frankfurter.dev/v2/"
     ],
     "capabilities": [
       "exchange-rate",
@@ -1220,6 +1220,7 @@
       "https://ec.europa.eu/taxation_customs/tedb/"
     ],
     "capabilities": [
+      "country-tax-rates",
       "vat-rate-lookup"
     ],
     "resale": "permitted",
@@ -1228,8 +1229,9 @@
     "how_read": "Read the Commission's legal notice (HTTP 200).",
     "findings": [
       "Content is under 'Creative Commons Attribution 4.0 International (CC BY 4.0) licence. This means that reuse is allowed, provided appropriate credit is given and changes are indicated.'",
-      "Used by vat-rate-lookup for the EU member states, as a table compiled by hand and dated VAT_RATES_AS_OF; no request is made when a customer calls. The answer credits the database, says Strale changed it and links the licence.",
-      "The table's four non-EU rows come from the tax authorities of the United Kingdom, Norway, Switzerland and Iceland. Their reuse terms were not read; those rows credit the authority and claim no licence."
+      "Used by vat-rate-lookup and country-tax-rates for the EU member states, as tables compiled by hand and dated in the code; no request is made when a customer calls. Each answer credits the database, says Strale changed it and links the licence.",
+      "Both tables also use the tax authorities of the United Kingdom, Norway, Switzerland and Iceland (capabilities/lib/tax-sources.ts). GOV.UK is under the Open Government Licence v3.0, read 2027-01-01: 'You are free to: copy, publish, distribute and transmit the Information'. The terms pages of the other three could not be opened that day, so their rows credit the authority and claim no licence, and both tools stay on the platform exceptions list.",
+      "country-tax-rates also holds figures that were not checked against an official source. Its answers say which."
     ],
     "decision_ref": "DEC-20261023-A",
     "basis": "published_terms"
@@ -1944,46 +1946,6 @@
     "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
   },
   {
-    "vendor": "PubMed (US National Library of Medicine)",
-    "hosts": [
-      "eutils.ncbi.nlm.nih.gov"
-    ],
-    "capabilities": [
-      "pubmed-search"
-    ],
-    "resale": "permitted",
-    "basis": "published_terms",
-    "terms_url": "https://www.nlm.nih.gov/databases/download/terms_and_conditions.html",
-    "accessed": "2027-01-01",
-    "how_read": "Read the public page on 2027-01-01.",
-    "deciding_quote": "Users who republish or redistribute the data (services, products or raw data) agree to:",
-    "findings": [
-      "Redistribution is foreseen. Name the US National Library of Medicine as the source, do not imply its endorsement, and keep the data current or say that it may not be.",
-      "Abstracts can be under a publisher's copyright. The tool returns citation data and links, no abstracts."
-    ],
-    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
-  },
-  {
-    "vendor": "ClinicalTrials.gov",
-    "hosts": [
-      "clinicaltrials.gov"
-    ],
-    "capabilities": [
-      "clinical-trials-search"
-    ],
-    "resale": "permitted",
-    "basis": "published_terms",
-    "terms_url": "https://clinicaltrials.gov/about-site/terms-conditions",
-    "accessed": "2027-01-01",
-    "how_read": "Read the terms page in a browser on 2027-01-01.",
-    "deciding_quote": "In any publication or distribution of these data, you should: Attribute the source of the data as ClinicalTrials.gov",
-    "findings": [
-      "Distribution is foreseen. Name the source, keep the data current, show the date and state any change. Email addresses in the data may not be used for marketing.",
-      "The tool reads each study when it is asked for."
-    ],
-    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
-  },
-  {
     "vendor": "NVD (US National Institute of Standards and Technology)",
     "hosts": [
       "services.nvd.nist.gov"
@@ -1993,12 +1955,13 @@
     ],
     "resale": "permitted",
     "basis": "published_terms",
-    "terms_url": "https://nvd.nist.gov/developers/terms-of-use",
+    "terms_url": "https://www.nist.gov/copyrights-disclaimers",
     "accessed": "2027-01-01",
-    "how_read": "Read the terms of use in a browser on 2027-01-01.",
-    "deciding_quote": "The NVD API is intended to be used to develop a service or services to search, display, analyze, retrieve, view and otherwise \"get\" information from NVD data.",
+    "how_read": "Read NIST's copyright page and, in a browser, the NVD terms of use (https://nvd.nist.gov/developers/terms-of-use), which refer to NIST's website policies, on 2027-01-01.",
+    "deciding_quote": "With the exception of material marked as copyrighted, information presented on NIST sites are considered public information and may be distributed or copied.",
     "findings": [
-      "Services built on the API are asked to show: 'This product uses the NVD API but is not endorsed or certified by the NVD.' Do not imply endorsement, and do not name NVD as the source of content that was changed."
+      "The NVD terms of use: 'The NVD API is intended to be used to develop a service or services to search, display, analyze, retrieve, view and otherwise \"get\" information from NVD data.'",
+      "Services built on the API are asked to show: 'This product uses the NVD API but is not endorsed or certified by the NVD.' The answer carries it in provenance.attribution. Do not imply endorsement, and do not name NVD as the source of content that was changed."
     ],
     "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
   },
@@ -2034,12 +1997,12 @@
     ],
     "resale": "permitted",
     "basis": "published_terms",
-    "terms_url": "https://avaandmed.ariregister.rik.ee/en/downloading-open-data",
+    "terms_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
     "accessed": "2027-01-01",
-    "how_read": "Read the open data download page and the open data API page in a browser on 2027-01-01.",
-    "deciding_quote": "Downloading open data requires acceptance of the license terms.",
+    "how_read": "Read the open data download page (https://avaandmed.ariregister.rik.ee/en/downloading-open-data) and the open data API page in a browser on 2027-01-01, and the licence the first one links to.",
+    "deciding_quote": "the Licensor hereby grants You a worldwide, royalty-free, non-sublicensable, non-exclusive, irrevocable license to exercise the Licensed Rights in the Licensed Material to: reproduce and Share the Licensed Material, in whole or in part; and produce, reproduce, and Share Adapted Material.",
     "findings": [
-      "The page's 'License information' link goes to https://creativecommons.org/licenses/by/4.0/legalcode, which allows commercial reuse with credit.",
+      "The download page says 'Downloading open data requires acceptance of the license terms', and its 'License information' link goes to this licence. It asks for credit, a link to the licence and a note of any change.",
       "The register's open data API page says its Autocomplete service, which the tool calls, needs no agreement."
     ],
     "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
@@ -2054,12 +2017,12 @@
     ],
     "resale": "permitted",
     "basis": "published_terms",
-    "terms_url": "https://creativecommons.org/licenses/by/4.0/",
+    "terms_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
     "accessed": "2027-01-01",
-    "how_read": "Taken from DEC-20260827-A (2026-08-27). The JustizOnline page gave no readable text on 2027-01-01.",
-    "deciding_quote": "CC BY 4.0",
+    "how_read": "The licence of the register's reuse interface is taken from DEC-20260827-A (2026-08-27), because the JustizOnline page gave no readable text on 2027-01-01. The licence text was read on 2027-01-01.",
+    "deciding_quote": "the Licensor hereby grants You a worldwide, royalty-free, non-sublicensable, non-exclusive, irrevocable license to exercise the Licensed Rights in the Licensed Material to: reproduce and Share the Licensed Material, in whole or in part; and produce, reproduce, and Share Adapted Material.",
     "findings": [
-      "The register's reuse interface is offered under CC BY 4.0, as recorded in DEC-20260827-A. That licence allows commercial reuse and passing on, with credit. The answer carries the credit line."
+      "DEC-20260827-A records the interface's terms as 'CC BY 4.0, attribution required per response'. The answer carries the credit line."
     ],
     "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
   },
@@ -2081,5 +2044,161 @@
       "CC BY 4.0. Credit OpenMercantil and the BORME. Data about people stays under data protection law, and may be used only for purposes that fit the register's own."
     ],
     "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01"
+  },
+  {
+    "resale": "permitted",
+    "basis": "published_terms",
+    "accessed": "2027-01-01",
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01",
+    "vendor": "European Central Bank (euro reference rates)",
+    "hosts": [
+      "www.ecb.europa.eu"
+    ],
+    "url_prefixes": [
+      "https://www.ecb.europa.eu/stats/eurofxref/"
+    ],
+    "capabilities": [
+      "currency-convert",
+      "exchange-rate"
+    ],
+    "passing_on": "limited",
+    "terms_url": "https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html",
+    "how_read": "Read the ECB's 'Disclaimer & copyright' page on 2027-01-01.",
+    "deciding_quote": "users of this website may make free use of the information obtained directly from it subject to the following conditions: When such information is distributed or reproduced, it must appear accurately and the ECB must be cited as the source.",
+    "findings": [
+      "Condition: 'Where the information is incorporated in documents that are sold (regardless of the medium), the natural or legal person publishing the information must inform buyers, both before they pay any subscription or fee and each time they access the information taken from this website, that the information may be obtained free of charge through this website.' A platform that passed the rates on would have to meet it with its own customers, so both tools are on the platform exceptions list.",
+      "Condition: 'If the information is modified by the user' this 'must be stated explicitly'. The answer names the ECB, says the rates are free of charge at ecb.europa.eu, and says which figures Strale calculated.",
+      "The tools ask the ECB first and Frankfurter for currencies the ECB does not publish (lib/fx/resolve.ts). forex-history reads Frankfurter only."
+    ]
+  },
+  {
+    "resale": "permitted",
+    "basis": "published_terms",
+    "accessed": "2027-01-01",
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01",
+    "vendor": "Singapore open data (data.gov.sg, ACRA)",
+    "hosts": [
+      "data.gov.sg"
+    ],
+    "capabilities": [
+      "singapore-company-data"
+    ],
+    "passing_on": "limited",
+    "terms_url": "https://data.gov.sg/open-data-licence",
+    "how_read": "Read the Open Data Licence page on 2027-01-01.",
+    "deciding_quote": "The Agency grants you a worldwide, perpetual, royalty-free, non-exclusive licence to Use the datasets, subject to the terms of this Licence.",
+    "findings": [
+      "'This Licence does not grant any rights to Downstream Sub-Licensees.' The licence defines one as 'any person who may require a licence in order to access the website or use the application of a Sub-Licensee'. So the tool is on the platform exceptions list.",
+      "Asks for a notice naming the source with a link to the licence; the answer carries both."
+    ]
+  },
+  {
+    "resale": "permitted",
+    "basis": "published_terms",
+    "accessed": "2027-01-01",
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01",
+    "vendor": "Slovak Register of Legal Persons (RPO)",
+    "hosts": [
+      "api.statistics.sk"
+    ],
+    "capabilities": [
+      "slovak-company-data"
+    ],
+    "terms_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "how_read": "Read the licence text that the register's own API returns with each answer (api.statistics.sk/rpo/v1/search) and the licence it names, on 2027-01-01.",
+    "deciding_quote": "ŠÚ SR udeľuje súhlas na použitie predmetu verejnej licencie a výkon licencovaných práv",
+    "findings": [
+      "The same text applies 'medzinárodnú verejnú licenciu Creative Commons Attribution License (cc-by) 4.0' to data from the register. That licence: 'the Licensor hereby grants You a worldwide, royalty-free, non-sublicensable, non-exclusive, irrevocable license to exercise the Licensed Rights in the Licensed Material to: reproduce and Share the Licensed Material, in whole or in part; and produce, reproduce, and Share Adapted Material.'",
+      "The answer carries the credit, the licence and its link."
+    ]
+  },
+  {
+    "resale": "permitted",
+    "basis": "published_terms",
+    "accessed": "2027-01-01",
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01",
+    "vendor": "Recherche d'entreprises (Insee Sirene and INPI RNE, France)",
+    "hosts": [
+      "recherche-entreprises.api.gouv.fr"
+    ],
+    "capabilities": [
+      "french-company-data"
+    ],
+    "terms_url": "https://www.inpi.fr/sites/default/files/Licence%20donn%C3%A9es%20RNE_2024_0.pdf",
+    "how_read": "Read INPI's licence for the company register (RNE) and the API's own documentation, which puts its other data under the Licence Ouverte 2.0, on 2027-01-01.",
+    "deciding_quote": "Le « Réutilisateur » est libre de réutiliser l’« Information », à savoir : […] de la communiquer, la diffuser, la redistribuer, la publier et la transmettre, de l’exploiter à titre commercial ou non commercial, par exemple […] en l’incluant dans son propre produit ou application.",
+    "findings": [
+      "Both licences ask for the source and the date it was last updated. The answer carries them in provenance.attribution.",
+      "INPI's licence leaves personal data law and the limits on search criteria in Article A.123-69 of the Commercial Code in force. The tool looks companies up by number or company name, not by a person's name.",
+      "A company can object to the use of its data for marketing (R.123-320 of the Commercial Code). The answer says so in provenance.source_note when the register does."
+    ]
+  },
+  {
+    "resale": "permitted",
+    "basis": "published_terms",
+    "accessed": "2027-01-01",
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01",
+    "vendor": "Corporations Canada (federal corporations)",
+    "hosts": [
+      "ised-isde.canada.ca"
+    ],
+    "capabilities": [
+      "canadian-company-data"
+    ],
+    "terms_url": "https://open.canada.ca/en/open-government-licence-canada",
+    "how_read": "Read the licence and the Federal Corporations dataset page (https://open.canada.ca/data/en/dataset/0032ce54-c5dd-4b66-99a0-320a7b5e99f2) on 2027-01-01. The dataset is under this licence and lists the Federal Corporation API the tool calls as one of its resources.",
+    "deciding_quote": "You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use the Information in any medium, mode or format for any lawful purpose.",
+    "findings": [
+      "Asks for 'Contains information licensed under the Open Government Licence – Canada.' The answer carries it in provenance.attribution.",
+      "The licence leaves out personal information. The tool returns limits on the number of directors, no names.",
+      "A lookup by name first finds the corporation number in the register's own search; the record returned comes from the API."
+    ]
+  },
+  {
+    "resale": "permitted",
+    "basis": "published_terms",
+    "accessed": "2027-01-01",
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01",
+    "vendor": "ABN Lookup (Australian Business Register)",
+    "hosts": [
+      "abr.business.gov.au"
+    ],
+    "capabilities": [
+      "au-company-data"
+    ],
+    "terms_url": "https://creativecommons.org/licenses/by/3.0/au/legalcode",
+    "how_read": "Read the catalogue entry 'ABN Lookup web services' (https://researchdata.edu.au/abn-lookup-web-services/3805072, taken from data.gov.au) and the licence it names, on 2027-01-01.",
+    "deciding_quote": "the Licensor grants to You a worldwide, royalty-free, non-exclusive, perpetual (for the duration of the applicable copyright) licence to exercise the following rights: […] Distribute and publicly perform the Work",
+    "findings": [
+      "The catalogue entry gives the rights as 'Creative Commons Attribution 3.0 Australia' and says the services 'allow you to integrate ABN Lookup validation and data into your own applications'.",
+      "Asks for credit and a link to the licence; the answer carries both."
+    ],
+    "url_prefixes": [
+      "https://abr.business.gov.au/abrxmlsearch/"
+    ]
+  },
+  {
+    "resale": "permitted",
+    "basis": "published_terms",
+    "accessed": "2027-01-01",
+    "decision_ref": "DEC-20261023-A; platform exceptions list 2027-01-01",
+    "vendor": "Time zone boundaries (timezone-boundary-builder, from OpenStreetMap)",
+    "hosts": [
+      "github.com"
+    ],
+    "url_prefixes": [
+      "https://github.com/evansiroky/timezone-boundary-builder/"
+    ],
+    "capabilities": [
+      "timezone-lookup",
+      "weather-lookup"
+    ],
+    "terms_url": "https://www.openstreetmap.org/copyright",
+    "how_read": "Read the README of timezone-boundary-builder and OpenStreetMap's copyright page on 2027-01-01.",
+    "deciding_quote": "You are free to copy, distribute, transmit and adapt our data, as long as you credit OpenStreetMap and its contributors.",
+    "findings": [
+      "README: 'The outputted data is licensed under the Open Data Commons Open Database License (ODbL).' The boundaries ship inside the geo-tz package; no request leaves Strale when a customer calls.",
+      "An answer that used the boundaries names one time zone and carries the credit and the licence. The page also says: 'If you alter or build upon our data, you may distribute the result only under the same license.' The answer does not pass on the boundary data, changed or unchanged."
+    ]
   }
 ]

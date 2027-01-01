@@ -1,7 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { ALL_ISO_IDENTIFIERS, resolveCountryAlpha2 } from "./lib/iso-3166.js";
-import { isTimeZone, timeZoneAt } from "./lib/time-zone-at.js";
+import { TIME_ZONE_ATTRIBUTION, TIME_ZONE_BOUNDARIES_URL, isTimeZone, timeZoneAt } from "./lib/time-zone-at.js";
 
 // Zones, offsets and daylight saving all come from the IANA time zone database
 // that ships with Node.js, so they follow its updates. The tables below hold
@@ -527,6 +527,17 @@ registerCapability("timezone-lookup", async (input: CapabilityInput) => {
         ? found.note ?? null
         : `This country has more than one time. Every zone is in timezones; send a city or coordinates to get one.${general ? ` The one in general use is ${general}, and the single fields show it.` : ""}`,
     },
-    provenance: { source: "iana-tz-database", fetched_at: now.toISOString() },
+    provenance: COORDINATES.test(query)
+      ? {
+          source: "iana-tz-database; timezone-boundary-builder",
+          source_url: TIME_ZONE_BOUNDARIES_URL,
+          fetched_at: now.toISOString(),
+          upstream_vendor: "OpenStreetMap contributors (timezone-boundary-builder)",
+          attribution: TIME_ZONE_ATTRIBUTION,
+          license: "ODbL-1.0",
+          license_url: "https://opendatacommons.org/licenses/odbl/1-0/",
+        }
+      // Everything else is worked out from the time zone database inside the runtime.
+      : { source: "iana-tz-database", fetched_at: now.toISOString(), acquisition_method: "computed", data_access_lane: "not_applicable" },
   };
 });

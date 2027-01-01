@@ -5,8 +5,8 @@ import { PLATFORM_LIST_DATE, listedDecision, type ListedDecision } from "../../.
 export { bundlePlatformResale } from "../../../api/src/lib/platform-resale.ts";
 
 export const LISTED_REASONS: Record<ListedDecision, string> = {
-  limited: "The data source limits passing its data on in other products",
-  checking: "We’re still checking the source’s terms",
+  limited: "The source sets limits or conditions on passing its data on in other products",
+  checking: "We haven’t confirmed that the source lets other products pass its data on",
 };
 
 export interface ListedTool { slug: string; name: string }

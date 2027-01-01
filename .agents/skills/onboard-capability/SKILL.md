@@ -30,7 +30,8 @@ needs a reviewed change to the check.
 
 A new tool also needs a decision in `apps/api/src/lib/platform-resale.data.json`: may another platform offer
 it to its own customers? `open_terms` needs a permitted terms record for every source. Unclear terms are
-`checking`, which puts the tool on strale.io/platforms. `platform-resale.test.ts` fails without a decision.
+`checking`, which puts the tool on strale.io/platforms. `platform-resale.test.ts` fails without a decision. It also fails when a
+tool off that list reaches an address, in its own file or an imported one, that no record covers.
 
 Every web address written in the tool's code counts as a source, wherever it
 stands. If one is only text for the reader, such as a licence link, add it to

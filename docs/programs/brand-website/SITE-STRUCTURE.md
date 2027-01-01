@@ -239,7 +239,7 @@ One card per job, each with a one-line description and the tools it uses. Level 
 
 - **For:** routers and marketplaces (Delegate is one) that want to offer Strale's tools, including the company and compliance data, to their own users.
 - **Question:** *Can I supply these tools inside my product, and on what terms?*
-- **Terms:** Petter approved the paragraph "Offering Strale in your product" in section 5 on 2027-01-01. The ban on reselling the Service as your own stays. The page quotes the paragraph word for word.
+- **Terms:** Petter approved the paragraph "Offering Strale in your product" in section 5 on 2027-01-01, and the same day its last sentence: customers who already offered our tools get 30 days' email before its conditions apply to them. The ban on reselling the Service as your own stays. The page quotes the paragraph word for word.
 - **Sections:** what you may do (the Terms paragraph); how to set it up (one account called from your server, or x402 from your own wallet; the catalogue through `/v1/capabilities`; the source named in each answer); the tools to leave out, with a date; how changes are shown.
 - **The list** comes from `apps/api/src/lib/platform-resale.data.json`, the one place where each tool is decided. The API's `platform_resale` reads the same file.
 - **CTA:** contact.

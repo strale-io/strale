@@ -37,6 +37,9 @@ const contact = data.facts.static.controller?.contact_email;
             <a class="link" href="#exceptions">our exceptions list</a>. You are
             responsible for your customers&rsquo; use under these terms. We may ask
             you to stop offering a tool, for example if its data source objects.
+            If you already offered Strale&rsquo;s tools in your product before this
+            paragraph was added, its conditions apply to you only after we have
+            emailed you at least 30 days ahead.
           </p>
         </blockquote>
         <p class="t-body">That is from section 5 of our <a class="link" href="/terms#acceptable-use">Terms</a>, which apply in full.</p>
@@ -50,7 +53,7 @@ const contact = data.facts.static.controller?.contact_email;
       <div class="stack prose">
         <p class="t-body"><strong>Call us from your server.</strong> Use one Strale account for your product, so your key stays with you. Or pay per call from your own wallet with <a class="link" href="/docs/x402">x402</a>, on the tools that take it.</p>
         <p class="t-body"><strong>Read the catalogue from the API.</strong> <a class="link" href={`${API_BASE}/v1/capabilities`}><code>/v1/capabilities</code></a> has every tool with its inputs, outputs and price. <code>platform_resale</code> is <code>true</code> when you may offer the tool and <code>false</code> when it is on the list below. Bundled checks have the same field in <a class="link" href={`${API_BASE}/v1/solutions`}><code>/v1/solutions</code></a>.</p>
-        <p class="t-body"><strong>Show where the data comes from.</strong> Many sources ask to be named. Each answer says which source it came from in <code>provenance</code>, so keep that, and any credit line, with the answer your customer sees.</p>
+        <p class="t-body"><strong>Show where the data comes from.</strong> Many sources ask to be named. When an answer names its source or carries a credit line, in <code>provenance</code> or beside the data, keep it with the answer your customer sees.</p>
       </div>
     </div>
   </section>
@@ -64,6 +67,7 @@ const contact = data.facts.static.controller?.contact_email;
       <div class="stack-loose">
         <div class="stack prose">
           <p class="t-body">{listed} of our {plural(tools.length, "tool")} {listed === 1 ? "is" : "are"} on this list. Leave out a <a class="link" href="/tools#bundled">bundled check</a> too if one of its steps is here{listedBundles > 0 && `: that is ${listedBundles} of our ${plural(data.solutions.length, "bundled check")}`}.</p>
+          <p class="t-body">Did you already offer our tools before that paragraph was added to our Terms? You don’t need to leave these out yet. That applies to you only after we’ve emailed you at least 30 days ahead.</p>
         </div>
         {groups.map((g, i) => (
           <section class="stack" aria-labelledby={`reason-${i}`}>

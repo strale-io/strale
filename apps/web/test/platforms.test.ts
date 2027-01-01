@@ -10,7 +10,7 @@ import { knownTools } from "../src/lib/off-sale.ts";
 const repo = resolve(import.meta.dirname, "../../..");
 const decisions = JSON.parse(readFileSync(resolve(repo, "apps/api/src/lib/platform-resale.data.json"), "utf8")) as { as_of: string; tools: Record<string, string> };
 
-const APPROVED = "Offering Strale in your product. You may offer Strale's tools to your own customers inside your product, and set your own price. Say that the tools come from Strale, keep your API key private, and leave out the tools on our exceptions list. You are responsible for your customers' use under these terms. We may ask you to stop offering a tool, for example if its data source objects.";
+const APPROVED = "Offering Strale in your product. You may offer Strale's tools to your own customers inside your product, and set your own price. Say that the tools come from Strale, keep your API key private, and leave out the tools on our exceptions list. You are responsible for your customers' use under these terms. We may ask you to stop offering a tool, for example if its data source objects. If you already offered Strale's tools in your product before this paragraph was added, its conditions apply to you only after we have emailed you at least 30 days ahead.";
 
 test("the page lists exactly the tools the data leaves out, each under its own reason", () => {
   const onSale = knownTools(repo).map((slug) => ({ slug, name: slug }));

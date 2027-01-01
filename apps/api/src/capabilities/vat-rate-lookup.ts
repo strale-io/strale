@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { NATIONAL_TAX_SOURCES, TEDB_URL } from "./lib/tax-sources.js";
 
 // EU VAT rate lookup — pure algorithmic
 // Complete VAT rates for all 27 EU member states + UK, NO, CH, IS
@@ -45,16 +46,6 @@ interface VatCountry {
 // change. Move this date when the table is re-verified.
 export const VAT_RATES_AS_OF = "2026-11-06";
 
-const TEDB_URL = "https://ec.europa.eu/taxation_customs/tedb/";
-
-/** Where the four non-EU rows come from; every other row is an EU member state from TEDB. */
-const NATIONAL_SOURCES: Record<string, { name: string; url: string }> = {
-  GB: { name: "HM Revenue & Customs, GOV.UK", url: "https://www.gov.uk/vat-rates" },
-  NO: { name: "Skatteetaten (Norwegian Tax Administration)", url: "https://www.skatteetaten.no/" },
-  CH: { name: "Swiss Federal Tax Administration (FTA)", url: "https://www.estv.admin.ch/" },
-  IS: { name: "Skatturinn (Iceland Revenue and Customs)", url: "https://www.skatturinn.is/" },
-};
-
 /**
  * Credit for the row's source. The Commission licenses its content under
  * CC BY 4.0, which asks for credit and for changes to be indicated
@@ -62,12 +53,13 @@ const NATIONAL_SOURCES: Record<string, { name: string; url: string }> = {
  */
 function sourceNotice(code: string): Record<string, string> {
   const compiled = `Table compiled by Strale, checked ${VAT_RATES_AS_OF}, and simplified to one rate per category; not a live query.`;
-  const national = NATIONAL_SOURCES[code];
+  const national = NATIONAL_TAX_SOURCES[code];
   if (national) {
     return {
       upstream_vendor: national.name,
       source_url: national.url,
       attribution: `VAT rates published by ${national.name}. Compiled by Strale.`,
+      ...national.licence,
       source_note: compiled,
     };
   }
