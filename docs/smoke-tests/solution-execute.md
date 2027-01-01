@@ -13,7 +13,7 @@ The `claude-test@strale.io` API key may be in an invalidated state from a prior 
 
 - [ ] Confirm deploy of the solution-execute commit has landed on Railway production
 - [ ] Confirm test account balance (`claude-test@strale.io`, expected ~170c)
-- [ ] Confirm `kyb-essentials-se` solution is active: `GET /v1/solutions/kyb-essentials-se` returns 200
+- [ ] Confirm `kyb-essentials-uk` solution is active: `GET /v1/solutions/kyb-essentials-uk` returns 200
 - [ ] Have the Railway log viewer open in a separate tab
 
 ## Test procedure
@@ -21,17 +21,17 @@ The `claude-test@strale.io` API key may be in an invalidated state from a prior 
 ### 1. Execute the solution
 
 ```bash
-curl -s -X POST https://api.strale.io/v1/solutions/kyb-essentials-se/execute \
+curl -s -X POST https://api.strale.io/v1/solutions/kyb-essentials-uk/execute \
   -H "Authorization: Bearer $STRALE_TEST_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"inputs": {"org_number": "5591674668"}, "max_price_cents": 500}' | python3 -m json.tool
+  -d '{"inputs": {"company_number": "00445790"}, "max_price_cents": 500}' | python3 -m json.tool
 ```
 
 ### 2. Verify response shape
 
 - [ ] Response has `result` and `meta` top-level fields
 - [ ] `result.transaction_id` is a UUID
-- [ ] `result.solution_slug` is `kyb-essentials-se`
+- [ ] `result.solution_slug` is `kyb-essentials-uk`
 - [ ] `result.status` is one of `completed`, `partial`, `failed`
 - [ ] `result.steps` is an object with capability slugs as keys
 - [ ] `result.step_count` matches the number of keys in `result.steps`
@@ -45,8 +45,8 @@ curl -s -X POST https://api.strale.io/v1/solutions/kyb-essentials-se/execute \
 
 ### 4. Check Railway logs
 
-- [ ] `[solutions] execute start: { solutionSlug: "kyb-essentials-se", userId: "..." }` appears
-- [ ] `[solutions] execute done: { solutionSlug: "kyb-essentials-se", status: "completed", ... }` appears
+- [ ] `[solutions] execute start: { solutionSlug: "kyb-essentials-uk", userId: "..." }` appears
+- [ ] `[solutions] execute done: { solutionSlug: "kyb-essentials-uk", status: "completed", ... }` appears
 - [ ] No `[solutions] transaction update failed` errors
 
 ### 5. Verify database rows
@@ -59,7 +59,7 @@ SELECT id, solution_slug, capability_id, status, price_cents, latency_ms,
        audit_trail->'stepsSucceeded' as succeeded,
        audit_trail->'stepsFailed' as failed
 FROM transactions
-WHERE solution_slug = 'kyb-essentials-se'
+WHERE solution_slug = 'kyb-essentials-uk'
 ORDER BY created_at DESC LIMIT 1;
 
 -- Verify XOR constraint
@@ -67,7 +67,7 @@ SELECT id, capability_id, solution_slug FROM transactions
 WHERE solution_slug IS NOT NULL LIMIT 5;
 ```
 
-- [ ] Row exists with `solution_slug = 'kyb-essentials-se'`, `capability_id IS NULL`
+- [ ] Row exists with `solution_slug = 'kyb-essentials-uk'`, `capability_id IS NULL`
 - [ ] `audit_trail` JSONB contains per-step breakdown
 - [ ] Latency, price, status look reasonable
 
@@ -80,7 +80,7 @@ WHERE description LIKE 'Solution:%'
 ORDER BY created_at DESC LIMIT 2;
 ```
 
-- [ ] Charge row: `amount_cents = -150`, `type = 'purchase'`, `description = 'Solution: kyb-essentials-se'`
+- [ ] Charge row: `amount_cents = -150`, `type = 'purchase'`, `description = 'Solution: kyb-essentials-uk'`
 
 ### 7. Verify balance
 

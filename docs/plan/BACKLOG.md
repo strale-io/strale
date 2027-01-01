@@ -26,7 +26,6 @@ Tools already researched, in rough order. Each needs the four conditions of DEC-
 
 - Finish the Coinbase Bazaar comparison: which tools on sale over x402 are missing there, and tell the founder.
 - Weekly free-allowance review, due 12 December and missed.
-- MCP default price limit of €2 blocks the €2.50 US company tool.
 - Component totals shown on about 45 bundles do not match their steps.
 - Trial-credit text of €2.00 is still in `openapi.ts` and `routes/welcome.ts`.
 - x402 discovery: eight bundles held back by one privacy flag; many tools publish no example call.

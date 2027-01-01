@@ -13,8 +13,8 @@ Two ways to connect:
 
 Both expose the same tools — `strale_search`, `strale_execute`,
 `strale_balance`, and more, covering the full capability catalog via a
-small set of meta-tools (registering 250+ capabilities as individual MCP
-tools would exceed limits in several clients, so Strale exposes search +
+small set of meta-tools (registering every capability as its own MCP tool
+would exceed limits in several clients, so Strale exposes search +
 execute-by-slug instead).
 
 ## Prerequisites
@@ -78,8 +78,10 @@ that same `Authorization` header.
    works too, and avoids the download-on-every-launch npx behavior).
 
 Optional env vars: `STRALE_BASE_URL` (default `https://api.strale.io`),
-`STRALE_MAX_PRICE_CENTS` (default `200` = EUR 2.00 per call — the safety
-ceiling passed as `max_price_cents` on every `strale_execute` call).
+`STRALE_MAX_PRICE_CENTS` (the most a call may cost, in EUR cents, when it
+sends no `max_price_cents` of its own. Version 0.3.1 and older use `200`,
+EUR 2.00, when it is not set. Later versions use the tool's listed price at
+the moment of the call).
 
 ## Verify it's connected
 

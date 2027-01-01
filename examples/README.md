@@ -10,13 +10,12 @@ enrichment column.
 | [`kyb-agent-langchain/`](./kyb-agent-langchain) | Python | `langchain-strale`'s `StraleToolkit`: Strale tools as LangChain tools in one call | Strale API key + Anthropic API key |
 | [`compliance-check-claude-sdk/`](./compliance-check-claude-sdk) | TypeScript | `@anthropic-ai/claude-agent-sdk` custom tools wrapping the `straleio` SDK, printing the audit trail | Strale API key + Anthropic API key |
 | [`x402-autonomous-buyer/`](./x402-autonomous-buyer) | TypeScript | Zero-signup pay-per-call access via [x402](https://x402.org) — USDC on Base mainnet | Wallet private key only (no Strale account) |
-| [`clay-enrichment/`](./clay-enrichment) | Config only | Two Clay HTTP API enrichment columns: official registry status and VAT check per row | Strale API key |
+| [`clay-enrichment/`](./clay-enrichment) | Config only | Two Clay HTTP API enrichment columns: VAT check per row; the registry status column is not available at the moment | Strale API key |
 | [`mcp-quickstart/`](./mcp-quickstart) | Config only | `strale-mcp` (npm, stdio) and the hosted `https://api.strale.io/mcp` endpoint for Claude Desktop, Claude Code, Cursor, etc. | Strale API key (free-tier tools work without one) |
 
 Each example has its own `README.md` with prerequisites, install, run, and
-expected-output sections. Every dependency version is pinned to what was
-actually installed and exercised while building these — see each README's
-"Verified" section for what was run, when, and against what.
+output sections. Dependency versions are the ones installed while building
+these — see each README's "Verified" section for what was run, when, and against what.
 
 ## No API key yet?
 

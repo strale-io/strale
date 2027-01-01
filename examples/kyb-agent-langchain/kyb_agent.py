@@ -1,14 +1,12 @@
 """KYB (know-your-business) verification agent.
 
-LangChain agent that uses every active Strale capability as a tool
-(via StraleToolkit) to run a company verification: registry lookup +
-PEP (politically-exposed-person) screening. Prints a short summary.
+LangChain agent that uses Strale tools (via StraleToolkit) to run a company
+verification: registry lookup + PEP (politically-exposed-person) screening.
+Prints a short summary.
 
-Run: python kyb_agent.py [org_number] [company_name]
-Defaults to Spotify AB / 556703-7485 (the manifest's own known-answer
-fixture for swedish-company-data -- a real, always-resolvable org
-number, verified live against https://api.strale.io as part of
-building this example).
+Run: python kyb_agent.py [business_id] [company_name]
+Defaults to Nokia Oyj / 0112038-9, a real company that Strale's own test
+of finnish-company-data uses.
 """
 
 import os
@@ -31,19 +29,22 @@ if not os.environ.get("ANTHROPIC_API_KEY"):
         "ANTHROPIC_API_KEY is not set. Copy .env.example to .env and fill it in."
     )
 
+TOOLS = {"finnish-company-data", "pep-check", "strale_search"}
+
 
 def main() -> None:
-    org_number = sys.argv[1] if len(sys.argv) > 1 else "556703-7485"
-    company_name = sys.argv[2] if len(sys.argv) > 2 else "Spotify AB"
+    business_id = sys.argv[1] if len(sys.argv) > 1 else "0112038-9"
+    company_name = sys.argv[2] if len(sys.argv) > 2 else "Nokia Oyj"
 
-    # 250+ Strale capabilities become LangChain tools in one call. Filtering
-    # by category keeps the tool list (and the agent's context window) to a
-    # manageable size -- company-data + compliance is ~30 tools instead of
-    # the full catalog. StraleToolkit also always adds strale_search (find
-    # a capability by keyword) and strale_balance (check wallet balance).
+    # get_tools() turns the whole catalogue into LangChain tools in one call.
+    # Keeping only what this check needs keeps the agent's context small.
+    # strale_search finds a tool by keyword and is always included.
     toolkit = StraleToolkit(api_key=STRALE_API_KEY)
-    tools = toolkit.get_tools(categories=["company-data", "compliance"])
-    print(f"Loaded {len(tools)} Strale tools (company-data + compliance)\n")
+    tools = [tool for tool in toolkit.get_tools() if tool.name in TOOLS]
+    missing = TOOLS - {tool.name for tool in tools}
+    if missing:
+        raise SystemExit(f"Not available from Strale now: {', '.join(sorted(missing))}")
+    print(f"Loaded {len(tools)} Strale tools\n")
 
     agent = create_agent(
         model="anthropic:claude-sonnet-5",
@@ -51,13 +52,10 @@ def main() -> None:
         system_prompt=(
             "You are a KYB (know-your-business) verification assistant. "
             "You have Strale tools for company registry lookups and "
-            "compliance screening. Swedish company lookups require an "
-            "organisation number (format NNNNNN-NNNN), not a free-text "
-            "company name -- the underlying registry API has no name "
-            "search. If given only a name, say you need the org number "
-            "instead of guessing one; use strale_search to find a VAT or "
-            "name-resolution capability first if one might apply. "
-            "For a full check: call swedish-company-data for registry "
+            "compliance screening. Look up Finnish companies by business ID "
+            "(format NNNNNNN-N). If given only a name, say you need the "
+            "business ID instead of guessing one. "
+            "For a full check: call finnish-company-data for registry "
             "status, then pep-check on the company name for "
             "politically-exposed-person screening. Summarize findings "
             "in under 150 words, calling out anything that would block "
@@ -66,8 +64,8 @@ def main() -> None:
     )
 
     prompt = (
-        f"Run a KYB check on {company_name}, Swedish organisation number "
-        f"{org_number}."
+        f"Run a KYB check on {company_name}, Finnish business ID "
+        f"{business_id}."
     )
     result = agent.invoke({"messages": [{"role": "user", "content": prompt}]})
 

@@ -9,6 +9,7 @@ import { authMiddleware } from "../lib/middleware.js";
 import { getAllHealth } from "../lib/circuit-breaker.js";
 import { internalAccountEmailExclusionSql } from "../lib/internal-accounts.js";
 import { logError } from "../lib/log.js";
+import { platformResale } from "../lib/platform-resale.js";
 import { withDeadline } from "../lib/with-deadline.js";
 import type { AppEnv } from "../types.js";
 
@@ -147,6 +148,7 @@ async function loadCapabilityList() {
     geography: r.geography ?? "global",
     data_source: r.data_source,
     is_free_tier: r.is_free_tier,
+    platform_resale: platformResale(r.slug),
     search_tags: r.search_tags ?? [],
     freshness_level: r.freshness_level ?? "fresh",
     last_tested_at: r.last_tested_at?.toISOString() ?? null,
@@ -355,6 +357,7 @@ capabilitiesRoute.get("/:slug", async (c) => {
   const { id: _internalId, ...capPublic } = cap;
   return c.json({
     ...capPublic,
+    platform_resale: platformResale(cap.slug),
     last_customer_call_at: lastCustomerCallAt,
     partOfSolutions,
   });
