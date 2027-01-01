@@ -148,10 +148,10 @@ describe("whose failure it was", () => {
     await failure();
     await failure();
     const names = net.asked.map((k) => k.split(" ")[1]!).filter((n) => !n.endsWith(D));
-    // One per unanswered name: the domain itself and its _dmarc name, twice.
-    expect(names).toHaveLength(4);
+    // One per call: names of a call that go unanswered together share the question.
+    expect(names).toHaveLength(2);
     expect(names.every(net.isControl)).toBe(true);
-    expect(new Set(names).size).toBe(4);
+    expect(new Set(names).size).toBe(2);
   });
 
   it.each([

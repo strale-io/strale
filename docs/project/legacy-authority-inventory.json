@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "c92dcf12ccbdf531dd60468fea60164bfb2e91349d8c1ea71c08b4ca245ba0e4",
+      "sha256": "2b3a12d88c98c3de88eb3707aa891f3f311740d0536f4eb94ecbecb512d3ba26",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -230,7 +230,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "bc71e928762cd660c048da50a9b2b07739a4e3918d91aa1289abbfbb714ecd0a",
+      "sha256": "e72b068a3b0133f5fdefccc3c2dcdbf73de3388a32593c3c7026fdf501f31fbb",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -259,7 +259,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "17055507c58e0a87ea0e9af2940ab17454ed761e2359b5c66cd98364a3d38a0b",
+      "sha256": "17a25a5c237e0a0e2dfbcff7f0fdaa4a8c282f298d9284e5cd5aba61d3c8208a",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -287,6 +287,7 @@
         "apps/api/src/lib/seller-rank.ts",
         "apps/api/src/lib/vendor-terms.data.json",
         "apps/api/src/lib/vendor-terms.test.ts",
+        "apps/api/src/lib/vendor-terms.ts",
         "apps/api/src/routes/admin.ts",
         "apps/api/src/startup-migrations/blocks/0085-actor-identity.ts",
         "apps/api/src/startup-migrations/blocks/0149-publish-dilisense-source-text.ts",
@@ -358,11 +359,11 @@
         "docs/strategy/2026-12-23-new-tools-standing-approval.md",
         "docs/strategy/2026-12-30-shipping-cost-estimate-approval.md",
         "docs/strategy/2026-12-31-personal-data-labels-approval.md",
+        "docs/strategy/2027-01-01-standing-permissions.md",
         "packages/zapier-strale/test/app.test.js",
         "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
         "scripts/check-docs-index.test.mjs",
-        "scripts/check-new-tools.mjs",
         "scripts/check-vendor-terms.mjs",
         "scripts/check-vendor-terms.test.mjs",
         "scripts/ci/docs-only-scanner-gate.test.mjs",
@@ -374,20 +375,24 @@
         "scripts/handoff/orient.mjs",
         "scripts/handoff/recurring.mjs",
         "scripts/handoff/recurring.test.mjs",
+        "scripts/listings/compare.mjs",
         "scripts/m2-closure-register-lib.mjs",
         "scripts/m2-quote-fidelity.test.mjs",
         "scripts/production-watch/watch.test.mjs",
         "scripts/receipts.test.mjs",
         "scripts/research-lib.mjs",
         "scripts/research.test.mjs",
-        "scripts/scheduled-outcomes-lib.mjs"
+        "scripts/scheduled-outcomes-lib.mjs",
+        "scripts/source-notices.mjs"
       ]
     },
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "d940b99850e5af1caaa04d03deb43ada89c006fecc2fd726354adff7c5c639a9",
+      "sha256": "09e81837ba9bbfae8d7a6ecf750d05c3c6765e704a0816bad595f59f0e421d8e",
       "detected_references": [
+        ".agents/skills/onboard-capability/SKILL.md",
+        ".claude/skills/onboard-capability/SKILL.md",
         "AGENTS.md",
         "REVIEW.md",
         "apps/api/scripts/attribution-rollup.ts",
@@ -550,6 +555,7 @@
         "apps/api/src/startup-migrations/blocks/0142-canadian-paid-call-suites.ts",
         "apps/api/src/startup-migrations/blocks/0146-polish-company-data-algorithmic.ts",
         "apps/api/src/startup-migrations/blocks/0197-pause-swedish-bundles.ts",
+        "apps/api/src/startup-migrations/blocks/0216-reprice-nine-tools.ts",
         "apps/api/test/guard-production-write-access.test.ts",
         "apps/api/vitest.config.ts",
         "config/claude-routines.yaml",

@@ -39,7 +39,7 @@ print(result.capability_used)  # the tool Strale matched
 
 ```python
 preview = strale.do(DoRequest(
-    task="look up Swedish company 556703-7485",
+    task="look up UK company 00445790",
     max_price_cents=50,
     dry_run=True,
 ))
@@ -68,15 +68,15 @@ with Strale(api_key=os.environ["STRALE_API_KEY"]) as strale:
 
 ## Bundled checks
 
-Bundled checks (for example `kyb-essentials-se`) are not in this client yet. Call them over REST:
+Bundled checks (for example `kyb-essentials-uk`) are not in this client yet. Call them over REST:
 
 ```python
 import httpx
 
 res = httpx.post(
-    "https://api.strale.io/v1/solutions/kyb-essentials-se/execute",
+    "https://api.strale.io/v1/solutions/kyb-essentials-uk/execute",
     headers={"Authorization": f"Bearer {os.environ['STRALE_API_KEY']}"},
-    json={"inputs": {"org_number": "5567037485"}},
+    json={"inputs": {"company_number": "00445790"}},
     timeout=120,
 )
 ```
@@ -90,7 +90,7 @@ This client always sends an API key. With a key your account has a monthly numbe
 ```bash
 curl -X POST https://api.strale.io/v1/do?src=pypi-readme \
   -H 'Content-Type: application/json' \
-  -d '{"capability_slug": "email-validate", "inputs": {"email": "hello@example.com"}}'
+  -d '{"capability_slug": "email-validate", "inputs": {"email": "hello@strale.io"}}'
 ```
 
 The current list of free tools is `free_tier_slugs` in [`/v1/platform/facts`](https://api.strale.io/v1/platform/facts).
@@ -139,7 +139,7 @@ except StraleError as e:
     result = strale.do(replace(request, idempotency_key=e.details["idempotency_key"]))
 ```
 
-A key works for 90 days, or until you delete the transaction or close the account. If the original call is still running, the API answers `request_in_progress`: wait two seconds and repeat.
+A key works for 90 days, or until you delete the transaction or close the account. If the original call is still running, the API answers `request_in_progress`: wait two seconds and repeat. Exception: posts written by other people, such as those `hacker-news-search` returns, are sent once and not kept, so a repeat returns only a record of the call.
 
 ## Resources
 

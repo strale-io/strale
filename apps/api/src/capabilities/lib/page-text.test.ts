@@ -133,3 +133,127 @@ describe("skipReason", () => {
     ["https://example.com/wp-login.php", "login_or_paywall"], ["https://user:pw@example.com/", "login_or_paywall"], ["mailto:a@example.com", "not_a_web_page"], ["not an address", "not_a_web_page"],
   ])("does not open %s", (url, reason) => { expect(skipReason(url)).toBe(reason); });
 });
+
+describe("readPageText as Markdown", () => {
+  const md = (html: string) => readPageText(html, { whole: true, markdownFrom: "https://example.com/docs/page" }).text;
+
+  it("writes headings, paragraphs, lists and code", () => {
+    expect(md(`<h1><a href="#top">Title</a><a href="#top">¶</a></h1><div>Lead</div><p>One
+      two.</p><h2></h2><h3><div>Sub</div></h3><ul><li><p>a</p></li><li></li><li>b<ol><li>x</li><li>y</li></ol></li></ul><p>Use <code>npm ci</code>.</p><pre><code>
+if (a) {
+  b("&lt;p&gt;");
+}
+</code></pre><p>End</p>`)).toBe([
+      "# Title", "", "Lead", "", "One two.", "", "### Sub", "", "- a", "- b", "  1. x", "  2. y", "",
+      "Use `npm ci`.", "", "```", "if (a) {", '  b("<p>");', "}", "```", "", "End",
+    ].join("\n"));
+  });
+
+  it("makes links absolute, and keeps only those that lead somewhere", () => {
+    expect(md('<p>See <a href="../a (1)?x=1&copy=2&amp;y=3">the page</a>, <a href="#note">1</a>, <a href="javascript:go()">go</a>, <a href="mailto:a@b.example">mail</a> and <a href="/img"><img src="x"></a>end.</p>'))
+      .toBe("See [the page](https://example.com/a%20%281%29?x=1&copy=2&y=3), 1, go, [mail](mailto:a@b.example) and end.");
+  });
+
+  it("puts a link around a heading's words, and the address of a card below it", () => {
+    expect(md('<a href="/a"><h2>News</h2></a><a href="/b"><h3>Card</h3><p>Words</p></a>'))
+      .toBe("## [News](https://example.com/a)\n\n### Card\n\nWords\n\n<https://example.com/b>");
+  });
+
+  it("keeps a place for every table cell, so that no value moves under another heading", () => {
+    expect(md("<table><tr><th></th><th>Price</th><th>Stock</th></tr><tr><td>A </td><td></td><td>2</td></tr><tr><td></td><td>5<td></tr><tr><td><p>B|b</p></td><td><div>6</div><div>7</div></td><td><a href='/c'>c</a></td></tr></table>"))
+      .toBe("| | Price | Stock |\n| A | | 2 |\n| | 5 | |\n| B\\|b | 6 7 | [c](https://example.com/c) |");
+  });
+
+  it("keeps the columns of a table whose cells cover several rows or columns, or are not shown", () => {
+    expect(md("<table><tr><td rowspan=2>A</td><td>1</td><td rowspan=3>x</td></tr><tr><td>2</td></tr><tr><td colspan=2>B</td></tr><tr><td hidden>no</td><td>C</td><td>3</td></tr></table>"))
+      .toBe("| A | 1 | x |\n| | 2 | |\nB\n| C | 3 |");
+  });
+
+  // Each of these threw a TypeError, or moved a value under another heading, until the second review (2027-01-01).
+  it.each([
+    ["a template in a row", "<table><tr><template x-for=c><td>a</td><td>b</td></template></tr></table>", ""],
+    ["a template between headings", "<table><tr><th>N</th><template><th>a</th></template><th>V</th></tr><tr><td>1</td><td>2</td></tr></table>", "| N | V |\n| 1 | 2 |"],
+    ["a template before the first cell", "<table><tr><template><td>a</td></template><td>N</td><td>V</td></tr></table>", "| N | V |"],
+    ["cells in noscript", "<table><tr><td>N</td><noscript><td>a</td><td>b</td></noscript><td>V</td></tr></table>", "| N | V |"],
+    ["cells in a hidden form", "<table><tr><form hidden><td>a</td></form><td>N</td><td>V</td></tr></table>", "| N | V |"],
+    ["a hidden block that closes after its row has", "<table><tr><td>N</td><td>V</td><div hidden><td>a</td></tr><tr><td>b</td></div></tr><tr><td>1</td><td>2</td></tr></table>", "| N | V |\n| 1 | 2 |"],
+    ["a footer that closes before its row does", "<table><tr><td>N</td><td>V</td></tr><footer><tr><td>a</td><td>b</footer><tr><td>1</td><td>2</td></tr></table>", "| N | V |\n| 1 | 2 |"],
+    ["a template whose cells cover the rows below", "<table><tr><td>N</td><td>V</td></tr><template><tr><td rowspan=3>a</td></tr></template><tr><td>1</td><td>2</td></tr></table>", "| N | V |\n| 1 | 2 |"],
+    ["an empty cell, and a hidden part that starts where the cell does", "<table><tr><td>N</td><td><div hidden>a</div></td><td>V</td></tr></table>", "| N | | V |"],
+    ["a hidden table in a cell", "<table><tr><td>N</td><td>V<table hidden><tr><td>a</td></tr></table></td></tr></table>", "| N | V |"],
+  ])("keeps the columns of a table with %s", (_what, html, expected) => { expect(md(html)).toBe(expected); });
+
+  it("leaves nothing of a hidden element behind, and nothing open", () => {
+    expect(md("<pre hidden>a</pre><p>One</p><code hidden>b</code><div hidden><ul><li><pre>c</div><p>Two  words</p><ul><li><span hidden>d</span>x</li></ul>"))
+      .toBe("One\n\nTwo words\n\n- x");
+  });
+
+  it("reads any run of tags without failing, and a page with hidden parts as the page without them", () => {
+    let seed = 7;
+    const next = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+    const names = ["table", "tr", "td", "th", "tbody", "template", "noscript", "footer", "nav", "form", "div", "p", "ul", "li", "h1", "pre", "code", "a", "main", "span"];
+    for (let i = 0; i < 15_000; i++) {
+      md(Array.from({ length: 3 + next(25) }, () => {
+        const name = names[next(names.length)]!;
+        return ["text ", `</${name}>`, `<${name}>`, `<${name} hidden>`, `<${name} href=/x colspan=2 rowspan=2>`][next(5)]!;
+      }).join(""));
+    }
+    const hide = ["<template>?</template>", "<noscript>?</noscript>", "<form hidden>?</form>", "<footer>?</footer>"];
+    for (let i = 0; i < 3_000; i++) {
+      const row = (hidden: boolean) => `<tr>${Array.from({ length: next(5) }, () => {
+        const cell = `<td${["", "", " colspan=2", " rowspan=2"][next(4)]}>${next(3) ? `w${next(99)}` : ""}</td>`;
+        return hidden && next(3) === 0 ? `\u0001${hide[next(4)]!.replace("?", next(3) ? cell : row(false))}\u0002` : cell;
+      }).join("")}</tr>`;
+      const page = `<table>${Array.from({ length: 3 }, () => row(true)).join("")}</table>`;
+      expect(md(page.replace(/[\u0001\u0002]/g, "")), page).toBe(md(page.replace(/\u0001[^\u0002]*\u0002/g, "")));
+    }
+  }, 60_000);
+
+  it("writes the cells of a layout table one below the other", () => {
+    expect(md("<table><tr><td>Menu</td><td><h1>Head</h1><p>Text</p><table><tr><td>a</td><td></td><td>b</td></tr></table></td></tr></table>"))
+      .toBe("Menu\n\n# Head\n\nText\n\n| a | | b |");
+    expect(md(`<table><tr><td>a</td><td>${"word ".repeat(300)}</td></tr></table>`)).toBe(`a\n${"word ".repeat(300).trim()}`);
+  });
+
+  it("does not let a few bytes ask for millions of cells", () => {
+    expect(md(`<table>${"<tr><td colspan=1000 rowspan=1000>x<td rowspan=1000>y".repeat(5_000)}</table>`).length).toBeLessThan(200_000);
+  });
+
+  it("reads links against the page's first <base>", () => {
+    const link = '<p><a href="a?x=1&amp;y=2">a</a></p>';
+    expect(md(`<base target="_blank"><base href="/other/?p&amp;q"><base href="/second/">${link}`)).toBe("[a](https://example.com/other/a?x=1&y=2)");
+    expect(md(`<base href="https://cdn.example.org/v1/">${link}`)).toBe("[a](https://cdn.example.org/v1/a?x=1&y=2)");
+    expect(md(`<base href="javascript:x">${link}`)).toBe("[a](https://example.com/docs/a?x=1&y=2)");
+  });
+
+  it("keeps a list number that is the page's own text", () => {
+    expect(md("<table><tr><td>1.</td></tr><tr><td>First</td></tr></table>")).toBe("1.\nFirst");
+  });
+
+  it("is not held up by hostile markup", () => {
+    const started = performance.now();
+    md(`<a href=x><pre>${" ".repeat(500_000)}x</pre></a>`);
+    for (const unit of ["<a href=x>", "<li><a hreflang=x href=x>", "<ul>", "<pre>", "<a href=x><h1>", "<td>", "<table><tr><td>", "<tr><td>x<td>", "<table><tr><td rowspan=99>x<td>", "<code>", "</a>", "&a;"]) {
+      md(unit.repeat(100_000));
+    }
+    expect(performance.now() - started).toBeLessThan(15_000);
+  }, 20_000);
+});
+
+describe("readPageText for a page the caller named", () => {
+  const translations = '<h1>Stockholm</h1><ul><li><a hreflang="ab" href="/ab">Аԥсшәа</a></li> <li class="x"><a hreflang="fi" href="/fi">Tukholma</a> </li></ul>';
+
+  it("leaves out the list of the same page in other languages, and no other link with a language", () => {
+    const body = `${translations}<ul><li>See <a hreflang="fr" href="/fr">the French law</a></li><li><a hreflang="fr" href="/fr">The law</a>, in French</li></ul>`;
+    expect(readPageText(body, { whole: true }).text).toBe("Stockholm\nSee the French law\nThe law, in French");
+    expect(readPageText(body, { whole: true, markdownFrom: "https://example.com/" }).text)
+      .toBe("# Stockholm\n\n- See [the French law](https://example.com/fr)\n- [The law](https://example.com/fr), in French");
+    expect(readPageText(translations).text).toBe("Stockholm\nАԥсшәа\nTukholma");
+  });
+
+  it("reads a long page to its end, whatever it says about itself", () => {
+    const long = `<meta property="og:type" content="profile"><p>${"word ".repeat(30_000)}</p>`;
+    expect(readPageText(long).text).toBe("");
+    expect(readPageText(long, { whole: true }).text).toHaveLength(149_999);
+  });
+});

@@ -409,6 +409,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import yaml from "js-yaml";
 import { REVIEWED_PUBLIC_INPUT_EXAMPLES, discoverySchema, getDiscoveryMetadata, metadataFromManifest, type DiscoveryManifest } from "../lib/x402-discovery-metadata.js";
+import { listingName, listingServiceName } from "../lib/x402-listing-words.js";
 import { validateOfflineDiscovery } from "../test-helpers/x402-discovery-validator.js";
 const manifestDirectory = new URL("../../../../manifests/", import.meta.url);
 const discoveryManifests = readdirSync(manifestDirectory).filter(file => file.endsWith(".yaml"))
@@ -462,8 +463,9 @@ describe("D2 offline CDP/Bazaar discovery gate", () => {
     const { body } = build402(manifest.name, manifest.description, 0.054, `https://api.strale.io/x402/v2/${slug}`, manifest.input_schema, method, manifest.output_schema, 2, { kind: "capability", slug });
     expect(validateOfflineDiscovery(body)).toEqual([]);
     const metadata = metadataFromManifest(manifest);
-    expect(body.resource.serviceName).toBe("Strale");
-    expect(body.resource.description).toBe(`${manifest.name}: ${manifest.description}`);
+    const listedAs = listingName(slug, manifest.name);
+    expect(body.resource.serviceName).toBe(listingServiceName(listedAs));
+    expect(body.resource.description).toBe(`${listedAs} by Strale: ${manifest.description}`);
     const extension = body.extensions.bazaar as any;
     if (extension) {
       const input = extension.info.input[method === "POST" ? "body" : "queryParams"];
@@ -488,6 +490,14 @@ describe("D2 offline CDP/Bazaar discovery gate", () => {
     expect(extension.info.output.example).toBeUndefined();
     expect(Buffer.byteLength(encodeBudgetedPaymentRequiredHeader(body, slug))).toBeLessThanOrEqual(8192);
     if (version === 2) expect(validateOfflineDiscovery(body)).toEqual([]);
+  });
+  // Longer schema texts pushed url-to-text's sample answer out of the header (review of 2027-01-01).
+  it.each(["url-to-text", "google-search"].flatMap(slug => [[slug, "GET"], [slug, "POST"]]))("shows the sample answer of %s in a %s quote", (slug, method) => {
+    const manifest = discoveryManifests.find(item => item.slug === slug)!;
+    const { outputExample } = metadataFromManifest(manifest);
+    expect(outputExample).toBeDefined();
+    const { body } = build402(manifest.name, manifest.description, .054, `https://api.strale.io/x402/v2/${slug}`, manifest.input_schema, method, manifest.output_schema, 2, { kind: "capability", slug });
+    expect((body.extensions.bazaar as any).info.output.example).toEqual(outputExample);
   });
   it("never drops a published input sample to fit the header", () => {
     const lost: string[] = [];
@@ -567,7 +577,7 @@ describe("D2 offline CDP/Bazaar discovery gate", () => {
     ]) {
       const required = make(schema);
       expect(required.extensions.bazaar).toBeUndefined();
-      expect(required.resource).toMatchObject({ serviceName: "Strale", description: "Tool: Description", tags: [], iconUrl: "https://strale.io/favicon-32x32.png" });
+      expect(required.resource).toMatchObject({ serviceName: "Tool by Strale", description: "Tool by Strale: Description", tags: [], iconUrl: "https://strale.io/favicon-32x32.png" });
       expect(validateOfflineDiscovery(required)).toEqual([]);
     }
   });
@@ -593,7 +603,7 @@ describe("D2 offline CDP/Bazaar discovery gate", () => {
     expect((make("capability").extensions.bazaar as any).info.input.body).toBeDefined();
     const solution = make("solution");
     expect(solution.extensions.bazaar).toBeUndefined();
-    expect(solution.resource.description).toBe("Solution: Solution description");
+    expect(solution.resource.description).toBe("Solution by Strale: Solution description");
     expect(validateOfflineDiscovery(solution)).toEqual([]);
   });
   it("publishes manifest output examples on v2 without touching v1 payment fields", () => {

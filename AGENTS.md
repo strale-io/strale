@@ -28,25 +28,23 @@ flagship (DEC-20261023-B).
    Never commit or push to it directly. Pushing a feature branch is routine backup.
 2. **Know whose decision it is** (`docs/company/CHARTER.md`, DEC-20260815-A).
    - **You decide:** every technical question. Never ask Petter to settle one.
-   - **Petter's standing yes covers:** merging your own reviewed work once the gates
-     pass, turning services on or off, prices within €0.02–€1.00, refunds, retries,
-     quarantine, promotion, delisting (never a service that earns money), and spending
-     within €50 a week.
-   - **It also covers adding a new tool** (DEC-20261223-A) when the source is official or
-     licensed and its checked terms allow resale, it has relevant tests, the website shows
-     it, and its external text and description are updated (or listed as waiting for a
-     release). It costs at least €0.02 and more than a call costs us, with no upper limit,
-     and brings no new fixed cost. `npm run new-tools:check` must pass. Free tools and tools
-     that fetch a page or host the caller names still need Petter's yes. What else stays Petter's:
-     `docs/strategy/2026-12-23-new-tools-standing-approval.md`.
-   - **Only Petter decides:** spending beyond that or any new recurring cost; anything
-     legally binding, vendor and licence commitments included; switching off something that
-     earns money; one-way or outward-facing public acts (publishing packages, directory
-     submissions, vendor contact, social posts); prices outside the band (those new
-     tools excepted); new public claims; any change to a claim a regulator would read,
-     weakening or withdrawing it included; new capabilities outside an approved plan or
-     DEC-20261223-A; compliance data services under DEC-20260428-B; legal or grey-zone
-     judgment. DEC-20261027-B and DEC-20261027-C grant limited exceptions.
+   - **Petter's standing yes covers nine areas** (DEC-20270101-A). Read the limits first in
+     `docs/strategy/2027-01-01-standing-permissions.md`: reviewed changes going live; tools;
+     known personal-data labels; pages, guides and listings; corrections; prices; partner
+     rewards; new versions of our packages; small trials. Some need a 72-hour notice. Also
+     covered: refunds, retries, quarantine, promotion, €50 a week. A new tool still meets
+     DEC-20261223-A's conditions, and `npm run new-tools:check` must pass.
+   - **Only Petter decides:** signatures, accounts, terms, identity checks; anything legally
+     binding, vendor and licence commitments included; new fixed costs or over €50 a week; mail
+     in Petter's name; vendor contact; social posts; a new package or other one-way public act
+     the page does not name; prices outside its ranges; free tools; tools that reach a host the caller names,
+     or a page without our safe reader; other personal data; new uses of customer data; Terms
+     and Privacy beyond corrections; new or stronger claims; DEC-20260428-B services; ending for
+     good something that earns money; legal or grey-zone judgment; widening that page.
+     DEC-20261027-B and DEC-20261027-C grant limited exceptions.
+   - **Stop all new work in an area** after a wrong charge, leaked secret or exposed personal
+     detail, until it is fixed and Petter knows; or when Petter writes "stop", until they say go.
+   - **Nothing may depend on one Claude account** (DEC-20270101-B).
    - **If you have investigated and it is still unclear whose decision it is, it is his.**
      Treat it as `approval_required`; silence is never a yes. The charter and the decisions win over this summary.
    - Being right is not permission. An `approval_required` item stays in his queue until
@@ -61,15 +59,16 @@ flagship (DEC-20261023-B).
 5. **Customer data.** No outreach based on transaction evidence. Usage data gives
    anonymous product insight only. Content is redacted after 90 days. Only Petter can
    widen this.
-6. **Data access** (DEC-20261023-A).
+6. **Data access** (DEC-20261023-A; open networks: DEC-20270101-D).
    - **Never:** logins or fake accounts; getting around blocks; harvesting people data for
      resale (AML/KYB screening excepted); litigating platforms accessed by Strale;
      commercial aggregators such as allabolag and northdata, even per call; resale against
-     vendor terms; media as content. Blocked sites are in `apps/api/src/lib/tos-blocklist.ts`.
+     vendor terms; media as content. Blocked sites: `apps/api/src/lib/tos-blocklist.ts`.
    - **Allowed with checks:** a single public page a customer asks for, stopping at blocks,
      with an honest user agent and robots.txt honoured; per-call reads of public,
-     non-personal sources whose terms permit it, with attribution (personal data published
-     by a court or registry is returned as published); vendor data whose terms permit resale.
+     non-personal sources whose terms permit it (silent terms: 72-hour notice,
+     DEC-20270101-A), with attribution (court- or
+     registry-published personal data returned as published); vendor data whose terms permit resale.
    - **Preferred:** official APIs, licensed data and statutory registries.
 7. **Many sessions share this checkout.**
    - Edit files only in your own worktree. Never switch branches in the main folder.

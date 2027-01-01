@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any, Literal, Optional, Type
+from typing import Any, Literal, Optional, Type, Union, get_args
 from urllib.parse import quote
 
 import requests
@@ -67,7 +67,16 @@ _JSON_TYPE_MAP: dict[str, type] = {
     "boolean": bool,
     "array": list,
     "object": dict,
+    "null": type(None),
 }
+
+
+def _python_type(json_type: Any) -> Any:
+    """The Python type for a JSON Schema ``type``: one name, or a list of them."""
+    if isinstance(json_type, list):
+        kinds = tuple(_JSON_TYPE_MAP.get(name, Any) for name in json_type)
+        return Union[kinds] if kinds else Any
+    return _JSON_TYPE_MAP.get(json_type, Any)
 
 
 def build_args_schema(
@@ -90,7 +99,7 @@ def build_args_schema(
     fields: dict[str, Any] = {}
 
     for name, prop in properties.items():
-        py_type = _JSON_TYPE_MAP.get(prop.get("type", "string"), Any)
+        py_type = _python_type(prop.get("type", "string"))
         desc = prop.get("description", "")
         if name in required:
             fields[name] = (py_type, Field(description=desc))
@@ -139,6 +148,11 @@ class StraleTool(BaseTool):
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
+    def _takes_required_null(self, name: str) -> bool:
+        """Whether ``name`` must be sent and its list of types includes null."""
+        field = self.args_schema.model_fields.get(name)
+        return field is not None and field.is_required() and type(None) in get_args(field.annotation)
+
     def _run(self, **kwargs: Any) -> str:
         key = kwargs.pop("idempotency_key", None) if self.takes_idempotency_key else None
         if self.uses_generic_schema:
@@ -147,8 +161,9 @@ class StraleTool(BaseTool):
         else:
             task = None
             # An optional field the model left out arrives as None; sending it
-            # as null fails the capability's JSON Schema validation.
-            inputs = {k: v for k, v in kwargs.items() if v is not None}
+            # as null fails the capability's JSON Schema validation. A required
+            # field whose types include null is sent: left out, it would be missing.
+            inputs = {k: v for k, v in kwargs.items() if v is not None or self._takes_required_null(k)}
 
         payload: dict[str, Any] = {
             "capability_slug": self.capability_slug,

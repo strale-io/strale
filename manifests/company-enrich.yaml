@@ -15,7 +15,7 @@ search_tags:
   - tech stack lookup
 cost_class: paid_prepaid
 quota_window: none
-price_cents: 50
+price_cents: 15
 is_free_tier: false
 input_schema:
   type: object
@@ -24,6 +24,7 @@ input_schema:
   properties:
     domain:
       type: string
+      maxLength: 2048
       description: Company domain (e.g. spotify.com), email, or name
 output_schema:
   type: object

@@ -86,6 +86,8 @@ describe("BLOCK_RUN_POLICY", () => {
       "runMigration0175_paidMonitors",
       // One row, so one month, per paid plan invoice.
       "runMigration0220_monthlyPlans",
+      // One running list per account, one list per Idempotency-Key.
+      "runMigration0222_checkLists",
     ]) {
       expect(BLOCK_RUN_POLICY[name]?.policy, name).toBe("every_boot");
     }

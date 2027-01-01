@@ -8,7 +8,7 @@
  * plain API wrapper: every call is independently provenanced and traceable.
  */
 import { query, tool, createSdkMcpServer } from "@anthropic-ai/claude-agent-sdk";
-import { Strale, StraleError } from "straleio";
+import { Strale, StraleError, type DoResponse } from "straleio";
 import { z } from "zod";
 
 const strale = new Strale({
@@ -18,21 +18,8 @@ const strale = new Strale({
 
 const auditTrail: Record<string, unknown>[] = [];
 
-// straleio@0.1.2 (the version currently published to npm as of 2026-08) hands
-// back the raw /v1/do wire response -- { result: {...}, meta: {...} } -- even
-// though its own bundled .d.ts advertises a flat DoResponse (transaction_id,
-// output, ... at the top level). The flattening lands in the SDK's next
-// release. Read defensively so this works against both the published
-// package and the upcoming one -- `meta.audit` is present at the top level
-// either way, only `output`'s location differs.
-function unwrapOutput(raw: unknown): Record<string, unknown> {
-  const r = raw as Record<string, any>;
-  return (r.output ?? r.result?.output ?? {}) as Record<string, unknown>;
-}
-
-function recordAudit(raw: unknown): void {
-  const audit = (raw as Record<string, any>)?.meta?.audit;
-  if (audit) auditTrail.push(audit as Record<string, unknown>);
+function recordAudit({ meta }: DoResponse): void {
+  if (meta.audit) auditTrail.push(meta.audit as unknown as Record<string, unknown>);
 }
 
 /** Shared error-to-tool-result mapping so all three tools report failures the same way. */
@@ -47,13 +34,13 @@ const sanctionsPepCheck = tool(
   { name: z.string().describe("Full legal name of the person or company to screen") },
   async (args) => {
     try {
-      const raw = await strale.do({
+      const answer = await strale.do({
         capability_slug: "pep-check",
         inputs: { name: args.name },
         max_price_cents: 30,
       });
-      recordAudit(raw);
-      return { content: [{ type: "text" as const, text: JSON.stringify(unwrapOutput(raw), null, 2) }] };
+      recordAudit(answer);
+      return { content: [{ type: "text" as const, text: JSON.stringify(answer.output, null, 2) }] };
     } catch (err) {
       return errorResult(err);
     }
@@ -63,16 +50,16 @@ const sanctionsPepCheck = tool(
 const vatValidate = tool(
   "vat_validate",
   "Validate an EU VAT number via VIES and return the registered company name and address.",
-  { vat_number: z.string().describe("EU VAT number including country prefix, e.g. SE556703748501") },
+  { vat_number: z.string().describe("EU VAT number including country prefix, e.g. FI01120389") },
   async (args) => {
     try {
-      const raw = await strale.do({
+      const answer = await strale.do({
         capability_slug: "vat-validate",
         inputs: { vat_number: args.vat_number },
         max_price_cents: 10,
       });
-      recordAudit(raw);
-      return { content: [{ type: "text" as const, text: JSON.stringify(unwrapOutput(raw), null, 2) }] };
+      recordAudit(answer);
+      return { content: [{ type: "text" as const, text: JSON.stringify(answer.output, null, 2) }] };
     } catch (err) {
       return errorResult(err);
     }
@@ -81,17 +68,17 @@ const vatValidate = tool(
 
 const companyRegistryCheck = tool(
   "company_registry_check",
-  "Look up a Swedish company in the Bolagsverket registry by organisation number (format NNNNNN-NNNN). Does not accept free-text company names -- the underlying registry has no name search.",
-  { org_number: z.string().describe("Swedish organisationsnummer, e.g. 556703-7485") },
+  "Look up a Finnish company in the official register (Finnish Patent and Registration Office) by business ID (format NNNNNNN-N).",
+  { business_id: z.string().describe("Finnish business ID, e.g. 0112038-9") },
   async (args) => {
     try {
-      const raw = await strale.do({
-        capability_slug: "swedish-company-data",
-        inputs: { org_number: args.org_number },
+      const answer = await strale.do({
+        capability_slug: "finnish-company-data",
+        inputs: { business_id: args.business_id },
         max_price_cents: 10,
       });
-      recordAudit(raw);
-      return { content: [{ type: "text" as const, text: JSON.stringify(unwrapOutput(raw), null, 2) }] };
+      recordAudit(answer);
+      return { content: [{ type: "text" as const, text: JSON.stringify(answer.output, null, 2) }] };
     } catch (err) {
       return errorResult(err);
     }
@@ -110,12 +97,12 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const company = process.argv[2] ?? "Spotify AB";
-  const orgNumber = process.argv[3] ?? "556703-7485";
-  const vatNumber = process.argv[4] ?? "SE556703748501";
+  const company = process.argv[2] ?? "Nokia Oyj";
+  const businessId = process.argv[3] ?? "0112038-9";
+  const vatNumber = process.argv[4] ?? "FI01120389";
 
   const prompt =
-    `Run a compliance check on ${company}. Swedish org number ${orgNumber}, ` +
+    `Run a compliance check on ${company}. Finnish business ID ${businessId}, ` +
     `VAT number ${vatNumber}. Check the company registry, validate the VAT ` +
     `number, and screen the name against PEP lists. Summarize findings in under 100 words.`;
 

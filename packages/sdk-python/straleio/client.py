@@ -65,6 +65,7 @@ class _Charge:
     key: str
     repeated: bool
     dry_run: bool
+    slug: Optional[str]  # None when the API picks the tool from a task
 
     def unclear(
         self, what: str, error_code: str, status_code: int, transaction_id: Optional[str] = None
@@ -73,7 +74,7 @@ class _Charge:
         if self.dry_run:
             message, details = not_charged(what), {}
         else:
-            message = f"{may_have_been_charged(what)} idempotency_key: {self.key}"
+            message = f"{may_have_been_charged(what, slug=self.slug)} idempotency_key: {self.key}"
             details = {"idempotency_key": self.key, "retryable": True}
             if transaction_id:
                 details["transaction_id"] = transaction_id
@@ -98,7 +99,7 @@ class _Charge:
         code, message = data["error_code"], data.get("message", "Unknown error")
         details = data.get("details")
         keeps_key = not self.dry_run and (self.repeated or is_already_running(code))
-        note = error_on_retry(code, details) if keeps_key else None
+        note = error_on_retry(code, details, slug=self.slug) if keeps_key else None
         if note:
             text, replaces = note
             details = {**(details if isinstance(details, dict) else {}), "idempotency_key": self.key}
@@ -197,7 +198,7 @@ class Strale:
             key = idempotency_key_for(request.idempotency_key)
         except ValueError as e:
             raise InvalidRequestError(str(e)) from None
-        charge = _Charge(key, request.idempotency_key is not None, bool(request.dry_run))
+        charge = _Charge(key, request.idempotency_key is not None, bool(request.dry_run), request.capability_slug)
 
         data = self._request(
             "POST", "/v1/do", json=body, extra_headers={"Idempotency-Key": key}, charge=charge

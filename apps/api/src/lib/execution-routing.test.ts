@@ -59,7 +59,7 @@ describe("the threshold and the wall", () => {
 
   it("do.ts reads the policy from here rather than restating it", () => {
     const doSrc = readFileSync(resolve(__dirname, "../routes/do.ts"), "utf-8");
-    expect(doSrc).toMatch(/shouldExecuteAsync\(capability\.avgLatencyMs\)/);
+    expect(doSrc).toMatch(/shouldExecuteAsync\(capability\.avgLatencyMs, capability\.slug\)/);
     expect(doSrc, "do.ts kept its own copy of the threshold").not.toMatch(
       /const ASYNC_THRESHOLD_MS\s*=/,
     );

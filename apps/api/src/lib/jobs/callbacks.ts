@@ -103,19 +103,6 @@ export async function enqueueCallback(
   });
 }
 
-/**
- * Make a settled callback deliverable again. Used when a job's final state
- * changed after the callback went out (a late success after the reconciler
- * failed it), so the caller hears the state the poll now shows.
- */
-export async function rearmCallback(db: { execute: (q: ReturnType<typeof sql>) => Promise<unknown> }, transactionId: string): Promise<void> {
-  await db.execute(sql`
-    UPDATE job_callbacks
-    SET state = 'pending', attempts = 0, next_attempt_at = now(), delivered_at = NULL
-    WHERE transaction_id = ${transactionId}
-  `);
-}
-
 // ─── Delivery ───────────────────────────────────────────────────────────────
 
 type Exec = { execute: (q: ReturnType<typeof sql>) => Promise<unknown> };

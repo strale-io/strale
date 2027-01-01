@@ -8,6 +8,7 @@
 
 import dns from "dns/promises";
 import net from "net";
+import { BLOCKED_V4, BLOCKED_V6 } from "./blocked-networks.js";
 
 /** Distinguish invalid/restricted targets from a temporary network failure. */
 export class UrlValidationError extends Error {}
@@ -24,58 +25,20 @@ const BLOCKED_HOSTS = new Set([
   "metadata.internal",
 ]);
 
-/**
- * Special-purpose ranges that must never be the target of a server-side
- * connection, as CIDR blocks. WP12 exit item 1 (CR-11): this replaced string
- * prefix matching, which missed whole ranges (IPv4-compatible `::/96`,
- * `100::/64`, `2001::/23`, `192.0.0.0/24`, `192.88.99.0/24`) and blocked
- * hostnames by their first letters (`fdic.gov`, `ffmpeg.org`).
- *
- * Sources: the IANA IPv4 and IPv6 Special-Purpose Address Registries, plus
- * carrier-grade NAT and multicast. IPv4-mapped IPv6 (`::ffff:0:0/96`) is
- * judged by the IPv4 table, so a mapped public address stays allowed.
- */
-const BLOCKED_V4: Array<[string, number]> = [
-  ["0.0.0.0", 8],        // "this network"
-  ["10.0.0.0", 8],       // private
-  ["100.64.0.0", 10],    // carrier-grade NAT (F-0-006)
-  ["127.0.0.0", 8],      // loopback
-  ["169.254.0.0", 16],   // link-local, cloud metadata
-  ["172.16.0.0", 12],    // private
-  ["192.0.0.0", 24],     // IETF protocol assignments
-  ["192.0.2.0", 24],     // documentation
-  ["192.88.99.0", 24],   // 6to4 relay anycast
-  ["192.168.0.0", 16],   // private
-  ["198.18.0.0", 15],    // benchmarking
-  ["198.51.100.0", 24],  // documentation
-  ["203.0.113.0", 24],   // documentation
-  ["224.0.0.0", 4],      // multicast
-  ["240.0.0.0", 4],      // reserved, broadcast
-];
-const BLOCKED_V6: Array<[string, number]> = [
-  ["::", 8],             // reserved 0000::/8: unspecified, loopback, IPv4-compatible,
-                         // IPv4-translated ::ffff:0:0:0/96 (mapped is judged first, by IPv4)
-  ["64:ff9b::", 32],     // NAT64, well-known and local-use, incl. non-standard prefixes
-  ["100::", 64],         // discard-only
-  ["2001::", 23],        // IETF protocol assignments, incl. Teredo 2001::/32
-  ["2001:db8::", 32],    // documentation
-  ["2002::", 16],        // 6to4
-  ["fc00::", 7],         // unique-local, incl. AWS metadata fd00:ec2::254
-  ["fe80::", 10],        // link-local
-  ["fec0::", 10],        // site-local (deprecated)
-  ["ff00::", 8],         // multicast
-];
-
 const V4_BLOCKLIST = new net.BlockList();
 for (const [addr, prefix] of BLOCKED_V4) V4_BLOCKLIST.addSubnet(addr, prefix, "ipv4");
 const V6_BLOCKLIST = new net.BlockList();
 for (const [addr, prefix] of BLOCKED_V6) V6_BLOCKLIST.addSubnet(addr, prefix, "ipv6");
 
-/** The IPv4 address an IPv4-mapped IPv6 address carries, or null. */
-function mappedV4(v6: string): string | null {
+const MAPPED = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/;
+/** NAT64's well-known prefix 64:ff9b::/96 (RFC 6052). */
+const NAT64 = /^64:ff9b::([0-9a-f]{1,4}):([0-9a-f]{1,4})$/;
+
+/** The IPv4 address that an IPv6 address of this form carries, or null. */
+function carriedV4(v6: string, form: RegExp): string | null {
   // Canonical (WHATWG) form compresses `::ffff:10.0.0.1` to `::ffff:a00:1`.
   const canonical = new URL(`http://[${v6}]/`).hostname.slice(1, -1);
-  const m = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(canonical);
+  const m = form.exec(canonical);
   if (!m) return null;
   const hi = parseInt(m[1], 16);
   const lo = parseInt(m[2], 16);
@@ -96,11 +59,25 @@ export function isBlockedIp(addr: string): boolean {
     // A zone ID (`fe80::1%eth0`) scopes the address to a local interface by
     // definition, and the canonicaliser below cannot parse one: refuse it.
     if (a.includes("%")) return true;
-    const v4 = mappedV4(a);
+    const v4 = carriedV4(a, MAPPED);
     if (v4 !== null) return V4_BLOCKLIST.check(v4, "ipv4");
     return V6_BLOCKLIST.check(a, "ipv6");
   }
   return false;
+}
+
+/**
+ * Judge the address a browser reports for an answer it received, by throwing.
+ * Chrome writes an IPv6 address in brackets. On a network without IPv4 it
+ * reports every IPv4 site by its NAT64 address, which is judged by the IPv4
+ * address inside; a name that resolves to one is still refused (BLOCKED_V6).
+ */
+export function assertAllowedAddress(address: string): void {
+  const ip = address.replace(/^\[|\]$/g, "");
+  const carried = net.isIPv6(ip) && !ip.includes("%") ? carriedV4(ip, NAT64) : null;
+  if (isBlockedIp(carried ?? ip)) {
+    throw new UrlValidationError("This URL resolves to a restricted address.");
+  }
 }
 
 /**

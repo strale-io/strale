@@ -4,7 +4,9 @@
  * who names its slug, so a bundle nobody named must stop here: words in a
  * message never buy one. A named one goes on as named.
  */
+import { Hono } from "hono";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AppEnv } from "../types.js";
 
 const suggest = vi.hoisted(() => vi.fn());
 // No database here: a lookup of the named skill finds no row.
@@ -62,5 +64,31 @@ describe("/a2a and bundles", () => {
     await send(words);
     await send({ ...words, skillId: "kyb-essentials-se" });
     expect(sent.map((b) => b.capability_slug)).toEqual(["vat-validate", "kyb-essentials-se"]);
+  });
+
+  describe("when no answer arrived for a call with a key", () => {
+    // The app gives every request a logger, and this error is logged.
+    const app = new Hono<AppEnv>();
+    app.use(async (c, next) => { c.set("log", { error: () => {} } as unknown as AppEnv["Variables"]["log"]); await next(); });
+    app.route("/", a2aRoute);
+    const nextStep = async (skillId: string) => {
+      globalThis.fetch = (async () => { throw new DOMException("timed out", "TimeoutError"); }) as typeof fetch;
+      const res = await app.request(new Request("http://localhost/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113.41", Authorization: "Bearer sk_live_real", "Idempotency-Key": "order-7" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "message/send", params: { ...words, skillId } }),
+      }));
+      return (await res.json()).error.data.details.next_step as string;
+    };
+
+    it("says that a repeat returns no posts, for a tool whose posts are not kept", async () => {
+      expect(await nextStep("hacker-news-search")).toContain("it never runs or charges twice. Exception: the posts this tool returns are sent once and not kept, so a repeat returns only a record of the call. A different key");
+    });
+
+    it.each(["vat-validate", "kyb-essentials-se"])("promises the result without an exception for %s", async (skillId) => {
+      const text = await nextStep(skillId);
+      expect(text).toContain("it never runs or charges twice. A different key is a new purchase.");
+      expect(text).not.toContain("posts");
+    });
   });
 });

@@ -6,6 +6,7 @@ import { assertTargetAllowed } from "../lib/tos-blocklist.js";
 import { fetchRenderedHtml, htmlToText } from "./lib/browserless-extract.js";
 import { getBrowserlessConfig } from "./lib/browserless-extract.js";
 import type Anthropic from "@anthropic-ai/sdk";
+import { buildBrowserlessRequestUrl } from "../lib/browserless-launch.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { STRALE_USER_AGENT } from "../lib/site-access.js";
 import { assertRenderedTargetAllowed } from "./lib/web-provider.js";
@@ -30,7 +31,7 @@ registerCapability("landing-page-roast", async (input: CapabilityInput) => {
   // Get screenshot via Browserless
   const { url: blessUrl, key } = getBrowserlessConfig();
   // unguarded-fetch-ok: our Browserless /screenshot endpoint; caller URL gated by assertTargetAllowed above
-  const screenshotRes = await browserlessFetch(`${blessUrl}/screenshot?token=${key}`, {
+  const screenshotRes = await browserlessFetch(buildBrowserlessRequestUrl(blessUrl, "/screenshot", key), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

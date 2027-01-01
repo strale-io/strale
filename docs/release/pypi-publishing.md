@@ -1,5 +1,7 @@
 # Publishing the PyPI packages
 
+**Permission** (DEC-20270101-A, [number 8](../strategy/2027-01-01-standing-permissions.md)): a new version of a package we already publish may go out after two reviews and an install test; where a platform asks for approval of the release, that tap stays Petter's.
+
 Strale publishes four Python packages out of this monorepo through
 [`.github/workflows/release-pypi.yml`](../../.github/workflows/release-pypi.yml):
 

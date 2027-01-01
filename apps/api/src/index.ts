@@ -167,9 +167,9 @@ async function main() {
   // PLATFORM CONSTRAINT: this retry loop runs BEFORE the server listens.
   //
   // Railway's healthcheck gates a NEW deployment: it polls the healthcheck
-  // path until it answers 200 or the window ends. The window is committed in
-  // railway.json at the repo root (healthcheckPath /health/ready,
-  // healthcheckTimeout 300 s; config-as-code overrides the dashboard). It was
+  // path until it answers 200 or the window ends. The window is set in
+  // the service's settings on Railway and written down in
+  // apps/api/railway-config.md (path /health/ready, 300 s). It was
   // 20 s (dashboard default, "Path: /health/deep, Retry window: 20s"), which
   // killed a good build on 2026-08-23 ("1/1 replicas never became healthy";
   // a redeploy of the identical commit went green).
@@ -348,6 +348,11 @@ async function main() {
   const { startPaidMonitors } = await import("./jobs/paid-monitors.js");
   startPaidMonitors();
 
+  // Check a list: deletes lists whose time is up (always), and runs the checks
+  // of started lists while CHECK_A_LIST_LIVE is 1 (lib/lists/config.ts).
+  const { startCheckLists } = await import("./jobs/check-lists.js");
+  startCheckLists();
+
   // Reads the open notices for uk-tender-search ten seconds after boot and again
   // every half hour, unless the catalogue has that tool switched off.
   const { startUkTenderList } = await import("./jobs/uk-tender-list.js");
@@ -387,6 +392,11 @@ async function main() {
   // other reason — including the customer simply leaving.
   const { startRevenueHeartbeat } = await import("./jobs/revenue-heartbeat.js");
   startRevenueHeartbeat();
+
+  // The daily mail check runs as its own Railway service. If it stops, it
+  // cannot say so itself; this notices. Silent while the check is off or unset.
+  const { startMailCheckWatch } = await import("./jobs/mail-check-watch.js");
+  startMailCheckWatch();
 
   // Account balances are a separate health dimension from endpoint uptime.
   // Runs immediately through the durable coordinator, then hourly; hard

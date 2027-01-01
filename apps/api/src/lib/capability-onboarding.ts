@@ -22,6 +22,7 @@ import { getOutputChecks, assignTier } from "./test-generation.js";
 import { checkReadiness, clearReadinessCache } from "./capability-readiness.js";
 import { validateCapabilitySchema, validateCapabilityStructure, enforceGates, runGate5 } from "./onboarding-gates.js";
 import { log, logWarn } from "./log.js";
+import { answerIsNotKept } from "./not-kept-outputs.js";
 import { wasDeactivatedDeliberately } from "./solution-activation.js";
 
 /**
@@ -535,8 +536,8 @@ export async function validateTestFixtures(
       .update(testSuites)
       .set({
         validationRules: { checks: calibratedChecks },
-        baselineOutput: realOutput,
-        baselineCapturedAt: new Date(),
+        // No baseline for a tool whose answers are not kept.
+        ...(answerIsNotKept(capabilitySlug) ? {} : { baselineOutput: realOutput, baselineCapturedAt: new Date() }),
         ...(shouldVerify ? { groundTruthVerifiedAt: new Date() } : {}),
         updatedAt: new Date(),
       })

@@ -88,7 +88,7 @@ This package is a **catalog** — it tells you what's available. To actually _ex
 
 These free-tier capabilities work without an API key, within a monthly per-IP allowance (with a key: per account, then the normal price): `email-validate`, `dns-lookup`, `json-repair`, `url-to-markdown`, `iban-validate`.
 
-## Trust & Quality
+## How tools are tested
 
 Testing modes vary by tool. Inspect current test signals, source context and limitations before use. See [strale.io/security](https://strale.io/security?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1).
 

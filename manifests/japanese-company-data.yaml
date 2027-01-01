@@ -5,7 +5,7 @@ description: Look up a Japanese company in the National Tax Agency's corporate
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none
-price_cents: 80
+price_cents: 10
 is_free_tier: false
 input_schema:
   type: object

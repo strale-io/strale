@@ -4,6 +4,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { wholeText } from "./lib/whole-text.js";
+import { affordableOutputTokens } from "./lib/ai-budget.js";
 
 registerCapability("prompt-compress", async (input: CapabilityInput) => {
   const promptText = ((input.prompt_text as string) ?? (input.prompt as string) ?? (input.task as string) ?? "").trim();
@@ -16,6 +17,7 @@ registerCapability("prompt-compress", async (input: CapabilityInput) => {
 
   const originalTokens = Math.ceil(promptText.length / 4);
 
+  const whole = wholeText(promptText, 8000, "prompt_text", "the prompt");
   const client = createAnthropicClient({ apiKey });
   // extractJsonWithLlm's stop_reason check now catches the truncation case
   // the old try/catch's "response may have been truncated" message was
@@ -24,11 +26,12 @@ registerCapability("prompt-compress", async (input: CapabilityInput) => {
   const output = await extractJsonWithLlm({
     client,
     model: MODELS.capability_default.id,
-    maxTokens: 4000,
+    // All 4000 for any text in Latin script; less where the text itself costs most of the price.
+    maxTokens: Math.min(4000, affordableOutputTokens(whole, 3, "capability_default", 0.9)),
     prompt: `Compress the following prompt to be ~${targetReduction}% shorter while preserving ALL semantic meaning and instructions. Return ONLY valid JSON.
 
 Original prompt:
-${wholeText(promptText, 8000, "prompt_text", "the prompt")}
+${whole}
 
 Return JSON:
 {

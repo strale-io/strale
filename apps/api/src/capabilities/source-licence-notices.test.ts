@@ -183,14 +183,28 @@ describe("licence notices in provenance", () => {
     for (const text of c.credit) expect(p.attribution).toContain(text);
   }, 60_000);
 
-  it("vat-rate-lookup claims the Commission's licence only for EU member states", async () => {
+  it.each(["vat-rate-lookup", "country-tax-rates"])("%s claims the Commission's licence only for EU member states", async (slug) => {
     for (const [code, name] of [["GB", "GOV.UK"], ["NO", "Skatteetaten"], ["CH", "Swiss"], ["IS", "Skatturinn"]] as const) {
-      const p = await provenanceOf("vat-rate-lookup", { country_code: code });
+      const p = await provenanceOf(slug, { country_code: code });
       expect(p.attribution, code).toContain(name);
       expect(p.attribution, code).not.toContain("European Commission");
       expect(p.upstream_vendor, code).toContain(name);
-      expect(p.license, code).toBeUndefined();
+      if (code !== "GB") {
+        expect(p.license, code).toBeUndefined();
+        expect(p.license_url, code).toBeUndefined();
+      }
     }
+    // The UK rates were taken from GOV.UK, which states its own licence on the page.
+    const gb = await provenanceOf(slug, { country_code: "GB" });
+    expect(gb.source_url).toBe("https://www.gov.uk/vat-rates");
+    expect(gb.license).toBe("Open Government Licence v3.0");
+    expect(gb.license_url).toBe("https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/");
+  });
+
+  it("country-tax-rates names no licence for a country no official source was checked for", async () => {
+    const p = await provenanceOf("country-tax-rates", { country_code: "US" });
+    expect(p.license).toBeUndefined();
+    expect(p.attribution).toBeUndefined();
   });
 
   it("vat-rate-lookup dates its table with the table's own date", async () => {

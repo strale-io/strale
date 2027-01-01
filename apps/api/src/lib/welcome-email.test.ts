@@ -44,7 +44,7 @@ describe("prices in the welcome email", () => {
     dbState.fail = false;
     dbState.rows = [
       { slug: "sanctions-check", priceCents: 37 },
-      { slug: "swedish-company-data", priceCents: 41 },
+      { slug: "uk-company-data", priceCents: 41 },
       { slug: "package-security-audit", priceCents: 43 },
     ];
   });
@@ -53,7 +53,7 @@ describe("prices in the welcome email", () => {
     const { text, html } = await welcome();
     expect(text).toContain("THREE MORE THINGS TO TRY (paid from your €2.00 trial credits):");
     expect(text).toContain("1. Screen a name against sanctions lists (€0.37):\ncurl");
-    expect(text).toContain("2. Look up a Swedish company (€0.41):\ncurl");
+    expect(text).toContain("2. Look up a UK company (€0.41):\ncurl");
     expect(text).toContain("3. Audit an npm package for vulnerabilities (€0.43):\ncurl");
     expect(html).toContain("Three more things to try");
     expect(html).toContain("Paid from your €2.00 trial credits.");
@@ -63,12 +63,12 @@ describe("prices in the welcome email", () => {
   });
 
   it("leaves out an example whose price is not known, and counts the rest", async () => {
-    dbState.rows = dbState.rows.filter((r) => r.slug !== "swedish-company-data");
+    dbState.rows = dbState.rows.filter((r) => r.slug !== "uk-company-data");
     const { text, html } = await welcome();
     expect(text).toContain("TWO MORE THINGS TO TRY");
     expect(text).toContain("2. Audit an npm package for vulnerabilities (€0.43)");
     expect(html).toContain("Two more things to try");
-    for (const body of [text, html]) expect(body).not.toMatch(/swedish/i);
+    for (const body of [text, html]) expect(body).not.toMatch(/uk-company-data|UK company/i);
   });
 
   it("is still sent, without paid examples, when no price can be read", async () => {

@@ -28,6 +28,7 @@ import { resolve } from "node:path";
 import yaml from "js-yaml";
 import { log, logError } from "../lib/log.js";
 import { getExecutor } from "./index.js";
+import { registerFamilyTool, type FamilyManifestFields } from "../families/registry.js";
 import { parseDataAccess, registerDataAccess } from "../lib/data-access.js";
 
 const DEACTIVATED = new Map<string, string>([
@@ -469,19 +470,19 @@ function resolveManifestsDir(): string {
   return resolve(import.meta.dirname, "..", "..", "..", "..", "manifests");
 }
 
-/** Read manifest slugs from manifests/*.yaml, skipping malformed files. */
-function readManifestSlugs(manifestsDir: string): string[] {
+/** Read manifest slugs from manifests/*.yaml, skipping malformed files. A tool with a `family` has no executor file of its own. */
+function readManifests(manifestsDir: string): Array<{ slug: string; manifest: FamilyManifestFields }> {
   if (!existsSync(manifestsDir)) {
     logError("auto-register-manifests-dir-missing", new Error(`manifests/ not found at ${manifestsDir}`), {});
     return [];
   }
   const files = readdirSync(manifestsDir).filter((f) => f.endsWith(".yaml") || f.endsWith(".yml"));
-  const slugs: string[] = [];
+  const found: Array<{ slug: string; manifest: FamilyManifestFields }> = [];
   for (const file of files) {
     const filenameSlug = file.replace(/\.(yaml|yml)$/, "");
     try {
       const raw = readFileSync(resolve(manifestsDir, file), "utf8");
-      const parsed = yaml.load(raw) as { slug?: string; data_access?: unknown } | null;
+      const parsed = yaml.load(raw) as ({ slug?: string; data_access?: unknown } & FamilyManifestFields) | null;
       const slug = parsed?.slug;
       if (typeof slug !== "string" || slug.length === 0) {
         logError("auto-register-manifest-no-slug", new Error("manifest missing top-level slug field"), { file });
@@ -496,7 +497,7 @@ function readManifestSlugs(manifestsDir: string): string[] {
         );
         continue;
       }
-      slugs.push(slug);
+      found.push({ slug, manifest: parsed ?? {} });
       // DEC-20261023-A: the manifest's data_access block is the default the
       // executor wrapper stamps onto provenance (lib/data-access.ts). An
       // invalid block is logged and skipped; it never blocks registration.
@@ -512,7 +513,7 @@ function readManifestSlugs(manifestsDir: string): string[] {
       logError("auto-register-manifest-parse-failed", err, { file });
     }
   }
-  return slugs.sort();
+  return found.sort((a, b) => (a.slug < b.slug ? -1 : 1));
 }
 
 // Cache the registration result so repeated calls within a single process
@@ -530,7 +531,7 @@ export async function autoRegisterCapabilities(): Promise<AutoRegisterCounts> {
   const manifestsDir = resolveManifestsDir();
 
   // Phase 1: capability executors driven by manifests/<slug>.yaml
-  const slugs = readManifestSlugs(manifestsDir);
+  const manifests = readManifests(manifestsDir);
 
   let registered = 0;
   let skipped = 0;
@@ -544,10 +545,22 @@ export async function autoRegisterCapabilities(): Promise<AutoRegisterCounts> {
   // still never confused with a bug.
   const skippedSlugs: string[] = [];
 
-  for (const slug of slugs) {
+  for (const { slug, manifest } of manifests) {
     if (DEACTIVATED.has(slug)) {
       skippedSlugs.push(slug);
       skipped++;
+      continue;
+    }
+
+    // A family tool is settings on a shared engine. Bad settings skip this tool only.
+    if (manifest.family !== undefined) {
+      try {
+        registerFamilyTool(slug, manifest);
+        registered++;
+      } catch (err) {
+        logError("auto-register-family-tool-refused", err, { capability_slug: slug });
+        errors++;
+      }
       continue;
     }
 

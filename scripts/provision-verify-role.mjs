@@ -159,6 +159,8 @@ const VIEWS = {
  * asserts refusal on every single one of these, not just a sample.
  */
 const EXCLUDED = [
+  ["check_lists", "the spreadsheet a customer uploaded, whole, for up to seven days."],
+  ["check_list_items", "the addresses, IBANs and websites in that spreadsheet, with their answers."],
   ["transactions", "customer inputs and outputs, unredacted for 90 days. The reason this role exists. Metadata via transactions_meta."],
   ["users", "email, name, api_key_hash, signup IP hash. Customer identity."],
   ["api_keys", "api_key_hash. A credential, even hashed."],
@@ -169,6 +171,10 @@ const EXCLUDED = [
   ["oauth_grants", "which key holds which grant."],
   ["wallet_transactions", "Stripe session ids and free-text descriptions tied to a paying customer."],
   ["ai_spend_daily", "operating spend counter with no customer data; withheld by default because nothing needs it from the verify role."],
+  ["mail_check_runs", "times and counts of the daily mail check; withheld by default because nothing needs it from the verify role."],
+  ["mail_check_messages", "keyed hashes of mail ids; withheld by default because nothing needs it from the verify role."],
+  ["mail_check_spend", "operating spend counter with no customer data; withheld by default because nothing needs it from the verify role."],
+  ["mail_check_signin", "the encrypted mailbox sign-in. A credential."],
   ["startup_tool_counts", "operating counter with no customer data; withheld by default because nothing needs it from the verify role."],
   ["wallet_reservations", "api_key_id and user_id attribute work to a customer key, exactly as batch_orders does, plus a free-text terminal_reason."],
   ["batch_orders", "api_key_id, so it attributes work to a customer key."],

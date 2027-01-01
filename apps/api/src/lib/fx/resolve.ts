@@ -1,5 +1,6 @@
 import { inputRefusal } from "../capability-refusal.js";
-import { FxCurrencyUnavailableError, getEcbReferenceRates, getFrankfurterCurrencies, getFrankfurterRate, isEcbReferenceCurrency } from "./rates.js";
+import { getEcbReferenceRates, isEcbReferenceCurrency } from "./ecb.js";
+import { FxCurrencyUnavailableError, getFrankfurterCurrencies, getFrankfurterRate } from "./rates.js";
 
 export interface ResolvedFxRate {
   rate: number;
@@ -22,7 +23,9 @@ export async function resolveFxRate(from: string, to: string): Promise<ResolvedF
     if (ecb.rates.has(from) && ecb.rates.has(to)) return {
       rate: ecb.rates.get(to)! / ecb.rates.get(from)!, date: ecb.date,
       ...(ecb.stale ? { stale: true as const } : {}), rateSource: "ECB euro reference rate",
-      provenance: { source: "ecb.europa.eu", attribution: "Source: European Central Bank (euro foreign exchange reference rates, available free of charge at ecb.europa.eu)", acquisition_method: "direct_api", data_access_lane: "preferred" },
+      provenance: { source: "ecb.europa.eu", attribution: "Source: European Central Bank (euro foreign exchange reference rates, available free of charge at ecb.europa.eu)", acquisition_method: "direct_api", data_access_lane: "preferred",
+        // The ECB publishes euro-to-currency rates only, and asks that a changed figure says so.
+        source_note: "Rates between two other currencies, inverse rates and converted amounts are calculated by Strale from the ECB's euro reference rates." },
     };
   }
   try {

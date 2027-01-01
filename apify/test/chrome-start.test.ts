@@ -64,6 +64,7 @@ it("gives Chrome one way out, the proxy, and no names of its own to look up", as
   for (const start of starts()) {
     expect(start).toMatch(/--proxy-server=http:\/\/page-proxy\.invalid:\d+ --proxy-bypass-list=<-loopback>/);
     expect(start.match(/--host-resolver-rules=/g)).toHaveLength(1);
+    expect(start, "a second say in which proxy to use").not.toContain("--proxy-pac-url");
     expect(start).toContain("MAP page-proxy.invalid 127.0.0.1,MAP * ~NOTFOUND");
   }
 });

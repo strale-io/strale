@@ -96,6 +96,7 @@ ${NARROW_MCP_SERVERS.map((m) => `- [${m.title}](${narrowMcpUrl(m.id)}): ${m.useW
 - [MCP](${s}/docs/mcp): set up the MCP connection
 - [x402](${s}/docs/x402): pay per request without signup, on eligible tools
 - [Pricing](${s}/pricing): how per-call pricing works
+- [For platforms](${s}/platforms): offering the tools to your own customers, the tools to leave out, and what applies if you already offered them
 `;
 }
 

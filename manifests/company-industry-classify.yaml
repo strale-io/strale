@@ -11,10 +11,12 @@ input_schema:
   properties:
     company_name:
       type: string
-      description: Company name
+      maxLength: 300
+      description: Company name. Up to 300 characters.
     description:
       type: string
-      description: Company description or business activity
+      maxLength: 8000
+      description: Company description or business activity. Up to 8,000 characters.
 output_schema:
   type: object
   properties:

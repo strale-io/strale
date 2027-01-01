@@ -11,7 +11,7 @@ With an API key the same number of calls a month is free per account, shared by 
 ```bash
 curl -X POST https://api.strale.io/v1/do \
   -H "Content-Type: application/json" \
-  -d '{"capability_slug": "email-validate", "inputs": {"email": "user@example.com"}}'
+  -d '{"capability_slug": "email-validate", "inputs": {"email": "hello@strale.io"}}'
 ```
 
 ### Validate an IBAN
@@ -326,7 +326,8 @@ curl -X POST https://api.strale.io/v1/do/batch \
   `charged_cents` and `released_cents` give the totals.
 - The rate limit counts items: 300 per minute per key.
 - Retrying with the same Idempotency-Key returns the recorded results without
-  charging again; while the first batch is still running, the retry gets 409
+  charging again (for posts written by other people, such as those
+  `hacker-news-search` returns, only a record of the call); while the first batch is still running, the retry gets 409
   `request_in_progress`.
 - `dry_run: true` validates and quotes without reserving anything.
 - Free tools and tools that run asynchronously cannot be batched; call them
@@ -384,7 +385,9 @@ at most 25 reservations per one-minute tick, so a backlog needs more ticks.
 
 The x402 gateway atomically claims the payment hash after verification and
 before validation or execution. A concurrent duplicate receives the existing
-HTTP 502 replay response; a completed payment replays its output. Confirmed
+HTTP 502 replay response; a completed payment replays its output, or
+only a record of the call for posts written by other people, such as those
+`hacker-news-search` returns. Confirmed
 unsettled failures release the claim, allowing a retry with the same signed
 payment while valid, up to two executor invocations per payment hash (including
 transient retries). A third attempt receives the existing HTTP 502 replay

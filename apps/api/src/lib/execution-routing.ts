@@ -22,6 +22,8 @@
  * `scripts/audit-execution-routing.ts` is the recurring check.
  */
 
+import { answerIsNotKept } from "./not-kept-outputs.js";
+
 /** Above this declared average, `/v1/do` executes async and returns 202 (DEC-22). */
 export const ASYNC_THRESHOLD_MS = 10_000;
 
@@ -58,7 +60,10 @@ export const SYNC_TRANSACTION_WALL_MS = 15_000;
  * about its duration — it stays null and stays sync, and if it is ever called
  * and is slow, `audit-execution-routing.ts` is what surfaces it.
  * `capability-readiness.ts` already reports a null as an issue.
+ *
+ * A tool whose answer is not kept (lib/not-kept-outputs.ts) never runs async:
+ * the caller would collect the answer from a record that does not hold it.
  */
-export function shouldExecuteAsync(avgLatencyMs: number | null | undefined): boolean {
-  return (avgLatencyMs ?? 0) > ASYNC_THRESHOLD_MS;
+export function shouldExecuteAsync(avgLatencyMs: number | null | undefined, slug?: string): boolean {
+  return (avgLatencyMs ?? 0) > ASYNC_THRESHOLD_MS && !answerIsNotKept(slug);
 }

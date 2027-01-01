@@ -25,8 +25,8 @@ input_schema:
     - required: [bank_name]
   properties:
     certificate_number:
-      type: [integer, string]
-      description: "FDIC certificate number, up to six digits (e.g. 628). Not a nine-digit routing number. Send this or bank_name, not both."
+      type: string
+      description: "FDIC certificate number, digits only, up to six (e.g. 628). Not a nine-digit routing number. Send this or bank_name, not both."
     bank_name:
       type: string
       maxLength: 120
@@ -141,7 +141,7 @@ gdpr_art_22_classification: data_lookup
 test_fixtures:
   known_answer:
     input:
-      certificate_number: 24735
+      certificate_number: "24735"
     expected_fields:
       - { field: result, operator: equals, value: bank, reliability: guaranteed }
       - { field: fdic_insured, operator: equals, value: false, reliability: common }
@@ -152,7 +152,7 @@ test_fixtures:
       - { field: data_as_of, operator: not_null, reliability: guaranteed }
       - { field: attribution, operator: not_null, reliability: guaranteed }
   health_check_input:
-    certificate_number: 628
+    certificate_number: "628"
 output_field_reliability:
   result: guaranteed
   fdic_insured: common

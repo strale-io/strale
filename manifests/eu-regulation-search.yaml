@@ -105,3 +105,4 @@ limitations:
 data_access:
   lane: preferred
   acquisition_method: direct_api
+  upstream_vendor: Publications Office of the European Union

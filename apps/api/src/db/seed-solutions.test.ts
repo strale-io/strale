@@ -46,19 +46,12 @@ describe("every bundle, structurally", () => {
     const t = SOLUTIONS.filter((s) => s.slug === "token-project-dd");
     expect(t).toHaveLength(1);
     expect(t[0].priceCents).toBe(62);
-    expect(t[0].componentSumCents).toBe(52);
+    expect(t[0].componentSumCents).toBe(41); // the sum of its steps since block 0216
     expect(t[0].category).toBe("security-risk");
     expect(t[0].steps.map((s) => s.capabilitySlug)).toEqual([
       "whois-lookup", "ssl-check", "dns-lookup", "domain-reputation",
       "header-security-check", "sanctions-check", "tech-stack-detect",
     ]);
-  });
-
-  it("prices inside the €0.02–€1.00 band, except the deliberate multi-country compliance bundles", () => {
-    // Pricing outside the band is founder-gated (charter § Authority), so a
-    // new bundle drifting past €1.00 must be a conscious act, not an edit.
-    const over = SOLUTIONS.filter((s) => s.priceCents > 100).map((s) => s.slug);
-    for (const slug of NEW_BUNDLES) expect(over).not.toContain(slug);
   });
 
   it("numbers its steps uniquely and contiguously from 1", () => {

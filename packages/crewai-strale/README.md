@@ -56,7 +56,7 @@ result = crew.kickoff()
 
 Each Strale capability becomes a CrewAI `BaseTool` with:
 
-- **name** — capability slug (e.g. `vat-validate`, `swedish-company-data`)
+- **name** — capability slug (e.g. `vat-validate`, `uk-company-data`)
 - **description** — what it does + price in EUR
 - **args_schema** — Pydantic model generated from the capability's input schema
 - **_run()** — calls the Strale API
@@ -84,6 +84,10 @@ optional `idempotency_key`: call it again with the same inputs and that key to
 collect the result without a second charge. A slow tool that is still running
 returns its key in the same way. A key works for 90 days, or until you
 delete the transaction or close the account.
+
+Exception: posts written by other people, such as those `hacker-news-search`
+returns, are sent once and not kept, so a repeat returns only a record of the
+call.
 
 ## Get an API key
 
