@@ -84,22 +84,41 @@ export function readLicence(code: string, name: string, address: string): Licenc
 
 // ─── One picture ─────────────────────────────────────────────────────────────
 
-/** The text a reader sees. Commons repeats names in an element that is not shown. */
+/** Elements that start a line or a cell of their own. */
+const OWN_LINE = new Set(["br", "p", "div", "li", "ul", "ol", "dl", "dt", "dd", "table", "tr", "th", "td", "blockquote", "hr"]);
+
+/** The text a reader sees, each line on its own. Commons repeats names in an element that is not shown. */
 function shownText(node: DefaultTreeAdapterMap["node"]): string {
-  if ("value" in node) return node.value;
+  if ("value" in node) return node.value.replace(/\s+/g, " ");
   if (!("childNodes" in node)) return "";
   if ("attrs" in node && node.attrs.some((a) => a.name === "style" && /display\s*:\s*none/i.test(a.value))) return "";
-  return node.childNodes.map(shownText).join("");
+  const text = node.childNodes.map(shownText).join("");
+  return OWN_LINE.has(node.nodeName) ? `\n${text}\n` : text;
 }
+
+// What is written where no author is known, also in the other languages seen most.
+const NOBODY = "(?:unknown|unidentified|anonymous|not (?:known|provided|given|stated)|unbekannte?r?|inconnue?|desconocid[oa]|sconosciut[oa]|onbekend|okänd)(?!\\p{L})";
+const ROLE = "(?:photographer|photograph|photo|author|artist|painter|maker|creator|engraver|illustrator|publisher|source|fotograf|autor|auteur|künstler|photographe|fotógrafo)";
+const NO_NAME = new RegExp(
+  [
+    // "Unknown photographer", "Anonymous (Netherlands)", "Unknown, Restored by ...".
+    `^\\P{L}*${NOBODY}`,
+    // "Photographer unknown", "Author: not known", "The artist is unknown".
+    `^\\P{L}*(?:the )?${ROLE}\\P{L}*(?:(?:is|by)\\P{L}+)?${NOBODY}`,
+    "^\\P{L}*(?:see (?:the )?(?:description|source|file|below)|no machine-readable author)",
+    "^\\P{L}*(?:own work(?: by (?:the )?(?:original )?uploader)?|author|photographer)?\\P{L}*$",
+  ].join("|"),
+  "iu",
+);
 
 /** A name or credit written as markup, as one line of text. Null when there is none to use. */
 export function readCredit(markup: unknown): string | null {
   if (typeof markup !== "string" || markup.length > MAX_MARKUP_CHARS) return null;
-  const text = visible(shownText(parseFragment(markup))).replace(/\s+/g, " ").trim();
+  const lines = shownText(parseFragment(markup)).split("\n").map((l) => visible(l).replace(/\s+/g, " ").trim()).filter(Boolean);
+  const text = lines.reduce((all, l) => `${all}${/[,;:.]$/.test(all) ? " " : ", "}${l}`, "").slice(2);
   // A letter to the reader or an e-mail address is not a credit line.
   if (!text || text.length > MAX_CREDIT_CHARS || /\S@\S+\.\S/.test(text)) return null;
-  // "Unknown photographer", "Anonymous (Netherlands)", "Unknown Restored by ...": nobody is named as the author.
-  return /^(?:unknown|unidentified|anonymous)\b|^(?:see below|author)?\W*$/i.test(text) ? null : text;
+  return NO_NAME.test(text) ? null : text;
 }
 
 /** An address on one of Commons' own hosts, without the tracking Commons adds for its API callers. */
@@ -111,11 +130,21 @@ function commonsUrl(raw: unknown, host: RegExp): string | null {
   return url.href;
 }
 
+/** The author's own wording, or our line, then the licence and its address: each once. */
+function withLicence(by: string, own: boolean, licence: Licence): string {
+  const plain = (s: string) => s.toLowerCase().replace(/[\s_-]+/g, "");
+  const has = (s: string) => own && plain(by).includes(plain(s));
+  const name = licence.name === "Public domain" ? "public domain" : licence.name;
+  const address = licence.url && !has(licence.url.replace(/^https:|\/$/g, "")) ? ` (${licence.url})` : "";
+  return `${by}${has(name) ? "" : `, ${name}`}${address}`;
+}
+
 type Reading = { image: ReturnType<typeof picture> } | { left_out: "licence" | "credit" };
 
 const picture = (title: string, info: ImageInfo, file: string, page: string, licence: Licence, author: string | null, custom: string | null, restrictions: string[]) => {
   // The author's own wording wins, unless it is only the name: then the title goes with it, as older licences ask.
-  const by = custom && custom !== author ? custom : `"${title}"${author ? ` by ${author}` : ""}`;
+  const own = custom !== null && custom !== author;
+  const by = own ? custom : `"${title}"${author ? ` by ${author}` : ""}`;
   return {
     title,
     file_url: file,
@@ -129,7 +158,7 @@ const picture = (title: string, info: ImageInfo, file: string, page: string, lic
     licence_url: licence.url,
     credit_required: licence.credit_required,
     author: author ?? custom,
-    credit_text: `${by}, ${licence.name === "Public domain" ? "public domain" : licence.name}${licence.url ? ` (${licence.url})` : ""}, via Wikimedia Commons (${page})`,
+    credit_text: `${withLicence(by, own, licence)}, via Wikimedia Commons (${page})`,
     conditions: licence.conditions,
     other_restrictions: restrictions,
   };

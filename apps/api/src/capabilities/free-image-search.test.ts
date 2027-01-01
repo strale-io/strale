@@ -153,6 +153,36 @@ describe("credits", () => {
     expect(with_({ Artist: unknownAuthor })).toEqual({ left_out: "credit" });
   });
 
+  it.each([
+    "Photographer unknown", "Author unknown", "Author: unknown", "(unknown)", "Not known", "Author not known", "Not provided", "See description", "Own work", "Unbekannt", "Unbekannter Fotograf", "Fotograf: unbekannt", "Auteur inconnu",
+    "No machine-readable author provided. Foo~commonswiki assumed (based on copyright claims).",
+    "<table><tr><td>Photographer</td><td>Unknown</td></tr></table>",
+  ])("does not take %j for a name", (none) => {
+    expect(readCredit(none)).toBeNull();
+    expect(with_({ Artist: none })).toEqual({ left_out: "credit" });
+  });
+
+  it("keeps people on lines of their own apart", () => {
+    for (const markup of [
+      "Ann Hall<br>Bo Lind", "Ann Hall<br />\nBo Lind", "<p>Ann Hall</p><p>Bo Lind</p>", "<ul><li>Ann Hall</li><li>Bo Lind</li></ul>",
+      "<table><tr><td>Ann Hall</td><td>Bo Lind</td></tr></table>", "<div>Ann\n Hall</div>Bo Lind", "Ann Hall,<br>Bo Lind",
+    ]) expect(readCredit(markup), markup).toBe("Ann Hall, Bo Lind");
+    expect(readCredit("Photo:<br>Ann <b>Ha</b>ll")).toBe("Photo: Ann Hall");
+    // One of the two is named.
+    expect(readCredit("Ann Hall<br>Unknown")).toBe("Ann Hall, Unknown");
+    expect(readCredit("Own work by Ann Hall")).toBe("Own work by Ann Hall");
+    expect(readCredit("Анна Иванова<br>佐藤")).toBe("Анна Иванова, 佐藤");
+  });
+
+  it("names the licence once when the wording the author asks for has it", () => {
+    const line = (Attribution: string) => with_({ Attribution }).image.credit_text.replace(/, via .*/, "");
+    expect(line("Ann Hall, CC BY-SA 4.0")).toBe("Ann Hall, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)");
+    expect(line("Ann Hall / CC-BY-SA-4.0")).toBe("Ann Hall / CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)");
+    expect(line("Ann Hall, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0")).toBe("Ann Hall, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0");
+    // Another licence than the one that holds: both are told.
+    expect(line("Ann Hall, GFDL")).toBe("Ann Hall, GFDL, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)");
+  });
+
   it("asks for the credit when Commons says a free picture needs one", () => {
     const free = { License: "pd", LicenseShortName: "Public domain", LicenseUrl: "", AttributionRequired: "true" };
     expect(with_({ ...free, Attribution: "Agency X" }).image).toMatchObject({ credit_required: true, conditions: expect.stringMatching(/^Commons says this picture needs the credit\./) });

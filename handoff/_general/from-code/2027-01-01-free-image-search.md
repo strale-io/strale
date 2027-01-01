@@ -6,6 +6,6 @@ Intent: build a paid tool (€0.02) that finds reusable pictures on Wikimedia Co
 - **Its terms record says `unverified` until he answers**, so `npm run new-tools:check` fails on this branch. That is meant to happen. After a yes, change `resale` to `permitted` with his decision in `decision_ref`.
 - The branch stands on `claude/topic-interest`, because both tools use `capabilities/lib/wikimedia.ts`.
 - Only CC0, public domain, CC BY and CC BY-SA, and only when Commons' licence code, name and address agree. A picture that needs a credit and has no usable one is left out. Both are counted in the answer.
-- **Commons writes names twice:** `Unknown author<span style="display: none;">Unknown author</span>`. Hidden elements are dropped before a credit is read.
+- **Commons writes names twice:** `Unknown author<span style="display: none;">Unknown author</span>`. Hidden elements are dropped before a credit is read, and names on lines of their own are kept apart by a comma. "Photographer unknown", "Own work", "See description" and the like are no name.
 - Commons often answers a search with status 200 and "search is too busy" inside. That is a failed, uncharged call, never "no pictures", and it stops our requests for at least five seconds.
 - **The search was busy in several of our live tries on 1 January**, and answered in the others. Watch its first week before it goes on sale.
