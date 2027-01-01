@@ -27,7 +27,7 @@ input_schema:
       maxItems: 5
       items: { type: string, maxLength: 200 }
       example: ["IKEA", "Lego"]
-      description: "1 to 5 topics, brands or people, each by the title of its Wikipedia article. Wikipedia's own alternative titles work too. A topic that fits no single article comes back with suggested titles."
+      description: "1 to 5 topics, brands or people, each by the title of its Wikipedia article. Wikipedia's own alternative titles work too, unless they lead to one section of a wider article. A topic that fits no single article comes back with suggested titles."
     language:
       type: string
       default: en
@@ -95,7 +95,7 @@ output_schema:
     language: { type: string }
     granularity: { type: string, enum: [daily, monthly] }
     start: { type: string, description: "First day or month counted." }
-    data_through: { type: string, description: "Last day or month counted. It can be up to three days before the end asked for, when the newest days are not in yet." }
+    data_through: { type: string, description: "Last day or month counted. It is before the end asked for when the newest figures are not in yet." }
     topics:
       type: array
       description: "One entry per topic sent, in the same order."
@@ -106,7 +106,7 @@ output_schema:
           status:
             type: string
             enum: [ok, no_article, ambiguous]
-            description: "ok: one article was found and counted. no_article: none has this title. ambiguous: the title is a list of meanings. The figures are null unless ok."
+            description: "ok: one article was found and counted. no_article: none has this title, or it is only a section of a wider article, which did_you_mean then names. ambiguous: the title is a list of meanings. The figures are null unless ok."
           article: { type: [string, "null"], description: "Title of the article that was counted." }
           did_you_mean: { type: [array, "null"], items: { type: string }, description: "Up to three titles to try instead. Empty for ok. Null when they could not be looked up." }
           article_url: { type: [string, "null"] }
@@ -167,7 +167,8 @@ limitations:
   - title: One article for each topic
     text: >-
       A topic is matched to an article by its title, never by a near match. A title with several meanings, such as
-      Mercury, has no figures and comes back with suggestions. If no topic has an article, the call is refused, uncharged.
+      Mercury, has no figures and comes back with suggestions. So does a title that is only a section of a wider
+      article, such as Twitter Blue. If no topic has an article, the call is refused, uncharged.
     category: coverage
     severity: info
     workaround: Send the article's exact title, such as "Mercury (planet)".
@@ -192,8 +193,9 @@ limitations:
     severity: info
   - title: The newest figures take time
     text: >-
-      Figures come a day late, and sometimes up to three. data_through gives the last day counted. A month counts once
-      three days have passed after it ended.
+      Figures usually come a day late, and now and then a week or more. Days that are not in yet are left off, and
+      data_through gives the last day counted. A month counts from three days after it ended, if its last day is in.
+      An answer can be up to an hour old.
     category: freshness
     severity: info
 

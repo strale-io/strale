@@ -1,3 +1,4 @@
+import { ResultCache } from "./result-cache.js";
 import { readJsonWithLimit } from "../../lib/resource-limits.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
 import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../../lib/upstream-result.js";
@@ -8,9 +9,9 @@ import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../
  * Their rules for callers without an account, read on 2027-01-01
  * (lib/vendor-terms.data.json): say who you are in the User-Agent, wait for
  * each request to finish before the next, at most 200 a minute for a named
- * client, and stop for as long as a 429 says. So all requests stand in one
- * line, whichever tool they are for: the limit counts our address, not the
- * tool.
+ * client, stop for as long as a 429 or 503 says, and keep what can be kept for
+ * a while. So all requests stand in one line, whichever tool they are for (the
+ * limit counts our address, not the tool), and an answer is kept for an hour.
  */
 
 /** From one request's start to the next: at most 170 a minute. */
@@ -18,8 +19,13 @@ export const GAP_MS = 350;
 const REQUEST_TIMEOUT_MS = 4_000;
 /** A paid call has 15 seconds in all: what has not been sent by now is not sent. */
 const CALL_BUDGET_MS = 10_000;
-const DEFAULT_PAUSE_MS = 60_000;
+const RATE_LIMIT_PAUSE_MS = 60_000;
+/** After a 503 or a busy search that names no time. Their rule is at least five seconds. */
+const BUSY_PAUSE_MS = 5_000;
 const MAX_PAUSE_MS = 60 * 60_000;
+
+/** Replies by address, a 404 included; never a failure. A large one is some 100 KB. */
+const kept = new ResultCache<unknown>({ ttlMs: 60 * 60_000, maxEntries: 100, now: () => Date.now() });
 
 let line: Promise<unknown> = Promise.resolve();
 let lastStart = 0;
@@ -29,14 +35,16 @@ let pausedUntil = 0;
 export function resetWikimediaForTests(): void {
   line = Promise.resolve();
   lastStart = pausedUntil = 0;
+  kept.clear();
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function pause(retryAfter: string | null): void {
+function pause(response: Response, otherwiseMs: number): void {
+  const retryAfter = response.headers.get("retry-after");
   const seconds = Number(retryAfter);
   const ms = retryAfter && Number.isFinite(seconds) ? seconds * 1000 : Date.parse(retryAfter ?? "") - Date.now();
-  pausedUntil = Date.now() + (ms > 0 ? Math.min(ms, MAX_PAUSE_MS) : DEFAULT_PAUSE_MS);
+  pausedUntil = Date.now() + (ms > 0 ? Math.min(ms, MAX_PAUSE_MS) : otherwiseMs);
 }
 
 interface ApiError {
@@ -46,6 +54,8 @@ interface ApiError {
 /** One call's questions to Wikimedia, which share a time budget. */
 export class WikimediaCall {
   private readonly lastSend = Date.now() + CALL_BUDGET_MS;
+  /** When the oldest reply this call uses was read, in ms. */
+  readAt = Date.now();
 
   constructor(private readonly label: string) {}
 
@@ -55,14 +65,21 @@ export class WikimediaCall {
   }
 
   /** The reply as JSON, or null for a 404. A reply that only holds an error is a failure, whatever its status. */
-  ask<T>(url: string | URL): Promise<T | null> {
+  async ask<T>(url: string): Promise<T | null> {
+    const hit = kept.get(url);
+    if (hit) {
+      this.readAt = Math.min(this.readAt, hit.cachedAt);
+      return hit.value as T | null;
+    }
     const turn = line.then(() => this.send<T>(url));
     // The caller gets this request's failure; the next in line goes on either way.
     line = Promise.allSettled([turn]);
-    return turn;
+    const reply = await turn;
+    kept.set(url, reply);
+    return reply;
   }
 
-  private async send<T>(url: string | URL): Promise<T | null> {
+  private async send<T>(url: string): Promise<T | null> {
     const gap = lastStart + GAP_MS - Date.now();
     if (gap > 0) await sleep(gap);
     if (pausedUntil > Date.now()) throw this.notSent("Wikimedia asked for a pause.", Math.ceil((pausedUntil - Date.now()) / 1000));
@@ -78,18 +95,20 @@ export class WikimediaCall {
         await response.body?.cancel();
         return null;
       }
-      if (response.status === 429) {
-        pause(response.headers.get("retry-after"));
+      if (response.status === 429 || response.status === 503) {
+        pause(response, response.status === 429 ? RATE_LIMIT_PAUSE_MS : BUSY_PAUSE_MS);
         await response.body?.cancel();
         // Not retried within the call: we have just been asked to wait.
-        throw new UpstreamUnavailableError(this.label, "HTTP 429; retry shortly.", { code: "HTTP 429", retryable: false });
+        const code = `HTTP ${response.status}`;
+        throw new UpstreamUnavailableError(this.label, `${code}; retry shortly.`, { code, retryable: false });
       }
       if (!response.ok) throw httpUnavailable(this.label, response.status);
       const reply = await readJsonWithLimit<T & ApiError>(response);
-      const code = reply?.error?.code;
       if (reply?.error) {
-        if (code === "ratelimited") pause(response.headers.get("retry-after"));
-        throw new UpstreamUnavailableError(this.label, `it answered with an error (${String(code).slice(0, 60)}); retry shortly.`, { code: "api_error", retryable: code !== "ratelimited" });
+        const code = String(reply.error.code).slice(0, 60);
+        const wait = code === "ratelimited" ? RATE_LIMIT_PAUSE_MS : code.includes("too-busy") ? BUSY_PAUSE_MS : 0;
+        if (wait) pause(response, wait);
+        throw new UpstreamUnavailableError(this.label, `it answered with an error (${code}); retry shortly.`, { code: "api_error", retryable: !wait });
       }
       return reply;
     } catch (err) {

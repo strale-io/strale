@@ -16,6 +16,8 @@ import { UpstreamUnavailableError } from "../lib/upstream-result.js";
  * A topic's article is found by its title, with Wikipedia's own redirects
  * ("Ikea" is "IKEA"). A topic without an article, or whose title is a list of
  * meanings, is never swapped for a near match: it comes back with suggestions.
+ * So does a title that leads to a section of another article ("Twitter Blue"
+ * is a part of "X (social network)"): those are another article's readers.
  */
 
 const LABEL = "Wikipedia page views (Wikimedia)";
@@ -27,12 +29,11 @@ const DEFAULT_LENGTH = { daily: 90, monthly: 12 };
 const MAX_LENGTH = { daily: 366, monthly: 120 };
 /** 364 days back is the same weekday: readership follows the week. */
 const YEAR = { daily: 364, monthly: 12 };
-/**
- * The newest days can come in late. Days at the end that are empty for every
- * topic are left off, up to this many, and a month counts once this many days
- * have passed since it ended: Wikimedia adds up whatever days it has.
- */
-const MAX_LATE_DAYS = 3;
+const DAY = 86_400_000;
+/** A month is asked for once this many days have passed since it ended. */
+const MONTH_WAIT_DAYS = 3;
+/** Figures of days this recent can still be on their way. An empty day before that was a day without readers. */
+const LATE_DAYS = 14;
 /** Less than this either way is called steady. */
 const STEADY_PERCENT = 10;
 const MAX_SUGGESTIONS = 3;
@@ -112,7 +113,7 @@ export function readQuery(input: CapabilityInput, now = Date.now()): Query {
   const g = oneOf<Granularity>(input.granularity, ["daily", "monthly"]);
   if (!g) throw inputRefusal("'granularity' must be daily or monthly.", "granularity", "Send 'granularity' as daily or monthly, or leave it out for daily.");
   // The last whole day or month in UTC, which is how Wikimedia counts.
-  const newest = shift(iso(g === "daily" ? now : now - MAX_LATE_DAYS * 86_400_000, g), -1, g);
+  const newest = shift(iso(g === "daily" ? now : now - MONTH_WAIT_DAYS * DAY, g), -1, g);
   const sentEnd = readPeriod(input.end_date, g);
   if (sentEnd === undefined) throw inputRefusal("'end_date' must be a real date.", "end_date", "Send 'end_date' as YYYY-MM-DD, or YYYY-MM for monthly figures, or leave it out.");
   const sentStart = readPeriod(input.start_date, g);
@@ -139,7 +140,9 @@ export function readQuery(input: CapabilityInput, now = Date.now()): Query {
 interface TitlesReply {
   query?: {
     normalized?: { from: string; to: string }[];
-    redirects?: { from: string; to: string }[];
+    redirects?: { from: string; to: string; tofragment?: string }[];
+    /** Titles that start with another wiki's prefix, such as "q:". They get no entry in `pages`. */
+    interwiki?: { title: string }[];
     pages?: { title: string; ns?: number; missing?: boolean; invalid?: boolean; pageprops?: { disambiguation?: string } }[];
   };
 }
@@ -154,20 +157,25 @@ const edition = (language: string) =>
 const api = (language: string, params: Record<string, string>) =>
   `https://${language}.wikipedia.org/w/api.php?${new URLSearchParams({ action: "query", format: "json", formatversion: "2", ...params })}`;
 
-type Found = { status: "ok"; article: string } | { status: "no_article" | "ambiguous"; article: null };
+type Found = { status: "ok"; article: string } | { status: "no_article" | "ambiguous"; article: null; partOf?: string };
 
 async function findArticles(call: WikimediaCall, q: Query): Promise<Found[]> {
   const reply = await call.ask<TitlesReply>(api(q.language, { redirects: "1", prop: "pageprops", ppprop: "disambiguation", titles: [...new Set(q.topics)].join("|") }));
-  const { normalized = [], redirects = [], pages } = reply?.query ?? {};
+  const { normalized = [], redirects = [], interwiki, pages = interwiki && [] } = reply?.query ?? {};
   if (!Array.isArray(pages)) throw new UpstreamUnavailableError(LABEL, "the article lookup had an unexpected shape.", { code: "unexpected_reply", retryable: false });
-  const steps = new Map([...normalized, ...redirects].map((s) => [s.from, s.to]));
+  const steps = new Map([...normalized, ...redirects].map((s) => [s.from, s]));
   return q.topics.map((topic) => {
     let title = topic;
-    for (let i = 0; i < 5 && steps.has(title); i++) title = steps.get(title)!;
+    let section = false;
+    for (let i = 0, step = steps.get(title); i < 5 && step; i++, step = steps.get(title)) {
+      title = step.to;
+      section ||= "tofragment" in step && !!step.tofragment;
+    }
     const page = pages.find((p) => p.title === title);
     // Other namespaces are talk pages, user pages and the like, not articles.
     if (!page || page.missing || page.invalid || page.ns !== 0) return { status: "no_article", article: null };
     if (page.pageprops?.disambiguation !== undefined) return { status: "ambiguous", article: null };
+    if (section) return { status: "no_article", article: null, partOf: page.title };
     return { status: "ok", article: page.title };
   });
 }
@@ -196,7 +204,7 @@ interface ViewsReply {
 /** Views per period. A period without a row had none; a 404 means none at all in these dates. */
 async function readViews(call: WikimediaCall, q: Query, article: string, from: string): Promise<Map<string, number>> {
   // A month is the sum of its days between these two, so the last one must be there.
-  const lastDay = q.granularity === "daily" ? q.end : shift(`${shift(q.end, 1, "monthly")}-01`, -1, "daily");
+  const lastDay = lastDayOf(q.end, q.granularity);
   const stamp = (day: string) => `${day.padEnd(10, "-01").replaceAll("-", "")}00`;
   const title = encodeURIComponent(article.replaceAll(" ", "_"));
   const reply = await call.ask<ViewsReply>(
@@ -244,14 +252,31 @@ function describe(views: Map<string, number>, periods: string[], g: Granularity)
   };
 }
 
-/** The dates to report: up to the newest day any topic has a figure for, if that is only a little before the end. */
+/**
+ * The dates to report. Wikimedia sends nothing both for a late day and for a
+ * day without readers, so recent days at the end that are empty for every
+ * topic are left off, and data_through shows it. Empty when nothing is in yet.
+ */
 function reportedPeriods(q: Query, all: Map<string, number>[]): string[] {
   const periods = periodsBetween(q.start, q.end, q.granularity);
-  if (q.granularity === "monthly") return periods;
-  let newest = periods.length - 1;
-  while (newest >= 0 && !all.some((v) => v.get(periods[newest]))) newest--;
-  // Empty further back as well: nobody read it, and nothing is late.
-  return newest >= 0 && periods.length - 1 - newest <= MAX_LATE_DAYS ? periods.slice(0, newest + 1) : periods;
+  let length = periods.length;
+  while (length > 0 && isRecent(periods[length - 1], q.granularity) && !all.some((v) => v.get(periods[length - 1]))) length--;
+  return periods.slice(0, length);
+}
+
+/** The last day of a period. */
+const lastDayOf = (period: string, g: Granularity) => (g === "daily" ? period : shift(`${shift(period, 1, "monthly")}-01`, -1, "daily"));
+const isRecent = (period: string, g: Granularity) => Date.parse(lastDayOf(period, g)) >= Date.now() - LATE_DAYS * DAY;
+
+/** A month is added up from the days that are in, so its last day must be. */
+async function lastMonthIsWhole(call: WikimediaCall, q: Query, articles: string[]): Promise<boolean> {
+  if (!isRecent(q.end, "monthly")) return true;
+  const day = lastDayOf(q.end, "monthly");
+  for (const article of articles) {
+    const views = await readViews(call, { ...q, granularity: "daily", start: day, end: day }, article, day);
+    if (views.get(day)) return true;
+  }
+  return false;
 }
 
 const EMPTY = {
@@ -266,9 +291,12 @@ registerCapability("topic-interest", async (input: CapabilityInput) => {
   const found = await findArticles(call, q);
 
   const suggestions = new Map<number, string[] | null>();
-  for (const [i, f] of found.entries()) if (f.status !== "ok") suggestions.set(i, await suggest(call, q.language, q.topics[i]));
+  const findSuggestions = async () => {
+    for (const [i, f] of found.entries()) if (f.status !== "ok") suggestions.set(i, f.partOf ? [f.partOf] : await suggest(call, q.language, q.topics[i]));
+  };
   const articles = [...new Set(found.flatMap((f) => (f.status === "ok" ? [f.article] : [])))];
   if (articles.length === 0) {
+    await findSuggestions();
     const offered = [...new Set([...suggestions.values()].flatMap((s) => s ?? []))].slice(0, MAX_TOPICS);
     throw new CapabilityRefusalError(
       `'topics' must each be the title of one article in the ${edition(q.language)}, and ${q.topics.length === 1 ? "this is not" : "none of these is"}.`,
@@ -285,12 +313,19 @@ registerCapability("topic-interest", async (input: CapabilityInput) => {
   for (const article of articles) views.set(article, await readViews(call, q, article, yearBefore < first ? q.start : yearBefore));
 
   const periods = reportedPeriods(q, [...views.values()]);
-  const described = new Map(articles.map((a) => [a, describe(views.get(a)!, periods, g)]));
-  const all = sum([...described.values()].map((d) => d.total_views));
-  if (all === 0) {
+  if (g === "monthly" && periods.at(-1) === q.end && !(await lastMonthIsWhole(call, q, articles))) periods.pop();
+  // Read before these dates and not in them: the figures are late, and the dates are fine.
+  if (periods.length === 0 && [...views.values()].some((v) => sum([...v.values()]) > 0)) {
+    throw new UpstreamUnavailableError(LABEL, `it has no figures for these articles from ${q.start} on, and the newest days can come in late. Try again in a day, or ask for earlier dates.`, { code: "figures_late", retryable: false });
+  }
+  if (!periods.some((p) => [...views.values()].some((v) => v.get(p)))) {
     throw inputRefusal("'start_date' must leave dates in which these articles were read, and there are no views on record.", "start_date", "Send 'start_date' and 'end_date' for a period after the article was written.");
   }
+  const described = new Map(articles.map((a) => [a, describe(views.get(a)!, periods, g)]));
+  const all = sum([...described.values()].map((d) => d.total_views));
 
+  // Last: a busy search makes us wait, and the figures matter more.
+  await findSuggestions();
   const topics = found.map((f, i) => {
     const asked = { topic: q.topics[i], status: f.status, article: f.article, did_you_mean: suggestions.get(i) ?? (f.status === "ok" ? [] : null) };
     if (f.status !== "ok") return { ...asked, ...EMPTY };
@@ -325,7 +360,7 @@ registerCapability("topic-interest", async (input: CapabilityInput) => {
     },
     provenance: {
       source: "Wikimedia Analytics API (page views) and the Wikipedia API",
-      fetched_at: new Date().toISOString(),
+      fetched_at: new Date(call.readAt).toISOString(),
       acquisition_method: "direct_api",
       license: "CC0 1.0",
       license_url: "https://creativecommons.org/publicdomain/zero/1.0/",

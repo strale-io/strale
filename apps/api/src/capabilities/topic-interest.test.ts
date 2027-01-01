@@ -90,7 +90,7 @@ describe("topic-interest", () => {
     expect(output.topics[0].views).toEqual([{ date: "2026-11", views: 56621 }, { date: "2026-12", views: 117475 }]);
     expect(output.topics[0].peak).toEqual({ date: "2026-12", views: 117475 });
     expect(output.topics[0].share_percent).toBeNull();
-    expect(calls.at(-1)!.url.pathname).toMatch(/\/monthly\/2025110100\/2026123100$/);
+    expect(calls.some((c) => /\/monthly\/2025110100\/2026123100$/.test(c.url.pathname))).toBe(true);
   });
 
   it("[not-found] never swaps in a near match: it says what it could not place and offers titles", async () => {
@@ -104,6 +104,24 @@ describe("topic-interest", () => {
     expect(error.message).toMatch(/^'topics' must each be the title of one article in the English Wikipedia/);
     expect(error.details.fix).toBe('Send \'topics\' with an exact title, for example: "Nespresso", "Single-serve coffee container", "Keurig".');
     expect(calls).toHaveLength(2);
+  });
+
+  it("[not-found] does not count another article when the title leads to a section of it", async () => {
+    intercept = (url) => (url.searchParams.has("titles") ? json(live.titles_sections) : undefined);
+    const { output } = await run({ topics: ["Coffee", "Twitter Blue", "Claude Code", "Q: Into the Storm"], start_date: "2026-12-25" });
+    expect(output.topics.map((t: any) => [t.status, t.article, t.did_you_mean[0]])).toEqual([
+      ["ok", "Coffee", undefined],
+      ["no_article", null, "X (social network)"],
+      ["no_article", null, "Claude (AI)"],
+      // "Q:" leads to another wiki, which has no page here.
+      ["no_article", null, "Nespresso"],
+    ]);
+  });
+
+  it("[not-found] refuses, uncharged, a title that leads to another wiki, rather than blaming the source", async () => {
+    const { batchcomplete, query: { normalized, interwiki } } = live.titles_sections;
+    intercept = (url) => (url.searchParams.has("titles") ? json({ batchcomplete, query: { normalized, interwiki } }) : undefined);
+    expect((await failure({ topic: "Q: Into the Storm" })).error.details.field).toBe("topics");
   });
 
   it("still answers for the other topics when Wikipedia's search is busy, and says so with null", async () => {
@@ -122,6 +140,52 @@ describe("topic-interest", () => {
     const { output } = await run({ topic: "Coffee", start_date: "2026-12-20" });
     expect(output.data_through).toBe("2026-12-29");
     expect(output.topics[0].views.at(-1).views).toBeGreaterThan(0);
+  });
+
+  /** The source as it is when its figures stop after `last`. */
+  const lateAfter = (last: string) => (url: URL) => {
+    if (url.hostname !== "wikimedia.org") return undefined;
+    const to = url.pathname.slice(-10);
+    return views(new URL(url.href.slice(0, -10) + (to < last ? to : last)));
+  };
+
+  it.each([4, 6, 10])("leaves off %i late days, and does not call them a fall", async (days) => {
+    const last = new Date(Date.UTC(2026, 11, 31 - days)).toISOString().slice(0, 10);
+    intercept = (url) => {
+      if (url.hostname !== "wikimedia.org") return undefined;
+      const items = [];
+      for (let t = Date.UTC(2026, 11, 1); t <= Date.parse(last); t += 86_400_000) items.push({ article: "Coffee", granularity: "daily", timestamp: `${new Date(t).toISOString().slice(0, 10).replaceAll("-", "")}00`, views: 1000 });
+      return json({ items });
+    };
+    const { output } = await run({ topic: "Coffee", start_date: "2026-12-18" });
+    expect(output.data_through).toBe(last);
+    expect(output.topics[0]).toMatchObject({ average_views: 1000, change_percent: 0, direction: "steady" });
+  });
+
+  it("[upstream-failure] blames the source, not the dates, when all the days asked for are late", async () => {
+    intercept = lateAfter("2026122600");
+    const { error } = await failure({ topic: "Coffee", start_date: "2026-12-28" });
+    expect(error.name).toBe("UpstreamUnavailableError");
+    expect(error.retryable).toBe(false);
+  });
+
+  it("[not-found] does not call the figures late when nobody read the article in the older days either", async () => {
+    intercept = (url) => (url.hostname === "wikimedia.org" ? json({ items: [{ article: "Coffee", granularity: "daily", timestamp: "2025120100", views: 8 }] }) : undefined);
+    expect((await failure({ topic: "Coffee", start_date: "2026-11-01" })).error.details.field).toBe("start_date");
+  });
+
+  it("leaves off a month whose last day is not in yet, instead of adding up part of it", async () => {
+    vi.setSystemTime(new Date("2027-01-04T12:00:00Z"));
+    intercept = lateAfter("2026122600");
+    const { output } = await run({ topic: "Coffee", granularity: "monthly", start_date: "2026-11" });
+    expect(output.data_through).toBe("2026-11");
+    expect(output.topics[0].views).toEqual([{ date: "2026-11", views: 56621 }]);
+  });
+
+  it("counts empty days at the end of an older period as days without readers", async () => {
+    intercept = (url) => (url.hostname === "wikimedia.org" ? json({ items: [{ article: "Coffee", granularity: "daily", timestamp: "2026100100", views: 8 }] }) : undefined);
+    const { output } = await run({ topic: "Coffee", start_date: "2026-10-01", end_date: "2026-10-08" });
+    expect(output.topics[0].views).toHaveLength(8);
   });
 
   it("counts a day without a row as no views", async () => {
@@ -164,6 +228,44 @@ describe("topic-interest", () => {
     expect(calls).toHaveLength(1);
     vi.setSystemTime(new Date("2027-01-01T12:00:26Z"));
     await run({ topic: "Coffee", start_date: "2026-12-25" });
+  });
+
+  it.each([
+    ["a 503", () => json({}, 503)],
+    ["a search that is too busy, told with status 200", () => json({ error: { code: "cirrussearch-too-busy-error", info: "x" } })],
+  ])("[upstream-failure] waits at least five seconds after %s, and does not repeat it within the call", async (_, reply) => {
+    intercept = reply;
+    expect((await failure({ topic: "Coffee" })).error.retryable).toBe(false);
+    intercept = null;
+    expect((await failure({ topic: "Coffee" })).error).toMatchObject({ ownBudget: true });
+    expect(calls).toHaveLength(1);
+    vi.setSystemTime(new Date("2027-01-01T12:00:06Z"));
+    await run({ topic: "Coffee", start_date: "2026-12-25" });
+  });
+
+  it("waits as long as a 503 says", async () => {
+    intercept = () => json({}, 503, { "retry-after": "40" });
+    await failure({ topic: "Coffee" });
+    vi.setSystemTime(new Date("2027-01-01T12:00:39Z"));
+    await failure({ topic: "Coffee" });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("keeps an answer for an hour and says when it was read, and keeps no failure", async () => {
+    const input = { topic: "Coffee", start_date: "2026-12-25", end_date: "2026-12-31" };
+    intercept = (url) => (url.hostname === "wikimedia.org" ? json({}, 500) : undefined);
+    await failure(input);
+    intercept = null;
+    const first = await run(input);
+    expect(calls).toHaveLength(3);
+    vi.setSystemTime(new Date("2027-01-01T12:50:00Z"));
+    const again = await run(input);
+    expect(calls).toHaveLength(3);
+    expect(again).toEqual(first);
+    expect(again.provenance.fetched_at).toMatch(/^2027-01-01T12:00/);
+    vi.setSystemTime(new Date("2027-01-01T13:01:00Z"));
+    await run(input);
+    expect(calls).toHaveLength(5);
   });
 
   it("names itself, and asks one question at a time however many calls there are", async () => {
