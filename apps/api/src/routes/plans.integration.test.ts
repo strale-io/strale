@@ -379,11 +379,25 @@ describeMaybe("monthly plans against a real database", () => {
       expect(await balance(a.id)).toBe(0);
       expect(await ledger(a.id)).toEqual([{ type: "plan_credit", cents: 300 }, { type: "plan_credit_reversal", cents: -300 }]);
       expect(await planFor(db, a.id)).toBeNull();
-      expect(stripe.store.subscriptions.get(subscription.id)).toMatchObject({ status: "active", cancel_at_period_end: true });
+      expect(stripe.store.subscriptions.get(subscription.id)!.status).toBe("canceled");
       // The paid invoice delivered again does not bring it back.
       await deliver(stripe.event("invoice.paid", invoice));
       expect(await balance(a.id)).toBe(0);
       expect(world.alerts.every((x) => x.body.includes("plan:      level-1"))).toBe(true);
+    });
+
+    it("a refunded customer can buy again the same day", async () => {
+      const { a, invoice } = await subscribed();
+      const refund = stripe.refund(invoice.id, 900);
+      await deliver(refund);
+      const { subscription, events } = await buy(a, "level-2");
+      for (const e of events) expect(await deliver(e)).toBe(200);
+      // The old refund delivered again leaves the new plan alone.
+      await deliver(refund);
+      expect(await planFor(db, a.id)).toMatchObject({ planKey: "level-2", inGrace: false });
+      expect(stripe.store.subscriptions.get(subscription.id)!.status).toBe("active");
+      expect((await call("GET", "/v1/plans/subscription", a.key)).json.subscription).toMatchObject({ plan: "level-2", renews: true });
+      expect(world.alerts.map((x) => x.subject)).not.toContain("An account pays for two plans");
     });
 
     it("part refunds take their share and leave the month", async () => {
@@ -449,6 +463,16 @@ describeMaybe("monthly plans against a real database", () => {
       expect(stripe.store.subscriptions.get(subscription.id)!.cancel_at_period_end).toBe(false);
     });
 
+    it("refunding the month before leaves a renewal alone whose own event is still on its way", async () => {
+      const { a, invoice, subscription } = await subscribed("level-1", { startedAt: unixNow() - MONTH - 60 });
+      const next = stripe.renew(subscription.id);
+      await deliver(stripe.refund(invoice.id, 900));
+      expect(stripe.store.subscriptions.get(subscription.id)).toMatchObject({ status: "active", cancel_at_period_end: false });
+      for (const e of next.events) await deliver(e);
+      expect(await planFor(db, a.id)).toMatchObject({ inGrace: false });
+      expect(await balance(a.id)).toBe(300);
+    });
+
     it("a refunded renewal does not fall back to grace on the month before", async () => {
       const { a, subscription } = await subscribed("level-1", { startedAt: unixNow() - MONTH - 60 });
       const next = stripe.renew(subscription.id);
@@ -470,6 +494,29 @@ describeMaybe("monthly plans against a real database", () => {
       expect(await db.select().from(planCustomers).where(eq(planCustomers.userId, a.id))).toEqual([]);
       expect(await invoices(a.id)).toHaveLength(1);
       expect(receipt(res.json)).toContain("plan_customers");
+      // The kept record says the plan is over: Stripe's own event finds no account to write it to.
+      const [kept] = await db.select().from(planSubscriptions).where(eq(planSubscriptions.userId, a.id));
+      expect(kept).toMatchObject({ status: "canceled", cancelAtPeriodEnd: false });
+      expect(kept!.endedAt).not.toBeNull();
+    });
+
+    it("deletes a Stripe customer that a checkout creates while the account closes", async () => {
+      const a = await account();
+      const customer = await stripe.customers.create({ email: "x@example.com" });
+      let closing: Promise<{ status: number }>;
+      await db.transaction(async (tx: any) => {
+        // What ensurePlanCustomer does, held open until the closure waits for it.
+        await tx.execute(sql`SELECT 1 FROM users WHERE id = ${a.id}::uuid FOR KEY SHARE`);
+        await tx.insert(planCustomers).values({ userId: a.id, stripeCustomerId: customer.id! });
+        closing = call("DELETE", "/v1/auth/me", a.key);
+        await vi.waitFor(async () => {
+          const [row] = await db.execute(sql`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query ILIKE 'update "users"%'`);
+          expect(row!.n).toBe(1);
+        }, { timeout: 8000, interval: 50 });
+      });
+      expect((await closing!).status).toBe(200);
+      expect(stripe.store.customers.has(customer.id!)).toBe(false);
+      expect(await db.select().from(planCustomers).where(eq(planCustomers.userId, a.id))).toEqual([]);
     });
 
     it("pages a person when Stripe keeps the customer", async () => {
