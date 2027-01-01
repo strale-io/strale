@@ -34,7 +34,7 @@ const MAX_GROUPS = 50;
 /** Share of a board's adverts that must name the company, where the board itself gives no company name. */
 const MIN_MENTIONS = 0.5;
 
-const SUPPORTED = "Greenhouse, Ashby and Recruitee";
+const SUPPORTED = "Greenhouse, Ashby or Recruitee";
 const SEND_ADDRESS = "Send the company's name instead, or its job-board address: open the company's careers page, follow one job, and send that address if it is on greenhouse.io, ashbyhq.com or recruitee.com.";
 
 /**
@@ -207,7 +207,7 @@ async function byName(name: string, signal: AbortSignal): Promise<Found> {
     );
   }
   throw notFound(
-    `${SUPPORTED} have no board under the name ${name}. This does not mean the company has no open jobs: it may use another system, or another name there`,
+    `no board on ${SUPPORTED} goes by the name ${name}. This does not mean the company has no open jobs: it may use another system, or another name there`,
     "Send the company's domain, such as example.com, or the address of its job board.",
   );
 }
