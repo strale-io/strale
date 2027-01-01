@@ -468,7 +468,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
      * Returns null when that is on record: only then may an answer say that
      * nothing was charged. Otherwise the answer to give.
      */
-    const endUncharged = async (reason: string, error: string, latencyMs: number) => {
+    const endAsFailed = async (reason: string, error: string, latencyMs: number) => {
       const completedAt = new Date();
       try {
         const ended = await confirmedEnd(db, transactionId, completedAt, () => db.transaction(async (tx) => {
@@ -509,7 +509,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         "solutions-execute-error",
       );
 
-      const notEnded = await endUncharged("execution error", errorMessage, latencyMs);
+      const notEnded = await endAsFailed("execution error", errorMessage, latencyMs);
       if (notEnded) return notEnded;
       // executeSolution THREW. Steps may well have run before it did, and
       // we have no result map to tell which - so the honest answer is
@@ -535,7 +535,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     if (!execResult) {
       const latencyMs = Date.now() - startTime;
 
-      const notEnded = await endUncharged("no steps configured", "Solution has no steps configured", latencyMs);
+      const notEnded = await endAsFailed("no steps configured", "Solution has no steps configured", latencyMs);
       if (notEnded) return notEnded;
       // A solution with no declared steps has no recipe to bind. settle
       // records `unresolvable_manifest` rather than hashing an empty list.
@@ -697,7 +697,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         "solutions-tx-update-failed",
       );
 
-      const notEnded = await endUncharged("phase2 update failed", "The result could not be recorded.", latencyMs);
+      const notEnded = await endAsFailed("phase2 update failed", "The result could not be recorded.", latencyMs);
       if (notEnded) return notEnded;
 
       return c.json(
