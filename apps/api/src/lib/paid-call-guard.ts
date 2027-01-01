@@ -48,6 +48,10 @@
  * `src/scripts/dk-cvr-retry-2026-05-06.ts`). Running one is a human
  * decision, not background test traffic.
  *
+ * Not wrapped either: a one-off check of a hidden paid tool that a person starts
+ * from the onboarding workflow (`paid_check` in `capabilities/guarded-executor.ts`,
+ * `lib/paid-tool-check.ts`). It takes each call from its own daily budget first.
+ *
  * A blocked scheduled run is skipped like an exhausted test budget (no
  * test_results row). For free_quota capabilities the dispatcher still takes
  * a budget slot before the executor runs, so a blocked run uses one test
