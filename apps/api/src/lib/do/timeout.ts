@@ -69,8 +69,8 @@ export const TRANSLATE_DEFAULT_TIMEOUT_SECONDS = 50;
  *   that were coming (failure digest 2026-12-15 to 12-21: 18 calls). 50, not
  *   60: the SDKs and many MCP clients stop waiting at 60 seconds, and a report
  *   that lands after the caller has left is still charged.
- * - translate: a translation that uses its whole output budget (4,000 tokens)
- *   can take longer than 30 seconds to write. 50 for the reason above.
+ * - translate: a translation that uses its whole output budget (up to 5,400
+ *   tokens) takes longer than 30 seconds to write. 50 for the reason above.
  */
 const LONGER_DEFAULT_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_DEFAULT_TIMEOUT_SECONDS],
