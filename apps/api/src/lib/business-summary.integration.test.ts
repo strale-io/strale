@@ -38,6 +38,11 @@ suite("business summary on disposable Postgres", () => {
         expect(await sendBusinessSummary(new Date('2026-11-10T08:00:00Z'))).toEqual({outcome:'completed'});
         expect(await sendBusinessSummary(new Date('2026-11-10T09:00:00Z'))).toEqual({outcome:'already_sent'});
         expect(send).toHaveBeenCalledTimes(1);
+        // Tuesday's email carried the weekly table, so Wednesday's does not.
+        expect(send.mock.calls[0]![0]).toMatchObject({html: expect.stringContaining('Where paying buyers come from')});
+        expect(await sendBusinessSummary(new Date('2026-11-11T08:00:00Z'))).toEqual({outcome:'completed'});
+        expect((send.mock.calls[1]![0] as {html:string}).html).not.toContain('Where paying buyers come from');
+        await tx.execute(sql`DELETE FROM business_summary_deliveries WHERE report_day = '2026-11-11'`);
         const [row] = await tx.execute(sql`SELECT count(*)::int AS n, count(sent_at)::int AS accepted FROM business_summary_deliveries`);
         expect(row).toEqual({n:1,accepted:1});
       });

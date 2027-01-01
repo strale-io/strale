@@ -72,3 +72,28 @@ test('missing, unknown and hostile tool selections retain the ordinary signup qu
     await page.close();
   }} finally { await browser.close(); }
 });
+
+test('a sign-up two pages after a search result still says search-engine, with nothing stored', async () => {
+  const site = await build({ stdin: { contents: `import './src/scripts/site'; import './src/scripts/signup';`, resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife' });
+  const body = html.replace(/<script>[\s\S]*<\/script>/, '').replace('<body>', '<body><a id="next" href="/tools">Tools</a><a id="sign-up" href="/signup">Get an API key</a>')
+    .replace('</body>', () => `<script>${site.outputFiles[0].text}</script></body>`);
+  const browser = await launch();
+  try {
+    for (const [referer, label] of [['https://www.google.com/search?q=private-words', 'search-engine'], [undefined, 'website']]) {
+      const page = await browser.newPage(); let registration;
+      await page.route('https://strale.io/**', r => r.fulfill({ contentType: 'text/html', body }));
+      await page.route('https://api.strale.io/v1/auth/register', r => { registration = r.request().postDataJSON(); return r.fulfill({ json: { api_key: 'fixture-key-not-real' } }); });
+      await page.goto('https://strale.io/', referer ? { referer } : {});
+      await page.locator('#next').click();
+      await page.waitForURL(/\/tools/);
+      await page.locator('#sign-up').click();
+      await page.waitForURL(/\/signup/);
+      await page.locator('[data-signup-form] button').click();
+      await page.locator('[data-signup-done]').waitFor({ state: 'visible' });
+      assert.equal(registration.src, label);
+      assert.doesNotMatch(JSON.stringify(registration) + page.url(), /google|private-words/);
+      assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length), 0);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});

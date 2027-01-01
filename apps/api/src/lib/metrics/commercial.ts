@@ -26,7 +26,7 @@
  * unavailable arm, and ISO strings at every bind site (a `Date` reaching a
  * `sql` template throws at bind time — the PR-43 defect, DEC-20260504-A).
  */
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import type { Measurement, Window } from "./types.js";
 import { coversWindow, evidenceFor, instrumentEnabledAt } from "./instruments.js";
@@ -178,6 +178,19 @@ export interface CashedCall {
  * not corrected.
  */
 export async function cashedCalls(from: Date, to: Date): Promise<CashedCall[]> {
+  return (await cashedCallsBy(from, to, null)).map(({ group: _group, ...c }) => ({ ...c, cashCents: Math.round(c.cashCents) }));
+}
+
+/**
+ * The same population split further by one text expression over the
+ * `transactions t` row (payer-sources.ts groups by where a call came from).
+ * `cashCents` is not rounded here, so a split still adds up to `cashedCalls`.
+ */
+export async function cashedCallsBy(
+  from: Date, to: Date, group: SQL | null,
+): Promise<(CashedCall & { group: string | null })[]> {
+  // Empty without a group, so cashedCalls' own queries stay as they were.
+  const groupCol = group ? sql`, ${group} AS grp` : sql``;
   const fromIso = iso(from);
   const toIso = iso(to);
   const paid = sql`t.status = 'completed' AND t.price_cents > 0
@@ -189,19 +202,19 @@ export async function cashedCalls(from: Date, to: Date): Promise<CashedCall[]> {
   const [x402, walletCalls, ledger] = await Promise.all([
     // Not a wallet call: x402 is paid in full at the time; anything else
     // without an account (none expected) is not cash.
-    rows<{ actor_key: string | null; wk: string; funding: "x402" | "trial_only"; cents: string }>(sql`
+    rows<{ actor_key: string | null; wk: string; funding: "x402" | "trial_only"; cents: string; grp?: string | null }>(sql`
       SELECT ${sql.raw(ACTOR_KEY_SQL)} AS actor_key, ${wkSql} AS wk,
         CASE WHEN t.payment_method = 'x402' THEN 'x402' ELSE 'trial_only' END AS funding,
-        SUM(t.price_cents)::int AS cents
+        SUM(t.price_cents)::int AS cents${groupCol}
       FROM transactions t
       WHERE ${paid} AND NOT (${wallet})
-      GROUP BY 1, 2, 3`),
-    rows<{ user_id: string; actor_key: string; wk: string; at_us: string; cents: string }>(sql`
+      GROUP BY 1, 2, 3${group ? sql`, 5` : sql``}`),
+    rows<{ user_id: string; actor_key: string; wk: string; at_us: string; cents: string; grp?: string | null }>(sql`
       SELECT t.user_id::text AS user_id, ${sql.raw(ACTOR_KEY_SQL)} AS actor_key, ${wkSql} AS wk,
-        ${sql.raw(EPOCH_US("t.created_at"))}::text AS at_us, SUM(t.price_cents)::int AS cents
+        ${sql.raw(EPOCH_US("t.created_at"))}::text AS at_us, SUM(t.price_cents)::int AS cents${groupCol}
       FROM transactions t
       WHERE ${paid} AND ${wallet}
-      GROUP BY 1, 2, 3, 4`),
+      GROUP BY 1, 2, 3, 4${group ? sql`, 6` : sql``}`),
     // Each active wallet's ledger up to the window's end, with the debits and
     // refunds between two credit events collapsed into one row.
     rows<{ user_id: string; kind: LedgerStep["kind"]; at_us: string; cents: string }>(sql`
@@ -241,15 +254,15 @@ export async function cashedCalls(from: Date, to: Date): Promise<CashedCall[]> {
   const segmentsByUser = new Map<string, CashSegment[]>();
   for (const [user, steps] of stepsByUser) segmentsByUser.set(user, cashShareSegments(steps));
 
-  const out = new Map<string, CashedCall>();
-  const add = (c: CashedCall) => {
-    const key = `${c.actorKey}|${c.wk}|${c.funding}`;
+  const out = new Map<string, CashedCall & { group: string | null }>();
+  const add = (c: CashedCall & { group: string | null }) => {
+    const key = `${c.actorKey}|${c.wk}|${c.funding}|${c.group ?? ""}`;
     const prev = out.get(key);
     if (prev) { prev.cents += c.cents; prev.cashCents += c.cashCents; } else out.set(key, { ...c });
   };
   for (const r of x402) {
     const cents = Number(r.cents);
-    add({ actorKey: r.actor_key, wk: r.wk, funding: r.funding, cents, cashCents: r.funding === "x402" ? cents : 0 });
+    add({ actorKey: r.actor_key, wk: r.wk, funding: r.funding, cents, cashCents: r.funding === "x402" ? cents : 0, group: r.grp ?? null });
   }
   for (const r of walletCalls) {
     const cents = Number(r.cents);
@@ -259,9 +272,10 @@ export async function cashedCalls(from: Date, to: Date): Promise<CashedCall[]> {
       actorKey: r.actor_key, wk: r.wk,
       funding: funded ? "funded_account" : "trial_only",
       cents, cashCents: funded ? cents * seg!.share : 0,
+      group: r.grp ?? null,
     });
   }
-  return [...out.values()].map((c) => ({ ...c, cashCents: Math.round(c.cashCents) }));
+  return [...out.values()];
 }
 
 // ─── discrete weeks ────────────────────────────────────────────────────────

@@ -129,3 +129,17 @@ export function resolveDiscoverySource(input: {
 
 /** Exposed for the directory map in docs/company/DISTRIBUTION-FINDINGS.md. */
 export const KNOWN_VENUES = Object.keys(VENUE_SIGNATURES);
+
+/**
+ * `src` labels we put on links ourselves, and the labels our own website and
+ * connector send. With KNOWN_VENUES, these are the only source names a report
+ * may print: a `src` value is written by the caller, so any other text could
+ * hold anything and is reported as "other tag". A new tagged link belongs here.
+ * The narrow MCP servers' tags (`mcp-<id>`) come from their own list.
+ */
+export const PUBLISHED_SOURCE_TAGS = [
+  "a2a-card", "awesome-remote", "bazaar-submission", "claude-connector", "cli", "coinbase-directory", "cursor",
+  "free-tier-limit", "gh-readme", "llms-txt", "mcp-card", "npm-ai-sdk", "npm-readme", "skill", "website",
+  // What apps/web/src/lib/signup-label.ts can send for a sign-up.
+  "search-engine", "x", "linkedin", "reddit", "hacker-news", "youtube", "other-site",
+] as const;
