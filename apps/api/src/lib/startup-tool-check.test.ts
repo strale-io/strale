@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const registry = vi.hoisted(() => ({ loaded: new Set<string>(), off: new Map<string, string>() }));
@@ -8,6 +9,8 @@ vi.mock("../capabilities/index.js", () => ({
 }));
 vi.mock("../capabilities/auto-register.js", () => ({ getDeactivatedCapabilities: () => registry.off }));
 vi.mock("./alert-once.js", () => ({ alertOnce }));
+const warn = vi.hoisted(() => vi.fn());
+vi.mock("./log.js", () => ({ log: { info: vi.fn(), warn, error: vi.fn() }, logError: vi.fn() }));
 
 import type { Database } from "../db/index.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -16,7 +19,7 @@ import { reportAndRecordToolCheck, runStartupToolCheck, type GoodStart, type Too
 const LIVE = "a".repeat(40);
 const NEW = "b".repeat(40);
 const good = (over: Partial<GoodStart> = {}): GoodStart => ({
-  commit_sha: LIVE, loaded: 400, missing_on_sale: 0, missing_active: 0, ...over,
+  commit_sha: LIVE, loaded: 400, active: 400, missing_on_sale: 0, missing_active: 0, ...over,
 });
 const row = (slug: string, over: Partial<ToolRow> = {}): ToolRow => ({
   slug, is_active: true, visible: true, lifecycle_state: "active", ...over,
@@ -53,6 +56,7 @@ beforeEach(() => {
   registry.loaded = new Set();
   registry.off = new Map();
   alertOnce.mockClear();
+  warn.mockClear();
 });
 afterEach(() => vi.useRealTimers());
 
@@ -83,6 +87,13 @@ describe("a new build", () => {
     expect((err as Error).message).toContain("and 80 more");
   });
 
+  it("tells the reader of the refusal email the way out", async () => {
+    const err = (await check({ rows: catalogue(100), starts: [good()] }).catch((e: unknown) => e)) as StartupFatalError;
+    expect(err.operatorGuidance).toContain("add them to DEACTIVATED");
+    expect(err.operatorGuidance).toMatch(/undo a release that added tools.*redeploy the version from before that release.*Then deploy the revert/s);
+    expect(err.operatorGuidance).toMatch(/switched on in the database.*redeploy the version that is live now/s);
+  });
+
   it("is refused when new tools hide the loss in the total", async () => {
     const rows = [...catalogue(50), ...slugs(50, "new").map((s) => row(s))];
     for (const s of slugs(50, "new")) registry.loaded.add(s);
@@ -100,10 +111,19 @@ describe("a new build", () => {
     await expect(check({ rows, starts: [good()] })).rejects.toBeInstanceOf(StartupFatalError);
   });
 
+  it("logs one warning for a few newly lost hidden tools", async () => {
+    const rows = [...catalogue(0), ...slugs(8, "hidden").map((s) => row(s, { visible: false }))];
+    const { result } = await check({ rows, starts: [good()] });
+    expect(result?.action).toBe("pass");
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toMatchObject({ missing_active: 8, missing_slugs: slugs(8, "hidden") });
+  });
+
   it("starts quietly when the hidden tools without code were already there last time", async () => {
     const rows = [...catalogue(0), ...slugs(30, "hidden").map((s) => row(s, { visible: false, lifecycle_state: "validating" }))];
     const { result } = await check({ rows, starts: [good({ missing_active: 30 })] });
     expect(result?.action).toBe("pass");
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("starts when it is no worse than what is serving, as a revert after a rollback is", async () => {
@@ -118,24 +138,40 @@ describe("a new build", () => {
   });
 });
 
-describe("tools switched off on purpose do not count", () => {
+describe("tools switched off in bulk never stop a start, but are reported", () => {
+  const off = { result: { action: "alert", reason: "many-switched-off", switchedOff: 100 } };
   it.each([
     ["the row is inactive", { is_active: false }],
     ["the row is deactivated", { lifecycle_state: "deactivated" }],
   ])("%s", async (_name, over) => {
     const rows = catalogue(100).map((r, i) => (i < 100 ? { ...r, ...over } : r));
-    await expect(check({ rows, starts: [good()] })).resolves.toMatchObject({ result: { action: "pass" } });
+    await expect(check({ rows, starts: [good()] })).resolves.toMatchObject(off);
   });
 
   it("the slug is in DEACTIVATED but its database sync failed", async () => {
     const rows = catalogue(100);
     registry.off = new Map(slugs(100).map((s) => [s, "off"]));
-    await expect(check({ rows, starts: [good()] })).resolves.toMatchObject({ result: { action: "pass" } });
+    await expect(check({ rows, starts: [good()] })).resolves.toMatchObject(off);
   });
 
   it("the manifest and the row are both gone", async () => {
     const rows = catalogue(100).slice(100);
-    await expect(check({ rows, starts: [good()] })).resolves.toMatchObject({ result: { action: "pass" } });
+    await expect(check({ rows, starts: [good()] })).resolves.toMatchObject(off);
+  });
+
+  it("says nothing within the allowance, or with no stored start", async () => {
+    await expect(check({ rows: catalogue(0, 393), starts: [good()] })).resolves.toMatchObject({ result: { action: "pass" } });
+    await expect(check({ rows: catalogue(0, 250), starts: [] })).resolves.toMatchObject({ result: { action: "pass" } });
+  });
+
+  it("sends its own alert beside the one for a missing tool, and stores the new number", async () => {
+    const { db, writes } = fakeDb({ rows: catalogue(1, 250), starts: [good()] });
+    await reportAndRecordToolCheck(await runStartupToolCheck({ db, commit: NEW }), { db });
+    expect(alertOnce.mock.calls.map((c) => (c[2] as { subject: string }).subject)).toEqual([
+      "1 tool on sale did not load at startup",
+      "150 fewer tools are switched on than at the last start",
+    ]);
+    expect(writes).toEqual([[NEW, 249, 250, 1, 1]]);
   });
 });
 
@@ -176,6 +212,22 @@ describe("the check never causes the outage itself", () => {
     await reportAndRecordToolCheck(outcome, { db: fakeDb({ rows: [], starts: [] }).db });
     expect(alertOnce.mock.calls[0]?.[2]).toMatchObject({ subject: expect.stringContaining("without checking") });
   });
+
+  it("names the missing tools once the database can be read again", async () => {
+    vi.useFakeTimers();
+    const state = { rows: catalogue(1), starts: [good()], failReads: new Error("down") as unknown };
+    const { db, writes } = fakeDb(state);
+    const outcome = await runStartupToolCheck({ db, commit: NEW });
+    await reportAndRecordToolCheck(outcome, { db, retryMs: 1000 });
+    expect(writes).toEqual([]);
+    state.failReads = undefined;
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(alertOnce.mock.calls.map((c) => (c[2] as { body: string }).body)).toEqual([
+      expect.stringContaining("could not read the database"),
+      expect.stringContaining("Missing: tool-0"),
+    ]);
+    expect(writes).toEqual([[NEW, 399, 400, 1, 1]]);
+  });
 });
 
 describe("after the server listens", () => {
@@ -186,7 +238,7 @@ describe("after the server listens", () => {
     expect(alertOnce.mock.calls[0]?.[2]).toMatchObject({
       subject: "1 tool on sale did not load at startup", severity: "warning", body: expect.stringContaining("tool-0"),
     });
-    expect(writes).toEqual([[NEW, 399, 1, 1]]);
+    expect(writes).toEqual([[NEW, 399, 400, 1, 1]]);
   });
 
   it("uses the same alert key for the same missing tools and another for others", async () => {
@@ -214,5 +266,23 @@ describe("after the server listens", () => {
     expect(writes).toEqual([]);
     await vi.advanceTimersByTimeAsync(2100);
     expect(writes).toHaveLength(1);
+  });
+});
+
+describe("index.ts runs the check", () => {
+  // Read as text: importing index.ts would start the server.
+  const source = readFileSync(new URL("../index.ts", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
+  const at = (pattern: RegExp) => source.search(pattern);
+
+  it("waits for it after the migrations and before the server listens", () => {
+    const run = at(/^ {2}const toolCheck = await runStartupToolCheck\(/m);
+    expect(run).toBeGreaterThan(at(/\brunStartupMigrations\(/));
+    expect(at(/\brunStartupMigrations\(/)).toBeGreaterThan(-1);
+    expect(at(/= serve\(/)).toBeGreaterThan(run);
+  });
+
+  it("reports and stores the start once the server listens", () => {
+    expect(at(/^ {4}void reportAndRecordToolCheck\(toolCheck\);/m)).toBeGreaterThan(at(/= serve\(/));
+    expect(at(/= serve\(/)).toBeGreaterThan(-1);
   });
 });

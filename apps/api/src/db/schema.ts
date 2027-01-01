@@ -194,12 +194,13 @@ export const aiSpendDaily = pgTable("ai_spend_daily", {
 });
 
 // ─── startup_tool_counts ────────────────────────────────────────────────────
-// One row per deployed commit: how many tools it had loaded, and how many it
-// lacked, at its last good start. Written and read by lib/startup-tool-check.ts.
-// Created by startup-migration block 0216.
+// One row per deployed commit: how many tools it had loaded, had switched on
+// and lacked at its last good start. Written and read by lib/startup-tool-check.ts.
+// Created by startup-migration block 0219.
 export const startupToolCounts = pgTable("startup_tool_counts", {
   commitSha: text("commit_sha").primaryKey(),
   loaded: integer("loaded").notNull(),
+  active: integer("active").notNull(),
   missingOnSale: integer("missing_on_sale").notNull(),
   missingActive: integer("missing_active").notNull(),
   lastGoodAt: timestamp("last_good_at", { withTimezone: true }).notNull().defaultNow(),

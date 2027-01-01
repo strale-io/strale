@@ -20,8 +20,10 @@
  * start. Everything else starts, with an alert: a restart or a Railway rollback
  * (the commit is known), no stored start, an empty database, a failed query.
  *
- * Switched-off tools don't count: inactive or deactivated rows, slugs in the
- * DEACTIVATED map (whose database sync may have failed), and deleted rows.
+ * Switched-off tools don't count as missing: inactive or deactivated rows,
+ * slugs in the DEACTIVATED map (whose database sync may have failed), and
+ * deleted rows. When more than 2% of them are gone since the last stored start,
+ * that is alerted and never refused: it may well be on purpose.
  */
 
 import { createHash } from "node:crypto";
@@ -53,6 +55,8 @@ export interface ToolRow {
 export interface GoodStart {
   commit_sha: string;
   loaded: number;
+  /** Switched on at that start, loaded or not. */
+  active: number;
   missing_on_sale: number;
   missing_active: number;
 }
@@ -74,11 +78,15 @@ export interface ToolCheckResult {
     | "all-loaded"
     | "database-has-no-tools"
     | "few-missing"
+    | "hidden-missing"
+    | "many-switched-off"
     | "large-loss-new-build"
     | "large-loss-known-build"
     | "large-loss-no-baseline"
     | "large-loss-not-worse-than-before";
   allowance: number;
+  /** How many fewer tools are switched on than at the last start. 0 when within the allowance. */
+  switchedOff: number;
 }
 
 /** Each row is looked at once, so the cost grows with the number of tools and nothing else. */
@@ -112,7 +120,9 @@ export function decideToolCheck(
   isNewBuild: boolean,
 ): ToolCheckResult {
   const allowance = Math.max(1, Math.floor(counts.active * MAX_LOSS_SHARE));
-  const result = (action: ToolCheckResult["action"], reason: ToolCheckResult["reason"]) => ({ action, reason, allowance });
+  const fewer = last && counts.active > 0 ? last.active - counts.active : 0;
+  const switchedOff = fewer > allowance ? fewer : 0;
+  const result = (action: ToolCheckResult["action"], reason: ToolCheckResult["reason"]) => ({ action, reason, allowance, switchedOff });
   if (counts.active === 0) return result("alert", "database-has-no-tools");
 
   const onSale = counts.missingOnSale.length;
@@ -124,7 +134,9 @@ export function decideToolCheck(
   const tooManyOnSale = onSale > allowance;
   const fellTooFar = active - (last?.missing_active ?? 0) > allowance;
   if (!tooManyOnSale && !fellTooFar) {
-    return onSale > 0 ? result("alert", "few-missing") : result("pass", "all-loaded");
+    if (onSale > 0) return result("alert", "few-missing");
+    if (switchedOff > 0) return result("alert", "many-switched-off");
+    return result("pass", active > 0 ? "hidden-missing" : "all-loaded");
   }
   if (!last) return result("alert", "large-loss-no-baseline");
   if (!isNewBuild) return result("alert", "large-loss-known-build");
@@ -143,7 +155,7 @@ async function readCounts(db: Database): Promise<ToolCounts> {
 
 async function readLastGoodStart(db: Database, commit: string | null): Promise<{ last: GoodStart | null; known: boolean }> {
   const [last] = (await db.execute(sql`
-    SELECT commit_sha, loaded, missing_on_sale, missing_active FROM startup_tool_counts
+    SELECT commit_sha, loaded, active, missing_on_sale, missing_active FROM startup_tool_counts
      ORDER BY last_good_at DESC LIMIT 1
   `)) as unknown as GoodStart[];
   if (!last || commit === null || last.commit_sha === commit) return { last: last ?? null, known: last?.commit_sha === commit };
@@ -198,6 +210,26 @@ export async function runStartupToolCheck(
   }
 
   const result = decideToolCheck(counts, last, commit !== null && !known);
+  logResult(counts, last, result, Math.round(performance.now() - began));
+
+  if (result.action === "block") {
+    throw new StartupFatalError(
+      `${counts.missingActive.length} of ${counts.active} switched-on tools did not load in this new build ` +
+        `(${counts.missingOnSale.length} of them on sale; at most ${result.allowance} may be missing): ${names(counts.missingActive)}`,
+      `A new version of the API refused to start because too many tools are missing from it. ` +
+        `The previous version should still be serving: check /health. Restarting this one won't help.\n\n` +
+        `The way out depends on why the tools are missing:\n` +
+        `- Lost by mistake: fix the code and deploy again (look for "auto-register-" errors in the deploy log).\n` +
+        `- Removed on purpose: switch them off too. In auto-register.ts, add them to DEACTIVATED, then deploy. Redeploying an old version does not help here.\n` +
+        `- You want to undo a release that added tools: in Railway, redeploy the version from before that release. It is let through, and its start becomes the one new versions are compared with. Then deploy the revert.\n` +
+        `- Tools without code were switched on in the database after the live version started: in Railway, redeploy the version that is live now. Its start is then stored with those tools missing, and the new version can be deployed.\n\n` +
+        `To redeploy: Railway dashboard -> Deployments -> the version -> Redeploy. If nothing is serving, do that first with the last one that worked.`,
+    );
+  }
+  return { commit, counts, result };
+}
+
+function logResult(counts: ToolCounts, last: GoodStart | null, result: ToolCheckResult, checkMs: number): void {
   const fields = {
     label: "startup-tool-check",
     action: result.action,
@@ -205,28 +237,18 @@ export async function runStartupToolCheck(
     loaded: counts.loaded,
     loaded_at_last_good_start: last?.loaded ?? null,
     active: counts.active,
+    active_at_last_good_start: last?.active ?? null,
     on_sale: counts.onSale,
     missing_on_sale: counts.missingOnSale.length,
     missing_active: counts.missingActive.length,
     missing_slugs: counts.missingActive.slice(0, NAMES_SHOWN),
     allowance: result.allowance,
-    check_ms: Math.round(performance.now() - began),
+    check_ms: checkMs,
   };
-  if (result.action === "pass") log.info(fields, "startup-tool-check");
-  else log.error(fields, "startup-tool-check");
-
-  if (result.action === "block") {
-    throw new StartupFatalError(
-      `${counts.missingActive.length} of ${counts.active} switched-on tools did not load in this new build ` +
-        `(${counts.missingOnSale.length} of them on sale; at most ${result.allowance} may be missing): ${names(counts.missingActive)}`,
-      `A new version of the API refused to start because too many tools are missing from it. ` +
-        `The previous version should still be serving: check /health. Restarting won't fix this. ` +
-        `If the tools were lost by mistake, fix the code and deploy again (look for "auto-register-" errors in the deploy log). ` +
-        `If they were removed on purpose, switch them off too: add them to DEACTIVATED in auto-register.ts. ` +
-        `If nothing is serving, roll back: Railway dashboard -> Deployments -> previous working deploy -> Redeploy.`,
-    );
-  }
-  return { commit, counts, result };
+  if (result.action !== "pass") log.error(fields, "startup-tool-check");
+  // Hidden tools lost since the last start: no buyer meets them, so a line is enough.
+  else if (counts.missingActive.length > (last?.missing_active ?? 0)) log.warn(fields, "startup-tool-check");
+  else log.info(fields, "startup-tool-check");
 }
 
 /**
@@ -247,14 +269,16 @@ async function recordGoodStart(
   known: ToolCounts | null,
   opts: { db?: Database; retryMs?: number },
 ): Promise<void> {
+  let counts = known;
   try {
     const db = opts.db ?? getDb();
-    const counts = known ?? (await readCounts(db));
+    counts ??= await checkLate(commit, db);
     await db.execute(sql`
-      INSERT INTO startup_tool_counts (commit_sha, loaded, missing_on_sale, missing_active)
-      VALUES (${commit}, ${counts.loaded}, ${counts.missingOnSale.length}, ${counts.missingActive.length})
+      INSERT INTO startup_tool_counts (commit_sha, loaded, active, missing_on_sale, missing_active)
+      VALUES (${commit}, ${counts.loaded}, ${counts.active}, ${counts.missingOnSale.length}, ${counts.missingActive.length})
       ON CONFLICT (commit_sha) DO UPDATE SET
         loaded = EXCLUDED.loaded,
+        active = EXCLUDED.active,
         missing_on_sale = EXCLUDED.missing_on_sale,
         missing_active = EXCLUDED.missing_active,
         last_good_at = now()
@@ -262,20 +286,47 @@ async function recordGoodStart(
     log.info({ label: "startup-tool-check-recorded", loaded: counts.loaded }, "startup-tool-check-recorded");
   } catch (err) {
     logError("startup-tool-check-record-failed", err, {});
-    setTimeout(() => void recordGoodStart(commit, known, opts), opts.retryMs ?? RECORD_RETRY_MS).unref();
+    setTimeout(() => void recordGoodStart(commit, counts, opts), opts.retryMs ?? RECORD_RETRY_MS).unref();
   }
 }
 
+/** The check that could not read the database before listening, done now. It can only alert: this build is serving. */
+async function checkLate(commit: string, db: Database): Promise<ToolCounts> {
+  const began = performance.now();
+  const counts = await readCounts(db);
+  const { last } = await readLastGoodStart(db, commit);
+  const result = decideToolCheck(counts, last, false);
+  logResult(counts, last, result, Math.round(performance.now() - began));
+  await alertOnToolCheck({ commit, counts, result }, db);
+  return counts;
+}
+
 async function alertOnToolCheck({ counts, result }: StartupToolCheck, db?: Database): Promise<void> {
-  if (result && result.action !== "alert") return;
-  const alert = describeAlert(counts, result);
-  // Keyed on what is missing: a restart does not repeat it, another lost tool does.
-  const key = createHash("sha256").update(alert.identity).digest("hex").slice(0, 16);
-  try {
-    await alertOnce(`startup-tool-check:${key}`, ALERT_COOLDOWN_MS, { ...alert.message, db });
-  } catch (err) {
-    logError("startup-tool-check-alert-failed", err, {});
+  const alerts = [];
+  if (!result || (result.action === "alert" && result.reason !== "many-switched-off")) alerts.push(describeAlert(counts, result));
+  if (counts && result?.switchedOff) alerts.push(describeSwitchedOff(counts, result));
+  for (const alert of alerts) {
+    // Keyed on what is missing: a restart does not repeat it, another lost tool does.
+    const key = createHash("sha256").update(alert.identity).digest("hex").slice(0, 16);
+    try {
+      await alertOnce(`startup-tool-check:${key}`, ALERT_COOLDOWN_MS, { ...alert.message, db });
+    } catch (err) {
+      logError("startup-tool-check-alert-failed", err, {});
+    }
   }
+}
+
+function describeSwitchedOff(counts: ToolCounts, { switchedOff }: ToolCheckResult) {
+  return {
+    identity: `switched-off:${counts.active + switchedOff}:${counts.active}`,
+    message: {
+      subject: `${switchedOff} fewer tools are switched on than at the last start`,
+      severity: "warning" as const,
+      body: `${counts.active} tools are switched on now, against ${counts.active + switchedOff} at the last start. The API is running, and the others cannot be bought.\n\n` +
+        `If that was on purpose, there is nothing to do: the new number is stored and this is not sent again. ` +
+        `If not, look at DEACTIVATED in auto-register.ts and at the latest startup migrations.`,
+    },
+  };
 }
 
 function describeAlert(counts: ToolCounts | null, result: ToolCheckResult | null) {

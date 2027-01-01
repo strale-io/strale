@@ -18,7 +18,7 @@ const commit = (c: string) => c.repeat(40);
 // Loaded after useTestDatabase() has pointed DATABASE_URL at the test database.
 type Database = import("../db/index.js").Database;
 const { registerCapability } = await import("../capabilities/index.js");
-const { runMigration0216_startupToolCounts } = await import("../startup-migrations/blocks/0216-startup-tool-counts.js");
+const { runMigration0219_startupToolCounts } = await import("../startup-migrations/blocks/0219-startup-tool-counts.js");
 const { StartupFatalError } = await import("./startup-fatal.js");
 const { reportAndRecordToolCheck, runStartupToolCheck } = await import("./startup-tool-check.js");
 
@@ -32,7 +32,7 @@ describeMaybe("start check with 5,000 tools", () => {
     await client.unsafe(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE; CREATE SCHEMA ${SCHEMA}`);
     await client`CREATE TABLE capabilities (slug varchar(255) PRIMARY KEY, is_active boolean NOT NULL,
       visible boolean NOT NULL, lifecycle_state varchar(20) NOT NULL)`;
-    await runMigration0216_startupToolCounts(db as never);
+    await runMigration0219_startupToolCounts(db as never);
     const run = async () => ({ output: {}, provenance: { source: "test", fetched_at: "" } });
     for (let i = 0; i < TOOLS; i++) registerCapability(`it-tool-${i}`, run);
   });
@@ -71,6 +71,24 @@ describeMaybe("start check with 5,000 tools", () => {
     await expect(runStartupToolCheck({ db, commit: commit("c") })).resolves.toMatchObject({
       result: { reason: "large-loss-not-worse-than-before" },
     });
+  });
+
+  // The way out that the refusal email gives for a release that added tools.
+  it("accepts a revert once the version from before the release has been redeployed", async () => {
+    await start("a");
+    await listWithoutCode(200); // The release's tools, still on sale and not in "a" or its revert.
+    await client`INSERT INTO startup_tool_counts VALUES (${commit("b")}, ${TOOLS + 200}, ${TOOLS + 200}, 0, 0, now() + interval '1 second')`;
+    await expect(start("c")).rejects.toBeInstanceOf(StartupFatalError);
+    await client`UPDATE startup_tool_counts SET last_good_at = now() - interval '1 second' WHERE commit_sha = ${commit("b")}`;
+    expect(await start("a")).toMatchObject({ reason: "large-loss-known-build" });
+    expect(await start("c")).toMatchObject({ action: "alert", reason: "large-loss-not-worse-than-before" });
+  });
+
+  it("reports a bulk switch-off once, and starts", async () => {
+    await start("a");
+    await client`UPDATE capabilities SET is_active = false WHERE slug IN (SELECT slug FROM capabilities LIMIT 1500)`;
+    expect(await start("b")).toMatchObject({ action: "alert", reason: "many-switched-off", switchedOff: 1500 });
+    expect(await start("c")).toMatchObject({ action: "pass", switchedOff: 0 });
   });
 
   it("takes well under a second", async () => {
