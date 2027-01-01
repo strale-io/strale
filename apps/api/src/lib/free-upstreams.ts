@@ -133,6 +133,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "holiday-calendar": "bundled holiday table (vacanza/holidays, MIT)",
   "page-speed-test": "the caller's URL",
   "postal-code-lookup": "Zippopotam.us",
+  "public-posts-search": "mastodon.social",
   "protocol-fees-lookup": "DefiLlama",
   "protocol-tvl-lookup": "DefiLlama",
   "public-holiday-lookup": "bundled holiday table (vacanza/holidays, MIT)",

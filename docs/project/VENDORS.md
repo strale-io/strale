@@ -84,6 +84,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | kadaster | Kadaster (Dutch BAG) | active | 2026-09-10 | unknown | unknown |
 | krs | KRS | active | 2026-09-10 | unknown | unknown |
 | majestic-million | Majestic Million | evaluating | 2027-01-01 | unknown | permitted (verified 2027-01-01) |
+| mastodon-social | Mastodon (mastodon.social) | evaluating | 2027-01-01 | unknown | unknown |
 | met-norway | MET Norway | active | 2026-12-23 | unknown | conditional (verified 2026-12-23) |
 | middesk | Middesk | rejected | 2026-09-11 | unknown | unknown |
 | mistral | Mistral AI | evaluating | 2026-10-29 | unknown | permitted (verified 2026-10-29) |

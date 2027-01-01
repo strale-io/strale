@@ -46,7 +46,7 @@ def _client_version() -> str:
 # Tools whose answer holds posts written by other people. Strale keeps none, so a
 # retry cannot return them. The same slugs as in apps/api/src/lib/not-kept-outputs.ts,
 # whose test compares the lists.
-_ANSWERS_NOT_KEPT = ("hacker-news-search",)
+_ANSWERS_NOT_KEPT = ("hacker-news-search", "public-posts-search")
 
 
 def _not_kept(slug: Optional[str]) -> str:

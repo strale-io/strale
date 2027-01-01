@@ -1493,6 +1493,20 @@ datasets:
     evidence: The whole index read on 2026-12-23 (4,225 areas)
     review_days: 365
     as_of_symbol: EA_FLOOD_AREA_CENTRES_AS_OF
+  - id: person-name-words
+    harm: C
+    file: apps/api/src/capabilities/lib/person-name.ts
+    symbol: ORDINARY_WORDS
+    tools:
+      - public-posts-search
+    active: true
+    holds: Ordinary words, places and companies (person-name-words.data.json) that the check for a person's name tells apart from surnames. Built by apps/api/scripts/person-name-words.mjs
+    source: SCOWL 2020.12.07 (free use with its notice), 2010 US Census surnames and Natural Earth populated places (public domain), Wikidata (CC0)
+    recheck_against: The same four, linked in the script
+    trigger: When an ordinary topic is refused or a name gets through that the lists should have settled; otherwise yearly
+    as_of: 2027-01-01
+    evidence: All four read on 2027-01-01 by the script; names and topics measured in docs/dpia/public-posts-search.md
+    review_days: 365
   - id: google-structured-data-required-properties
     harm: D
     file: apps/api/src/capabilities/lib/page-metadata/google-required-properties.ts

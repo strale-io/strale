@@ -1,6 +1,6 @@
 {
   "as_of": "2027-01-01",
-  "list_digest": "5b39aeb1eb3d5c6c",
+  "list_digest": "c1b350a1503d939f",
   "tools": {
     "academic-paper-search": "checking",
     "accessibility-audit": "caller_source",
@@ -235,6 +235,7 @@
     "prompt-compress": "no_source",
     "prompt-optimize": "no_source",
     "public-holiday-lookup": "open_terms",
+    "public-posts-search": "checking",
     "pubmed-search": "checking",
     "pypi-package-info": "open_terms",
     "readme-generate": "no_source",

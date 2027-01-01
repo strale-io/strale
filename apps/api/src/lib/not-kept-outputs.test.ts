@@ -29,6 +29,18 @@ describe("outputForPersistence", () => {
     expect(output).toEqual(answer()); // what the caller receives is not touched
   });
 
+  it("keeps no text, handle or link of the public posts", () => {
+    const left_out = { not_allowed_by_author: 1, marked_sensitive: 0, not_public_or_unusable: 0 };
+    const output = {
+      network: "mastodon", topic: "t", hashtag: "t", summary: "s", returned: 1,
+      posts: [{ text: "the words", author_handle: "@writer@social.example", url: "https://social.example/@writer/1" }],
+      left_out, fetched_at: "2027-01-01T12:00:00.000Z",
+    };
+    const record = outputForPersistence("public-posts-search", output);
+    expect(record).toMatchObject({ answer_not_kept: true, items_returned: 1, network: "mastodon", hashtag: "t", left_out });
+    expect(JSON.stringify(record)).not.toMatch(/writer|the words/);
+  });
+
   it("replaces the tool's answer among a bundle's steps, in both stored shapes", () => {
     const steps = { [SLUG]: answer(), "vat-validate": { valid: true } };
     expect(outputForPersistence("some-bundle", steps)).toEqual({ [SLUG]: RECORD, "vat-validate": { valid: true } });

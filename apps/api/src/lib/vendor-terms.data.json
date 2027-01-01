@@ -1741,6 +1741,31 @@
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-60 (open); DEC-20270101-D"
   },
   {
+    "vendor": "Mastodon (mastodon.social)",
+    "hosts": [
+      "mastodon.social"
+    ],
+    "url_prefixes": [
+      "https://mastodon.social/api/v1/timelines/tag/"
+    ],
+    "capabilities": [
+      "public-posts-search"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://mastodon.social/terms-of-service",
+    "accessed": "2027-01-01",
+    "how_read": "Read the terms in force and the version announced for 22 January 2027, robots.txt, and the timeline, account and rate-limit pages of docs.joinmastodon.org.",
+    "deciding_quote": "Anyone, or any computer, might access your Content via RSS aggregators and readers, embed your Content in web pages and other media, or index and store your Content in search engines and databases.",
+    "findings": [
+      "robots.txt, read on 2027-01-01, is the evidence that automated reading is allowed: for any reader it closes only /media_proxy/, /interact/ and /api/v1/instance/domain_blocks, so the hashtag timeline is open. It bars AI crawlers, under the words 'You are not allowed to use the contents of this website for LLM training'. The answer passes that on.",
+      "The quoted sentence of the terms warns users that computers can read their posts. It is not a permission to a reader.",
+      "The documentation lists the hashtag timeline as public, with a token needed only where 'the instance has disabled public preview', and allows 300 calls in 5 minutes. The code keeps to 20 a minute for each running server.",
+      "The terms say they 'do not apply to anyone who is not a registered user of the Service' and 'Whoever owns the Content retains ownership.' They say nothing about passing posts on in a paid API, so resale is recorded as unverified.",
+      "Only posts written on mastodon.social are returned, because the terms of other servers were not read. The call sends local=true (documented as 'Return only local statuses?'), and the code drops any post whose author or link belongs to another server. Only posts of authors whose account setting 'indexable' is on are returned."
+    ],
+    "decision_ref": "DEC-20270101-D; docs/company/DECISION-QUEUE.md DQ-61 (open)"
+  },
+  {
     "vendor": "Companies House (UK)",
     "hosts": [
       "api.company-information.service.gov.uk"

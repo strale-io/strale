@@ -66,6 +66,10 @@ tools:
     needs: [strale-capabilities]
   - slug: website-popularity
     needs: [strale-capabilities]
+  # Not on sale until the founder answers DQ-61. The other ten packages name it only in their list of
+  # tools whose answers are not kept, which must match the API's, so that a retry promises no posts.
+  - slug: public-posts-search
+    needs: [strale-capabilities, ai-sdk-strale, cli, composio-strale, crewai-strale, langchain-strale, mcp-server, n8n-nodes-strale, sdk-python, sdk-typescript, zapier-strale]
   # Not new tools: their descriptions changed on 2027-01-01.
   - slug: google-search
     needs: [strale-capabilities]
