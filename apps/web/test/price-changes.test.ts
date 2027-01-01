@@ -1,5 +1,5 @@
 // A price increase is on the pricing page at least 14 days before it starts (DEC-20270101-A, number 6).
-// Run: npm test. Needs origin/main, to know which rows are already posted.
+// Run: npm run price-changes:check in the root, as the gates job in ci.yml does. Needs origin/main, to know which rows are already posted.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

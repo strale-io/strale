@@ -7,7 +7,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { noticeProblems, queueOnMain } from './source-notices.mjs';
+import { noticeProblems, queueOnMain, silentProblems } from './source-notices.mjs';
 
 export const REGISTER = 'apps/api/src/lib/vendor-terms.data.json';
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
@@ -115,7 +115,15 @@ export function checkRepository(root, now = new Date()) {
   if (base && head.length) errors.push(...checkDowngrades(before, head, at('HEAD'), newSince(base)));
   const working = load(disk);
   errors.push(...checkRecords(working, disk));
-  for (const r of working.filter(row => row.resale === 'silent' && row.capabilities?.length)) {
+  const silent = working.filter(row => row.resale === 'silent');
+  if (silent.length && !base) errors.push('a silent row is compared with the register on main, which is not here: git fetch origin main');
+  else if (silent.length) {
+    const revisions = git('log', '--first-parent', '-m', '--format=%H', base, '--', REGISTER).trim().split('\n').filter(Boolean);
+    const registers = revisions.filter(revision => git('ls-tree', '--name-only', revision, '--', REGISTER).trim()).map(revision => load(at(revision)));
+    const decisions = at(base)('docs/decisions/ACTIVE.md');
+    for (const r of silent) errors.push(...silentProblems(r, { registers, register: working, decisions }).map(why => `${r.vendor}: ${why}`));
+  }
+  for (const r of silent.filter(row => row.capabilities?.length)) {
     const problems = noticeProblems(r, { read: disk, onMain: () => queueOnMain(root, now), register: working, now });
     errors.push(...problems.map(why => `${r.vendor}: ${why}. After an objection, pause the tools on this row and change its resale`));
   }

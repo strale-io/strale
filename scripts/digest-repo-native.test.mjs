@@ -274,7 +274,7 @@ test("config/scheduled-mechanisms.yaml declares the m3-digest-shadow-comparison 
 test("lines under ## NOTICES change neither the digest nor the dashboard's list", () => {
   const dq = "**DQ-7** · `your_call` · owner Petter · raised 2027-01-01 " + EM + " **a question**\nBody.\n\n";
   const before = `# Queue\n\n## OPEN\n\n${dq}## DECIDED\n\nNone.\n`;
-  const after = `${before}\n## NOTICES\n\nHow it works.\n\n**N-1** · \`no objection\` · source: a.example.org · public, not about people · ends 2027-01-05 21:00 Stockholm time · terms: nothing about reuse at all\n`;
+  const after = `${before}\n## NOTICES\n\nHow it works.\n\n**N-1** · \`no objection\` · source: a.example.org · public, not about people · ends 2027-01-05 21:00 Stockholm time · terms: https://a.example.org/about says nothing about reuse\n`;
   assert.equal(parseDecisionQueue(before).length, 1);
   assert.deepEqual(parseDecisionQueue(after), parseDecisionQueue(before));
   // apps/api/scripts/ceo-dashboard.ts opens the database when loaded, so its one line is read and run here.

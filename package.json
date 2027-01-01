@@ -39,6 +39,7 @@
     "families:gate": "tsx scripts/family-gate.mjs",
     "families:test": "tsx --test scripts/family-gate.test.mjs",
     "new-tools:check": "node scripts/check-new-tools.mjs",
+    "price-changes:check": "node --test --experimental-strip-types apps/web/test/price-changes.test.ts",
     "new-tools:test": "node --test scripts/check-new-tools.test.mjs scripts/source-notices.test.mjs scripts/verify-tool-live.test.mjs",
     "tool:verify-live": "node scripts/verify-tool-live.mjs",
     "refdata:check": "node scripts/check-reference-data.mjs",

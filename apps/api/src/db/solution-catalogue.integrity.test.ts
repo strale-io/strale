@@ -63,14 +63,20 @@ function componentSum(def: Def): number {
     .reduce((sum, st) => sum + (manifests.get(st.capabilitySlug)?.price_cents ?? 0), 0);
 }
 
-/** What one run costs us at most. A paid step that states no cost counts at its own price. */
-function costToUs(def: Pick<Def, "steps">): number {
+/**
+ * What one run is taken to cost us. This is not the real bill. Few manifests state what a call costs
+ * us (external_cost_cents); for a paid step without it, the step's own SELLING PRICE stands in, which
+ * is right only as long as each tool itself sells above its cost. A step nobody has given a cost_class
+ * has an unknown cost, and no price is above that.
+ */
+function costToUs(def: Pick<Def, "steps">, known: Pick<typeof manifests, "get"> = manifests): number {
   return def.steps
     .filter((st) => !dead.has(st.capabilitySlug))
     .reduce((sum, st) => {
-      const m = manifests.get(st.capabilitySlug);
-      if (!m) return Infinity;
-      return sum + (m.external_cost_cents ?? (/^paid/.test(m.cost_class ?? "") ? m.price_cents : 0));
+      const m = known.get(st.capabilitySlug);
+      if (/^free_(unlimited|quota)$/.test(m?.cost_class)) return sum + (m!.external_cost_cents ?? 0);
+      if (/^paid_/.test(m?.cost_class)) return sum + (m!.external_cost_cents ?? m!.price_cents);
+      return Infinity;
     }, 0);
 }
 const notAboveCost = (defs: Pick<Def, "slug" | "priceCents" | "steps">[]) =>
@@ -182,13 +188,24 @@ describe("bundle catalogue integrity", () => {
     expect([PRICE_BAND_MIN_CENTS, PRICE_BAND_MAX_CENTS]).toEqual([2, 4900]);
   });
 
-  it("every bundle costs more than its steps cost us, and a planted one that does not is found", () => {
+  it("every bundle costs more than its steps are taken to cost us (see costToUs), and a planted one that does not is found", () => {
     expect(notAboveCost(live)).toEqual([]);
     const dearest = live.reduce((a, b) => (costToUs(b) > costToUs(a) ? b : a));
     const cost = costToUs(dearest);
     expect(cost).toBeGreaterThan(0);
     expect(notAboveCost([{ ...dearest, priceCents: cost + 1 }])).toEqual([]);
     expect(notAboveCost([{ ...dearest, priceCents: cost }])).toHaveLength(1);
+  });
+
+  it("a step without a known cost_class has no known cost, so its bundle fails", () => {
+    const steps = [{ capabilitySlug: "a-step", stepOrder: 1, inputMap: {} }];
+    const cost = (manifest?: Record<string, unknown>) => costToUs({ steps }, new Map(manifest ? [["a-step", manifest]] : []));
+    expect(cost({ cost_class: "free_unlimited", price_cents: 5 })).toBe(0);
+    expect(cost({ cost_class: "paid_prepaid", price_cents: 5 })).toBe(5);
+    expect(cost({ cost_class: "paid_prepaid", price_cents: 5, external_cost_cents: 2 })).toBe(2);
+    for (const unknown of [undefined, { price_cents: 5 }, { price_cents: 5, external_cost_cents: 0 }, { price_cents: 5, cost_class: "free" }]) {
+      expect(cost(unknown)).toBe(Infinity);
+    }
   });
 
   it("the component sum a bundle declares never exceeds its price", () => {

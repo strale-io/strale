@@ -482,13 +482,17 @@ test("a tag counts only on a test that runs and asserts", () => {
     `it("[success]", () => { /* expect(run()).toBe(1) */ run(); });`, `it("[success]", () => { run("expect(1)"); });`, `// it("[success]", () => { expect(1); });`]) assert.deepEqual(found(source), [], source);
 });
 
-test("CI runs the check and its tests on every pull request, with the history it needs", () => {
+test("CI runs the checks and their tests in the job a merge waits for, with the history they need", () => {
   const { jobs } = parseYaml(readFileSync(join(REPO, ".github/workflows/ci.yml"), "utf8"));
   const job = Object.values(jobs).find(j => j.steps?.some(s => s.run === "npm run new-tools:check"));
   assert.ok(job, "no job runs new-tools:check");
-  for (const name of ["new-tools:check", "new-tools:test"]) {
+  assert.equal(job, jobs.gates);
+  assert.ok([jobs.check.needs].flat().includes("gates"));
+  for (const name of ["new-tools:check", "new-tools:test", "vendor-terms:check", "vendor-terms:test", "price-changes:check"]) {
     const step = job.steps.find(s => s.run === `npm run ${name}`);
     assert.ok(step && !step.if && !step["continue-on-error"], name);
   }
   assert.equal(job.steps.find(s => s.uses?.startsWith("actions/checkout"))?.with?.["fetch-depth"], 0);
+  const { scripts } = JSON.parse(readFileSync(join(REPO, "package.json"), "utf8"));
+  assert.match(scripts["price-changes:check"], /--test .*apps\/web\/test\/price-changes\.test\.ts$/);
 });
