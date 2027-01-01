@@ -1,0 +1,126 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "input_url": {
+        "type": "string",
+        "title": "Address",
+        "description": "The address as it was typed in the input.",
+        "example": "https://example.com"
+      },
+      "status": {
+        "type": "string",
+        "title": "Status",
+        "description": "ok when the address was checked, failed when it was not. Only ok rows are charged.",
+        "enum": [
+          "ok",
+          "failed"
+        ]
+      },
+      "final_url": {
+        "type": "string",
+        "title": "Final address",
+        "description": "The address of the page that was read, after redirects."
+      },
+      "technology_count": {
+        "type": "integer",
+        "title": "Technologies",
+        "description": "How many technologies were found."
+      },
+      "technology_names": {
+        "type": "string",
+        "title": "Names",
+        "description": "The names of all technologies found, separated by commas."
+      },
+      "technologies": {
+        "type": "array",
+        "title": "Technologies with evidence",
+        "description": "Each technology with its name, category, version (or null), confidence (high, medium or low) and the evidence it was found by.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "by_category": {
+        "type": "object",
+        "title": "By category",
+        "description": "The same names grouped by category, for example cms, ecommerce, analytics or email."
+      },
+      "dns_status": {
+        "type": "string",
+        "title": "DNS status",
+        "description": "ok when the domain's DNS records were read. Otherwise what only DNS shows, such as the email provider, may be missing."
+      },
+      "error_code": {
+        "type": "string",
+        "title": "Error code",
+        "description": "Only in failed rows: a fixed code for the reason, for example not_found or blocked_by_robots_txt."
+      },
+      "error_message": {
+        "type": "string",
+        "title": "Error",
+        "description": "Only in failed rows: the reason in words."
+      },
+      "checked_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Checked at",
+        "description": "When the check of this address began (UTC, ISO 8601). Empty when it was not started."
+      },
+      "duration_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Time taken (ms)",
+        "description": "How long the check took, in milliseconds."
+      }
+    },
+    "required": [
+      "input_url",
+      "status",
+      "checked_at",
+      "duration_ms"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "input_url",
+          "status",
+          "technology_names",
+          "technology_count",
+          "error_message"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "input_url": {
+            "label": "Address",
+            "format": "link"
+          },
+          "status": {
+            "label": "Status"
+          },
+          "technology_names": {
+            "label": "Technologies",
+            "format": "text"
+          },
+          "technology_count": {
+            "label": "Count",
+            "format": "number"
+          },
+          "error_message": {
+            "label": "Error",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}
