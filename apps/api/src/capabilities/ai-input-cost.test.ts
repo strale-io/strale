@@ -146,7 +146,6 @@ describe("the longest input an AI tool accepts", () => {
     for (const [name, filler] of Object.entries(FILLERS)) {
       const worst = await worstCase(slug, filler);
       expect(worst.cost > 0, `${slug} reached the AI`).toBe(!FIXED_SIZE.has(slug));
-      if (process.env.PRINT_AI_COST) process.stderr.write(`COST ${Math.round(worst.share * 100)} ${slug} ${name} $${worst.cost.toFixed(4)} ${worst.notes}\n`);
       expect.soft(worst.share, `${slug}, ${name}: $${worst.cost.toFixed(4)} (${worst.notes})`).toBeLessThan(HIGH_BUT_COVERED.has(slug) ? 1 : MAX_COST_SHARE);
     }
   }, 60_000);
