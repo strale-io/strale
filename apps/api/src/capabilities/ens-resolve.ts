@@ -11,6 +11,7 @@ import { ethRpcFailure, getEthRpcEndpoints, isContractAnswer, NO_LICENSED_ETH_RP
 
 // ENS Registry and Public Resolver addresses on mainnet
 const ENS_REGISTRY = "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e" as const;
+const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
 // ABI fragments for direct contract calls
 const registryAbi = [
@@ -75,7 +76,7 @@ registerCapability("ens-resolve", async (input: CapabilityInput) => {
         args: [node],
       });
 
-      if (!resolverAddr || resolverAddr === "0x0000000000000000000000000000000000000000") {
+      if (!resolverAddr || resolverAddr === ZERO_ADDRESS) {
         return {
           output: {
             name: normalizedName,
@@ -89,14 +90,18 @@ registerCapability("ens-resolve", async (input: CapabilityInput) => {
       }
 
       // Step 2: Get the address from the resolver
-      const address = await gateway.lookup(() => client.readContract({
-        address: resolverAddr,
-        abi: resolverAbi,
-        functionName: "addr",
-        args: [node],
-      }));
+      // An empty answer is null here, so that after a gateway failed it is that failure.
+      const address = await gateway.lookup(async () => {
+        const found = await client.readContract({
+          address: resolverAddr,
+          abi: resolverAbi,
+          functionName: "addr",
+          args: [node],
+        });
+        return found === ZERO_ADDRESS ? null : found;
+      });
 
-      if (!address || address === "0x0000000000000000000000000000000000000000") {
+      if (!address) {
         return {
           output: {
             name: normalizedName,
@@ -112,13 +117,15 @@ registerCapability("ens-resolve", async (input: CapabilityInput) => {
       // Step 3: Try to get avatar text record (non-critical)
       let avatarUrl: string | null = null;
       try {
-        const avatar = await gateway.lookup(() => client.readContract({
-          address: resolverAddr,
-          abi: resolverAbi,
-          functionName: "text",
-          args: [node, "avatar"],
-        }));
-        if (avatar) avatarUrl = avatar;
+        avatarUrl = await gateway.lookup(async () => {
+          const avatar = await client.readContract({
+            address: resolverAddr,
+            abi: resolverAbi,
+            functionName: "text",
+            args: [node, "avatar"],
+          });
+          return avatar || null;
+        });
       } catch (err) {
         // degraded-ok: a resolver without an avatar record, or without text() at all, reverts or returns nothing, which is "no avatar" (avatar_url null); any provider failure is rethrown and leaves through ethRpcFailure, unbilled, so the avatar is never silently lost on a billed call.
         if (!isContractAnswer(err)) throw err;

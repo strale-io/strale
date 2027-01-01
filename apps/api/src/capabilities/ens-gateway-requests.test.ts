@@ -359,7 +359,7 @@ describe.each(tools)("%s, a batch inside a batch", (_label, tool) => {
   });
 });
 
-describe("ens-resolve, the avatar", () => {
+describe("ens-resolve, the address and the avatar", () => {
   it.each([0, 1])("a gateway that fails is not billed as 'no avatar' (batch: %s)", async (batch) => {
     gateway = () => json({}, 503);
     arrange({ ...tools[0][1], handsOff: SEL.text }, [GET], batch);
@@ -370,6 +370,32 @@ describe("ens-resolve, the avatar", () => {
   it.each(["addr", "text"] as const)("a gateway's answer to %s() that does not decode is the gateway's failure", async (read) => {
     arrange({ ...tools[0][1], handsOff: SEL[read], resolved: { result: "0xdeadbeef" } }, [GET], 0);
     expectGatewayFailure(await failure(tools[0][1]), false);
+  });
+
+  describe.each([
+    ["addr", "the zero address", address("0x0000000000000000000000000000000000000000"), { resolved: false, address: null }],
+    ["text", "an empty text", { result: encodeAbiParameters([{ type: "string" }], [""]) }, { resolved: true, avatar_url: null }],
+  ] as [("addr" | "text"), string, RpcAnswer, Record<string, unknown>][])("%s() that returns %s", (read, _what, empty, output) => {
+    it("after its gateway failed is not billed", async () => {
+      gateway = () => json({}, 404);
+      rpc[SEL[read]] = (to) => handOff(to, { urls: [GET], batch: 1 });
+      rpc[SEL.callback] = () => empty;
+      expectGatewayFailure(await failure(tools[0][1]), false);
+      expect(asked).toHaveLength(1);
+    });
+
+    it("after its gateway answered is a billed answer", async () => {
+      rpc[SEL[read]] = (to) => handOff(to, { urls: [GET], batch: 1 });
+      rpc[SEL.callback] = () => empty;
+      expect((await run(tools[0][1])).output).toMatchObject(output);
+      expect(asked).toHaveLength(1);
+    });
+
+    it("without a gateway is a billed answer", async () => {
+      rpc[SEL[read]] = () => empty;
+      expect((await run(tools[0][1])).output).toMatchObject(output);
+      expect(asked).toHaveLength(0);
+    });
   });
 
   it("a resolver without avatars is still a billed answer", async () => {
