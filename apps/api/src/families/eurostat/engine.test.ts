@@ -1,5 +1,6 @@
 /** What the engine refuses. Each case changes one thing in a real recorded answer. */
 import { describe, expect, it } from "vitest";
+import { getRegisteredCount } from "../../capabilities/index.js";
 import { loadRecording } from "../recordings.js";
 import type { SourceFetch } from "../types.js";
 import { ConfigSchema, eurostatEngine } from "./engine.js";
@@ -112,3 +113,5 @@ describe("settings", () => {
     expect(JSON.stringify(read.error?.issues)).toMatch(message);
   });
 });
+
+it("registers no other tool when it is loaded, so a retired one stays off", () => expect(getRegisteredCount()).toBe(0));

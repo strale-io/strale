@@ -13,7 +13,7 @@ import type { CapabilityInput, CapabilityResult } from "../../capabilities/index
 import {
   allowedEurostatCountry, checkEurostatMetadata, EUROSTAT_ALLOWED_DATASETS, EUROSTAT_COUNTRY_LABELS,
   EUROSTAT_LICENCE_NOTE, flattenEurostat, type JsonStat,
-} from "../../capabilities/eurostat-data.js";
+} from "../../capabilities/lib/eurostat.js";
 import { EUROSTAT_ALLOWED_REGIONS } from "../../capabilities/lib/eurostat-regions.js";
 import { UpstreamUnavailableError } from "../../lib/upstream-result.js";
 import { BadInputError, NoFigureError, type FamilyEngine, type JsonSchema, type SourceAnswer } from "../types.js";

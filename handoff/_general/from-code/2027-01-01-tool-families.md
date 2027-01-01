@@ -16,12 +16,13 @@ Never edit a generated manifest: change the settings and run `npm run families:b
 - `apps/api/src/families/eurostat/`: source, engine, settings, recordings. Four tools, new and hidden.
 - `scripts/family-gate.mjs` and its planted-fault tests; `apps/api/scripts/families-build.ts`.
 - `scripts/new-tool-upstreams.mjs` and `scripts/new-tools-lib.mjs` can now read a family tool. No condition is looser.
+- `apps/api/src/capabilities/lib/eurostat.ts`: the Eurostat table list, place lists and parsers, moved unchanged out of `eurostat-data.ts`, so that loading the engine does not also register that tool.
 
 ## Known limits
 
 - A code that is wrong in both the settings and the known answers passes. A person must read the definition against the question.
 - Two tools that differ by a sub-group (women, young people) are not called duplicates.
-- A Eurostat table must be on the curated list in `eurostat-data.ts`, and a new unit code needs one line in the engine.
+- A Eurostat table must be on the curated list in `capabilities/lib/eurostat.ts`, and a new unit code needs one line in the engine.
 - Two batches in parallel conflict in the terms record and the pending releases. Merge one, then run `npm run families:build`.
 - A settings file the gate turns down keeps CI red until it is fixed or removed.
 
