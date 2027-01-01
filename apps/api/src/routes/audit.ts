@@ -196,6 +196,14 @@ export function transparencyDescription(slug: string, t: "algorithmic" | "ai_gen
   return "Deterministic computation; no AI involved";
 }
 
+export function stepClassification(src: { slug: string; type: string }): string {
+  if (ownModelDescription(src.slug)) return "AI model run by Strale";
+  if (src.type === "ai") return "AI-assisted extraction";
+  if (src.type === "scrape") return "Web source";
+  if (src.type === "computed") return "Deterministic computation";
+  return "Public API";
+}
+
 function mapComplianceRefs(profile: ComplianceProfile): string[] {
   // Group by framework → unique "Framework (Art. X, Y, Z)" strings
   const byFramework = new Map<string, string[]>();
@@ -343,11 +351,7 @@ function composeAuditRecord(args: {
       step: i + 1,
       capability: src.name,
       data_source: src.source_name ?? "Live data source",
-      classification:
-        src.type === "ai" ? "AI-assisted extraction" :
-        src.type === "scrape" ? "Web source" :
-        src.type === "computed" ? "Deterministic computation" :
-        "Public API",
+      classification: stepClassification(src),
       transparency: src.transparency === "algorithmic" ? "algorithmic" : "llm_assisted",
       transparency_description: transparencyDescription(src.slug, src.transparency),
       schema_valid:
