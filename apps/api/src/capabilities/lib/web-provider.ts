@@ -358,7 +358,7 @@ function isPermanentNetError(bodyText: string): boolean {
  * body-controlled — `net::ERR_CERT_FAKE_SECRET` would have been echoed
  * verbatim); the cert branch is now a fixed string like every other branch.
  */
-function netErrorMessage(bodyText: string, domain: string): string | null {
+export function netErrorMessage(bodyText: string, domain: string): string | null {
   if (!isPermanentNetError(bodyText)) return null;
   if (HOST_NOT_FOUND_RE.test(bodyText)) {
     // Chrome names the caller's address also when a redirect is what failed.
@@ -858,9 +858,8 @@ async function nowRestricted(urls: string[]): Promise<boolean> {
  * a redirect to a URL robots.txt disallows is one too. A page whose own
  * document came from an address url-validator.ts refuses (`X-Response-IP`) is
  * not returned, nor one whose host has such an address once it is rendered.
- * Both look at the page's own hosts only; a second check at connection time is
- * planned (lib/browserless-launch.ts). The body is released before throwing. A
- * missing header passes: there is nothing to read.
+ * The body is released before throwing. A missing header passes: there is
+ * nothing to read.
  */
 export async function assertRenderedTargetAllowed(targetUrl: string, response: Response): Promise<void> {
   // Chrome writes an IPv6 address in brackets.

@@ -35,10 +35,9 @@ const BROWSERLESS_LAUNCH_ARGS = [
 
 /**
  * One set of page-loading rules for every browser tool. The checks on our side
- * (url-validator.ts) judge the address a caller names; these flags have the
- * browser check everything a page loads afterwards against the same ranges
- * before it connects, redirects and sockets included. A second check at
- * connection time is planned.
+ * (url-validator.ts) judge the address a caller names; these flags give the
+ * browser the same ranges for what a page loads afterwards, redirects and
+ * sockets included.
  *
  * Every address of the browser service is built below with the flags in it.
  * browserlessFetch refuses any other, and browser-page-rules.test.ts fails on
@@ -70,12 +69,11 @@ const PRIVATE_HOSTS = [
 const PRIVATE_NAME_RULES = `--host-resolver-rules=${PRIVATE_HOSTS.map((host) => `MAP ${host} ~NOTFOUND`).join(",")}`;
 
 /**
- * The rules above go by name. This goes by address, before the connection is
- * made: the browser runs it for its requests and sockets, looks the host up,
- * and when an address it finds is not on the public internet it uses a proxy
- * that does not exist (an address the rules above refuse), so that request
- * fails. A host that cannot be looked up, or a name without a dot, fails the
- * same way. It is not a check of the connection itself.
+ * The rules above go by name. This goes by address: the browser runs it for its
+ * requests and sockets, looks the host up, and when an address it finds is not
+ * on the public internet it uses a proxy that does not exist (an address the
+ * rules above refuse), so that request fails. A host that cannot be looked up,
+ * or a name without a dot, fails the same way.
  *
  * Only Chrome's full headless mode runs it (`headless=new`); the older one,
  * the service's default, ignores it.

@@ -5,9 +5,10 @@ import { buildBrowserlessRequestUrl } from "../lib/browserless-launch.js";
 import { validateUrl } from "../lib/url-validator.js";
 import { assertRobotsAllowed } from "../lib/robots-txt.js";
 import { STRALE_USER_AGENT } from "../lib/site-access.js";
-import { assertPlainPreflightAllowed, assertRenderedTargetAllowed } from "./lib/web-provider.js";
+import { assertPlainPreflightAllowed, assertRenderedTargetAllowed, netErrorMessage } from "./lib/web-provider.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { MAX_RENDERED_PDF_BYTES, readBodyWithLimit, readErrorTextTruncated } from "../lib/resource-limits.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { toFetchUrl } from "../lib/target-input.js";
 
 /** Matches every request URL except inline data:, blob: and about: ones. */
@@ -78,6 +79,10 @@ registerCapability("html-to-pdf", async (input: CapabilityInput) => {
 
   if (!response.ok) {
     const err = await readErrorTextTruncated(response);
+    // The caller's page did not open: the target's failure, as in screenshot-url.
+    const host = url ? new URL(bodyObj.url as string).hostname : "";
+    const notOpened = url ? netErrorMessage(err, ` (${host})`) : null;
+    if (notOpened) throw new UpstreamUnavailableError(`website ${host}`, notOpened, { code: "navigation", retryable: false, targetFault: true });
     throw new Error(`Browserless PDF returned HTTP ${response.status}: ${err.slice(0, 200)}`);
   }
   // DEC-20261023-A: a PDF of a 403 page is not the page (URL mode only —

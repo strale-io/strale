@@ -187,6 +187,18 @@ describe("url-to-markdown", () => {
     expect(classifyTransactionFailure(err.message)).toBe("target_blocked");
   });
 
+  it("a page that did not open is explained in whole sentences, however long its host name", async () => {
+    const { netErrorMessage } = await vi.importActual<typeof import("./lib/web-provider.js")>("./lib/web-provider.js");
+    const host = `${"a".repeat(59)}.${"b".repeat(63)}.${"c".repeat(63)}.${"d".repeat(60)}.test`;
+    expect(host).toHaveLength(253);
+    const sentence = netErrorMessage("net::ERR_PROXY_CONNECTION_FAILED", ` (${host})`)!;
+    expect(sentence).toMatch(/is one we do not open\. .*retrying will not help\.$/);
+    pageResponse = () => html("<html><body>shell</body></html>"); // thin → escalate
+    fetchRenderedHtml.mockRejectedValue(new Error(sentence));
+    const err = (await run("url-to-markdown", { url: `https://${host}/` })) as Error;
+    expect(err.message).toBe(`Could not extract content from this page (${host}). ${sentence}`);
+  });
+
   it("sends the Strale user agent", async () => {
     await run("url-to-markdown", { url: "https://site.test/a" });
     expect(pageCalls()[0][1].headers?.["User-Agent"]).toBe(STRALE_USER_AGENT);
@@ -345,6 +357,16 @@ describe("screenshots and PDFs of a block page are refused, not billed", () => {
     );
     const err = await run("screenshot-url", { url: "https://site.test" });
     expect(err).toBeInstanceOf(SiteAccessRefusedError);
+  });
+
+  it("html-to-pdf says that a page did not open, and keeps the plain error for markup", async () => {
+    browserlessFetchMock.mockImplementation(async () =>
+      new Response("net::ERR_PROXY_CONNECTION_FAILED at https://site.test/", { status: 500 }));
+    const err = (await run("html-to-pdf", { url: "https://site.test" })) as Error;
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect((err as UpstreamUnavailableError).targetFault).toBe(true);
+    expect(err.message).toContain("The page (site.test) did not open: its address, or one it redirects to, does not resolve or is one we do not open.");
+    expect(((await run("html-to-pdf", { html: "<p>hello</p>" })) as Error).message).toContain("returned HTTP 500");
   });
 
   it("REGRESSION: html-to-pdf refuses when Browserless reports the target's 429", async () => {

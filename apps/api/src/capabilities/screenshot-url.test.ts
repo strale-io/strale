@@ -216,12 +216,14 @@ describe("executor v1 fallback", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it.each(["CONNECTION_RESET", "PROXY_CONNECTION_FAILED"])("a Chrome net error (ERR_%s) on the caller's page is the target's, and the goto waits for network idle 2", async (code) => {
+  it.each(["CONNECTION_RESET", "PROXY_CONNECTION_FAILED", "CERT_DATE_INVALID", "SSL_PROTOCOL_ERROR"])("a Chrome net error (ERR_%s) on the caller's page is the target's, and the goto waits for network idle 2", async (code) => {
     fetchMock.mockResolvedValueOnce(new Response(`Error: net::ERR_${code} at https://example.com/`, { status: 400 }));
     const exec = getDirectExecutor("screenshot-url")!;
     const err = await exec({ url: "https://example.com/" }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(UpstreamUnavailableError);
     expect((err as UpstreamUnavailableError).targetFault).toBe(true);
+    // One sentence for all of them, so it has to be true of each.
+    expect((err as Error).message).toContain("did not answer, did not give a secure connection, or is one we do not open.");
     expect(sentBody(0)).toMatchObject({ gotoOptions: { waitUntil: "networkidle2" } });
   });
 
