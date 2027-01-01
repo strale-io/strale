@@ -63,7 +63,8 @@ function strayRoutes(file: string, source: string): string[] {
         while (!ts.isSourceFile(scope) && !ts.isFunctionLike(scope)) scope = scope.parent;
         const names = ts.isIdentifier(parent.name)
           ? [parent.name.text]
-          : parent.name.elements.filter(ts.isBindingElement).filter((part) => (part.propertyName ?? part.name).getText() === "url").map((part) => part.name.getText());
+          : [...parent.name.elements].flatMap((part) =>
+            ts.isBindingElement(part) && (part.propertyName ?? part.name).getText() === "url" ? [part.name.getText()] : []);
         for (const name of names) follow(name, scope);
       }
       return;
