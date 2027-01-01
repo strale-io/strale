@@ -14,6 +14,23 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-61** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **the new tool for public posts is built and hidden; two questions before it can be sold: is your rule enough where the networks say nothing about resale, and may it carry the personal-data label**
+
+*What is established (2027-01-01):*
+- `public-posts-search` (proposed at €0.03) returns recent Mastodon posts with a hashtag, or an organisation's own posts on Bluesky. Both are free and need no account.
+- Both networks allow automated reading. Bluesky's public address says "Crawling the public parts of the API is allowed." The Mastodon server we read, mastodon.social, says "Anyone, or any computer, might access your Content". Neither says whether a paid service may pass posts on, and the writers keep their rights.
+- Your rule (DEC-20270101-D) says such posts "may be returned per call". Our gate for new tools still asks for terms that permit resale, so it stops this tool.
+- The answers hold posts and handles of people. We keep neither. A new kind of personal data needs your yes.
+
+*The options:*
+1. Yes to both: the rule is enough for these two networks, and the tool carries the label "name, behaviour".
+2. Ask both networks in writing first. A session drafts it and you send it.
+3. Leave the tool hidden.
+
+*My recommendation:* option 1. Your rule names Bluesky and Mastodon servers that allow it, reading is openly allowed, authors who do not want to be indexed are left out, and nothing is stored.
+
+*Consequence:* with option 1 a session records your yes and launches the tool after review. A network or a writer could still object, and we would then stop reading that network. With options 2 and 3 the tool stays hidden.
+
 **DQ-60** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **our Hacker News search is on sale, and the site's owner has terms that forbid commercial use of it; ask them in writing, or take the tool off sale**
 
 *What is established (2027-01-01):*

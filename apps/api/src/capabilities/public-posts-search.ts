@@ -25,8 +25,8 @@ import { replaceTags } from "./lib/strip-tags.js";
  *     that website must be a widely known one or have an ending that only
  *     public bodies get. Its display name may not read as a person's;
  *   - every call reads the network afresh and nothing is cached, so a post
- *     deleted there is not in the next answer. Strale's ordinary call record
- *     does keep the answer, up to 90 days (docs/dpia/public-posts-search.md).
+ *     deleted there is not in the next answer. Strale's records keep no posts
+ *     and no handles of authors either (lib/not-kept-outputs.ts).
  *
  * Bluesky's word search refuses callers without an account (HTTP 403 on
  * 2027-01-01), so it is not used.
@@ -85,8 +85,8 @@ export async function topicTag(raw: string): Promise<string> {
   const topic = raw.trim().replace(/^#/, "");
   const refuse = (message: string, fix = "Send 'topic' as one hashtag or a short name, such as 'spotify' or 'climate change'.") => inputRefusal(message, "topic", fix);
   if (topic.includes("@")) throw refuse(`${PERSON_TOPIC} Handles and email addresses are refused.`);
-  if (/\p{L}\s*:/u.test(topic)) throw refuse("'topic' must be plain words: search operators such as from: are refused.");
   if (/[/\\]/.test(topic) || /^\S+\.\p{L}{2,}$/u.test(topic)) throw refuse("'topic' must be plain words, not a web address or a handle.");
+  if (/\p{L}\s*:/u.test(topic)) throw refuse("'topic' must be plain words: search operators such as from: are refused.");
   if (!/\p{L}/u.test(topic)) throw refuse("'topic' must be words. Numbers alone, phone numbers included, are refused.");
   // A hashtag has no spaces or punctuation: "climate change" is #climatechange.
   const tag = topic.replace(/[^\p{L}\p{M}\p{N}_]/gu, "");

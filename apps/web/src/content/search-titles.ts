@@ -155,6 +155,7 @@ export const TOOL_TITLES: Record<string, SearchTitle | null> = {
   "port-lookup": ["Port Lookup API", "UN/LOCODE, coordinates and time zone"],
   "postal-code-lookup": ["Postal Code Lookup API", "city and region by ZIP code"],
   "public-holiday-lookup": ["Next Public Holiday API", "upcoming holidays by country"],
+  "public-posts-search": ["Mastodon and Bluesky Posts API", "by hashtag or organisation"],
   "pubmed-search": ["PubMed Search API", "title, authors, journal, DOI, PMC id"],
   "serp-analyze": ["Google SERP Analysis API", "featured snippet, People Also Ask"],
   "shipping-track": ["Shipping Carrier Detection API", "UPS, FedEx and DHL links"],

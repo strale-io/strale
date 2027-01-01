@@ -169,13 +169,14 @@ limitations:
       not. When nothing is left, the call is not charged.
     category: coverage
     severity: info
-  - title: Deleted posts, and the record of your call
+  - title: We do not keep the posts
     text: >-
-      Each call reads the network again, so a deleted post is not in the next answer. The answer you already got stays
-      in your call record at Strale for up to 90 days, like any other answer.
-    category: legal
+      Each call reads the network again, so a deleted post is not in the next answer. The posts are sent to you once and
+      are not kept in our records. We keep your request, the time, the source, the number of posts, a hash of the answer
+      and the price. Sending the same Idempotency-Key or payment again costs nothing and returns that record, not the posts.
+    category: access
     severity: info
-    workaround: Delete your own copy when the original post is gone.
+    workaround: Save the answer if you need it later, and delete your copy when the original post is gone.
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 # The public-posts exception is DEC-20270101-D.
@@ -187,4 +188,4 @@ data_access:
     One request per call to an open network's documented public endpoint, without an account: the hashtag timeline of
     mastodon.social or the author feed of public.api.bsky.app. Both operators' terms, API pages and robots.txt were read
     on 2027-01-01 and are in vendor-terms.data.json; they allow automated reading and do not settle resale, which is an
-    open question for the founder (DQ-60). A refusal (401, 403) ends the call. Nothing is cached.
+    open question for the founder (DQ-61). A refusal (401, 403) ends the call. Nothing is cached, and no post is kept in the call record.
