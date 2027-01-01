@@ -25,7 +25,8 @@ import { STRALE_USER_AGENT } from "./user-agent.js";
 
 /**
  * One run of a tool makes two lookups of one or two gateway queries each.
- * The times leave room for the RPC calls inside POST /v1/do's 30 seconds.
+ * A gateway that does not answer is tried in a second run (lib/retry.ts), and
+ * both must fit POST /v1/do's 30 seconds together with the RPC calls.
  */
 export const ENS_GATEWAY_LIMITS = {
   /** Gateway URLs tried for one query. */
@@ -33,9 +34,9 @@ export const ENS_GATEWAY_LIMITS = {
   /** Gateway URLs tried in one run of the tool. */
   requests: 8,
   /** Redirects, name lookup and reading the answer included. */
-  requestMs: 8_000,
+  requestMs: 6_000,
   /** From the first gateway request of the run to the end of the last. */
-  totalMs: 15_000,
+  totalMs: 12_000,
   /** An answer with storage proofs is tens of kilobytes. */
   answerBytes: 1024 * 1024,
 } as const;
