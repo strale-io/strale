@@ -6,3 +6,9 @@ parse5 throws "Invalid code point NaN" on a character reference of about 256 hex
 - Reached from: accessibility-audit, broken-link-check, company-enrich, company-tech-stack, domain-contact-extract, link-extract, og-image-check, seo-audit and url-to-markdown.
 - `long-character-references.test.ts` runs each of the four readers on such a page. All four fail without the change.
 - The same file is in the search-and-read pull request, with the same content, so the two merge in any order.
+
+Follow-up, after the review of #1479:
+
+- `lib/html-parse-bound.ts` shortens after the bound, because a tag that the bound drops can join `&#x` to the digits behind it.
+- `lib/company-enrich/structured-metadata.ts` shortens only meta tags, the title and icons. JSON-LD is plain text and stays as written.
+- `character-reference.ts` says how much it may be given: one run of about 6 MiB of digits overflows its pattern. Every caller passes 2 MiB or less (`CONVERSION_LIMITS.maxInputChars` for Markdown).

@@ -1,0 +1,26 @@
+{
+  "title": "Website Health Audit",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Web addresses",
+      "type": "array",
+      "description": "The pages to check, one per line. Each address is one page; add more addresses to check more of a site.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "placeholderValue": "https://example.com",
+      "prefill": [
+        "https://example.com",
+        "https://www.iana.org/help/example-domains"
+      ],
+      "minItems": 1,
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "urls"
+  ]
+}

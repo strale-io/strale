@@ -281,6 +281,12 @@ describe("the settings create and change share", () => {
     for (const c of ["\u0000", "\u0007", "\n", "\u001f", "\u007f", "\u0085"]) expect(nameProblem(`a${c}b`)).toContain("control characters");
     for (const half of ["\ud83d", "x\udc00y"]) expect(nameProblem(half)).toContain("cannot be stored");
   });
+  it("refuses inputs that nest deeper than a call may", () => {
+    const nested = (levels: number) => JSON.parse(`{"a":`.repeat(levels) + "1" + "}".repeat(levels));
+    expect(inputsProblem(nested(100))).toBeNull();
+    expect(inputsProblem(nested(101))).toBe("The input has lists or objects nested more than 100 levels deep. Nothing was run or charged. Send an input with at most 100 levels of nesting.");
+  });
+
   it("refuses inputs Postgres cannot store, and only those", () => {
     for (const ok of ["a\nb", "\\u0000", "\\\\ud800", "🛒"]) expect(inputsProblem({ q: ok })).toBeNull();
     for (const bad of ["\u0000", "\\\u0000", "\ud83d", "x\udc00"]) {

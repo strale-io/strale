@@ -117,6 +117,20 @@ function rpcText(e: unknown): string {
 /** The upstream named for a failing offchain gateway; a fixed label, never its URL. */
 export const ENS_OFFCHAIN_GATEWAY = "ENS offchain gateway";
 
+const gatewayFailure = (detail: string, code: string | null, retryable: boolean) =>
+  new UpstreamUnavailableError(ENS_OFFCHAIN_GATEWAY, detail, { code, retryable, targetFault: true });
+
+/** It answered with an HTTP status that carries no answer. */
+export const gatewayHttpFailure = (status: number) =>
+  gatewayFailure(`the name's offchain gateway answered HTTP ${status}.`, `HTTP ${status}`, status >= 500 || status === 408 || status === 429);
+/** It answered, and a retry would bring the same unusable answer. */
+export const gatewayDataUnusable = (code: string) =>
+  gatewayFailure("the name's offchain gateway answered with data that cannot be used.", code, false);
+/** Strale does not call it, or the lookup asks for more requests than one run makes. */
+export const gatewayUnusable = () => gatewayFailure("the name's offchain gateway cannot be used.", "GatewayUnusable", false);
+/** A timeout or a network error. */
+export const gatewaySilent = () => gatewayFailure("the name's offchain gateway did not answer; retry later.", null, true);
+
 /**
  * The error for a name whose resolver hands the lookup to an offchain
  * (CCIP-read, EIP-3668) gateway that then fails. The gateway is chosen by the
@@ -125,45 +139,32 @@ export const ENS_OFFCHAIN_GATEWAY = "ENS offchain gateway";
  * gateway's URL is never put in the message.
  *
  * viem wraps everything that fails after the resolver's OffchainLookup revert
- * in an OffchainLookupError: the gateway's HTTP status or silence
- * (HttpRequestError), an answer that is not hex
- * (OffchainLookupResponseMalformedError), a sender mismatch, and the callback
+ * in an OffchainLookupError: the gateway's HTTP status (HttpRequestError), any
+ * other failure of the request (one of the errors above, from ens-gateway.ts),
+ * a sender mismatch, a lookup nested too deep, and the callback
  * eth_call that hands the gateway's answer back to the resolver
  * (CallExecutionError). A revert of that callback is the resolver rejecting
  * its own gateway's answer, so it is the target's too; any other callback
  * failure is the provider's, and null is returned so the caller classifies it.
  */
 function offchainGatewayFailure(lookup: unknown): UpstreamUnavailableError | null {
-  const unusable = (code: string) =>
-    new UpstreamUnavailableError(ENS_OFFCHAIN_GATEWAY, "the name's offchain gateway answered with data that cannot be used.", {
-      code,
-      retryable: false,
-      targetFault: true,
-    });
   const cause = (lookup as { cause?: unknown }).cause;
   // The callback reverted with a second OffchainLookup and that lookup failed:
   // classify the inner one, whose failure may be the provider's.
   if ((cause as { name?: unknown } | undefined)?.name === "OffchainLookupError") return offchainGatewayFailure(cause);
   if ((cause as { name?: unknown } | undefined)?.name === "CallExecutionError") {
-    return isContractAnswer(cause) ? unusable("CallbackReverted") : null;
+    return isContractAnswer(cause) ? gatewayDataUnusable("CallbackReverted") : null;
   }
   for (let e: unknown = cause, depth = 0; e && depth < 8; e = (e as { cause?: unknown }).cause, depth++) {
+    if (e instanceof UpstreamUnavailableError) return e;
     const name = (e as { name?: unknown }).name;
-    // A malformed answer or a sender mismatch will not change on a retry.
-    if (typeof name === "string" && name.startsWith("OffchainLookup")) return unusable(name);
+    // A sender mismatch will not change on a retry.
+    if (typeof name === "string" && name.startsWith("OffchainLookup")) return gatewayDataUnusable(name);
     const status = (e as { status?: unknown }).status;
-    if (typeof status === "number") {
-      return new UpstreamUnavailableError(ENS_OFFCHAIN_GATEWAY, `the name's offchain gateway answered HTTP ${status}.`, {
-        code: `HTTP ${status}`,
-        retryable: status >= 500 || status === 408 || status === 429,
-        targetFault: true,
-      });
-    }
+    if (typeof status === "number") return gatewayHttpFailure(status);
   }
-  return new UpstreamUnavailableError(ENS_OFFCHAIN_GATEWAY, "the name's offchain gateway did not answer; retry later.", {
-    retryable: true,
-    targetFault: true,
-  });
+  // What is left are viem's own limits on one lookup, such as its nesting depth.
+  return gatewayUnusable();
 }
 
 /**

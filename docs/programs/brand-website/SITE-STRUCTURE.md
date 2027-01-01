@@ -47,7 +47,7 @@ Buyers find Strale through agent-payment catalogues, MCP directories and marketp
 | 12 | Security and data | `/security` | hand-written + live facts | footer |
 | 13 | About | `/about` | hand-written | footer |
 | 14 | For platforms | `/platforms` | hand-written | footer — **held, see page 14** |
-| 15 | Sign up, top up | `/signup`, `/topup` | functional | button **Get an API key** |
+| 15 | Sign up, top up, new key | `/signup`, `/topup`, `/new-key` | functional | button **Get an API key**; footer |
 | 16 | Execution record | `/audit/:transactionId` | functional | — (linked from API responses) |
 | 17 | Terms, Privacy | `/terms`, `/privacy` | legal | footer |
 
@@ -250,6 +250,8 @@ One card per job, each with a one-line description and the tools it uses. Level 
 ### 15–17. Functional and legal pages
 
 `/signup`, `/topup` and `/audit/:transactionId` keep their behaviour and take the visual system, with no marketing copy. `/terms` and `/privacy` carry over unchanged in content, apart from any Terms change Petter makes for page 14.
+
+`/new-key` replaces a lost API key: it asks for a code by email and swaps the code for a new key, over `POST /v1/auth/recover` and `/recover/confirm`. Linked from the sign-up form, `/topup`, the docs and the footer.
 
 ## Machine-readable surfaces
 
