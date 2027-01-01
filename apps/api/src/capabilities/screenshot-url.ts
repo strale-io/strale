@@ -228,7 +228,7 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
       });
     }
     if (/net::ERR_(?:NAME_NOT_RESOLVED|PROXY_CONNECTION_FAILED|TUNNEL_CONNECTION_FAILED|CONNECTION_REFUSED|CONNECTION_TIMED_OUT|CONNECTION_RESET|ADDRESS_UNREACHABLE|CERT_[A-Z_]+|SSL_[A-Z_]+)/.test(err)) {
-      throw new UpstreamUnavailableError(`website ${new URL(fullUrl).hostname}`, "the page could not be loaded: the site did not answer the rendering service.", {
+      throw new UpstreamUnavailableError(`website ${new URL(fullUrl).hostname}`, "the page could not be loaded: its address, or one it redirects to, did not answer or is one we do not open.", {
         code: "navigation",
         retryable: false,
         targetFault: true,
