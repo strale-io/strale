@@ -1,10 +1,14 @@
 Intent: an AI tool must never cost more to run than it earns, however long the input is. And repricing one tool must not change the price of a bundle.
 
-**Limits.** `apps/api/src/capabilities/lib/input-limits.ts` holds them, `registerCapability` applies them before the tool runs, and the manifests state them. `ai-input-cost.test.ts` sends every AI tool its longest accepted input and fails above 70% of the manifest price. A new tool, a new field or a lower price without a fitting limit fails there.
+**Limits.** `apps/api/src/capabilities/lib/input-limits.ts` holds them, `registerCapability` applies them before the tool runs, and the manifests state them. `ai-input-cost.test.ts` sends every AI tool its longest accepted input and fails above 70% of the manifest price. It sends each input as text, as a list, as an object and as thousands of short entries, because `fake-data-generate`, `changelog-generate` and `web-extract` had no limit on a list. A new tool, a new field or a lower price without a fitting limit fails there.
 
 **Two tools work differently.** `pii-redact` (8,000 characters) and `risk-narrative-generate` (12,000) also size the answer to what is left of the budget after the text, so text with more tokens per character gets less room or is refused before the call. As a step of a bundle they take as much as before (20,000 and 120,000), because the bundle has its own price (`lib/bundle-step.ts`).
 
 **Over 70%, never over the price.** `prompt-compress`, `env-template-generate`, `readme-generate` and `translate`, at the longest input in the densest script. Their answer is long too. They are named in the test.
+
+**When an answer is cut off.** `risk-narrative-generate` now refuses, without a charge, when the AI's answer does not fit. Before, the call was charged for the calculated assessment that takes its place. In a bundle that assessment is still used, and `provenance.fallback_reason` says `llm_output_cut_off`.
+
+**PDFs.** They are counted as if they filled the AI's reading window, because nothing limits the pages. At today's prices every tool that takes a PDF covers that.
 
 **How the cost is counted.** `lib/ai-budget.ts` estimates tokens from characters, on the high side. It is an estimate, not the supplier's own count: an unusual script can hold up to three tokens in a character.
 
@@ -14,4 +18,4 @@ Intent: an AI tool must never cost more to run than it earns, however long the i
 
 **Way back.** Revert the pull request. The sync puts the old input fields back at the next start; only the one sentence written by block 0217 stays until a new block changes it.
 
-**After deploy.** `GET /v1/capabilities/email-draft` and `/v1/capabilities/risk-narrative-generate` must show "Up to 6,000 characters" and "Up to 12,000 characters".
+**After deploy.** `GET /v1/capabilities/email-draft` and `/v1/capabilities/risk-narrative-generate` must show "Up to 6,000 characters" and "Up to 12,000 characters", and `/v1/capabilities/fake-data-generate` "Up to 8,000 characters in all".

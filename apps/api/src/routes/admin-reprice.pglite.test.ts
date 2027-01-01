@@ -73,6 +73,16 @@ describe("POST /v1/admin/reprice", { timeout: 60_000 }, () => {
     });
   });
 
+  it("counts a tool once for every step that uses it", async () => {
+    await pg.query(
+      `INSERT INTO solution_steps (solution_id, capability_slug, step_order, input_map)
+       SELECT id, 'part-a', 3, '{}' FROM solutions WHERE slug = 'hand-priced'`,
+    );
+    await pg.query(`UPDATE solutions SET component_sum_cents = 130 WHERE slug = 'hand-priced'`);
+    await reprice({ slug: "part-a", price_cents: 10 });
+    expect(await bundle()).toEqual({ price_cents: 250, component_sum_cents: 50 });
+  });
+
   it("recalculates the bundle's price only when asked", async () => {
     const res = await reprice({ slug: "part-a", price_cents: 10, recompute_bundles: true });
     expect(res.body.solutions_recomputed).toEqual([{ slug: "hand-priced", oldPrice: 250, newPrice: 70 }]);

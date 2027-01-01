@@ -9,9 +9,9 @@
  * when that costs more than 70% of the price in the manifest: a new tool, a new
  * input or a lower price without a fitting limit does not pass.
  *
- * Keys are input names. "a|b" are names for the same input, in the order the tool
- * reads them: only the first one present counts. "*" is every text input of the
- * tool. Lists, objects, numbers and switches are measured as JSON.
+ * Keys are input names. "a|b" are names for the same input, and each one sent
+ * counts: which one a tool reads can depend on what the others hold. "*" is every
+ * input of the tool. Lists, objects, numbers and switches are measured as JSON.
  *
  * Tools not listed here check their main text themselves (whole-text.ts).
  */
@@ -91,7 +91,7 @@ export const INPUT_LIMITS: Readonly<Record<string, Readonly<Record<string, numbe
   "test-case-generate": { language: OPTION, include_edge_cases: SCALAR },
   "uk-company-data": COMPANY,
   "us-company-data": COMPANY,
-  "web-extract": { url: URL },
+  "web-extract": { url: URL, "extract|task": 2_000 },
   "webhook-test-payload": { service: 100, "event_type|event": OPTION },
 };
 
@@ -118,10 +118,9 @@ export function refuseLongInputs(slug: string, input: Record<string, unknown> | 
   if (!limits || !input) return;
   for (const [names, max] of Object.entries(limits)) {
     if (names === "*") {
-      for (const [field, value] of Object.entries(input)) if (typeof value === "string") check(field, value, max);
+      for (const [field, value] of Object.entries(input)) check(field, value, max);
       continue;
     }
-    const field = names.split("|").find((n) => input[n] !== undefined && input[n] !== null && input[n] !== "");
-    if (field) check(field, input[field], max);
+    for (const field of names.split("|")) check(field, input[field], max);
   }
 }

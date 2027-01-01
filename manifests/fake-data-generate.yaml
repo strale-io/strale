@@ -16,13 +16,13 @@ input_schema:
       type: integer
     fields:
       type: array
-      description: Array of {name, type}
+      description: Array of {name, type}. Up to 8,000 characters in all.
     locale:
       type: string
       maxLength: 200
     schema:
       type: object
-      description: JSON Schema
+      description: JSON Schema. Up to 3,000 characters as JSON.
 output_schema:
   type: object
   example:

@@ -73,7 +73,7 @@ const CASES: Case[] = [
   ["agent-trace-analyze", "trace", 40_000],
   ["api-docs-generate", "openapi_spec", 10_000],
   ["api-docs-generate", "endpoint_description", 5_000],
-  ["changelog-generate", "raw_log", 10_000],
+  ["changelog-generate", "raw_log", 9_000],
   ["classify-text", "text", 10_000],
   ["code-convert", "code", 5_000, { to_language: "go" }],
   ["code-review", "code", 30_000],
