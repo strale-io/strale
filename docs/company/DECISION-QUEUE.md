@@ -14,6 +14,27 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-58** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **the sign-up page would save one word for the site or link that brought someone to us, and the Privacy page must say so; decide the sentence, and whether customers need 30 days' notice first**
+
+*What is established (2027-01-01):*
+- The change is in draft pull request #1502. When someone signs up on the website, it saves one word from a fixed list with the account, such as "github", "search-engine" or "other-site". No web address is saved. No cookie is used.
+- The sign-up service already keeps such a word for some sign-ups, for example from our X and LinkedIn campaign links. The Privacy page does not say so today.
+- The word is not sent to any other company.
+- Section 2 of the Privacy page would say: "name, email, organisation, hashed API keys, billing records, and one word for the site, kind of site or link that brought you here when you signed up (for example "github" or "search-engine")." Only the part from "and one word" is new.
+- Section 9 promises: "Material changes will be communicated by email at least 30 days before they take effect." It does not say what counts as material.
+- Pull request #1498 makes closing an account clear the word. It goes live first.
+
+*The questions:* is the sentence right, and is this a material change that needs 30 days' notice?
+
+*The options:*
+1. Accept the sentence and treat the change as not material. It goes live with a new date on the page and no email.
+2. Accept the sentence and treat it as material. A session drafts the email, you send it, and the change goes live 30 days later.
+3. Do not save the word. The weekly table then shows most website sign-ups as "not recorded".
+
+*My recommendation:* option 1. It is one word, and nothing new leaves us.
+
+*Consequence:* with option 1 customers learn of it from the page alone. With option 2 they hear first, and the sources of new sign-ups stay unknown for another month. With option 3 nothing changes on the website, and the page still leaves out the word kept for campaign links.
+
 **DQ-54** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **the Brazilian company lookup is paused; a new source says commercial use is free but does not mention resale; decide whether that is enough to sell it again**
 
 *What is established (2026-12-23):*

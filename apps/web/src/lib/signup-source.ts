@@ -1,4 +1,4 @@
-// One word from this fixed list for the kind of site or link that led to the sign-up page. Read from this page's
+// One word from this fixed list for the site, kind of site or link that led to the sign-up page. Read from this page's
 // own referrer and address when the form is sent: no cookie, no storage, no change to any link, never a URL.
 import { campaignFromUrl } from "./campaign.ts";
 

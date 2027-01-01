@@ -11,6 +11,7 @@ test("the referring site or our own link becomes one fixed word", () => {
     [page, "https://gist.github.com/someone/private-name", "github"],
     [page, "https://notgithub.com/", "other-site"],
     [page, "https://github.com.example.net/", "other-site"],
+    [page, "https://www.google.com.example.net/", "other-site"],
     [page, "https://jane-doe.example/blog", "other-site"],
     [page, "android-app://com.example.reader/", "other-site"],
     [`${page}?src=npm-readme`, "", "npm-readme"],
