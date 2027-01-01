@@ -32,7 +32,7 @@ import { replaceTags } from "./lib/strip-tags.js";
 // Error messages name no web address: sanitizeFailureReason would replace it with "[service]".
 const MASTODON = "Mastodon";
 const MASTODON_HOST = "mastodon.social";
-const MASTODON_TAG = `https://${MASTODON_HOST}/api/v1/timelines/tag/`;
+const MASTODON_TAG = "https://mastodon.social/api/v1/timelines/tag/";
 
 const MAX_POSTS = 20;
 /** Read in the one request, so that posts left out do not empty the answer. Mastodon allows no more. */
@@ -186,7 +186,7 @@ function judgeMastodon(raw: unknown, includeSensitive: boolean, objected: (addre
   const acct = text(account.acct);
   if (status.visibility !== "public" || status.reblog || account.suspended === true || account.limited === true) return "not_public_or_unusable";
   // Mastodon writes the address of an author from another server as name@server, and of its own as the name alone.
-  if (!posted || !acct || acct.includes("@") || !url.startsWith(`https://${MASTODON_HOST}/`)) return "not_public_or_unusable";
+  if (!posted || !acct || acct.includes("@") || !URL.canParse(url) || new URL(url).origin !== new URL(MASTODON_TAG).origin) return "not_public_or_unusable";
   const address = `${acct}@${MASTODON_HOST}`;
   if (objected(address)) return "not_allowed_by_author";
   // `indexable` is "whether the account allows indexing by search engines"; `noindex` is the older, reversed form.

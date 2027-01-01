@@ -1,3 +1,4 @@
+import { inspect } from "node:util";
 import pino from "pino";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getExecutor } from "./index.js";
@@ -26,6 +27,8 @@ const toot = (over: Record<string, unknown> = {}, account: Record<string, unknow
 });
 const good = JSON.stringify([toot()]);
 
+const CONSOLE = ["log", "info", "warn", "error", "debug"] as const;
+
 let lines = "";
 let reply: () => Response;
 beforeEach(() => {
@@ -35,7 +38,7 @@ beforeEach(() => {
   // The logger writes to its own stream, past process.stdout.
   vi.spyOn((log as unknown as Record<symbol, { write: (line: string) => void }>)[pino.symbols.streamSym], "write").mockImplementation(keep);
   for (const stream of [process.stdout, process.stderr]) vi.spyOn(stream, "write").mockImplementation((chunk) => { keep(chunk); return true; });
-  for (const method of ["log", "info", "warn", "error", "debug"] as const) vi.spyOn(console, method).mockImplementation((...args) => keep(args.map(a => (a instanceof Error ? `${a.stack} ${a.cause}` : JSON.stringify(a))).join(" ")));
+  for (const method of CONSOLE) vi.spyOn(console, method).mockImplementation((...args) => keep(args.map(a => (a instanceof Error ? `${a.stack} ${a.cause}` : JSON.stringify(a))).join(" ")));
   vi.stubGlobal("fetch", async () => reply());
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
@@ -44,8 +47,8 @@ it("sees what is logged, so that the cases below mean something", () => {
   logError("probe", new Error("zqtextzq"));
   log.trace({ url: "https://mastodon.social/@zqauthorzq/1" }, "probe");
   log.error({ err: new Error("outer", { cause: new Error("zqwarningzq") }) }, "probe");
-  console.warn("zqbiozq");
-  for (const word of ["zqtextzq", "zqauthorzq", "zqwarningzq", "zqbiozq"]) expect(lines).toContain(word);
+  for (const method of CONSOLE) console[method](`${method} zqbiozq`);
+  for (const word of ["zqtextzq", "zqauthorzq", "zqwarningzq", ...CONSOLE.map(method => `${method} zqbiozq`)]) expect(lines).toContain(word);
 });
 
 const KEY = "k".repeat(32);
@@ -68,7 +71,7 @@ it.each<[string, () => Response, outcome: string]>([
     logError("probe", result);
     log.error({ err: result }, "probe");
     log.error(result);
-    console.error(result);
+    log.error(inspect(result));
     logFailedExecution({ rail: "do_wallet", slug: "public-posts-search", reason: result.message, httpStatus: 502, durationMs: 1, charged: false });
     expect(lines).toContain("probe");
   }

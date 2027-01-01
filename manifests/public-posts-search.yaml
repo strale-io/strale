@@ -1,6 +1,6 @@
 slug: public-posts-search
 name: "Public Posts Search"
-description: "Get recent posts with a hashtag from the Mastodon server mastodon.social (not other servers, and not every post that mentions the word), as text with links and author credit."
+description: "Get recent posts with a hashtag from the Mastodon server mastodon.social, as text with links and author credit. Does not include posts from other servers."
 search_tags:
   - social media search
   - mastodon hashtag search
