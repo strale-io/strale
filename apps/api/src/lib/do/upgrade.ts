@@ -87,7 +87,7 @@ const FALLBACK_EXAMPLES: Record<string, Example[]> = {
 
 const DEFAULT_EXAMPLES = [
   { slug: "sanctions-check", description: "Screen against global sanctions lists" },
-  { slug: "swedish-company-data", description: "Company data from Bolagsverket" },
+  { slug: "uk-company-data", description: "Company data from Companies House" },
   { slug: "package-security-audit", description: "CVE + license + scorecard audit for npm/PyPI" },
 ];
 

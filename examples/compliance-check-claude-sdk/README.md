@@ -74,15 +74,11 @@ transaction (abridged, `...` marks values that differ per call):
 You pay Strale for the three calls from your wallet, at the prices on
 [strale.io/tools](https://strale.io/tools), and Anthropic for the agent turn.
 
-## A version gap worth knowing about
+## Which version of straleio you need
 
-`straleio@0.1.2` (the version currently published to npm as of 2026-08) hands
-back the raw `/v1/do` wire response — `{ result: {...}, meta: {...} }` — even
-though its bundled `.d.ts` types advertise a flat `DoResponse` shape
-(`transaction_id`, `output`, ... at the top level). The flattening ships in
-the SDK's next release. `src/agent.ts`'s `unwrapOutput()` helper reads either
-shape defensively so this example keeps working across both — `meta.audit`
-is unaffected either way, since it sits at the top level in both shapes.
+`straleio` 0.1.3 or later; the example installs 0.1.4. From 0.1.3 on, `strale.do()`
+puts `output` and `transaction_id` at the top level of its answer, with the audit
+record under `meta.audit`. Up to 0.1.2 they sat one level down, in `result`.
 
 ## Verified
 

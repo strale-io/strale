@@ -12,7 +12,7 @@
  */
 import vm from 'node:vm';
 
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'", '#x27': "'", '#8599': '' };
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'", '#x27': "'", rsquo: '’', '#8217': '’', '#x2019': '’', '#8599': '' };
 const decode = (text) => text.replace(/&(#?\w+);/g, (whole, name) => ENTITIES[name] ?? whole);
 const tidy = (text) => decode(text).replace(/\s+/g, ' ').trim();
 const unique = (list) => [...new Set(list)];
@@ -24,7 +24,14 @@ const OUR_WORDS = 12;
 const ENTRY_WORDS = 4;
 const GATE = /\b(?:sign|log)(?:ed|ging|ing)?[ -]?(?:in|on|up)\b|\b(?:enable|requires?|turn on)\s+(?:javascript|cookies)|\brobot\b|captcha|just a moment|checking your browser|verify(?:ing)? (?:that )?you/i;
 /** A page that says what was asked for is not there. Some sites say so with a normal answer and a full menu. */
-const MISSING = /(?:\bnot|n['’]t|\bcannot|\bnothing) (?:be )?f(?:ou|i)nd\b|\b(?:error 404|404 error)\b|\bno longer (?:exists?|available|listed)\b|\b(?:does not|doesn['’]t) exist\b|\bno results\b/i;
+const MISSING = /(?:\bnot|n['’]t|\bcannot|\bnothing) (?:be )?f(?:ou|i)nd\b|\b(?:error 404|404 error)\b|\bno longer (?:exists?|available|listed)\b|\b(?:does not|doesn['’]t) exist\b|\bno results\b|\b(?:page|listing|entry|server|package|repository|project|strale) (?:(?:is|was|has|been|currently) )*(?:not available|unavailable|removed|deleted|taken down)\b/i;
+/** In a title or a main heading fewer words are enough. In running text a real listing may use these about something else. */
+const GONE = /\b404\b|(?:\bnot|n['’]t) (?:currently )?available\b|\bunavailable\b|\b(?:been|was|is|page|listing) (?:removed|deleted|taken down)\b/i;
+const saysMissing = (text) => MISSING.test(text) || GONE.test(text);
+/** True for the title, a first-level heading or the first heading of the page; for any other heading only when it is about the page itself. */
+const isMissingPage = ({ title, headings }) => saysMissing(title)
+  || headings.some(({ level, text }, i) => saysMissing(text) && (level === 1 || i === 0 || /\b(?:page|listing|entry)\b/i.test(text)));
+const NOT_THERE = 'the page says that what was asked for is not there';
 const words = (lines) => lines.reduce((sum, line) => sum + (line.match(/[\p{L}\p{N}]+/gu) ?? []).length, 0);
 /** The lines with our name that say something, so not a request to sign in, to prove you are a person, or that we are not there. */
 const aboutUs = (lines) => lines.filter((line, i) => !GATE.test(line) && !MISSING.test(line) && (NAME.test(line) || (i > 0 && isHeading(lines[i - 1]) && NAME.test(lines[i - 1]))));
@@ -57,6 +64,7 @@ function attributes(tag) {
  * a page made to be slow cannot hold up the check. Gives
  *   title     the title
  *   head      the title and the descriptions
+ *   headings  { level, text } for each heading, in order
  *   body      the visible text, one line per block and one per table row
  *   links     every address in an href
  *   anchors   { href, html } for each link with what stands inside it
@@ -68,6 +76,7 @@ export function readHtml(html) {
   const out = [];
   const links = [];
   const anchors = [];
+  const headings = [];
   const never = {};
   /** Where `text` comes next; once it is not found it is not looked for again. */
   const find = (text, from) => {
@@ -78,6 +87,9 @@ export function readHtml(html) {
   };
   let anchor = null;
   const closeAnchor = (end) => { if (anchor) anchors.push({ href: anchor.href, html: html.slice(anchor.start, end) }); anchor = null; };
+  // A heading without an end stops where the next one starts, so no text is joined twice.
+  let heading = null;
+  const closeHeading = () => { if (heading) headings.push({ level: heading.level, text: tidy(out.slice(heading.from).join('')) }); heading = null; };
   let inRow = false;
   let at = 0;
   while (at < html.length) {
@@ -110,6 +122,7 @@ export function readHtml(html) {
       if (name === 'a') { closeAnchor(open); anchor = { href: given.href ?? '', start }; }
     }
     if (closing && name === 'a') closeAnchor(open);
+    if (/^h[1-6]$/.test(name ?? '')) { closeHeading(); if (!closing) heading = { level: Number(name[1]), from: out.length }; }
     if (!closing && SKIPPED.has(name) && html[end - 1] !== '/') {
       const close = find(`</${name}`, start);
       const until = close < 0 ? html.length : close;
@@ -123,10 +136,11 @@ export function readHtml(html) {
     else if (!INLINE.has(name)) out.push('\n');
   }
   closeAnchor(html.length);
+  closeHeading();
   const text = out.join('');
   // Nobody writes a sentence of thousands of characters: that is program code the page carries along.
   const lines = (list) => unique(list.map(tidy).filter((line) => line && line.length <= 3000));
-  return { title, head: lines(head), body: lines(text.split('\n')), links, anchors };
+  return { title, headings, head: lines(head), body: lines(text.split('\n')), links, anchors };
 }
 
 /** A web address ends before the punctuation that follows it in a sentence. */
@@ -190,14 +204,16 @@ async function searchItems(reader, address, first) {
 const FORMATS = {
   /** A page that is about us from top to bottom. */
   page: ({ text }) => {
-    const { title, head, body, links } = readHtml(text);
-    if (MISSING.test(title) || /\b404\b/.test(title)) return unread('the page says that what was asked for is not there');
+    const page = readHtml(text);
+    const { head, body, links } = page;
+    if (isMissingPage(page)) return unread(NOT_THERE);
     if (words(body) < PAGE_WORDS || words(aboutUs(body)) < OUR_WORDS) return unread(NO_TEXT);
     return { lines: unique([...head, ...body]), links };
   },
   /** A long list, on a page or as plain text, in which we are one entry. */
   list: ({ text }) => {
     const html = /<html[\s>]/i.test(text) ? readHtml(text) : null;
+    if (html && isMissingPage(html)) return unread(NOT_THERE);
     const lines = oursOf(html ? html.body : markdownLines(text));
     if (words(aboutUs(lines)) < ENTRY_WORDS) return unread(NO_TEXT);
     // A card may be drawn by a script, so our own addresses count wherever the page carries them.

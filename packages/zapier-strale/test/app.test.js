@@ -117,7 +117,6 @@ describe("Zapier native app", () => {
   });
   for (const [code, slug, input, output] of [
     ["GB", "uk-company-data", "company_number", "company_number"],
-    ["SE", "swedish-company-data", "org_number", "org_number"],
     ["NO", "norwegian-company-data", "org_number", "org_number"],
     ["FI", "finnish-company-data", "business_id", "business_id"],
   ]) {
@@ -525,7 +524,7 @@ describe("Zapier native app", () => {
     );
   });
   for (const [key, inputs] of [
-    ["lookup_company", { country: "SE", company_name: "Example Company" }],
+    ["lookup_company", { country: "SE", registration_number: "EXAMPLE" }],
     ["lookup_company", { country: "US", registration_number: "EXAMPLE" }],
     [
       "lookup_company",

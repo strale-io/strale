@@ -24,11 +24,6 @@ const routes = {
     input: "company_number",
     output: "company_number",
   },
-  SE: {
-    slug: "swedish-company-data",
-    input: "org_number",
-    output: "org_number",
-  },
   NO: {
     slug: "norwegian-company-data",
     input: "org_number",
@@ -99,7 +94,7 @@ const jobs = {
     async run(i, execute) {
       const code = countryCode(i.country);
       const route = routes[code];
-      if (!route) throw new JobInputError("Choose GB, SE, NO or FI.");
+      if (!route) throw new JobInputError("Choose GB, NO or FI.");
       if (i.registration_number && i.company_name)
         throw new JobInputError(
           "Supply a registration number or a company name, not both."
@@ -112,25 +107,14 @@ const jobs = {
             ),
           }
         : { company_name: requiredText(i.company_name, "Company name") };
-      if (!i.registration_number && code === "SE")
-        throw new JobInputError(
-          "Swedish lookup requires a registration number."
-        );
       const r = await execute(route.slug, inputs);
       const o = r.output;
-      const a = o.registered_address;
       return {
         company_name: o.company_name ?? null,
         registration_number: o[route.output] ?? null,
         country: code,
         status: o.status ?? null,
-        address:
-          o.address ??
-          (a
-            ? [a.street, a.postal_code, a.city, a.country]
-                .filter(Boolean)
-                .join(", ")
-            : null),
+        address: o.address ?? null,
         ...evidence(r),
       };
     },

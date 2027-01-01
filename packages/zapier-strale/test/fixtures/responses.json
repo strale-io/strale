@@ -20,32 +20,6 @@
     },
     "meta": {}
   },
-  "swedish-company-data": {
-    "result": {
-      "transaction_id": "synthetic-transaction",
-      "status": "completed",
-      "capability_used": "swedish-company-data",
-      "price_cents": 2,
-      "latency_ms": 10,
-      "wallet_balance_cents": 100,
-      "output": {
-        "company_name": "Example Company",
-        "org_number": "EXAMPLE",
-        "status": "active",
-        "registered_address": {
-          "street": "Example street",
-          "postal_code": "EXAMPLE",
-          "city": "Example city",
-          "country": "SE"
-        }
-      },
-      "provenance": {
-        "source": "Example registry",
-        "fetched_at": "2026-10-27T12:00:00.000Z"
-      }
-    },
-    "meta": {}
-  },
   "norwegian-company-data": {
     "result": {
       "transaction_id": "synthetic-transaction",

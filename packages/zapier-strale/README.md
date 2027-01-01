@@ -23,7 +23,7 @@ Potential name matches do not establish identity or determine whether to pay.
 
 | Action | Inputs | Mapped tool(s) |
 |---|---|---|
-| Look Up a Company | Country, registration number or company name | `uk-company-data`, `swedish-company-data`, `norwegian-company-data`, `finnish-company-data` (one fixed tool per country; name lookup in GB, NO and FI, SE requires a number) |
+| Look Up a Company | Country, registration number or company name | `uk-company-data`, `norwegian-company-data`, `finnish-company-data` (one fixed tool per country, GB, NO and FI; each takes a number or a name) |
 | Check an EU VAT Number | EU VAT number including country prefix | `vat-validate` |
 | Check an IBAN | IBAN | `iban-validate` |
 | Check an Email Address | Email address | `email-validate` |

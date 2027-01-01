@@ -8,7 +8,7 @@
  * plain API wrapper: every call is independently provenanced and traceable.
  */
 import { query, tool, createSdkMcpServer } from "@anthropic-ai/claude-agent-sdk";
-import { Strale, StraleError } from "straleio";
+import { Strale, StraleError, type DoResponse } from "straleio";
 import { z } from "zod";
 
 const strale = new Strale({
@@ -18,21 +18,8 @@ const strale = new Strale({
 
 const auditTrail: Record<string, unknown>[] = [];
 
-// straleio@0.1.2 (the version currently published to npm as of 2026-08) hands
-// back the raw /v1/do wire response -- { result: {...}, meta: {...} } -- even
-// though its own bundled .d.ts advertises a flat DoResponse (transaction_id,
-// output, ... at the top level). The flattening lands in the SDK's next
-// release. Read defensively so this works against both the published
-// package and the upcoming one -- `meta.audit` is present at the top level
-// either way, only `output`'s location differs.
-function unwrapOutput(raw: unknown): Record<string, unknown> {
-  const r = raw as Record<string, any>;
-  return (r.output ?? r.result?.output ?? {}) as Record<string, unknown>;
-}
-
-function recordAudit(raw: unknown): void {
-  const audit = (raw as Record<string, any>)?.meta?.audit;
-  if (audit) auditTrail.push(audit as Record<string, unknown>);
+function recordAudit({ meta }: DoResponse): void {
+  if (meta.audit) auditTrail.push(meta.audit as unknown as Record<string, unknown>);
 }
 
 /** Shared error-to-tool-result mapping so all three tools report failures the same way. */
@@ -47,13 +34,13 @@ const sanctionsPepCheck = tool(
   { name: z.string().describe("Full legal name of the person or company to screen") },
   async (args) => {
     try {
-      const raw = await strale.do({
+      const answer = await strale.do({
         capability_slug: "pep-check",
         inputs: { name: args.name },
         max_price_cents: 30,
       });
-      recordAudit(raw);
-      return { content: [{ type: "text" as const, text: JSON.stringify(unwrapOutput(raw), null, 2) }] };
+      recordAudit(answer);
+      return { content: [{ type: "text" as const, text: JSON.stringify(answer.output, null, 2) }] };
     } catch (err) {
       return errorResult(err);
     }
@@ -66,13 +53,13 @@ const vatValidate = tool(
   { vat_number: z.string().describe("EU VAT number including country prefix, e.g. FI01120389") },
   async (args) => {
     try {
-      const raw = await strale.do({
+      const answer = await strale.do({
         capability_slug: "vat-validate",
         inputs: { vat_number: args.vat_number },
         max_price_cents: 10,
       });
-      recordAudit(raw);
-      return { content: [{ type: "text" as const, text: JSON.stringify(unwrapOutput(raw), null, 2) }] };
+      recordAudit(answer);
+      return { content: [{ type: "text" as const, text: JSON.stringify(answer.output, null, 2) }] };
     } catch (err) {
       return errorResult(err);
     }
@@ -85,13 +72,13 @@ const companyRegistryCheck = tool(
   { business_id: z.string().describe("Finnish business ID, e.g. 0112038-9") },
   async (args) => {
     try {
-      const raw = await strale.do({
+      const answer = await strale.do({
         capability_slug: "finnish-company-data",
         inputs: { business_id: args.business_id },
         max_price_cents: 10,
       });
-      recordAudit(raw);
-      return { content: [{ type: "text" as const, text: JSON.stringify(unwrapOutput(raw), null, 2) }] };
+      recordAudit(answer);
+      return { content: [{ type: "text" as const, text: JSON.stringify(answer.output, null, 2) }] };
     } catch (err) {
       return errorResult(err);
     }

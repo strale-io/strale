@@ -100,9 +100,20 @@ test('a place that could not be read is never right', async () => {
 });
 
 test('a page that says our entry is not there is not read, however much text it has', async () => {
-  const menu = '<p>Browse servers by topic: databases, files, search, finance, maps, mail, calendars, code, design and research.</p>'.repeat(9);
+  // Nine different lines: equal lines count once, and then the page would be refused for being short.
+  const menu = ['databases', 'files', 'search', 'finance', 'maps', 'mail', 'calendars', 'code', 'design']
+    .map((topic) => `<p>Browse all servers for ${topic}, sorted by name, by date or by number of stars.</p>`).join('');
+  const moved = '<p>Strale may have moved. Try a search for Strale tools, or go back to the list of all servers.</p>';
+  // The rest of these pages is enough to be read: only the words that say it is missing keep them out.
+  assert.equal((await run({ [ADDRESS]: `<html><title>Directory</title><body><h1>Strale</h1>${moved}${menu}</body></html>` })).state, 'right');
   const pages = {
-    'the title says so': `<title>404: Page not found</title><body><h1>Strale</h1><p>Strale may have moved. Try a search for Strale tools, or go back to the list of all servers.</p>${menu}</body>`,
+    'the title says so': `<title>404: Page not found</title><body><h1>Strale</h1>${moved}${menu}</body>`,
+    ...Object.fromEntries(['Page not found', 'Page not available', 'This page isn&rsquo;t available', 'This listing has been removed', '<span>404</span>'].flatMap((words) => [
+      [`only the title says "${words}"`, `<title>${words.replace(/<.*?>/g, '')}</title><body><h1>Strale</h1>${moved}${menu}</body>`],
+      [`only the heading says "${words}"`, `<title>Directory</title><body><h1>${words}</h1>${moved}${menu}</body>`],
+    ])),
+    'the second heading says so': `<title>Directory</title><body><h1>Directory</h1><h2>Page not found</h2>${moved}${menu}</body>`,
+    'the text says it was removed': `<title>Directory</title><body><h1>Strale</h1><p>Strale has been removed by its owner. Please choose another server from the list below.</p>${menu}</body>`,
     'the text says so': `<title>Directory</title><body><p>We couldn’t find the server strale-io/strale. It may have been renamed by its owner, or it is private.</p>${menu}</body>`,
     'under our name': `<title>Directory</title><body><h1>Strale</h1><p>This server does not exist or was removed by its owner. Please choose another one from the list below.</p>${menu}</body>`,
   };
@@ -110,6 +121,12 @@ test('a page that says our entry is not there is not read, however much text it 
   assert.equal((await run({ [ADDRESS]: 'Strale: this entry was not found in the list any more' }, { read: 'list' })).state, 'unread');
   // One line about an answer "not found" does not make a real page a missing one.
   assert.equal((await run({ [ADDRESS]: about('<p>Strale answers 404 Not Found for a tool it does not have.</p>') })).state, 'right');
+  // Nor do these words about something else, in the text or in a heading further down.
+  for (const text of ['<p>Strale says which registry is not available, and personal data has been removed from its logs.</p>', '<h2>When a registry is unavailable</h2><p>Strale does not charge for the call.</p>', '<h3>404 Not Found</h3><p>Strale has no tool with that name.</p>']) {
+    assert.equal((await run({ [ADDRESS]: about(text) })).state, 'right', text);
+  }
+  assert.equal((await run({ [ADDRESS]: `<html><h1>Directory</h1><p>Browse</p><h1>404 Page not found</h1>${moved}</html>` }, { read: 'list' })).state, 'unread');
+  assert.equal((await run({ [ADDRESS]: '- Strale: company records, and a clear answer when a registry is not available' }, { read: 'list' })).state, 'right');
 });
 
 
