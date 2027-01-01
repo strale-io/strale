@@ -219,6 +219,7 @@ export const TOOL_TITLES: Record<string, SearchTitle | null> = {
   "markdown-to-html": ["Markdown to HTML API", "styled HTML with inline CSS"],
   "meeting-notes-extract": ["Meeting Notes API", "summary, decisions and action items"],
   "pdf-extract": ["PDF Data Extraction API", "PDF to structured JSON fields"],
+  "speech-to-text": ["Speech to Text API", "audio and video files to timed text"],
   "product-reviews-extract": ["Product Reviews API", "ratings, themes and sentiment"],
   "receipt-categorize": ["Receipt Categorisation API", "supplier, tax, expense category"],
   "resume-parse": ["Resume and CV Parser API", "skills, experience, education"],

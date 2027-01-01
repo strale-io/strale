@@ -1,0 +1,164 @@
+slug: speech-to-text
+name: "Speech to Text"
+description: "Send an audio or video file and get what is said as text, with the time of every sentence. Reads 25 languages, up to 15 minutes per call."
+search_tags:
+  - speech to text
+  - transcribe audio
+  - transcribe video
+  - audio transcription
+  - voice recording to text
+  - subtitles with timestamps
+category: file-conversion
+# Strale's own speech service (apps/speech) on the private network: no upstream bill per call.
+cost_class: free_unlimited
+quota_window: none
+is_free_tier: false
+external_cost_cents: 0
+# EUR 0.05 a call for up to 15 minutes of sound. Our own cost is under EUR 0.005
+# for a full call (docs/research/2027-01-01-speech-to-text-own-service.md).
+price_cents: 5
+# Above the 10 s async threshold: the call returns 202 with a poll URL, and the
+# price is reserved and captured only when there is text to return.
+avg_latency_ms: 60000
+input_schema:
+  type: object
+  properties:
+    url:
+      type: string
+      description: "Direct https link to your own audio or video file, up to 100 MB (MP3, M4A, WAV, FLAC, OGG, WebM, MP4, MOV and other common formats). Links to YouTube and similar platforms are refused, free."
+    audio_base64:
+      type: string
+      description: "The file itself, base64-encoded, instead of url. The request body limit of 1 MB applies, so use url for larger files. It is never stored."
+    language:
+      type: string
+      enum: [bg, cs, da, de, el, en, es, et, fi, fr, hr, hu, it, lt, lv, mt, nl, pl, pt, ro, ru, sk, sl, sv, uk]
+      description: "Language spoken in the file. Leave it out to have it worked out from the sound."
+    start_seconds:
+      type: number
+      description: "Where in the file to start. Needed only for a file over 15 minutes: send 0 first, then next_start_seconds from each answer. Each call is charged."
+  anyOf:
+    - required: [url]
+    - required: [audio_base64]
+output_schema:
+  type: object
+  properties:
+    text:
+      type: string
+      description: Everything that was said in the part read, as one text.
+    segments:
+      type: array
+      description: The same text in order, one entry per sentence or phrase, with start and end in seconds from the start of the file, and text.
+    language:
+      type: string
+      description: Two-letter code of the language read.
+    confidence:
+      type: number
+      description: How sure the speech model was of the words, 0 to 1, on average. It is the model's own estimate, not a measured accuracy.
+    start_seconds:
+      type: number
+      description: Where the part read starts.
+    end_seconds:
+      type: number
+      description: Where the part read ends.
+    speech_seconds:
+      type: number
+      description: How much of the part read holds speech.
+    total_seconds:
+      type: number
+      description: Length of the whole file, or null when the file does not say.
+    next_start_seconds:
+      type: number
+      description: Where the next call should start, or null when the file is finished.
+    complete:
+      type: boolean
+      description: True when nothing is left to read after this part.
+    notes:
+      type: array
+      description: Anything to know about the file, such as that it seems to be cut off.
+data_source: Parakeet TDT 0.6B v3 by NVIDIA (CC BY 4.0) and KB-Whisper by the National Library of Sweden (Apache-2.0), run by Strale
+data_source_type: computed
+transparency_tag: ai_generated
+freshness_category: computed
+maintenance_class: pure-computation
+gdpr_art_22_classification: data_lookup
+# A voice, and whatever is said about anyone. Proposed; the founder decides it.
+processes_personal_data: true
+personal_data_categories:
+  - name
+geography: global
+upstream_note: "The file the caller names is fetched once; the reading runs in Strale's own service. A tool that fetches a caller's file is outside the standing approval: the founder approved it in principle on 2026-12-21, and its launch, personal-data label and running cost are still to be decided."
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: allowed_with_checks
+  acquisition_method: customer_directed_fetch
+  checks: recorded
+  checks_note: "Reads one file the caller names, through safeFetch: Strale's honest user agent, robots.txt before the first request and at each redirect, the blocklist, and private addresses refused. Links to media platforms such as YouTube are refused before any request and after a redirect. The sound goes only to Strale's own speech service and is deleted when the call ends."
+test_fixtures:
+  # FLEURS (Google, CC BY 4.0), English test clip 10233995782544396174, re-encoded.
+  known_answer:
+    input: &clip
+      audio_base64: >-
+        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
+    expected_fields:
+      - field: text
+        operator: contains
+        value: dinosaurs
+        reliability: guaranteed
+      - field: language
+        operator: equals
+        value: en
+        reliability: guaranteed
+      - field: segments.0.text
+        operator: not_null
+        reliability: guaranteed
+      - field: complete
+        operator: is_true
+        reliability: guaranteed
+      - field: confidence
+        operator: gt
+        value: 0.7
+        reliability: guaranteed
+  health_check_input: *clip
+output_field_reliability:
+  text: guaranteed
+  segments: guaranteed
+  language: guaranteed
+  confidence: guaranteed
+  start_seconds: guaranteed
+  end_seconds: guaranteed
+  speech_seconds: guaranteed
+  total_seconds: common
+  next_start_seconds: common
+  complete: guaranteed
+  notes: guaranteed
+limitations:
+  - title: Words can be wrong
+    text: The text is made by a speech model and can hold wrong words, above all names, numbers and unclear speech. On short sentences read aloud, about 5 words in 100 were wrong in English and German and 9 in Swedish. The model's makers report 3 to 24 in 100 for the other languages, with Greek, Latvian, Lithuanian, Maltese and Slovenian the weakest. Check the text against the recording before you rely on it.
+    category: accuracy
+    severity: warning
+  - title: 15 minutes per call
+    text: One call reads up to 15 minutes and costs €0.05 however short the file is. A longer file is refused free, with its length and the number of calls it takes, unless start_seconds is sent. A part ends at the first pause after 15 minutes, so that no sentence is cut.
+    category: scope
+    severity: info
+    workaround: Send start_seconds 0, then next_start_seconds from each answer until complete is true.
+  - title: One language per file, 25 languages
+    text: The file is read in one language. A recording that switches language is read as the main one, and the other parts come out badly. Other languages, Norwegian included, are refused and not charged.
+    category: coverage
+    severity: info
+  - title: No speaker names
+    text: The text does not say who is speaking. People talking at the same time lower accuracy. Only the first sound track of a video is read.
+    category: scope
+    severity: info
+  - title: No speech, no text
+    text: Silence, noise and instrumental music are refused and not charged. Song lyrics were not tested, so do not rely on them.
+    category: coverage
+    severity: info
+  - title: Links to your own files only
+    text: The link must open the file itself over https without signing in. YouTube, Vimeo, TikTok, Spotify, SoundCloud and similar platforms are refused. When a site refuses automated requests, in robots.txt or with HTTP 401, 403, 407 or 429, the call fails and is not billed.
+    category: availability
+    severity: info
+    workaround: Put the file in your own storage and send a direct or signed link to it.
+  - title: The answer comes when you ask for it
+    text: The call returns a job to poll; a full 15 minutes can take a few minutes. When other files are being read the call may be refused as busy, and is not charged.
+    category: performance
+    severity: info

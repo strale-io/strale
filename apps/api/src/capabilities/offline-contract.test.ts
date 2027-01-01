@@ -34,6 +34,7 @@ const NOT_OFFLINE = new Map<string, string>([
   ["company-industry-classify", "classifies with an LLM call"],
   ["document-ocr", "fetches the document at the input URL; the engine is judged in document-ocr.test.ts and scripts/ci/ocr-probe.mjs"],
   ["email-reputation-score", "resolves MX records over DNS"],
+  ["speech-to-text", "sends the file to Strale's speech service; judged in speech-to-text.test.ts and apps/speech/test_speech.py"],
 ]);
 
 /**

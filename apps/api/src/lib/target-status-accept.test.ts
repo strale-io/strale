@@ -127,6 +127,8 @@ const EXPECTED_CALLS: Record<string, number> = {
   // Files the page it was asked to write about as the target's when it does
   // not answer (failure-billing audit, 2026-12-21); its one fetch accepts */*.
   "social-post-generate.ts": 1,
+  // Files a download of the caller's file that breaks off as the target's.
+  "speech-to-text.ts": 1,
   "tech-stack-detect.ts": 1,
   "uptime-check.ts": 1,
   "url-health-check.ts": 2,

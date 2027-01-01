@@ -105,6 +105,15 @@ export const MAX_RENDERED_PDF_BYTES = 32 * 1024 * 1024;
 export const MAX_C2PA_MEDIA_BYTES = 15 * 1024 * 1024;
 
 /**
+ * Largest audio or video file `speech-to-text` passes on to the speech service.
+ *
+ * 100 MB holds its 15 minutes of sound in any usual audio format, and 15
+ * minutes of ordinary video. The file is never held here: it is streamed
+ * (`streamWithLimit`), and the service refuses the same size again.
+ */
+export const MAX_MEDIA_FILE_BYTES = 100 * 1024 * 1024;
+
+/**
  * Hard stop for byte-COUNTING reads (#426), where the body is measured and
  * discarded rather than kept (`website-carbon-estimate`). Counting is O(1)
  * memory, so this is not a residency bound — it is a work bound that stops a
@@ -731,6 +740,47 @@ export async function readBodyWithLimit(
   const chunks: Uint8Array[] = [];
   const total = await consumeBody(response, maxBytes, field, entity, (c) => chunks.push(c));
   return Buffer.concat(chunks, total);
+}
+
+/**
+ * The response's body as a stream to pass on, cut off at `maxBytes`.
+ *
+ * For a file that only travels through this process. `failure()` is what went
+ * wrong on the reading side (the size refusal, or the source breaking off): a
+ * fetch that sends the stream reports that only as its own "fetch failed".
+ */
+export function streamWithLimit(
+  response: Response,
+  maxBytes: number,
+  field: string,
+): { stream: ReadableStream<Uint8Array>; failure: () => unknown } {
+  let failed: unknown;
+  const tooLarge = () => (failed = new ResourceLimitError(`'${field}' must be ${limitPhrase(undefined, maxBytes)}.`));
+  const reader = response.body?.getReader();
+  const declared = Number(response.headers.get("content-length"));
+  let total = 0;
+  // One piece per pull: a slow receiver slows the source instead of filling memory.
+  const stream = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        if (declared > maxBytes) throw tooLarge();
+        const next = await reader?.read();
+        if (!next || next.done) return controller.close();
+        total += next.value.byteLength;
+        if (total > maxBytes) throw tooLarge();
+        controller.enqueue(next.value);
+      } catch (err) {
+        controller.error(err);
+        if (!failed) return void (failed = err); // the source broke; there is nothing left to cancel
+        await reader?.cancel()
+          .catch(() => logError("image-limit-reader-cancel", new Error("Response body cancellation failed."), { maxBytes }));
+      }
+    },
+    async cancel(reason) {
+      await reader?.cancel(reason);
+    },
+  });
+  return { stream, failure: () => failed };
 }
 
 /**

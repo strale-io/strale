@@ -26,6 +26,7 @@
  * into a step must be listed under its own slug with its own field name. No
  * solution includes `password-strength` today.
  */
+import { createHash } from "node:crypto";
 
 import { toStorableJson } from "./storable-json.js";
 
@@ -42,7 +43,21 @@ export const NOT_STORED_MARKER = "[not stored]";
  */
 export const NEVER_PERSIST_INPUTS: ReadonlyMap<string, readonly string[]> = new Map([
   ["password-strength", Object.freeze(["password"])],
+  ["speech-to-text", Object.freeze(["audio_base64"])],
 ]);
+
+/**
+ * Never-persisted fields whose marker carries the value's SHA-256. Only for
+ * values nobody could guess from the hash, such as a sound recording: the
+ * fingerprint then tells two files apart, so a reused Idempotency-Key with
+ * another recording is a conflict and not the first recording's text.
+ */
+const MARKED_WITH_HASH: ReadonlySet<string> = new Set(["audio_base64"]);
+
+function markerFor(field: string, value: unknown): string {
+  if (!MARKED_WITH_HASH.has(field) || typeof value !== "string") return NOT_STORED_MARKER;
+  return `[not stored, sha256 ${createHash("sha256").update(value).digest("hex")}]`;
+}
 
 function redactFields(
   input: Record<string, unknown>,
@@ -51,7 +66,7 @@ function redactFields(
   const present = fields.filter((f) => Object.prototype.hasOwnProperty.call(input, f));
   if (present.length === 0) return input;
   const copy: Record<string, unknown> = { ...input };
-  for (const f of present) copy[f] = NOT_STORED_MARKER;
+  for (const f of present) copy[f] = markerFor(f, input[f]);
   return copy;
 }
 
