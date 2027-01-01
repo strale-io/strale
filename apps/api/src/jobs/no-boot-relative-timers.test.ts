@@ -31,6 +31,7 @@ const JOBS_DIR = import.meta.dirname;
  * between a new job and both WP10 guards.
  */
 const EXEMPT: Record<string, string> = {
+  "daily-mail-check.ts": "one-shot entry of its own Railway cron service; the API process never loads it",
   // Sub-hour tick loops. The poll cadence IS the point, a restart costs at most
   // one tick, and routing them through the database would add a round-trip per
   // tick for no gain.

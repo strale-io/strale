@@ -1621,6 +1621,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0209_fdaSafetySearchPersonalData",
       "runMigration0210_personalDataLabels",
       "runMigration0212_listUsOpenFdaTools",
+      "runMigration0218_mailCheck",
       "runMigration0219_startupToolCounts",
     ]);
   });

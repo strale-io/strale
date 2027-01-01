@@ -91,11 +91,26 @@ export function applyModelSettings(
   return next;
 }
 
+export interface AiAllowance {
+  /** Throws when nothing may be spent. Runs before the request. */
+  assertAllowed(): Promise<void>;
+  /** Counts what an answered request cost. */
+  record(model: string, usage: Record<string, unknown>): void;
+}
+
+const TOOLS_ALLOWANCE: AiAllowance = { assertAllowed: () => assertAiSpendAllowed(), record: (model, usage) => recordAiSpend(model, usage) };
+
 /** SDK retries are ALWAYS off. The sole retry layer is lib/retry.ts around
  * the executor (one transient retry); standalone callers make one attempt.
  * This factory instruments every nonstreaming Messages response before parsing.
+ *
+ * `allowance` is who pays. Everything uses the tools' shared daily one; the daily
+ * mail check has its own, so neither can use up the other's.
  */
-export function createAnthropicClient(options: ConstructorParameters<typeof Anthropic>[0] = {}): Anthropic {
+export function createAnthropicClient(
+  options: ConstructorParameters<typeof Anthropic>[0] = {},
+  allowance: AiAllowance = TOOLS_ALLOWANCE,
+): Anthropic {
   const client = new Anthropic({ ...options, timeout: remainingCallMs(options?.timeout ?? 30_000), maxRetries: 0 });
   const create = client.messages.create.bind(client.messages);
   client.messages.create = ((params: Anthropic.Messages.MessageCreateParamsNonStreaming, requestOptions?: Parameters<typeof create>[1]) => {
@@ -117,7 +132,7 @@ export function createAnthropicClient(options: ConstructorParameters<typeof Anth
       try { return create(params, { ...requestOptions, timeout, maxRetries: 0 }).then((response) => {
         settled();
         observeCost(() => recordLlmUsage(params.model, response.usage as unknown as Record<string, unknown>));
-        recordAiSpend(params.model, response.usage as unknown as Record<string, unknown>);
+        allowance.record(params.model, response.usage as unknown as Record<string, unknown>);
         return response;
       }, (error: unknown) => {
         settled();
@@ -132,7 +147,7 @@ export function createAnthropicClient(options: ConstructorParameters<typeof Anth
         throw error;
       }
     };
-    return assertAiSpendAllowed().then(run, (error: unknown) => {
+    return allowance.assertAllowed().then(run, (error: unknown) => {
       settled();
       throw error;
     });

@@ -384,6 +384,11 @@ async function main() {
   const { startRevenueHeartbeat } = await import("./jobs/revenue-heartbeat.js");
   startRevenueHeartbeat();
 
+  // The daily mail check runs as its own Railway service. If it stops, it
+  // cannot say so itself; this notices. Silent while the check is off or unset.
+  const { startMailCheckWatch } = await import("./jobs/mail-check-watch.js");
+  startMailCheckWatch();
+
   // Account balances are a separate health dimension from endpoint uptime.
   // Runs immediately through the durable coordinator, then hourly; hard
   // exhaustion suspends every required dependent capability and a confirmed

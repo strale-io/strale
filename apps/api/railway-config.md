@@ -217,6 +217,41 @@ as the `strale` service — only the start command and schedule differ.
 
 ---
 
+## strale-mail-check (daily mail check)
+
+Reads the mailbox once a day, saves reply drafts and mails a summary. What it does, the founder's
+steps and the error codes: `docs/operations/daily-mail-check.md`. Not created yet.
+
+### Service setup (one-time)
+
+1. Same project, **+ New → GitHub Repo** → the `strale` repo. Name it `strale-mail-check`.
+2. Settings:
+   - **Build**: Dockerfile (the root `Dockerfile`)
+   - **Custom start command**: `node apps/api/dist/jobs/daily-mail-check.js`
+   - **Cron Schedule**: `10 5,6,7 * * *` (UTC). The code goes ahead only from 07:00 Stockholm time and
+     until it has finished once that day, so it runs at 07:10 in summer and winter, and the other
+     starts are second tries.
+   - **Restart policy**: `Never`. **Healthcheck path**: empty. **Public networking**: none.
+   - **Watch paths**: `/apps/api/src/lib/mail-check/**`, `/apps/api/src/jobs/daily-mail-check.ts`,
+     `/apps/api/src/lib/models.ts`. Without them every merge rebuilds it, and a build that lands
+     while a run waits for the sign-in can stop that run.
+3. Variables, on this service only and never as shared ones:
+   - `MAIL_CHECK_ENABLED` = `true` (last, when the rest is in place)
+   - `MAIL_CHECK_TENANT_ID`, `MAIL_CHECK_CLIENT_ID` (from the founder, not secret)
+   - `MAIL_CHECK_MAILBOX`: the mailbox address
+   - `MAIL_CHECK_KEY`: random, at least 32 characters, made for this and not written down elsewhere
+   - `DATABASE_URL`, `RESEND_API_KEY`, `ANTHROPIC_API_KEY` as references to the `strale` service's
+   - `NODE_ENV` = `production`; `BUS_GITHUB_TOKEN` and `BUS_REPO` as references, or its alerts go by email
+4. When the founder is ready to sign in, run it once from the Cron Runs tab (after 07:00 Stockholm time).
+   The sign-in mail comes within a minute, and the run waits up to ten hours for it.
+
+### Notes
+
+- Railway skips a start while the previous run is still going, and does not stop a long run itself.
+- Expected cost: under $0.10 a month.
+
+---
+
 ## postgres (PostgreSQL)
 
 ### Notes

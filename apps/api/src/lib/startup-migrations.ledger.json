@@ -1944,6 +1944,14 @@
       "sha256": "8084429d4bbc2e68909b834d4ce64f215a92fc5420ab7f8b17031d9fcfe8efe3"
     },
     {
+      "id": "M157",
+      "function": "runMigration0218_mailCheck",
+      "title": "Mail Check",
+      "added": "2027-01-01",
+      "columns_written": [],
+      "sha256": "b5bf80594ab15b8423e20ffd3908a9ce0b7c93c675dc9f71f41c5d664a3fbcf9"
+    },
+    {
       "id": "M158",
       "function": "runMigration0219_startupToolCounts",
       "title": "Startup Tool Counts",

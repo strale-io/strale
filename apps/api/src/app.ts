@@ -67,6 +67,7 @@ import { recordDiscoveryHit } from "./lib/attribution.js";
 import { platformFactsRoute } from "./routes/platform-facts.js";
 import { disputeRoute } from "./routes/dispute.js";
 import { openApiSpec } from "./openapi.js";
+import { mailCheckRoute } from "./routes/mail-check.js";
 import { welcomeRoute } from "./routes/welcome.js";
 import { getDb } from "./db/index.js";
 import { sql } from "drizzle-orm";
@@ -768,6 +769,11 @@ app.route("/.well-known/agent-card.json", agentCardRoute);
 app.route("/.well-known/agent.json", agentCardRoute); // alias
 app.route("/agent.json", agentCardRoute); // convenience alias
 app.route("/a2a", a2aRoute);
+
+// Where Microsoft returns the mailbox owner after the daily mail check's sign-in
+// link. Passes a one-time code on; cannot read mail (routes/mail-check.ts).
+app.use("/mail-check/*", rateLimitByIp(20, 60_000));
+app.route("/mail-check", mailCheckRoute);
 
 // Agent welcome mat — self-describing entry point + robots.txt + sitemap.xml
 app.route("/", welcomeRoute);
