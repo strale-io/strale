@@ -3,7 +3,7 @@
 Run as a child process, once per file: python transcribe.py <file> <json options>.
 It prints one JSON object. A child per file means a job can be stopped at its
 deadline, a crash in a decoder cannot take the service down, and the models'
-memory (about 1.5 GB) is given back as soon as the file is done.
+memory (1.5 to 3.1 GB) is given back as soon as the file is done.
 
 The steps: the file's packets are listed to know how much sound it holds, ffmpeg
 decodes it to 16 kHz mono and the two are compared, a voice detector keeps only the parts

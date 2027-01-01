@@ -48,7 +48,8 @@ run from 3% (Italian) to 24% (Slovenian).
 
 The whole service, on files of exactly 15 minutes: English 105 processor seconds and 48 s on the
 clock, German 95 and 55 s, Swedish 213 and 144 s, on four shared cores. Memory: about 1.5 GB
-while reading and 21 MB idle, because each file is read in a process that ends.
+while reading, up to 3.1 GB when someone speaks for 15 minutes without a pause, and 21 MB idle, because
+each file is read in a process that ends.
 
 ## What we learned
 
@@ -66,14 +67,19 @@ while reading and 21 MB idle, because each file is read in a process that ends.
 - A file can hold no sound for a while (a paused recording, a video whose sound starts late). ffmpeg then hands over less sound
   than the time that passed, so silence is put in its place. In MPEG TS and PS files ffmpeg's own jump to a time was 1.4 to
   3.4 seconds off, so those are read from their beginning.
+- ffmpeg passes over damaged places, and over some of several recordings put in one file, without a word: of two joined Ogg
+  files the service once read only the first and called the file finished. ffprobe lists the packets of a file, with their times and
+  bytes, without decoding them, so what was read is now compared with what is there. Whole files of 23 kinds differ by at most
+  0.1 s. A file that differs by more than about a second is refused. This cannot see a piece cut out cleanly before the file was
+  sent, or damage in MPEG TS and PS files, which looks like a pause. Listing ten hours of sound takes about 10 seconds.
 - Silence, noise, tones and three pieces of instrumental music gave no text: a voice detector
   (Silero, MIT) decides what is speech before any model hears it.
 
 ## Cost
 
 Railway charges $20 a month per processor and $10 per GB of memory, by use. An hour of audio is 380 to 850
-processor seconds: $0.003 to $0.007, and about $0.001 for memory. Idle, the service costs about $0.21
-a month. A full call costs us at most $0.002.
+processor seconds: $0.003 to $0.007, and $0.001 to $0.003 for memory. Idle, the service costs about $0.21
+a month. A full call costs us at most $0.003.
 
 A graphics server at RunPod is $0.27 an hour at the lowest (RTX A5000), about $197 a month if always on,
 or $0.58 an hour and up when started per file. An ordinary processor is cheaper at any load seen here.

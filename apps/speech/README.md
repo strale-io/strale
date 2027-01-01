@@ -32,7 +32,7 @@ Without Docker: Python 3.12, `requirements.txt`, ffmpeg, `python fetch_models.py
 | `SPEECH_THREADS` | Pieces read side by side, 4. Set it to the number of cores. |
 
 On the API: `SPEECH_SERVICE_URL` (for example `http://speech.railway.internal:8090`) and `SPEECH_SERVICE_SECRET`.
-Give the service no public address, and at least 2.5 GB of memory: one file uses up to about 1.7 GB.
+Give the service no public address, and at least 4 GB of memory: 15 minutes of speech without a pause used 3.1 GB.
 
 ## Models and clips, with thanks
 
