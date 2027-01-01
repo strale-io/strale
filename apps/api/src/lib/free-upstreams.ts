@@ -39,6 +39,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "estonian-company-data": "e-Business Register open data",
   "finnish-company-data": "PRH open data",
   "fr-bodacc-lookup": "BODACC open data",
+  "free-image-search": "Wikimedia Commons",
   "french-company-data": "Recherche d'entreprises (api.gouv.fr)",
   "french-insolvency-check": "BODACC open data",
   "gleif-l2-children-lookup": "GLEIF",

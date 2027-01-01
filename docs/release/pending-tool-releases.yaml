@@ -61,3 +61,6 @@ tools:
   # Held until the founder answers its personal-data classification.
   - slug: topic-interest
     needs: [strale-capabilities]
+  # Not on sale until the founder answers whether links to pictures fall under the rule on media, and on the authors' names.
+  - slug: free-image-search
+    needs: [strale-capabilities]
