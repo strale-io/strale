@@ -16,7 +16,11 @@ import { markJobSuccess } from "../lib/job-heartbeats.js";
  *                                       moved and we know what it was for; this
  *                                       is the case the orphan table was meant
  *                                       to catch and could not, because its
- *                                       catch block died with the process.
+ *                                       catch block died with the process. The
+ *                                       claim normally holds the answer from
+ *                                       before the money moved, and then the
+ *                                       row is the one the request would have
+ *                                       written.
  *   settling, no settlement id        → WE DO NOT KNOW. The process died during
  *                                       the facilitator call. Alert. Never guess.
  *
@@ -310,11 +314,31 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
         };
         // H4 claims occupy the unique hash slot before execution. Finalize that
         // row on recovery; INSERT alone would collide forever with the claim.
-        const [claim] = await db.select({ id: transactions.id }).from(transactions)
+        const [claim] = await db.select({
+          id: transactions.id, output: transactions.output, auditTrail: transactions.auditTrail,
+        }).from(transactions)
           .where(and(eq(transactions.x402PaymentHash, intent.paymentHash),
             eq(transactions.status, "executing"), isNull(transactions.x402SettlementId))).limit(1);
+        // Put there by openClaimedX402Intent before the money moved. The request
+        // may be dead or only held up; either way this is what the buyer paid
+        // for, and a repeat of the payment gets it.
+        const answered = claim?.output != null;
+        /** All of it, or the part from one step of a bundle (lib/not-kept-outputs.ts). */
+        const answerLeftOut = answered && JSON.stringify(claim.output).includes('"answer_not_kept":true');
+        const audit = claim?.auditTrail as Record<string, unknown> | null | undefined;
+        const answeredValues = {
+          status: "completed",
+          error: null,
+          priceCents: intent.priceCents,
+          isFreeTier: false,
+          paymentMethod: "x402",
+          x402SettlementId: intent.settlementId,
+          ...(audit && "settlement_id" in audit ? { auditTrail: { ...audit, settlement_id: intent.settlementId } } : {}),
+          completedAt: new Date(),
+          complianceHashState: "pending",
+        };
         const [recreated] = claim
-          ? await db.update(transactions).set(recoveryValues).where(and(
+          ? await db.update(transactions).set(answered ? answeredValues : recoveryValues).where(and(
               eq(transactions.id, claim.id), eq(transactions.status, "executing"),
               isNull(transactions.x402SettlementId),
             )).returning({ id: transactions.id })
@@ -325,8 +349,8 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
           settlementId: intent.settlementId,
           transactionId: recreated.id,
         });
-        // The recovered row is a real, paid execution that we cannot describe:
-        // the output was lost with the process. It still gets a receipt, and
+        // Without its answer the recovered row is a real, paid execution that we
+        // cannot describe: the output was lost with the process. It still gets a receipt, and
         // the receipt says exactly that - `stepsUnknown` marks every declared
         // step `unresolved` rather than `skipped`, because `skipped` would be
         // a positive claim that the step never ran, and it very probably did.
@@ -334,7 +358,7 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
           transactionId: recreated.id,
           ...(!claim ? { rail: "x402" as const } : {}),
           solutionSlug: intent.solutionSlug,
-          stepsUnknown: Boolean(intent.solutionSlug),
+          stepsUnknown: Boolean(intent.solutionSlug) && !answered,
         });
         // The orphan table is the OTHER channel for this same event, and it
         // says "awaiting reconciliation" with a procedure ("recreate the row
@@ -347,21 +371,37 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
           .where(eq(x402OrphanSettlements.settlementId, intent.settlementId));
         summary.recovered += 1;
 
-        // Recovered, but the customer paid and did not receive output. That is
-        // a refund conversation, not a silent fix.
+        // Without the answer the customer paid and did not receive output: a
+        // refund conversation, not a silent fix. With it, whether the customer
+        // has seen it is not known, but the same payment sent again returns it,
+        // unless it is one that may not be kept.
         await alertOnce(
           `x402-settlement-recovered-${intent.id}`,
           ALERT_COOLDOWN_MS,
-          {
-            subject:
-              "x402 settlement recovered — customer paid but received no output",
-            body:
-              `Settlement ${intent.settlementId} (slug=${intent.slug}, ${intent.priceCents} ` +
-              `cents) moved USDC and lost its transaction row to a crash. A row has been ` +
-              `recreated for audit completeness, but the customer did not receive their ` +
-              `result and may be owed a refund.`,
-            severity: "warning",
-          },
+          answered
+            ? {
+                subject: "x402 settlement recovered with its answer",
+                body:
+                  `Settlement ${intent.settlementId} (slug=${intent.slug}, ${intent.priceCents} ` +
+                  `cents) moved USDC and its request did not record it within five minutes. ` +
+                  (answerLeftOut
+                    ? `The row now says what was bought, but not the answer itself, because posts are ` +
+                      `not kept (lib/not-kept-outputs.ts). It cannot be sent again, so a customer who ` +
+                      `did not receive it may be owed a refund.`
+                    : `The row now holds the answer that was paid for, and sending the same payment again ` +
+                      `returns it. No refund is due unless the customer says the answer never arrived.`),
+                severity: "warning",
+              }
+            : {
+                subject:
+                  "x402 settlement recovered — customer paid but received no output",
+                body:
+                  `Settlement ${intent.settlementId} (slug=${intent.slug}, ${intent.priceCents} ` +
+                  `cents) moved USDC and lost its transaction row to a crash. A row has been ` +
+                  `recreated for audit completeness, but the customer did not receive their ` +
+                  `result and may be owed a refund.`,
+                severity: "warning",
+              },
         );
       } catch (err) {
         // The unique index on transactions.x402_settlement_id IS the claim.

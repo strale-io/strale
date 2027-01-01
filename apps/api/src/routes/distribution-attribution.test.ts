@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   record: vi.fn(),
   extract: vi.fn((_req: unknown, meta: { src?: string }) => meta.src ? { src: meta.src } : null),
   writes: [] as Array<{ table: unknown; values: any }>,
+  inputSchema: {} as Record<string, unknown>,
   solution: vi.fn(),
   executor: vi.fn(async (_inputs: unknown) => ({ output: { valid: true } })),
 }));
@@ -23,7 +24,7 @@ vi.mock("../db/index.js", async () => {
   const cap = {
     id: "fixture-id", slug: "fixture", name: "Fixture", description: "Test fixture",
     x402Method: "GET", priceCents: 0, transparencyTag: "algorithmic",
-    inputSchema: { type: "object", properties: { value: { type: "string" } }, required: ["value"] },
+    get inputSchema() { return mocks.inputSchema; },
     outputSchema: { type: "object", properties: { valid: { type: "boolean" } } },
     isActive: true, x402Enabled: true, marketplaceEligible: true, visible: true, lifecycleState: "active",
   };
@@ -57,7 +58,10 @@ import { transactions } from "../db/schema.js";
 import { executeCapability, registerStraleTools } from "strale-mcp/tools";
 import { resolveDiscoverySource } from "../lib/discovery-source.js";
 
-beforeEach(() => { vi.clearAllMocks(); mocks.writes.length = 0; __resetX402CacheForTests(); });
+beforeEach(() => {
+  vi.clearAllMocks(); mocks.writes.length = 0; __resetX402CacheForTests();
+  mocks.inputSchema = { type: "object", properties: { value: { type: "string" } }, required: ["value"] };
+});
 afterEach(() => vi.unstubAllGlobals());
 
 const mcpRequest = (body: unknown) => new Hono().route("/mcp", mcpRoute).request("/mcp?src=mcp-registry", {
@@ -114,6 +118,22 @@ describe("real distribution entry routes", () => {
     expect(write).toBeDefined();
     expect(write!.values.clientMeta).toEqual({src:"context7"});
     expect(write!.values.input).toEqual({value:"hello"});
+  });
+  it.each([
+    [["integer","string"], "0628", "0628"],
+    [["integer","null"], "628", 628],
+    [["boolean","null"], "true", true],
+  ])("x402 GET runs a tool whose input lists the types %j", async (type, sent, read) => {
+    mocks.inputSchema = {type:"object", properties:{value:{type}}};
+    const res = await new Hono().route("/x402", x402GatewayV2).request(`/x402/fixture?value=${sent}`);
+    expect(res.status).toBe(200);
+    expect(mocks.executor).toHaveBeenCalledWith({value:read});
+  });
+  it.each([["array"], [["string","array"]], ["null"], [undefined]])("x402 GET still asks for a JSON body for type %j", async type => {
+    mocks.inputSchema = {type:"object", properties:{value:{type}}};
+    const res = await new Hono().route("/x402", x402GatewayV2).request("/x402/fixture?value=1");
+    expect(res.status).toBe(405);
+    expect(mocks.executor).not.toHaveBeenCalled();
   });
   it.each([null, {type:"object",properties:{value:{type:"integer"}}}])("GET input extraction drops tracking fields with schema %j", async schema => {
     const app = new Hono().get("/", async c => c.json(await extractInputs(c, schema)));

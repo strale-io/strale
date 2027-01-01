@@ -87,6 +87,7 @@ def post_charged(
     except ValueError as e:
         return Answer(False, 0, {"error_code": "invalid_request", "message": str(e)})
     with_key = {"idempotency_key": key}
+    slug = payload.get("capability_slug")
     try:
         data = json_body(payload)
     except ValueError as e:
@@ -97,7 +98,7 @@ def post_charged(
 
     def unclear(what: str) -> dict[str, Any]:
         if chargeable:
-            return {"message": may_have_been_charged(what, again), **with_key}
+            return {"message": may_have_been_charged(what, again, slug), **with_key}
         return {"message": not_charged(what)}
 
     headers = {"Content-Type": "application/json"}
@@ -142,7 +143,7 @@ def post_charged(
     if status >= 400:
         code = body.get("error_code", "")
         keeps_key = repeated or (chargeable and is_already_running(code))
-        note = error_on_retry(code, body.get("details"), again) if keeps_key else None
+        note = error_on_retry(code, body.get("details"), again, slug) if keeps_key else None
         if note:
             text, replaces = note
             body = {**body, "message": text if replaces else f"{body.get('message', 'Unknown error')} {text}", **with_key}
@@ -161,5 +162,5 @@ def post_charged(
         body = flat
     if status == 202 and chargeable:
         running = {"what": "The call is still running."} if free else {}
-        body = {**body, "message": still_running(again=again, **running), **with_key}
+        body = {**body, "message": still_running(again=again, slug=slug, **running), **with_key}
     return Answer(True, status, body)

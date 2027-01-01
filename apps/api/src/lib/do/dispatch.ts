@@ -36,7 +36,7 @@ import * as reservations from "../wallet-reservations.js";
 import * as jobCallbacks from "../jobs/callbacks.js";
 import { assertNoFilesOffAsyncPath, insertJobFiles, manifestOf, prepareFiles } from "../jobs/files.js";
 import * as walletService from "../wallet-service.js";
-import { claimX402Payment, findCachedX402Response, beginX402Execution, releaseX402Claim, x402PaymentBoundElsewhere } from "../x402-payment-claims.js";
+import { claimX402Payment, findCachedX402Response, beginX402Execution, recordedForSettlement, releaseX402Claim, x402PaymentBoundElsewhere } from "../x402-payment-claims.js";
 import { captureX402RecordingFailure } from "../x402-recording.js";
 import { eurCentsToUsd, extractPayerAddress } from "../x402-gateway.js";
 import { settleX402Execution } from "../x402-settle.js";
@@ -44,7 +44,7 @@ import * as settlementIntent from "../x402-settlement-intent.js";
 import type { AppEnv } from "../../types.js";
 import { getUnlockedSlugs, recordUnlock } from "../progressive-unlock.js";
 import { buildFailureAudit, buildFullAudit, getTransparencyMarker } from "./audit.js";
-import { replaySyncRequest, spendCapWouldExceed } from "./idempotency.js";
+import { callThatTookKey, callWithKey, replaySyncRequest, spendCapWouldExceed } from "./idempotency.js";
 import { CallAlreadyClosedError, recordedEnd, stillOpen } from "./late-call.js";
 import type { CapabilityInfo } from "./types.js";
 import { buildUpgradeBlock, getUpgradePrices } from "./upgrade.js";
@@ -431,6 +431,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
           paymentHash: c.get("x402_payment_hash"),
           intent: { slug: capability.slug, solutionSlug: null, priceCents: capability.priceCents },
           policy: { claimId, setReleaseClaim: (release) => { releaseClaim = release; } },
+          answer: { output: capResult.output, provenance: capResult.provenance, auditTrail: audit, latencyMs },
         }).catch((settleErr: unknown) => {
           logError("x402-settlement-threw", settleErr, { slug: capability.slug });
           paymentCallThrew = true;
@@ -445,6 +446,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
               status: "failed",
               ...(claimId ? { x402PaymentHash: null, complianceHashState: "pending" } : {}),
               error: notStarted, latencyMs, completedAt: new Date(),
+              output: null, // not paid for
               auditTrail: buildFailureAudit({
                 transactionId: txnRecord.id, startTime, capability, executionInput,
                 errorMessage: notStarted, executionMode: "sync", requestContext: c.get("requestContext"),
@@ -468,6 +470,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
               .set({
                 status: "failed",
                 ...(claimId ? { x402PaymentHash: null, complianceHashState: "pending" } : {}),
+                output: null, provenance: null, auditTrail: null, // not paid for
                 error: `Payment settlement failed: ${settled.error ?? "unknown"}`,
                 latencyMs,
                 completedAt: new Date(),
@@ -504,7 +507,9 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
           })
           .where(stillOpen(txnRecord.id))
           .returning({ id: transactions.id });
-        if (!recorded.length) throw new CallAlreadyClosedError(txnRecord.id);
+        if (!recorded.length && !(x402SettlementId && await recordedForSettlement(txnRecord.id, x402SettlementId))) {
+          throw new CallAlreadyClosedError(txnRecord.id);
+        }
         await settleReceiptFor(txnRecord.id);
 
         if (x402SettlementId) {
@@ -594,7 +599,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
           .update(transactions)
           .set({
             ...(claimId ? { x402PaymentHash: null, complianceHashState: "pending" } : {}),
-            status: "failed", error: errorMessage, latencyMs, completedAt: new Date(),
+            status: "failed", output: null, error: errorMessage, latencyMs, completedAt: new Date(),
             auditTrail: failAudit, provenance: failProvenance,
           })
           .where(stillOpen(txnRecord.id));
@@ -683,12 +688,8 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       // The preflight lookup can race: the same key may have been used while
       // this call waited for the counter. A retry uses no slot and never moves
       // on to the paid path.
-      if (idempotencyKey) {
-        const [existing] = await tx.select().from(transactions).where(and(
-          eq(transactions.userId, user.id), eq(transactions.idempotencyKey, idempotencyKey),
-        )).limit(1);
-        if (existing) throw new KeyAlreadyUsed(existing);
-      }
+      const existing = await callWithKey(tx, user.id, idempotencyKey);
+      if (existing) throw new KeyAlreadyUsed(existing);
       if (metered && !slot) return null;
       const [row] = await tx
         .insert(transactions)
@@ -720,13 +721,8 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       return { id: row.id, slot };
     });
   } catch (err) {
-    let existing = err instanceof KeyAlreadyUsed ? err.row : null;
-    if (!existing && idempotencyKey && pgErrorCode(err) === "23505") {
-      [existing] = await db.select().from(transactions).where(and(
-        eq(transactions.userId, user.id), eq(transactions.idempotencyKey, idempotencyKey),
-      )).limit(1);
-    }
-    const replay = existing && await replaySyncRequest(c, db, existing, idempotencyFingerprint, capability.slug, user.id);
+    const existing = err instanceof KeyAlreadyUsed ? err.row : await callThatTookKey(db, err, user.id, idempotencyKey);
+    const replay = await replaySyncRequest(c, db, existing, idempotencyFingerprint, capability.slug, user.id);
     if (replay) return replay;
     throw err;
   }
@@ -843,7 +839,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
         .returning({ id: transactions.id });
       return ended.length > 0 && { used: slot ? await returnAccountFreeCalls(tx, user.id, slot.month) : 0 };
     });
-    if (!ending) return c.json(await recordedEnd(db, txnRecord.id), 500);
+    if (!ending) return c.json(await recordedEnd(db, txnRecord.id, capability.slug), 500);
     await settleReceiptFor(txnRecord.id);
 
     // F-0-009 Stage 2: the row lands with compliance_hash_state = 'pending'
@@ -965,12 +961,8 @@ export async function executeSync({ c, db, user, capability, executor, execution
       // affordability, so an in-flight retry replays even if its hold used the balance.
       // The unique key is account-wide: excluded solution/deleted rows must return
       // a conflict, never replay as a capability (including legacy null fingerprints).
-      if (idempotencyKey) {
-        const [existing] = await tx.select().from(transactions).where(and(
-          eq(transactions.userId, user.id), eq(transactions.idempotencyKey, idempotencyKey),
-        )).limit(1);
-        if (existing) return { replay: existing };
-      }
+      const existing = await callWithKey(tx, user.id, idempotencyKey);
+      if (existing) return { replay: existing };
 
       const keyError = await keyCapError(tx, user.id, c.get("apiKeyId"), capability.priceCents);
       if (keyError) return { ok: false as const, errorCode: "key_policy" as const, keyError };
@@ -1039,7 +1031,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
         description: `Capability: ${capability.slug}`, mode: "hold",
       });
       return { transactionId: txnRecord.id, reservationId: reservation.id, marker };
-    });
+    }).catch(async (err: unknown) => ({ replay: await callThatTookKey(db, err, user.id, idempotencyKey) }));
 
     if (reserved.replay) {
       return replaySyncRequest(c, db, reserved.replay, idempotencyFingerprint, capability.slug, user.id);
@@ -1155,7 +1147,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
           await reservations.release(tx, { reservationId, reason: err instanceof ExecutionTimeoutError ? "sync timeout" : "sync execution failed" });
           return { ended: ended.length > 0, balanceAfter: (await walletService.readBalance(tx, user.id)) ?? 0 };
         });
-        if (!ended) return c.json(await recordedEnd(db, txnRecord.id), 500);
+        if (!ended) return c.json(await recordedEnd(db, txnRecord.id, capability.slug), 500);
 
         result = {
           ok: false as const,
@@ -1387,8 +1379,13 @@ export async function executeAsync({ c, db, user, capability, executor, executio
         limit: number;
       };
 
-  const setupResult: SetupResult = await db.transaction(async (tx) => {
+  const setupResult: SetupResult | { replay: typeof transactions.$inferSelect } = await db.transaction(async (tx) => {
     const wallet = await walletService.lockWalletForUser(tx, user.id);
+
+    // As in executeSync: two calls with one key can both pass the preflight
+    // lookup, and the second one waited for the first right here.
+    const existing = await callWithKey(tx, user.id, idempotencyKey);
+    if (existing) return { replay: existing };
 
     const keyError = await keyCapError(tx, user.id, c.get("apiKeyId"), capability.priceCents);
     if (keyError) return { ok: false as const, errorCode: "key_policy" as const, keyError };
@@ -1483,7 +1480,11 @@ export async function executeAsync({ c, db, user, capability, executor, executio
       balanceAfter: newBalance,
       reservationId: reservation.id,
     };
-  });
+  }).catch(async (err: unknown) => ({ replay: await callThatTookKey(db, err, user.id, idempotencyKey) }));
+
+  if ("replay" in setupResult) {
+    return replaySyncRequest(c, db, setupResult.replay, idempotencyFingerprint, capability.slug, user.id);
+  }
 
   if (!setupResult.ok && setupResult.errorCode === "key_policy") {
     return limitRefusal(c, setupResult.keyError);

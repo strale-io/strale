@@ -3,6 +3,8 @@ import { getDb } from "../db/index.js";
 import { transactions } from "../db/schema.js";
 import { deployCommitOrNull } from "./receipt/deploy-identity.js";
 import { openIntent } from "./x402-settlement-intent.js";
+import { logError } from "./log.js";
+import { outputForPersistence } from "./not-kept-outputs.js";
 import type { WalletTx } from "./wallet-service.js";
 
 const MAX_EXECUTIONS = 2;
@@ -56,12 +58,45 @@ export async function beginX402Execution(transactionId: string, paymentHash: str
   });
 }
 
-/** A janitor and an intent writer lock the claim first; a swept owner cannot settle. */
-export async function openClaimedX402Intent(transactionId: string, params: Parameters<typeof openIntent>[1]) {
+/**
+ * What a payment is about to buy: the record as the request will write it, short
+ * of saying that the call ended and was paid for. `output` is the whole answer;
+ * only what may be kept of it is held (not-kept-outputs.ts).
+ */
+export type X402Answer = Omit<Partial<typeof transactions.$inferInsert>,
+  "id" | "status" | "error" | "priceCents" | "completedAt" | "complianceHashState" | "x402SettlementId" | "x402PaymentHash"> & { output: unknown };
+
+/** Undoes `X402Answer` on a claim nobody paid for: no answer, and no payer to count. */
+const NO_ANSWER = { output: null, provenance: null, auditTrail: null, x402PayerHash: null };
+
+/**
+ * A janitor and an intent writer lock the claim first; a swept owner cannot settle.
+ *
+ * The answer goes on the claim before the money moves. From here the request and
+ * jobs/settlement-reconciler.ts can both be the one that records the payment,
+ * and whichever it is can record what was bought.
+ */
+export async function openClaimedX402Intent(transactionId: string, params: Parameters<typeof openIntent>[1], answer?: X402Answer) {
   return getDb().transaction(async tx => {
     await lockClaim(tx, transactionId, params.paymentHash);
-    return openIntent(tx, params);
+    const intent = await openIntent(tx, params);
+    if (answer) {
+      // In a savepoint: an answer that cannot be held is no reason to refuse the
+      // payment. The request still records it itself, as it normally does.
+      const kept = { ...answer, output: outputForPersistence(params.slug, answer.output) };
+      await tx.transaction(held => held.update(transactions).set(kept).where(eq(transactions.id, transactionId)))
+        .catch(err => logError("x402-answer-not-held", err, { transaction_id: transactionId }));
+    }
+    return intent;
   });
+}
+
+/** The reconciler got to this payment first and recorded it with its answer, so a request that comes later has nothing left to write. */
+export async function recordedForSettlement(transactionId: string, settlementId: string): Promise<boolean> {
+  const rows = await getDb().select({ id: transactions.id }).from(transactions).where(and(
+    eq(transactions.id, transactionId), eq(transactions.status, "completed"), eq(transactions.x402SettlementId, settlementId),
+  )).limit(1);
+  return rows.length > 0;
 }
 
 export async function releaseX402Claim(transactionId: string, paymentHash: string, executionStarted: boolean): Promise<void> {
@@ -73,7 +108,7 @@ export async function releaseX402Claim(transactionId: string, paymentHash: strin
     return;
   }
   await db.update(transactions).set({
-    x402PaymentHash: null, status: "failed", complianceHashState: "pending",
+    ...NO_ANSWER, x402PaymentHash: null, status: "failed", complianceHashState: "pending",
     error: "Request ended before payment settlement", completedAt: new Date(),
   }).where(owned);
 }
@@ -149,7 +184,7 @@ export function x402PaymentBoundElsewhere(
  */
 export async function finalizeExpiredX402Claim(tx: WalletTx, paymentHash: string): Promise<number> {
   const rows = await tx.update(transactions).set({
-    x402PaymentHash: null, status: "failed", complianceHashState: "pending",
+    ...NO_ANSWER, x402PaymentHash: null, status: "failed", complianceHashState: "pending",
     error: "Payment authorization expired unspent (verified on-chain); nothing was charged",
     completedAt: new Date(),
   }).where(and(eq(transactions.x402PaymentHash, paymentHash),

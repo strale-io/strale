@@ -13,6 +13,7 @@ import type { getDb } from "../../db/index.js";
 import { transactions } from "../../db/schema.js";
 import { apiError, type ApiError } from "../errors.js";
 import { logWarn } from "../log.js";
+import { answerIsNotKept } from "../not-kept-outputs.js";
 
 export const stillOpen = (transactionId: string) =>
   and(eq(transactions.id, transactionId), inArray(transactions.status, ["executing", "deferred"]));
@@ -29,13 +30,26 @@ export class CallAlreadyClosedError extends Error {
 }
 
 /** The answer for a call whose end was already on record when it came to write one. */
-export async function recordedEnd(db: Pick<ReturnType<typeof getDb>, "select">, transactionId: string): Promise<ApiError> {
-  const [row] = await db.select({ status: transactions.status }).from(transactions).where(eq(transactions.id, transactionId)).limit(1);
-  return row?.status === "completed"
-    ? apiError("transaction_finalization_failed", "The call finished, but its answer could not be sent.", {
-      transaction_id: transactionId, retryable: false, fix: `Read the answer with GET /v1/transactions/${transactionId}.`,
-    })
-    : apiError("transaction_finalization_failed", `${CLOSED} You were not charged.`, {
-      transaction_id: transactionId, retryable: true, fix: "Send the call again with a new Idempotency-Key.",
-    });
+export async function recordedEnd(db: Pick<ReturnType<typeof getDb>, "select">, transactionId: string, slug: string): Promise<ApiError> {
+  const [row] = await db.select({ status: transactions.status, priceCents: transactions.priceCents, isFreeTier: transactions.isFreeTier })
+    .from(transactions).where(eq(transactions.id, transactionId)).limit(1);
+  // next_step is always given: the default for this code is to retry, which would buy a finished call again.
+  const ended = (message: string, details: { retryable: boolean; fix: string; next_step?: string }) =>
+    apiError("transaction_finalization_failed", message, { transaction_id: transactionId, next_step: details.fix, ...details });
+  if (row?.status !== "completed") {
+    return ended(`${CLOSED} You were not charged.`, { retryable: true, fix: "Send the call again with a new Idempotency-Key." });
+  }
+  if (answerIsNotKept(slug)) {
+    // The record has no answer to read (not-kept-outputs.ts), so a new call is the only way to one.
+    return row.isFreeTier || row.priceCents === 0
+      ? ended("The call finished, but its answer could not be sent and was not kept. You were not charged.",
+        { retryable: false, fix: "Send a new call with a new Idempotency-Key." })
+      : ended("The call finished, but its answer could not be sent and was not kept. You were charged for it.",
+        {
+          retryable: false, fix: "Send a new call with a new Idempotency-Key. It costs the normal price.",
+          next_step: "Do not retry automatically: a new call is charged again. Send one only if you still want the answer.",
+        });
+  }
+  return ended("The call finished, but its answer could not be sent.",
+    { retryable: false, fix: `Read the answer with GET /v1/transactions/${transactionId}.` });
 }

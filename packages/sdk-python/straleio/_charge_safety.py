@@ -121,11 +121,27 @@ def strange_answer(status_code: int) -> str:
     return f"HTTP {status_code} came back without a result from Strale."
 
 
-def may_have_been_charged(what: str, again: str = "Call again") -> str:
-    """The call may have been charged. Give the idempotency key next to this."""
+# Tools whose answer holds posts written by other people. Strale keeps none, so a
+# retry cannot return them. The same slugs as in apps/api/src/lib/not-kept-outputs.ts,
+# whose test compares the lists.
+_ANSWERS_NOT_KEPT = ("hacker-news-search",)
+
+
+def _not_kept(slug: Optional[str]) -> str:
+    """Follows a promise of the result, for a tool that cannot keep it. Empty for every other or unknown tool."""
+    if slug not in _ANSWERS_NOT_KEPT:
+        return ""
+    return (
+        " Exception: the posts this tool returns are sent once and not kept, so a retry returns only a record of "
+        "the call."
+    )
+
+
+def may_have_been_charged(what: str, again: str = "Call again", slug: Optional[str] = None) -> str:
+    """The call may have been charged. Give the idempotency key next to this. ``slug``: the tool that was called."""
     return (
         f"{what} The call may still have completed and been charged. {again} with the same inputs and "
-        "this idempotency_key to collect the result without a second charge."
+        f"this idempotency_key to collect the result without a second charge.{_not_kept(slug)}"
     )
 
 
@@ -135,7 +151,9 @@ def not_charged(what: str) -> str:
 
 
 def still_running(
-    what: str = "The call is still running and is already paid for.", again: str = "Call again"
+    what: str = "The call is still running and is already paid for.",
+    again: str = "Call again",
+    slug: Optional[str] = None,
 ) -> str:
     """The call was accepted and has no result yet.
 
@@ -144,7 +162,7 @@ def still_running(
     """
     return (
         f"{what} {again} with the same inputs and this idempotency_key in a few seconds to collect the "
-        "result without a second charge."
+        f"result without a second charge.{_not_kept(slug)}"
     )
 
 
@@ -156,7 +174,9 @@ def is_already_running(code: Any) -> bool:
     return code == "request_in_progress"
 
 
-def error_on_retry(code: str, details: Any, again: str = "Call again") -> Optional[Tuple[str, bool]]:
+def error_on_retry(
+    code: str, details: Any, again: str = "Call again", slug: Optional[str] = None
+) -> Optional[Tuple[str, bool]]:
     """What to add when a retry meets one of the API's own errors, so that the key does not get lost.
 
     Returns the note and whether it replaces the error's own text, which can
@@ -167,12 +187,12 @@ def error_on_retry(code: str, details: Any, again: str = "Call again") -> Option
     if ran and code in _RAN_AND_NOT_CHARGED:
         return None
     if is_already_running(code):
-        return still_running("The call with this idempotency_key is still running.", again), True
+        return still_running("The call with this idempotency_key is still running.", again, slug), True
     if code == "idempotency_key_reused":
         return (
             "This idempotency_key belongs to an earlier call with other inputs, which may already have been "
-            f"charged. {again} with the original inputs and this idempotency_key to collect its result. "
-            "A call with a new key is a new paid call."
+            f"charged. {again} with the original inputs and this idempotency_key to collect its result."
+            f"{_not_kept(slug)} A call with a new key is a new paid call."
         ), True
     return (
         f"The earlier call may still have been charged. Once this is solved, {again[0].lower()}{again[1:]} "

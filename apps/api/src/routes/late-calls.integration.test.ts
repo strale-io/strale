@@ -15,7 +15,8 @@ import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { getKeyPrefix, hashApiKey } from "../lib/auth.js";
-import { batchOrders, capabilities, solutionSteps, solutions, transactions, users, walletReservations, wallets, walletTransactions } from "../db/schema.js";
+import { NOT_KEPT_OUTPUTS, type NotKeptOutput } from "../lib/not-kept-outputs.js";
+import { batchOrders, capabilities, solutionSteps, solutions, sourceHealth, transactionQuality, transactions, users, walletReservations, wallets, walletTransactions } from "../db/schema.js";
 
 if (process.env.DATABASE_URL_TEST) {
   process.env.FRONTEND_URL ??= "https://strale.io";
@@ -69,7 +70,7 @@ describeMaybe("a call that ends after the reconciler closed it", () => {
       priceCents: 250, componentSumCents: PRICE, valueTier: "standard", maintenanceLevel: "low", geography: "EU",
       inputSchema: { type: "object", properties: { fail: { type: "boolean" } } }, isActive: true,
     });
-    await db.insert(solutionSteps).values({ solutionId: solution.id, capabilitySlug: tools.paid, stepOrder: 1, inputMap: { fail: "fail" } });
+    await db.insert(solutionSteps).values({ solutionId: solution.id, capabilitySlug: tools.paid, stepOrder: 1, inputMap: { fail: "$input.fail" } });
   }, 120_000);
 
   // Each case starts its own hash chain, so one broken record fails one case.
@@ -77,6 +78,8 @@ describeMaybe("a call that ends after the reconciler closed it", () => {
     await db.delete(walletReservations).where(eq(walletReservations.userId, userId));
     await db.delete(batchOrders).where(eq(batchOrders.userId, userId));
     await db.delete(transactions).where(eq(transactions.userId, userId));
+    // The tool fails on purpose in some cases. Its breaker would then refuse the next one.
+    await db.delete(sourceHealth).where(inArray(sourceHealth.capabilitySlug, Object.values(tools)));
   });
 
   afterAll(async () => {
@@ -89,9 +92,15 @@ describeMaybe("a call that ends after the reconciler closed it", () => {
     await client.end();
   });
 
-  const post = (path: string, body: unknown) => app.request(`http://localhost/v1/${path}`, {
-    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` }, body: JSON.stringify(body),
-  });
+  const post = async (path: string, body: unknown): Promise<Response> => {
+    const res = await app.request(`http://localhost/v1/${path}`, {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` }, body: JSON.stringify(body),
+    });
+    if (res.status !== 429) return res;
+    // Ten calls a second for each key, and these cases are quicker than that.
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    return post(path, body);
+  };
   const single = (slug: string) => (fail: boolean) => post("do", { capability_slug: slug, inputs: { fail }, max_price_cents: PRICE });
   const WAYS = {
     "a free call": single(tools.free),
@@ -101,51 +110,139 @@ describeMaybe("a call that ends after the reconciler closed it", () => {
     "a solution": (fail: boolean) => post(`solutions/${solution.slug}/execute`, { inputs: { fail } }),
   };
 
-  it.each(Object.entries(WAYS).flatMap(([way, call]) => [[way, "succeeds", call], [way, "fails", call]] as const))(
-    "%s that %s late leaves the closed record as it was", async (way, ends, call) => {
-      let finish = () => {};
-      gate = new Promise<void>((resolve) => { finish = resolve; });
-      const running = new Promise<void>((resolve) => { started = resolve; });
-      const answer = call(ends === "fails");
+  const ways = Object.entries(WAYS);
+  /** With a hold: a free call has none. */
+  const heldWays = ways.filter(([way]) => way !== "a free call");
+
+  /** A call whose tool is running and waits for `finish`. */
+  const begin = async (call: (fail: boolean) => ReturnType<typeof post>, fail: boolean) => {
+    let finish = () => {};
+    gate = new Promise<void>((resolve) => { finish = resolve; });
+    const running = new Promise<void>((resolve) => { started = resolve; });
+    const answer = call(fail);
+    await Promise.race([running, answer.then(async (res) => {
+      if (res.status !== 202) throw new Error(`the tool never ran: ${await res.clone().text()}`);
       await running;
+    })]);
+    // Sixteen minutes go by.
+    const [{ id }] = await db.update(transactions).set({ createdAt: new Date(Date.now() - 16 * 60_000) })
+      .where(sql`${transactions.userId} = ${userId} AND ${transactions.status} = 'executing'`).returning({ id: transactions.id });
+    return {
+      id,
+      end: async () => {
+        finish();
+        const res = await answer;
+        const told = await res.json() as any;
+        const { getInflightTaskCount } = await import("../lib/shutdown.js");
+        await vi.waitFor(() => expect(getInflightTaskCount()).toBe(0), 10_000); // the job's own end
+        return { status: res.status, told };
+      },
+    };
+  };
+  const closeHolds = async (id: string) => {
+    await db.update(walletReservations).set({ deadlineAt: new Date(Date.now() - 60_000) }).where(eq(walletReservations.transactionId, id));
+    const { runReservationReconcilerOnce } = await import("../jobs/reservation-reconciler.js");
+    await runReservationReconcilerOnce();
+  };
+  const hash = async () => {
+    const { runIntegrityHashRetryOnce } = await import("../jobs/integrity-hash-retry.js");
+    await runIntegrityHashRetryOnce();
+  };
+  const record = async (id: string) => {
+    // What a call cost us is outside the hash, and true however it ended.
+    const [{ costCents: _c, costBreakdown: _b, ...row }] = await db.select().from(transactions).where(eq(transactions.id, id));
+    return row;
+  };
+  const verify = async (id: string) =>
+    (await app.request(`http://localhost/v1/verify/${id}`, { headers: { "X-Forwarded-For": `192.0.2.${++caller}` } })).json() as Promise<any>;
+  const balance = async () => (await db.select().from(wallets).where(eq(wallets.id, walletId)))[0]!.balanceCents;
 
-      // Sixteen minutes go by, and everything that runs on a timer runs.
-      const [{ id }] = await db.update(transactions).set({ createdAt: new Date(Date.now() - 16 * 60_000) })
-        .where(sql`${transactions.userId} = ${userId} AND ${transactions.status} = 'executing'`).returning({ id: transactions.id });
-      await db.update(walletReservations).set({ deadlineAt: new Date(Date.now() - 60_000) }).where(eq(walletReservations.transactionId, id));
-      const { runReservationReconcilerOnce } = await import("../jobs/reservation-reconciler.js");
-      await runReservationReconcilerOnce();
-      const { runIntegrityHashRetryOnce } = await import("../jobs/integrity-hash-retry.js");
-      await runIntegrityHashRetryOnce();
-      const record = async () => {
-        // What a call cost us is outside the hash, and true however it ended.
-        const [{ costCents: _c, costBreakdown: _b, ...row }] = await db.select().from(transactions).where(eq(transactions.id, id));
-        return row;
-      };
-      const closed = await record();
+  /** The caller hears what the record says: no answer, no charge. */
+  const expectNoAnswer = (way: string, id: string, { status, told }: { status: number; told: any }) => {
+    expect(JSON.stringify(told)).not.toContain("late answer");
+    if (way === "a job") expect(status).toBe(202);
+    else if (way === "a call in a batch") expect(told).toMatchObject({ charged_cents: 0, results: [{ status: "failed", price_cents: 0, transaction_id: id }] });
+    else {
+      expect(status).toBe(500);
+      expect(told.message).toContain("You were not charged.");
+      expect(told.details.transaction_id).toBe(id);
+    }
+  };
+
+  it.each(ways.flatMap(([way, call]) => [[way, "succeeds", call], [way, "fails", call]] as const))(
+    "%s that %s late leaves the closed record as it was", async (way, ends, call) => {
+      const { id, end } = await begin(call, ends === "fails");
+      await closeHolds(id);
+      await hash();
+      const closed = await record(id);
       expect(closed).toMatchObject({ status: "failed", complianceHashState: "complete" });
-      const verify = async () => (await app.request(`http://localhost/v1/verify/${id}`, { headers: { "X-Forwarded-For": `192.0.2.${++caller}` } })).json() as Promise<any>;
-      expect(await verify()).toMatchObject({ verified: true, hash_valid: true, chain: { broken_links: 0 } });
+      expect(await verify(id)).toMatchObject({ verified: true, hash_valid: true, chain: { broken_links: 0 } });
 
-      finish();
-      const res = await answer;
-      const told = await res.json() as any;
-      const { getInflightTaskCount } = await import("../lib/shutdown.js");
-      await vi.waitFor(() => expect(getInflightTaskCount()).toBe(0), 10_000); // the job's own end
-
-      expect(await record()).toEqual(closed);
-      expect(await verify()).toMatchObject({ verified: true, hash_valid: true, chain: { broken_links: 0 } });
-      const [wallet] = await db.select().from(wallets).where(eq(wallets.id, walletId));
-      expect(wallet!.balanceCents).toBe(START);
-
-      // The caller hears what the record says: no answer, no charge.
-      expect(JSON.stringify(told)).not.toContain("late answer");
-      if (way === "a job") expect(res.status).toBe(202);
-      else if (way === "a call in a batch") expect(told).toMatchObject({ charged_cents: 0, results: [{ status: "failed", price_cents: 0, transaction_id: id }] });
-      else {
-        expect(res.status).toBe(500);
-        expect(told.message).toContain("You were not charged.");
-        expect(told.details.transaction_id).toBe(id);
-      }
+      const answer = await end();
+      expectNoAnswer(way, id, answer);
+      // Closed for taking too long, which is not the tool failing.
+      if (way !== "a job" && way !== "a call in a batch") expect(answer.told.error_code).toBe("transaction_finalization_failed");
+      expect(await record(id)).toEqual(closed);
+      expect(await verify(id)).toMatchObject({ verified: true, hash_valid: true, chain: { broken_links: 0 } });
+      expect(await balance()).toBe(START);
+      if (ends === "fails") return;
+      // Nor is it a sample of how good the tool is.
+      await new Promise((resolve) => setTimeout(resolve, 100)); // written after the answer
+      expect(await db.select().from(transactionQuality).where(eq(transactionQuality.transactionId, id))).toEqual([]);
     }, 60_000);
+
+  // The reconciler ends the record and the hold together. These two take each
+  // one away alone, because either must be enough to stop a late answer: when
+  // both are gone, one check covers for the other.
+  it.each(heldWays)("%s that succeeds after only its record was closed is not charged", async (way, call) => {
+    const { id, end } = await begin(call, false);
+    await db.update(transactions).set({ status: "failed", error: "Closed by the test.", completedAt: new Date(), complianceHashState: "pending" }).where(eq(transactions.id, id));
+    await hash();
+    const closed = await record(id);
+    expect(closed).toMatchObject({ status: "failed", complianceHashState: "complete" });
+
+    expectNoAnswer(way, id, await end());
+    await closeHolds(id);
+    expect(await balance()).toBe(START);
+    expect(await record(id)).toEqual(closed);
+  }, 60_000);
+
+  it.each(heldWays)("%s that succeeds after only its hold was returned is not given away", async (way, call) => {
+    const { id, end } = await begin(call, false);
+    const { release } = await import("../lib/wallet-reservations.js");
+    const { getDb } = await import("../db/index.js");
+    const [hold] = await db.select().from(walletReservations).where(eq(walletReservations.transactionId, id));
+    expect(await getDb().transaction((tx) => release(tx, { reservationId: hold!.id, reason: "returned by the test" }))).toBe(true);
+
+    expectNoAnswer(way, id, await end());
+    const ended = await record(id);
+    expect(ended).toMatchObject({ status: "failed", completedAt: expect.any(Date) });
+    expect(JSON.stringify(ended)).not.toContain("late answer");
+    expect(await balance()).toBe(START);
+  }, 60_000);
+
+  // The record says the call finished, but this request has no answer to give.
+  it.each([
+    ["a paid call", true, "The call finished, but its answer could not be sent.", "Read the answer with GET /v1/transactions/ID."],
+    ["a free call", true, "The call finished, but its answer could not be sent.", "Read the answer with GET /v1/transactions/ID."],
+    ["a paid call", false, "The call finished, but its answer could not be sent and was not kept. You were charged for it.",
+      "Send a new call with a new Idempotency-Key. It costs the normal price.",
+      "Do not retry automatically: a new call is charged again. Send one only if you still want the answer."],
+    ["a free call", false, "The call finished, but its answer could not be sent and was not kept. You were not charged.",
+      "Send a new call with a new Idempotency-Key."],
+  ] as const)("%s already on record as finished (the answer is kept: %s)", async (way, kept, message, fix, nextStep: string = fix) => {
+    const listed = NOT_KEPT_OUTPUTS as Map<string, NotKeptOutput>;
+    const slug = way === "a paid call" ? tools.paid : tools.free;
+    if (!kept) listed.set(slug, { items: "results", keep: [] });
+    try {
+      const { id, end } = await begin(WAYS[way], false);
+      await db.update(transactions).set({ status: "completed", output: { some: "record" }, completedAt: new Date() }).where(eq(transactions.id, id));
+      const { status, told } = await end();
+      expect(status).toBe(500);
+      expect(told).toMatchObject({ error_code: "transaction_finalization_failed", message, details: { transaction_id: id, retryable: false, fix: fix.replace("ID", id), next_step: nextStep.replace("ID", id) } });
+      expect(await record(id)).toMatchObject({ status: "completed", output: { some: "record" } });
+    } finally {
+      listed.delete(slug);
+    }
+  }, 60_000);
 });

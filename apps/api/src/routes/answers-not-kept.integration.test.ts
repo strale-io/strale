@@ -239,6 +239,30 @@ describeMaybe("an answer that is not kept", () => {
     expect(settleSpy).toHaveBeenCalledTimes(1);
   }, 60_000);
 
+  it("while an x402 payment settles, when its answer is already on the claim", async () => {
+    await seed();
+    const held: { tables: string[]; output: unknown }[] = [];
+    settleSpy.mockImplementation(async () => {
+      const claims = await db.select({ output: transactions.output }).from(transactions).where(eq(transactions.status, "executing"));
+      held.push({ tables: await tablesHoldingPosts(), output: claims[0]?.output });
+      return { valid: true, settlementId: `not-kept-settlement-${held.length}` };
+    });
+    const payment = () => ({ "X-PAYMENT": `not-kept-${randomUUID()}` });
+    try {
+      for (const first of [
+        await post(`/x402/${slug}`, { query: "q" }, payment()),
+        await post("/v1/do", { capability_slug: slug, inputs: { query: "q" }, max_price_cents: 100 }, payment()),
+        await post(`/x402/solutions/${bundle}`, { query: "q" }, payment()),
+      ]) expect(JSON.stringify(first)).toContain(POST);
+    } finally {
+      settleSpy.mockImplementation(async () => ({ valid: true, settlementId: "not-kept-settlement" }));
+    }
+    expect(held.map((h) => h.tables)).toEqual([[], [], []]);
+    expect(held[0]!.output).toMatchObject(RECORD);
+    expect(held[1]!.output).toMatchObject(RECORD);
+    expect(held[2]!.output).toMatchObject({ steps: { [slug]: RECORD, [other]: { ok: true } } });
+  }, 60_000);
+
   it("as a step of a bundle, from a wallet and over x402; the other step is kept as before", async () => {
     await seed();
     const headers = { ...key(), "Idempotency-Key": randomUUID() };

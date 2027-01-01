@@ -1052,6 +1052,51 @@
   set_in:
     - none
   cost_note: "Optional override of the built-in default. Raising it is a spend decision for Petter. Zero or an invalid value falls back to the default. Counted in the ai_spend_daily table, shared across replicas."
+- name: MAIL_CHECK_ENABLED
+  purpose: Switch for the daily mail check. Only the exact value true turns it on; anything else is off.
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  cost_note: "Set on the strale-mail-check service only. At most EUR 10 a month while on (docs/operations/daily-mail-check.md)."
+- name: MAIL_CHECK_TENANT_ID
+  purpose: Directory (tenant) ID of the Microsoft app registration the daily mail check signs in with.
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  cost_note: "Not a secret. Set on the strale-mail-check service only."
+- name: MAIL_CHECK_CLIENT_ID
+  purpose: Application (client) ID of the Microsoft app registration the daily mail check signs in with.
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  cost_note: "Not a secret. Set on the strale-mail-check service only."
+- name: MAIL_CHECK_MAILBOX
+  purpose: The one mailbox the daily mail check reads, and the one address its summary goes to.
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  cost_note: "Not a secret. Set on the strale-mail-check service only."
+- name: MAIL_CHECK_KEY
+  purpose: Seals the stored mailbox sign-in and keys the hashes of mail ids. Random, at least 32 characters.
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  cost_note: "Secret. Set on the strale-mail-check service only, never on the API. Changing it asks for a new sign-in."
 - name: SERPER_API_KEY
   purpose: Serper.dev (Google Search API) key — google-search capability, and the fallback path for adverse-media-check when Dilisense doesn't cover a query.
   provider: Serper.dev

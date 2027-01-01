@@ -67,3 +67,24 @@ it("every place that asks whether a call runs async names the tool", () => {
   expect(calls.length).toBeGreaterThan(2);
   for (const call of calls) expect(call).toContain(",");
 });
+
+describe("the client packages", () => {
+  // Each package is published on its own, so each has a copy of the slugs: a
+  // lost answer of one of these tools must not promise that a retry brings it back.
+  const packages = resolve(import.meta.dirname, "../../../../packages");
+  it.each([
+    "mcp-server/src/charge-safety.ts",
+    "sdk-typescript/src/charge-safety.ts",
+    "cli/src/charge-safety.ts",
+    "ai-sdk-strale/src/charge-safety.ts",
+    "n8n-nodes-strale/nodes/Strale/chargeSafety.ts",
+    "zapier-strale/lib/charge-safety.js",
+    "sdk-python/straleio/_charge_safety.py",
+    "langchain-strale/langchain_strale/_charge_safety.py",
+    "crewai-strale/crewai_strale/_charge_safety.py",
+    "composio-strale/composio_strale/toolkit.py",
+  ])("%s names the same tools", (file) => {
+    const list = readFileSync(resolve(packages, file), "utf8").match(/ANSWERS_NOT_KEPT = [[(]([^\])]*)[\])]/)?.[1];
+    expect([...(list ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort()).toEqual([...NOT_KEPT_OUTPUTS.keys()].sort());
+  });
+});

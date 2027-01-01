@@ -1,6 +1,7 @@
 import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { type Context } from "hono";
 import { transactions, walletReservations, wallets } from "../../db/schema.js";
+import { pgErrorCode } from "../db-error.js";
 import { apiError } from "../errors.js";
 import { isReplayable } from "../idempotency-fingerprint.js";
 import { redactAuditTrail } from "../sanitize.js";
@@ -81,6 +82,26 @@ export async function accountHourlySpend(tx: any, userId: string): Promise<numbe
       ),
     );
   return Number(row?.total ?? 0) + Number(held?.total ?? 0);
+}
+
+/** The account's call that holds this key. A key is the account's, so a solution or a deleted call can hold it too. */
+export async function callWithKey(tx: any, userId: string, idempotencyKey: string | null | undefined) {
+  if (!idempotencyKey) return undefined;
+  const [existing] = await tx.select().from(transactions).where(and(
+    eq(transactions.userId, userId), eq(transactions.idempotencyKey, idempotencyKey),
+  )).limit(1);
+  return existing as typeof transactions.$inferSelect | undefined;
+}
+
+/**
+ * The same, for a call that looked, found nobody and then lost the key to
+ * another at the INSERT: the unique index is the last word, and its refusal is
+ * an ordinary "somebody has this key", not a fault. Anything else stays one.
+ */
+export async function callThatTookKey(db: any, err: unknown, userId: string, idempotencyKey: string | null | undefined) {
+  const existing = pgErrorCode(err) === "23505" ? await callWithKey(db, userId, idempotencyKey) : undefined;
+  if (!existing) throw err;
+  return existing;
 }
 
 export async function replaySyncRequest(c: Context<AppEnv>, db: any, existing: any, fingerprint: string, capabilitySlug: string | undefined, userId: string) {

@@ -91,6 +91,7 @@ describe("settleX402Execution stores the authorization on the intent", () => {
       paymentHash: "hash-1",
       intent: { slug: "probe", priceCents: 5 } as never,
       policy: { claimId: "claim-1", setReleaseClaim: () => {} },
+      answer: { output: { ok: true } },
     });
     return opened.mock.calls[0];
   };

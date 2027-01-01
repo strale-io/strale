@@ -91,11 +91,43 @@ export function applyModelSettings(
   return next;
 }
 
+export interface AiAllowance {
+  /** Throws when nothing may be spent. Runs before the request. */
+  assertAllowed(): Promise<void>;
+  /** Counts what an answered request cost. */
+  record(model: string, usage: Record<string, unknown>): void;
+}
+
+const TOOLS_ALLOWANCE: AiAllowance = { assertAllowed: () => assertAiSpendAllowed(), record: (model, usage) => recordAiSpend(model, usage) };
+
+let toolsAllowanceOpen = true;
+
+/**
+ * For a process whose AI calls are paid by an allowance of their own (the daily
+ * mail check). From here on `createAnthropicClient` refuses, so a call that forgot
+ * to bring its allowance fails instead of passing that allowance's limit unseen.
+ */
+export function closeToolsAllowance(): void {
+  toolsAllowanceOpen = false;
+}
+
+/** The client for everything that is paid by the tools' shared daily allowance. */
+export function createAnthropicClient(options: ConstructorParameters<typeof Anthropic>[0] = {}): Anthropic {
+  if (!toolsAllowanceOpen) throw new Error("This process may not use the tools' AI allowance; use createAnthropicClientPaidBy");
+  return createAnthropicClientPaidBy(TOOLS_ALLOWANCE, options);
+}
+
 /** SDK retries are ALWAYS off. The sole retry layer is lib/retry.ts around
  * the executor (one transient retry); standalone callers make one attempt.
  * This factory instruments every nonstreaming Messages response before parsing.
+ *
+ * `allowance` is who pays, and there is no default: the daily mail check has its
+ * own, so neither it nor the tools can use up the other's.
  */
-export function createAnthropicClient(options: ConstructorParameters<typeof Anthropic>[0] = {}): Anthropic {
+export function createAnthropicClientPaidBy(
+  allowance: AiAllowance,
+  options: ConstructorParameters<typeof Anthropic>[0] = {},
+): Anthropic {
   const client = new Anthropic({ ...options, timeout: remainingCallMs(options?.timeout ?? 30_000), maxRetries: 0 });
   const create = client.messages.create.bind(client.messages);
   client.messages.create = ((params: Anthropic.Messages.MessageCreateParamsNonStreaming, requestOptions?: Parameters<typeof create>[1]) => {
@@ -117,7 +149,7 @@ export function createAnthropicClient(options: ConstructorParameters<typeof Anth
       try { return create(params, { ...requestOptions, timeout, maxRetries: 0 }).then((response) => {
         settled();
         observeCost(() => recordLlmUsage(params.model, response.usage as unknown as Record<string, unknown>));
-        recordAiSpend(params.model, response.usage as unknown as Record<string, unknown>);
+        allowance.record(params.model, response.usage as unknown as Record<string, unknown>);
         return response;
       }, (error: unknown) => {
         settled();
@@ -132,7 +164,7 @@ export function createAnthropicClient(options: ConstructorParameters<typeof Anth
         throw error;
       }
     };
-    return assertAiSpendAllowed().then(run, (error: unknown) => {
+    return allowance.assertAllowed().then(run, (error: unknown) => {
       settled();
       throw error;
     });
