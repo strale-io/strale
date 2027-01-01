@@ -2989,6 +2989,36 @@ vendors:
         note: "FIGI identifiers may be redistributed to customers. Names, tickers and other fields in the reply are not covered and are never returned."
     authorization:
       status: unknown
+  - id: wikimedia
+    name: "Wikimedia Foundation APIs"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Free page view and Wikipedia APIs for topic-interest, no key. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "One request at a time, at most 200 a minute for a named client, and Retry-After is followed."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "Page view data is CC0. Of Wikipedia only article titles and addresses are returned."
+    authorization:
+      status: unknown
   - id: contracts-finder
     name: "Contracts Finder (UK government)"
     aliases: []

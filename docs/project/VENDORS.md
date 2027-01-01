@@ -136,6 +136,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | uznemumu-registrs | Uzņēmumu reģistrs | active | 2026-09-10 | unknown | unknown |
 | vies | VIES | active | 2026-09-10 | unknown | unknown |
 | voyage-ai | Voyage AI | retired | 2026-10-26 | unknown | unknown |
+| wikimedia | Wikimedia Foundation APIs | evaluating | 2027-01-01 | unknown | permitted (verified 2027-01-01) |
 | yapily | Yapily | rejected | 2026-09-11 | unknown | unknown |
 | zefix | Zefix | active | 2026-09-10 | unknown | unknown |
 

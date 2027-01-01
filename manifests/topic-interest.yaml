@@ -1,0 +1,207 @@
+slug: topic-interest
+name: "Topic Interest (Wikipedia Readership)"
+description: "See how many people read a topic's Wikipedia article by day or month, whether interest is rising, and compare up to 5 topics. Not search volume."
+search_tags:
+  - topic interest over time
+  - Wikipedia page views
+  - compare topic popularity
+  - brand interest trend
+  - trending topic check
+  - public interest in a person or brand
+  - Wikipedia readership statistics
+category: data-extraction
+# No key and no charge. All requests stand in one line under Wikimedia's limit (lib/wikimedia.ts).
+cost_class: free_unlimited
+quota_window: none
+price_cents: 2
+external_cost_cents: 0
+is_free_tier: false
+avg_latency_ms: 1500
+input_schema:
+  type: object
+  required: [topics]
+  properties:
+    topics:
+      type: array
+      minItems: 1
+      maxItems: 5
+      items: { type: string, maxLength: 200 }
+      example: ["IKEA", "Lego"]
+      description: "1 to 5 topics, brands or people, each by the title of its Wikipedia article. Wikipedia's own alternative titles work too. A topic that fits no single article comes back with suggested titles."
+    language:
+      type: string
+      default: en
+      description: "Which Wikipedia, as a language code such as en, de, fr, es, sv or ja. Titles must be in that language. Default en."
+    granularity:
+      type: string
+      enum: [daily, monthly]
+      default: daily
+      description: "daily (default) or monthly figures."
+    start_date:
+      type: string
+      description: "First day, YYYY-MM-DD, or first month, YYYY-MM. Not before 2015-07-01. Default: 90 days or 12 months back."
+    end_date:
+      type: string
+      description: "Last day or month, in the same form. Default: the last complete one. At most 366 days or 120 months in all."
+output_schema:
+  type: object
+  example:
+    summary: "Most read of 2: \"Lego\" had 262,690 views in the English Wikipedia from 2024-10 to 2024-12, about 87,563 a month, +15.7% from the first half of the period to the second."
+    measures: Readership of Wikipedia articles, not search volume
+    language: en
+    granularity: monthly
+    start: "2024-10"
+    data_through: "2024-12"
+    topics:
+      - topic: IKEA
+        status: ok
+        article: IKEA
+        did_you_mean: []
+        article_url: https://en.wikipedia.org/wiki/IKEA
+        share_percent: 47
+        total_views: 232537
+        average_views: 77512.3
+        change_percent: 1
+        direction: steady
+        year_before_views: 447341
+        change_from_year_before_percent: -48
+        peak: { date: "2024-11", views: 82149 }
+        views:
+          - { date: "2024-10", views: 74833 }
+          - { date: "2024-11", views: 82149 }
+          - { date: "2024-12", views: 75555 }
+      - topic: Lego
+        status: ok
+        article: Lego
+        did_you_mean: []
+        article_url: https://en.wikipedia.org/wiki/Lego
+        share_percent: 53
+        total_views: 262690
+        average_views: 87563.3
+        change_percent: 15.7
+        direction: up
+        year_before_views: 261793
+        change_from_year_before_percent: 0.3
+        peak: { date: "2024-12", views: 98760 }
+        views:
+          - { date: "2024-10", views: 85355 }
+          - { date: "2024-11", views: 78575 }
+          - { date: "2024-12", views: 98760 }
+    source: "Wikimedia page view data, CC0 1.0. Views by people; known bots and automated traffic are left out. Wikimedia does not endorse this service."
+    licence_url: https://creativecommons.org/publicdomain/zero/1.0/
+  properties:
+    summary: { type: string, description: "The most read topic, its views and its change, in one sentence." }
+    measures: { type: string, description: "What the figures are: readership of Wikipedia articles, not search volume." }
+    language: { type: string }
+    granularity: { type: string, enum: [daily, monthly] }
+    start: { type: string, description: "First day or month counted." }
+    data_through: { type: string, description: "Last day or month counted. It can be up to three days before the end asked for, when the newest days are not in yet." }
+    topics:
+      type: array
+      description: "One entry per topic sent, in the same order."
+      items:
+        type: object
+        properties:
+          topic: { type: string, description: "The topic as sent." }
+          status:
+            type: string
+            enum: [ok, no_article, ambiguous]
+            description: "ok: one article was found and counted. no_article: none has this title. ambiguous: the title is a list of meanings. The figures are null unless ok."
+          article: { type: [string, "null"], description: "Title of the article that was counted." }
+          did_you_mean: { type: [array, "null"], items: { type: string }, description: "Up to three titles to try instead. Empty for ok. Null when they could not be looked up." }
+          article_url: { type: [string, "null"] }
+          share_percent: { type: [number, "null"], description: "Share of all views of the topics in this call. Null for one topic." }
+          total_views: { type: [integer, "null"] }
+          average_views: { type: [number, "null"], description: "Per day or per month." }
+          change_percent: { type: [number, "null"], description: "From the first half of the period to the second half." }
+          direction: { type: [string, "null"], enum: [up, down, steady, null], description: "up or down from 10% change, otherwise steady." }
+          year_before_views: { type: [integer, "null"], description: "Views in the same stretch a year before: 364 days back, so weekdays match, or 12 months back. Null before figures began in 2015." }
+          change_from_year_before_percent: { type: [number, "null"] }
+          peak: { type: [object, "null"], description: "The day or month with most views: date and views." }
+          views: { type: array, items: { type: object }, description: "Every day or month: date and views." }
+    source: { type: string }
+    licence_url: { type: string }
+data_source: "Wikimedia page view data (CC0 1.0) and the Wikipedia API"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+# A topic can be a person with a public Wikipedia article. The figures count readers and never name one.
+processes_personal_data: true
+personal_data_categories: [name]
+geography: global
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    input:
+      topics: [Coffee]
+      granularity: monthly
+      start_date: "2024-10"
+      end_date: "2024-12"
+    expected_fields:
+      - { field: topics.0.article, operator: equals, value: Coffee, reliability: guaranteed }
+      - { field: topics.0.status, operator: equals, value: ok, reliability: guaranteed }
+      - { field: topics.0.views.2.date, operator: equals, value: "2024-12", reliability: guaranteed }
+      - { field: topics.0.views.2.views, operator: equals, value: 68692, reliability: common }
+      - { field: data_through, operator: equals, value: "2024-12", reliability: guaranteed }
+      - { field: summary, operator: not_null, reliability: guaranteed }
+  health_check_input:
+    topics: [Coffee]
+output_field_reliability:
+  summary: guaranteed
+  measures: guaranteed
+  language: guaranteed
+  granularity: guaranteed
+  start: guaranteed
+  data_through: guaranteed
+  topics: guaranteed
+  source: guaranteed
+  licence_url: guaranteed
+limitations:
+  - title: Readership, not search volume
+    text: >-
+      The figures count how often people opened a topic's Wikipedia article. They are not searches, sales or visits to a
+      brand's own site, and a news story can move them for a few days.
+    category: accuracy
+    severity: warning
+  - title: One article for each topic
+    text: >-
+      A topic is matched to an article by its title, never by a near match. A title with several meanings, such as
+      Mercury, has no figures and comes back with suggestions. If no topic has an article, the call is refused, uncharged.
+    category: coverage
+    severity: info
+    workaround: Send the article's exact title, such as "Mercury (planet)".
+  - title: One language at a time
+    text: >-
+      Each Wikipedia is counted by itself. The English one is read all over the world, so it says nothing about one
+      country.
+    category: coverage
+    severity: info
+    workaround: Make one call for each language, with the title in that language.
+  - title: Renamed articles lose their history
+    text: >-
+      Wikimedia counts views by title. Views under an older title, or through an alternative title, are not added, so a
+      renamed article can look as if interest began at the renaming.
+    category: accuracy
+    severity: warning
+  - title: Short periods follow the week
+    text: >-
+      Many articles are read more on some weekdays. For a period of a few days, the change between its halves can be just
+      that. The comparison with the year before uses the same weekdays.
+    category: accuracy
+    severity: info
+  - title: The newest figures take time
+    text: >-
+      Figures come a day late, and sometimes up to three. data_through gives the last day counted. A month counts once
+      three days have passed after it ended.
+    category: freshness
+    severity: info
+
+# The language edition is part of the host name, so the address is not one fixed host.
+upstream_note: "The Wikipedia edition the caller names, from a fixed list of 48 language codes (always <code>.wikipedia.org), and wikimedia.org for the page views. No other host can be reached. Terms: the two Wikimedia records in apps/api/src/lib/vendor-terms.data.json."
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: Wikimedia Foundation (page views and Wikipedia API)
