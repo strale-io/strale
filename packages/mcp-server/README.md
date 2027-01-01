@@ -168,6 +168,8 @@ If your MCP client stops waiting first, it never sees that error or its key. Man
 
 If your code makes the calls, send your own new, unique `idempotency_key` with each paid call and repeat the call with the same inputs and key. That is safe with every client and server. A new key always starts a new charged call. Use each key for one call only: with the same inputs it returns the earlier result, not a fresh check.
 
+One exception to all of this: posts written by other people, such as those `hacker-news-search` returns, are sent once and not kept by Strale. If that answer does not reach you, a repeat returns a record of the call without the posts. It is not charged again, but to read the posts you need a new call at the normal price. Only the local server, which runs on your own machine, can still hand over an answer your client did not wait for.
+
 ## Trust Data
 
 Testing modes vary by tool. Read the current test and availability signals with `strale_trust_profile`; use the catalogue for source context and limitations.

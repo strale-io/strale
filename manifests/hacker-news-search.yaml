@@ -113,7 +113,7 @@ limitations:
     severity: info
     workaround: null
   - title: We do not keep the answer
-    text: "The stories and comments are sent to you once and are not kept in our records. We keep your request, the time, the source, the number of results, a hash of the answer and the price. Sending the same Idempotency-Key or payment again costs nothing and returns that record, not the results."
+    text: "The stories and comments are sent to you once and are not kept in our records. We keep your request, the time, the source, the number of results, a hash of the answer and the price. Sending the same Idempotency-Key or payment again costs nothing and returns that record, not the results, even if the first answer never reached you."
     category: access
     severity: info
     workaround: Save the answer if you need it later, or make a new call at the normal price.

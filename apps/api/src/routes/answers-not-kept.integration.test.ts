@@ -17,7 +17,7 @@ import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
 import { ANSWER_NOT_KEPT_NOTE, NOT_KEPT_OUTPUTS, type NotKeptOutput } from "../lib/not-kept-outputs.js";
 import {
   batchOrders, capabilities, solutions, solutionSteps, testResults, testSuites, transactions, users, walletReservations, wallets,
-  walletTransactions, x402SettlementIntents,
+  walletTransactions, x402OrphanSettlements, x402SettlementIntents,
 } from "../db/schema.js";
 
 if (process.env.DATABASE_URL_TEST) {
@@ -37,6 +37,14 @@ vi.mock("../lib/x402-gateway.js", async (importOriginal) => ({
   verifyX402PaymentOnly: async () => ({ valid: true, verified: { payload: {}, requirements: {} } }),
   settleX402Payment: settleSpy,
 }));
+
+// A listed tool never runs as an async job (shouldExecuteAsync). That job's own
+// write is the second lock, so one case opens the first to reach it.
+const routing = vi.hoisted(() => ({ forceAsync: false }));
+vi.mock("../lib/execution-routing.js", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../lib/execution-routing.js")>();
+  return { ...real, shouldExecuteAsync: (...args: Parameters<typeof real.shouldExecuteAsync>) => routing.forceAsync || real.shouldExecuteAsync(...args) };
+});
 
 const POST = "zqpostwordzq";
 const AUTHOR = "zqauthorwordzq";
@@ -99,6 +107,8 @@ describeMaybe("an answer that is not kept", () => {
   }
   beforeEach(() => { ran.mockClear(); settleSpy.mockClear(); });
   afterEach(async () => {
+    routing.forceAsync = false;
+    await db.delete(x402OrphanSettlements).where(inArray(x402OrphanSettlements.settlementId, [slug, bundle]));
     const slugs = [slug, other];
     await db.delete(x402SettlementIntents).where(inArray(x402SettlementIntents.slug, [...slugs, bundle]));
     await db.delete(batchOrders).where(eq(batchOrders.userId, userId));
@@ -162,6 +172,30 @@ describeMaybe("an answer that is not kept", () => {
     expect(read.output, JSON.stringify(read)).toMatchObject(RECORD);
     const task = await post("/a2a", { jsonrpc: "2.0", id: 1, method: "tasks/get", params: { id: row!.id } }, key());
     expectNoPosts(task);
+  }, 60_000);
+
+  it("as an async job, should one ever run as such", async () => {
+    await seed({ avgLatencyMs: 60_000 });
+    routing.forceAsync = true;
+    const started = await post("/v1/do", { capability_slug: slug, inputs: { query: "q" }, max_price_cents: 100 }, key());
+    expect(started.result?.status, JSON.stringify(started)).toBe("executing");
+    await vi.waitFor(async () => expect((await rows())[0]!.status).toBe("completed"), { timeout: 10_000 });
+    expect(ran).toHaveBeenCalledTimes(1);
+    expect((await rows())[0]!.output).toMatchObject(RECORD);
+    expect(await tablesHoldingPosts()).toEqual([]);
+  }, 60_000);
+
+  it("in the row for a paid x402 call whose record could not be written", async () => {
+    await seed();
+    const { captureX402RecordingFailure } = await import("../lib/x402-recording.js");
+    const args = { payerAddress: null, priceUsd: 0.05, priceCents: PRICE, inputs: { query: "q" } };
+    await captureX402RecordingFailure(db as never, { ...args, settlementId: slug, capabilityId, solutionSlug: null, slug, output: ANSWER }, new Error("no record"));
+    await captureX402RecordingFailure(db as never, { ...args, settlementId: bundle, capabilityId: null, solutionSlug: bundle, slug: bundle, output: { [slug]: ANSWER, [other]: { ok: true } } }, new Error("no record"));
+    const orphans = await db.select().from(x402OrphanSettlements).where(inArray(x402OrphanSettlements.settlementId, [slug, bundle]));
+    const outputOf = (id: string) => (orphans.find((o) => o.settlementId === id)?.rawArgs as any)?.output;
+    expect(outputOf(slug)).toMatchObject(RECORD);
+    expect(outputOf(bundle)).toMatchObject({ [slug]: RECORD, [other]: { ok: true } });
+    expect(await tablesHoldingPosts()).toEqual([]);
   }, 60_000);
 
   it("from the free allowance, with and without an API key", async () => {

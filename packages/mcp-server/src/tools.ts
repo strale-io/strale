@@ -495,7 +495,7 @@ export const IDEMPOTENCY_KEY_INPUT = z
   .max(255)
   .optional()
   .describe(
-    "Only for a retry: the idempotency_key that an earlier call returned. With the same inputs, within 90 days, it returns that call's result without a second charge. Leave it out for a new call.",
+    "Only for a retry: the idempotency_key that an earlier call returned. With the same inputs, within 90 days, it returns that call's result without a second charge. Exception: posts written by other people (e.g. from hacker-news-search) are sent once and not kept, so a retry returns only a record of the call. Leave it out for a new call.",
   );
 
 /**
@@ -1216,7 +1216,7 @@ export function registerStraleTools(
             .string()
             .max(255)
             .optional()
-            .describe("Optional. Resending the same batch with the same key returns the recorded results without charging again."),
+            .describe("Optional. Resending the same batch with the same key returns the recorded results without charging again; for posts written by other people (e.g. from hacker-news-search), only a record of the call."),
           dry_run: z.boolean().optional().describe("Validate and quote without reserving or charging anything."),
         }),
       },
