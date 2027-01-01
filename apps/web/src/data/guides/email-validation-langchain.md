@@ -25,7 +25,7 @@ toolkit = StraleToolkit(api_key="sk_live_YOUR_KEY")
 tools = [t for t in toolkit.get_tools() if t.name == "email-validate"]
 
 llm = ChatOpenAI(model="gpt-4o").bind_tools(tools)
-result = llm.invoke("Is user@example.com a valid, deliverable email address?")
+result = llm.invoke("Is {{fact:support_email}} a valid, deliverable email address?")
 
 # The model picks the tool and its arguments; your code runs the call.
 for call in result.tool_calls:

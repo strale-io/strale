@@ -22,6 +22,7 @@ import { refusalDetails } from "../lib/capability-refusal.js";
 import { runAsCaller } from "../lib/caller-scope.js";
 import { clearCostDeadline } from "../lib/call-cost.js";
 import { setCreditsHeaders } from "../lib/do/dispatch.js";
+import { CallAlreadyClosedError, stillOpen } from "../lib/do/late-call.js";
 
 import { Hono, type Context } from "hono";
 import { deployCommitOrNull } from "../lib/receipt/deploy-identity.js";
@@ -487,7 +488,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
             // final write so the retry worker hashes the final state.
             complianceHashState: "pending",
           })
-          .where(eq(transactions.id, transactionId));
+          .where(stillOpen(transactionId));
         // executeSolution THREW. Steps may well have run before it did, and
         // we have no result map to tell which - so the honest answer is
         // `stepsUnknown`, which marks every declared step `unresolved`.
@@ -535,7 +536,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
             // final write so the retry worker hashes the final state.
             complianceHashState: "pending",
           })
-          .where(eq(transactions.id, transactionId));
+          .where(stillOpen(transactionId));
         // A solution with no declared steps has no recipe to bind. settle
         // records `unresolvable_manifest` rather than hashing an empty list.
         await settleExecutionReceipt(db, {
@@ -668,7 +669,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     // path and return 500 so the caller can retry.
     try {
       await db.transaction(async (tx) => {
-        await tx.update(transactions)
+        const recorded = await tx.update(transactions)
           .set({
             status: txStatus,
             output: outputForPersistence(slug, execResult.steps),
@@ -682,7 +683,9 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
             // final state on its next tick (≥10s later) — no race possible.
             complianceHashState: "pending",
           })
-          .where(eq(transactions.id, transactionId));
+          .where(stillOpen(transactionId))
+          .returning({ id: transactions.id });
+        if (!recorded.length) throw new CallAlreadyClosedError(transactionId);
 
         // WP3: settle the reservation in the SAME transaction as the terminal
         // status write. A refunded run has already released it above, so this
@@ -695,13 +698,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
             reservationId,
             reason: `solution ${txStatus}`,
           });
-          if (!captured) {
-            logWarn(
-              "solutions-capture-missed",
-              "reservation was already terminal at capture time",
-              { transaction_id: transactionId, reservation_id: reservationId },
-            );
-          }
+          if (!captured) throw new reservations.ReservationNotOpenError(reservationId, "capture");
         }
       });
     } catch (e) {
@@ -725,6 +722,12 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
       if (!refundRequired) {
         await refundWallet(db, walletId, sol.priceCents, sol.slug, "phase2 update failed", reservationId);
       }
+      // With its hold gone the reconciler no longer sees this run, so it has to
+      // be ended here or it would read "executing" for ever.
+      await db.update(transactions)
+        .set({ status: "failed", error: "The result could not be recorded.", latencyMs, completedAt: new Date(), complianceHashState: "pending" })
+        .where(stillOpen(transactionId))
+        .catch((err) => logError("solutions-tx-not-ended", err, { transaction_id: transactionId }));
 
       return c.json(
         apiError("transaction_finalization_failed", "Solution executed but the transaction record could not be finalized. You were not charged.", {

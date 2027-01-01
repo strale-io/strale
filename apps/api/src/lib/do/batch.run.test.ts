@@ -29,7 +29,7 @@ import { MAX_PER_CALLER } from "../../capabilities/lib/lighthouse/engine.js";
 import { log } from "../log.js";
 import { BATCH_CONCURRENCY, BATCH_MAX_ITEMS, BATCH_TIME_BUDGET_MS, batchLimits, runBatch } from "./batch.js";
 
-const chain: any = { set: () => chain, values: () => chain, where: () => chain, then: (resolve: any) => Promise.resolve([]).then(resolve) };
+const chain: any = { set: () => chain, values: () => chain, where: () => chain, returning: async () => [{ id: "t" }], then: (resolve: any) => Promise.resolve([]).then(resolve) };
 const tx = { execute: async () => [], insert: () => chain, update: () => chain };
 const db = { ...tx, transaction: (run: (t: typeof tx) => unknown) => run(tx) };
 

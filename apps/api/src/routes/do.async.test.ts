@@ -485,16 +485,16 @@ describe("failed background execution", () => {
 // ─── Races the reconciler can create ─────────────────────────────────────────
 
 describe("the reconciler got there first", () => {
-  it("a lost capture does not re-charge — the money stays refunded", async () => {
-    // capture() returning false means the reconciler already released this
-    // reservation because the execution outran its deadline.
+  it("a lost capture does not re-charge — the money stays refunded, and the job says failed", async () => {
+    // The hold is gone but the row is still open. Delivering would give the
+    // answer away, and say "completed" after the money went back. A row that is
+    // closed as well: routes/late-calls.integration.test.ts.
     mocks.captureWins = false;
+    mocks.releaseWins = false;
     await callAsyncCapability(async () => ({ output: { ok: true }, provenance: {} }));
 
     expect(mocks.reservationCalls.filter((r) => r.op === "capture")).toHaveLength(1);
-    // No second attempt, no compensating release: one conditional claim,
-    // and losing it is a no-op rather than a retry.
-    expect(mocks.reservationCalls.filter((r) => r.op === "release")).toHaveLength(0);
+    expect(updatesTo(2, transactions).at(-1)!.vals).toMatchObject({ status: "failed" });
   });
 
   it("a lost release does not double-refund", async () => {

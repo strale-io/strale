@@ -1,6 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import dns from "node:dns/promises";
-import { dnsOrEmpty } from "../lib/upstream-result.js";
+import { dnsOrEmpty } from "./lib/bounded-dns.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 // F-0-006 Bucket C: pure DNS resolution (TXT/MX) on a user-supplied

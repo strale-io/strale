@@ -1624,6 +1624,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0216_repriceNineTools",
       "runMigration0217_riskNarrativeInputLimit",
       "runMigration0219_startupToolCounts",
+      "runMigration0222_checkLists",
       "runMigration0225_clearNotKeptAnswers",
     ]);
   });

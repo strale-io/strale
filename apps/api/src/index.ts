@@ -344,6 +344,11 @@ async function main() {
   const { startPaidMonitors } = await import("./jobs/paid-monitors.js");
   startPaidMonitors();
 
+  // Check a list: deletes lists whose time is up (always), and runs the checks
+  // of started lists while CHECK_A_LIST_LIVE is 1 (lib/lists/config.ts).
+  const { startCheckLists } = await import("./jobs/check-lists.js");
+  startCheckLists();
+
   // Reads the open notices for uk-tender-search ten seconds after boot and again
   // every half hour, unless the catalogue has that tool switched off.
   const { startUkTenderList } = await import("./jobs/uk-tender-list.js");
