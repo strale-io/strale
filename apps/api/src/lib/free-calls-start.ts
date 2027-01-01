@@ -6,9 +6,9 @@
  * Both dates are the same now: one start for every account. To give the
  * accounts that exist at the start a later one, change only
  * EARLIER_ACCOUNTS_LIMITED_FROM, before that day comes. The texts are built from
- * the dates. Copies are in docs/api-quickstart.md, docs/claude-connector.md,
- * README.md and packages/mcp-server/src/tools.ts; free-calls-start.docs.test.ts
- * fails until they match.
+ * the dates. Copies are in docs/api-quickstart.md, README.md and
+ * packages/mcp-server/src/tools.ts; free-calls-start.docs.test.ts fails until
+ * they match. docs/claude-connector.md states the rule as it is since the start.
  *
  * No imports: apps/web reads this file too.
  */
