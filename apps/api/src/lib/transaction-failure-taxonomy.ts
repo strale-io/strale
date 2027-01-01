@@ -22,6 +22,7 @@
  * predicate and the refusal authority.
  * Ordering matters and is pinned by tests both directions.
  */
+import { isSettingFailureText } from "./settings-error-text.js";
 import { isAccessPolicyRefusal, SITE_BLOCK_MARKER } from "./tos-blocklist.js";
 import {
   CALLER_FIELD_REFUSAL_SOURCE,
@@ -425,7 +426,7 @@ export function classifyTransactionFailure(error: string | null | undefined): Tr
   // as though they were a capability's error text.
   if (FIXTURE_STALE_RE.test(msg)) return "config";
   if (OWN_AI_ACCOUNT_RE.test(msg)) return "own_account";
-  if (CONFIG_ENV_RE.test(msg) || CONFIG_PHRASE_RE.test(msg)) return "config";
+  if (CONFIG_ENV_RE.test(msg) || CONFIG_PHRASE_RE.test(msg) || isSettingFailureText(msg)) return "config";
   // Before timeout/upstream/caller: these messages quote raw third-party text
   // that can contain any phrase, so they must be claimed by their own
   // signature rather than matched on their payload.

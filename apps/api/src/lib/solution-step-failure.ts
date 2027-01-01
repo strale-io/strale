@@ -17,6 +17,7 @@
 import { recoveryDetails } from "./errors.js";
 import { refusalDetails } from "./capability-refusal.js";
 import { sanitizeFailureReason } from "./sanitize.js";
+import { quoteCallerNames, withoutSettingNames } from "./settings-error-text.js";
 import { sourceBlockDetails } from "./site-access.js";
 import { UpstreamUnavailableError } from "./upstream-result.js";
 import { sliceStorable } from "./storable-json.js";
@@ -34,11 +35,12 @@ const NO_RETRY_NEXT_STEP = "A retry with the same input gets the same answer for
  * Advice for one failed step, from the error (or the message) the executor
  * caught. `final` marks a step the platform itself stopped (withheld, not
  * deployed, refused by the guarded executor): a retry with the same input meets
- * the same stop, so the step says so instead of advising a backoff.
+ * the same stop, so the step says so instead of advising a backoff. `input` is
+ * what the bundle was given, for errors that repeat a piece of it.
  */
-export function stepFailure(capabilitySlug: string, err: unknown, opts: { final?: boolean } = {}): StepFailure {
-  const message = err instanceof Error ? err.message : String(err);
-  const error = sanitizeFailureReason(sliceStorable(message, 200));
+export function stepFailure(capabilitySlug: string, err: unknown, opts: { final?: boolean; input?: unknown } = {}): StepFailure {
+  const message = quoteCallerNames(err instanceof Error ? err.message : String(err), opts.input);
+  const error = sanitizeFailureReason(sliceStorable(withoutSettingNames(message), 200));
   const refusal = refusalDetails(err);
   // Read from the object, not the truncated message: a long hostname can cut
   // the marker a source block is recognised by (follow-up 51).

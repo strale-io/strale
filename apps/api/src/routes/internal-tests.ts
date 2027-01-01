@@ -25,6 +25,8 @@ import {
 import { generateTestInput } from "../lib/test-input-generator.js";
 import { categorizeFailureReason, toLegacyCategory, sanitizeErrorMessage } from "../lib/trust-helpers.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
+import { mayPublishExampleOutput } from "../lib/example-output-policy.js";
+import { SOURCE_NOT_AVAILABLE, withoutSettingNames } from "../lib/settings-error-text.js";
 import { runDependencyHealthChecks } from "../lib/dependency-health.js";
 import { getCredentialStatus } from "../lib/credential-health.js";
 import { classifyFieldVolatility, makeVolatilityAwareCheck } from "../lib/field-volatility.js";
@@ -144,10 +146,11 @@ internalTestsRoute.get("/capabilities/:slug", async (c) => {
   }>;
   const latestBySuiteId = new Map(latestRowList.map((r) => [r.test_suite_id, r]));
 
+  const rawReasons = new Map<object, string>();
   const tests = suites.map((suite) => {
     const latest = latestBySuiteId.get(suite.id);
     const executedAt = latest?.executed_at;
-    return {
+    const test = {
       test_name: suite.testName,
       test_type: suite.testType,
       passed: latest?.passed ?? null,
@@ -157,6 +160,8 @@ internalTestsRoute.get("/capabilities/:slug", async (c) => {
         ? (executedAt instanceof Date ? executedAt.toISOString() : new Date(executedAt).toISOString())
         : null,
     };
+    if (latest?.failure_reason) rawReasons.set(test, latest.failure_reason);
+    return test;
   });
 
   const withResults = tests.filter((t) => t.passed !== null);
@@ -187,7 +192,8 @@ internalTestsRoute.get("/capabilities/:slug", async (c) => {
   const failures = tests
     .filter((t) => t.passed === false && t.failure_reason)
     .map((t) => {
-      const cat = categorizeFailureReason(t.failure_reason);
+      // From the raw text, as the /runs route does, so both name the same category.
+      const cat = categorizeFailureReason(rawReasons.get(t) ?? t.failure_reason);
       return {
         test_name: t.test_name,
         test_type: t.test_type,
@@ -357,7 +363,7 @@ internalTestsRoute.get("/capabilities/:slug/runs", async (c) => {
           return {
             test_name: f.test_name,
             test_type: f.test_type,
-            failure_reason: sanitizeErrorMessage(f.failure_reason) ?? f.failure_reason,
+            failure_reason: f.failure_reason && withoutSettingNames(sanitizeErrorMessage(f.failure_reason) ?? f.failure_reason),
             failure_category: cat,
             failure_category_legacy: toLegacyCategory(cat),
           };
@@ -658,7 +664,7 @@ internalTestsRoute.get("/solutions/:slug/runs", async (c) => {
             test_type: f.test_type,
             capability_slug: f.capability_slug,
             capability_name: f.capability_name ?? f.capability_slug,
-            failure_reason: sanitizeErrorMessage(f.failure_reason) ?? f.failure_reason,
+            failure_reason: f.failure_reason && withoutSettingNames(sanitizeErrorMessage(f.failure_reason) ?? f.failure_reason),
             failure_category: cat,
             failure_category_legacy: toLegacyCategory(cat),
           };
@@ -693,6 +699,10 @@ internalTestsRoute.get("/solutions/:slug/runs", async (c) => {
 // passing example. Prefers known_answer tests as the most representative pairing.
 internalTestsRoute.get("/capabilities/:slug/example-output", async (c) => {
   const slug = c.req.param("slug");
+
+  if (!mayPublishExampleOutput(slug)) {
+    return c.json(apiError("not_found", `No successful test output found for '${slug}'.`), 404);
+  }
 
   const cacheKey = `example-output:${slug}`;
   const cached = getCached<any>(cacheKey);
@@ -816,17 +826,16 @@ internalTestsRoute.get("/dependency-health/summary", async (c) => {
     )
     .orderBy(desc(healthMonitorEvents.createdAt));
 
-  const byDep = new Map<string, Array<{ healthy: boolean; latency_ms: number; checked_at: string; error?: string }>>();
+  const byDep = new Map<string, Array<{ healthy: boolean; latency_ms: number; checked_at: string }>>();
 
   for (const row of rows) {
-    const d = row.details as { dependency: string; healthy: boolean; latency_ms: number; error?: string | null };
+    const d = row.details as { dependency: string; healthy: boolean; latency_ms: number };
     if (!d?.dependency) continue;
     if (!byDep.has(d.dependency)) byDep.set(d.dependency, []);
     byDep.get(d.dependency)!.push({
       healthy: d.healthy,
       latency_ms: d.latency_ms,
       checked_at: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt),
-      ...(d.error ? { error: d.error } : {}),
     });
   }
 
@@ -890,7 +899,7 @@ internalTestsRoute.get("/dependency-health/history", async (c) => {
       checked_at: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt),
       healthy: d.healthy,
       latency_ms: d.latency_ms,
-      ...(d.error ? { error: d.error } : {}),
+      ...(d.error ? { error: withoutSettingNames(d.error, SOURCE_NOT_AVAILABLE) } : {}),
     };
   });
 

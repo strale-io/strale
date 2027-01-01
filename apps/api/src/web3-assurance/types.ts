@@ -135,3 +135,6 @@ export interface Web3AssuranceResponse {
     response_ms: number;
   };
 }
+
+/** The note of an evaluator whose own setting is missing. The caller cannot set it, so the note says only what it means. */
+export const CHECK_NOT_RUN = "This check was not run, so it says nothing for or against this address.";

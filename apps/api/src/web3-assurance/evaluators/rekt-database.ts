@@ -15,6 +15,7 @@
  */
 
 import { registerEvaluator } from "./index.js";
+import { CHECK_NOT_RUN } from "../types.js";
 import type { Evaluator } from "../types.js";
 
 const TIMEOUT_MS = 10000;
@@ -106,7 +107,7 @@ const evaluator: Evaluator = {
         evidence: {
           target: ctx.target,
           enabled: false,
-          note: "REKT Database integration disabled — REKT_API_TOKEN not set. Verdict treats as neutral; absence is not negative.",
+          note: CHECK_NOT_RUN,
         },
         provenance: { source: "de.fi/rekt-database", fetched_at: now },
       };
