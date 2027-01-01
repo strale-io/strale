@@ -224,7 +224,7 @@ const CUTS: Record<string, [count: number, what: string]> = {
   "api-health-check.ts": [1, "the probed endpoint's response body"],
   "brand-mention-search.ts": [1, "search results"],
   "business-license-check-se.ts": [1, "fetched page; off sale"],
-  "company-enrich.ts": [2, "fetched page"],
+  // company-enrich.ts cuts the fetched page by size in bytes (SITE_TEXT_BYTES); company-enrich.test.ts covers it.
   "company-tech-stack.ts": [1, "fetched page"],
   "competitor-compare.ts": [2, "fetched pages"],
   "container-track.ts": [1, "fetched page"],
