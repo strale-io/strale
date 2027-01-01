@@ -9,11 +9,12 @@ its pull request or note. In this order:
 
 1. `claude/privacy-mail-text` (approved texts; decisions F, G, H of 1 January and A of 2 January): review, merge, rebuild
    the website, read the page. Then send the founder the phone steps in `docs/operations/daily-mail-check.md`.
-   **1547, first review NO-GO at 235fbaec.** The builder is fixing the 90-day clean-up. **Waiting for the founder's answer
-   (asked 00:19, do not ask twice)** on three texts on that page: (a) Claude Code row, purpose "Internal tooling for
+   **1547, first review NO-GO at 235fbaec.** The builder is fixing the 90-day clean-up. **The founder answered
+   "Correct all three" (00:28)** to these texts on that page: (a) Claude Code row, purpose "Internal tooling for
    development, support and our mail", data "Mail sent to us, and account, usage and call details when we look into a
    problem or review how the Service is used"; (b) section 4, "AI inference providers (for AI-assisted capabilities and
-   for mail sent to us), email providers"; (c) Microsoft's region "EU or US" instead of "EU". No merge before the answer.
+   for mail sent to us), email providers"; (c) Microsoft's region "EU or US" instead of "EU". The builder is adding them
+   (decision id C of 2 January). Then a confirmation read, the merge and the rebuild.
 2. `claude/same-day-launch` (decision B of 2 January): a fresh review that asks first whether a tool taken off on purpose
    can come back. Merge, then watch the 15 waiting tools go on sale. Without it, the old rule still holds.
 3. 1483 search-and-read at b8c31443, checks green: review of the change since 70fbdb40 started 00:18. Then run the `find`
@@ -25,7 +26,7 @@ its pull request or note. In this order:
 7. 1524 and 1529 monthly plans: show the founder the Terms text, the alert mails and the VAT question before any sale.
 8. 1541 public posts: `gates` may stay red only on CHECKS_PENDING and RESALE_NOT_PERMITTED. Then short read, then ask the founder DQ-61 and DQ-60 together, once.
 
-The only open question to the founder is the one in step 1. The health check and the launch reminders are tied to this account: recreate them
+No question to the founder is open. The health check and the launch reminders are tied to this account: recreate them
 after a switch. Sale days under the old rule: 3, 4 and 7 January.
 
 ## Status 1 January 23:59
