@@ -9,6 +9,10 @@ const groups: Array<{ reason: string; routes: string[] }> = [
     "ALL /v1/ops-read/*",
     "GET /v1/ops-read/:check",
   ] },
+  { reason: "Return page for the daily mail check's sign-in; opened only from a one-time link that the mailbox owner gets (routes/mail-check.ts).", routes: [
+    "ALL /mail-check/*",
+    "GET /mail-check/signed-in",
+  ] },
   { reason: "Paid recurring monitors, dark-launched behind STRALE_MONITORS_ENABLED; described in openapi-monitors.ts, which joins the public document only when the switch is \"true\" (routes/monitors.ts).", routes: [
     "ALL /v1/monitors",
     "ALL /v1/monitors/*",
