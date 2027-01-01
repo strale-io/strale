@@ -23,7 +23,7 @@ input_schema:
   properties:
     company:
       type: string
-      description: "The company, as its domain (example.com), its name (Figma) or the address of its job board (https://boards.greenhouse.io/figma). A domain is the surest: the board is found through the company's own website. With a name, the board itself must confirm it."
+      description: "The company, as its domain (example.com), its name (Figma) or the address of its job board (https://boards.greenhouse.io/figma). With a domain, the board is looked for on that website and must carry the domain's name. With a name, the board itself must confirm it. The address of the job board is the surest."
     country:
       type: string
       description: "Only jobs in this country: an ISO code or a name (DE or Germany)."
@@ -45,7 +45,7 @@ output_schema:
       system: Greenhouse
       url: https://boards.greenhouse.io/examplerobotics
       found_by: company_website
-      found_on: https://example.com/careers
+      found_on: https://examplerobotics.example/careers
     summary: "Example Robotics lists 2 open jobs on its Greenhouse job board. Largest teams: Engineering (1), Sales (1)."
     filters: { country: null, team: null, keyword: null }
     open_jobs: 2
@@ -92,7 +92,7 @@ output_schema:
         updated_at: "2026-12-21T14:00:00.000Z"
         url: https://boards.greenhouse.io/examplerobotics/jobs/102
     notes:
-      - "The board was found on https://example.com/careers. A company's page can also name another company's board, so check that this one is the company's own."
+      - "The board was found on https://examplerobotics.example/careers, and the company name it gives is the same as the name of examplerobotics.example."
       - "Only this job board was read. Jobs the company publishes elsewhere are not included."
       - "Greenhouse does not give the employment type or the salary in its job list, so both are null here. The advert may state them."
     attribution: "Jobs published by the company on its own job board, hosted by Greenhouse. Each job links to the original advert. Strale is not affiliated with either."
@@ -105,10 +105,10 @@ output_schema:
         system: { type: string, enum: [Greenhouse, Ashby, Recruitee] }
         url: { type: string, description: "The board's public address." }
         found_by: { type: string, enum: [address_given, company_website, company_name] }
-        found_on: { type: [string, "null"], description: "The page of the company's website that led to the board; null when the board was not found that way." }
+        found_on: { type: [string, "null"], description: "The page of the company's website that names the board; null when the board was not found that way." }
     summary: { type: string, description: "The answer in one or two sentences." }
     filters: { type: object, description: "The filters as they were read: country as a two-letter code, team and keyword. Null where none was sent." }
-    open_jobs: { type: integer, description: "All jobs on the board, before the filters." }
+    open_jobs: { type: integer, description: "All jobs on the board, before the filters. Zero only for a board whose address was sent." }
     open_applications: { type: integer, description: "Entries such as a talent pool or an open application. They are not jobs: they are not in open_jobs or in the list." }
     matching_jobs: { type: integer, description: "Jobs that match the filters; the same as open_jobs without filters. The totals below cover these." }
     jobs_returned: { type: integer }
@@ -213,23 +213,23 @@ limitations:
     severity: warning
   - title: The board is not always found
     text: >-
-      From a domain, up to four pages of the company's own website are read for a link to its board. Links added by
+      From a domain, up to four pages of the company's own website are read for the address of its board. Links added by
       JavaScript are not seen, and a site that does not allow robots is not read. Of 20 well-known technology and
-      consumer companies tried by domain on 1 January 2027, seven boards were found. Six of the other 13 were found when
+      consumer companies tried by domain on 1 January 2027, the websites of seven named their board. Six of the other 13 were found when
       asked by name. Another six were not tried by name, and one site led to a board with only a talent pool.
     category: coverage
     severity: warning
     workaround: Send the company's name, or the address of its job board.
-  - title: A website can lead to another company's board
+  - title: A board found on a website must carry the domain's name
     text: >-
-      From a domain, the board is the one the company's own careers link leads to. A board in a customer story or card is
-      not used. When the careers pages lead both to a board and to a system this tool does not read, or only name an
-      empty board, the call is refused and not charged. A page can still lead to another company's board, and a domain
-      that now leads to another site, for example after a takeover, gives the jobs listed there. The answer names the
-      page.
-    category: accuracy
+      From a domain, a board is used only when the company name it gives is exactly the domain's name, with spaces, case
+      and a legal form such as Inc. left out. Ashby gives no company name, so there the name in the board's address is
+      compared. A company whose board has another name, such as a brand or a parent company, is refused and not charged.
+      The refusal names the board that was found. So is a board without open jobs, because the company may publish them
+      elsewhere. Zero open jobs is answered only for a board whose address was sent.
+    category: coverage
     severity: warning
-    workaround: Check board.url and board.found_on, or send the address of the job board.
+    workaround: Send the address of the job board.
   - title: Two companies can share a name
     text: >-
       From a name, a board is used only when the board gives that company name, or on Ashby when at least half of its

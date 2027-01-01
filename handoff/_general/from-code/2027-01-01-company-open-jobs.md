@@ -22,13 +22,14 @@ Nothing in the code calls them. An address on one of them gets a free refusal th
 
 20 well-known companies, by domain: seven found (Figma, Linear, Notion, OpenAI, Cloudflare, Ramp, N26). Six more by name: Stripe, Airbnb, Databricks, Datadog, Discord, Coinbase. GitLab's site leads to a board that holds only a talent pool, which is a free failure. Spotify, Microsoft, IKEA, Netflix, Klarna and Reddit were not found by domain and not tried by name.
 
-The board can be another company's: a site can name one, or a domain can lead to a new owner's site. Rules in `apps/api/src/capabilities/lib/careers-page.ts`:
+Those seven are websites that name the board, read again with today's code. The board must also carry the domain's name. That holds for Figma by the name in its saved answer, and for Linear, Notion, OpenAI and Ramp by their Ashby address. For Cloudflare and N26 the address fits, but the name their board gives has not been checked.
 
-- The site's own careers link comes first. On a home page only a plain "Careers" link straight to a board counts, or a short link about jobs when the site has no careers page.
-- A board in a card, headline or customer story is never the answer. If nothing else is found, the free refusal names it.
-- Links that lead both to a board and to a system the tool does not read are a free refusal.
-- A board that is only named in the page's source counts when nothing points elsewhere, and never when it is empty.
-- Every answer names the page and asks the caller to check.
+Two rules decide what a website can give (`byWebsite` and `bearsName` in `apps/api/src/capabilities/company-open-jobs.ts`):
+
+- A board is answered only when it says itself that it is this company's: its company name, or on Ashby its address, is exactly the domain's name. Where and how the website names it counts for nothing. Two earlier versions judged the link's place and wording, and each review found new ways to get another company's jobs. Do not bring that back.
+- Zero open jobs is never answered from a website, only for a board whose address was sent.
+
+Anything else is a free refusal that names the board found and asks for its address. `lib/careers-page.ts` only collects the boards named on at most four pages.
 
 On Ashby a name that is a common word, a place or a well-known tool is refused, because its adverts are the only evidence there (`lib/ordinary-words.ts`). "City, CO" and other codes that are both a US state and a country give a country only when the city is in `lib/state-codes.ts` or the city table.
 

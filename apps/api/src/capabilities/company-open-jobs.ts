@@ -1,6 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.js";
-import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { InputShapeError, readBoundedInt } from "../lib/capability-input.js";
 import { toBareHost, toFetchUrl } from "../lib/target-input.js";
 import { parse } from "tldts";
@@ -18,14 +17,15 @@ import {
  *
  * How the board is found:
  *   - a board address is used as it is;
- *   - a domain or web address: the company's own pages are read until one
- *     leads to a board (lib/careers-page.ts);
+ *   - a domain or web address: the company's own pages are read for boards
+ *     (lib/careers-page.ts), and one is used only if the board itself carries
+ *     the domain's name (bearsName), and it has open jobs;
  *   - a name: the addresses a board of that name would have are asked. One is
  *     used only if the board itself names that company, and it has open jobs.
  *
  * A board that cannot be found, or that could be either of two, is an error
  * and is not charged. It never reads as "no open jobs". Zero jobs is answered
- * only for a board the caller named or the company's own website leads to.
+ * only for a board the caller named by its address.
  */
 
 const TOTAL_TIME_MS = 13_000;
@@ -154,44 +154,59 @@ function webAddressOf(company: string): string | null {
   return address;
 }
 
+/**
+ * The names a board must carry to be that of this website's company: the
+ * domain with or without its ending, so "example" or "example.com". None for a
+ * host such as acme.example.com, which may belong to someone else.
+ */
+function siteNames(host: string): Set<string> {
+  const { domain, domainWithoutSuffix } = parse(host, { allowPrivateDomains: true });
+  const ownHost = host.replace(/^(?:www|careers?|jobs?)\./, "") === domain || host === domain;
+  return new Set(ownHost ? [domainWithoutSuffix!, domain!].map(compact) : []);
+}
+
+/** A name for comparing with a domain: as plainName, and without spaces. */
+const compact = (name: string) => plainName(name).replaceAll(" ", "");
+
+/**
+ * Whether the board itself says it is this website's: the company name it
+ * gives is exactly the domain's name. Ashby gives no company name, so there it
+ * is the name in the board's address. Where on the website the board is
+ * named, and in what words, counts for nothing.
+ */
+const bearsName = (board: Board, names: Set<string>) => names.has(compact((board.system === "ashby" ? board.token : board.companyName) ?? ""));
+
 async function byWebsite(address: string, signal: AbortSignal): Promise<Found> {
   const host = new URL(address).hostname;
-  const search = await findBoardOnSite(address, signal);
-  const unsure = "The company's open jobs may be on another board";
-  if (search.boards.length === 0) {
-    if (search.elsewhere) throw unsupported(search.elsewhere, host);
-    if (search.failure) throw search.failure;
-    if (search.aside) throw notFound(`${search.aside.foundOn} links to ${boardUrl(search.aside.board)}, but not as the site's own careers link, so it may be another company's`, SEND_RIGHT_BOARD);
-    const pages = search.pagesRead === 0 ? `${host} did not answer with a web page`
-      : search.pagesRead === 1 ? `the one page read at ${host} does not lead to one on ${SUPPORTED}`
-      : `none of the ${search.pagesRead} pages read at ${host} leads to one on ${SUPPORTED}`;
-    throw notFound(
-      `${pages}. This does not mean the company has no open jobs`,
-      SEND_ADDRESS,
-    );
+  const names = siteNames(host);
+  const isLikely = (board: BoardAddress) => names.has(compact(board.token));
+  const { found, otherSystem: unread, pagesRead, failure } = await findBoardOnSite(address, isLikely, signal);
+  const likely = found.filter(({ board }) => isLikely(board));
+  if (likely.length > 1) throw several(`${host} leads to more than one job board of that name.`, likely.map(({ board }) => board));
+  // One board at most is asked who it is. Ashby would not say.
+  const candidate = likely[0] ?? (found.length === 1 && found[0]!.board.system !== "ashby" ? found[0]! : null);
+  const board = candidate && (await readBoard(candidate.board, signal));
+  if (candidate && board && bearsName(board, names)) {
+    if (!board.jobs.some(isJob)) {
+      throw notFound(`${candidate.page} leads to ${boardUrl(board)}, which lists no open jobs now. The company may publish them elsewhere`, SEND_RIGHT_BOARD);
+    }
+    return {
+      board, foundBy: "company_website", foundOn: candidate.page,
+      note: `The board was found on ${candidate.page}, and ${board.system === "ashby" ? "its address" : "the company name it gives"} is the same as the name of ${host}.`,
+    };
   }
-  if (search.elsewhere) {
-    throw notFound(`${host} leads to ${search.boards.slice(0, 5).map(boardUrl).join(", ")} and also to ${search.elsewhere}, which this tool does not read, so which of them holds the company's own jobs is not certain`, SEND_RIGHT_BOARD);
+  // The page that was not read may name the right one.
+  if (failure) throw failure;
+  if (candidate && !board) throw notFound(`${candidate.page} leads to the job board ${boardUrl(candidate.board)}, which is not public or no longer exists`, SEND_ADDRESS);
+  if (found.length) {
+    const whose = board?.companyName ? `. That board belongs to ${board.companyName}, which is not the name of ${host}` : `, and nothing on a board there confirms that it is the one of ${host}`;
+    throw notFound(`${found[0]!.page} leads to ${found.slice(0, 5).map((f) => boardUrl(f.board)).join(", ")}${whose}`, "If one of these is the company's own job board, send its address as 'company'.");
   }
-  if (search.boards.length > 1) throw several(`${search.foundOn} leads to more than one job board.`, search.boards);
-  // The page that would settle it may answer next time.
-  if (search.onlyNamed && search.failure instanceof UpstreamUnavailableError && search.failure.retryable) throw search.failure;
-  const board = await readBoard(search.boards[0]!, signal);
-  if (!board) throw notFound(`${search.foundOn} leads to the job board ${boardUrl(search.boards[0]!)}, which is not public or no longer exists`, SEND_ADDRESS);
-  if (search.onlyNamed && !board.jobs.length) {
-    throw notFound(`${search.foundOn} names the job board ${boardUrl(board)}, but no link about jobs leads there and it is empty. ${unsure}`, SEND_RIGHT_BOARD);
-  }
-  // A page can lead to a talent pool while the jobs themselves are on another board.
-  if (board.jobs.length > 0 && !board.jobs.some(isJob)) {
-    throw notFound(`${search.foundOn} leads to ${boardUrl(board)}, which holds only talent pools or open applications. ${unsure}`, SEND_ADDRESS);
-  }
-  const foundSite = new URL(search.foundOn!).hostname;
-  return {
-    board, foundBy: "company_website", foundOn: search.foundOn,
-    note: search.otherSite
-      ? `${host} leads to another site, ${foundSite}, and the board was found there, on ${search.foundOn}. These may be the jobs of a parent company or a new owner. Check that the board is the one you mean.`
-      : `The board was found on ${search.foundOn}. A company's page can also name another company's board, so check that this one is the company's own.`,
-  };
+  if (unread) throw unsupported(unread, host);
+  const pages = pagesRead === 0 ? `${host} did not answer with a web page`
+    : pagesRead === 1 ? `the one page read at ${host} does not lead to one on ${SUPPORTED}`
+    : `none of the ${pagesRead} pages read at ${host} leads to one on ${SUPPORTED}`;
+  throw notFound(`${pages}. This does not mean the company has no open jobs`, SEND_ADDRESS);
 }
 
 const LEGAL_FORM = /[\s,]+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc|llp|plc|gmbh|ag|se|ab|as|asa|a\/s|aps|oy|oyj|bv|nv|sa|sas|sarl|srl|spa|sl|pty|pbc)\.?$/i;
@@ -267,7 +282,7 @@ async function byName(name: string, signal: AbortSignal): Promise<Found> {
 const notFound = (problem: string, fix: string) => new CapabilityRefusalError(`No confident job board match: ${problem}.`, { field: "company", fix });
 
 const unsupported = (system: string, host?: string) => new CapabilityRefusalError(
-  `'company' must be one whose job board is on ${SUPPORTED}. ${host ? `${host} publishes its jobs` : "This board is"} on ${system}, which this tool does not read.`,
+  `'company' must be one whose job board is on ${SUPPORTED}. ${host ? `${host} leads to a job board` : "This board is"} on ${system}, which this tool does not read.`,
   { field: "company", fix: "Read the jobs on the company's own careers page." },
 );
 

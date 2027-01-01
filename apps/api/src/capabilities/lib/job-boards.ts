@@ -73,7 +73,7 @@ export const boardUrl = ({ system, token }: BoardAddress): string =>
   : `https://${token}.recruitee.com`;
 
 const key = (b: BoardAddress) => `${b.system}:${b.token.toLowerCase()}`;
-export const uniqueBoards = (boards: BoardAddress[]): BoardAddress[] => [...new Map(boards.map((b) => [key(b), b])).values()];
+const uniqueBoards = (boards: BoardAddress[]): BoardAddress[] => [...new Map(boards.map((b) => [key(b), b])).values()];
 
 function segmentToken(segment: string | undefined): string | null {
   if (!segment) return null;
