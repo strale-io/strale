@@ -59,7 +59,7 @@ const site = http.createServer((req, res) => {
   if (pathname === "/tireless") return res.end(`<title>t</title>${text}<script>new Worker("/ticking.js"); setInterval(() => fetch("/page-tick"), 20)</script><iframe src="http://other.test:${(site.address() as AddressInfo).port}/ticking-frame"></iframe>`);
   if (pathname === "/ticking-frame") return res.end(`<script>new Worker("/ticking.js")</script>`);
   if (pathname === "/ticking.js") return res.end(`setInterval(() => {
-    for (const url of ["/worker-tick", "http://refused.test:${(site.address() as AddressInfo).port}/refused-tick"]) fetch(url, { mode: "no-cors" }).catch(() => {});
+    for (const url of ["/worker-tick", "http://refused.test:${(site.address() as AddressInfo).port}/refused-tick"]) fetch(url, { mode: "no-cors" });
   }, 20)`);
   if (pathname === "/late") return res.end(`<title>t</title>${text}<script src="/late.js"></script>`);
   if (pathname === "/late-ad") return res.end(`<title>t</title>${text}<script async src="/late-ad.js"></script><img src="/late.png" width="1" height="1">`);
