@@ -14,8 +14,11 @@ input_schema:
   properties:
     company:
       type: string
+      maxLength: 1000
+      description: Up to 1,000 characters.
     country:
       type: string
+      maxLength: 200
 output_schema:
   type: object
   example:

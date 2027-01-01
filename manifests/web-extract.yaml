@@ -16,10 +16,12 @@ input_schema:
   properties:
     url:
       type: string
+      maxLength: 2048
       description: URL to extract data from
     extract:
       type: string
-      description: What data to extract (natural language)
+      maxLength: 2000
+      description: What data to extract (natural language). Up to 2,000 characters.
 output_schema:
   type: object
   example:

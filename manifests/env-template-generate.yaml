@@ -14,7 +14,8 @@ input_schema:
   properties:
     code:
       type: string
-      description: Source code to scan
+      maxLength: 25000
+      description: Source code to scan. Up to 25,000 characters.
     project_description:
       type: string
 output_schema:

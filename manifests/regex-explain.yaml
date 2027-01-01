@@ -16,8 +16,11 @@ input_schema:
   properties:
     regex:
       type: string
+      maxLength: 3000
+      description: The regular expression to explain. Up to 3,000 characters.
     test_strings:
       type: array
+      description: Texts to try the expression on. Up to 5,000 characters in total.
 output_schema:
   type: object
   example:

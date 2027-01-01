@@ -28,6 +28,7 @@ input_schema:
   properties:
     ico:
       type: string
+      maxLength: 1000
       description: Czech IČO (8 digits) or company name for fuzzy lookup
 output_schema:
   type: object

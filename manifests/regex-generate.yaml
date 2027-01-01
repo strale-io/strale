@@ -16,10 +16,11 @@ input_schema:
   properties:
     description:
       type: string
-      description: What to match in natural language
+      maxLength: 3000
+      description: What to match in natural language. Up to 3,000 characters.
     test_strings:
       type: array
-      description: Optional strings to test against
+      description: Optional strings to test against. Up to 5,000 characters in total.
 output_schema:
   type: object
   example:
