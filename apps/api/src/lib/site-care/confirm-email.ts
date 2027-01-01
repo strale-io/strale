@@ -32,7 +32,8 @@ export async function sendCode(db: Db, user: { id: string; email: string }, send
   if (await emailConfirmed(db, user.id)) return "already_confirmed";
   const code = generateRecoveryToken();
   const hash = hashRecoveryToken(code);
-  // Counted before it is sent, so requests at the same moment cannot pass the limit together.
+  // Counted before it is sent, so requests at the same moment cannot pass the limit together. It stays
+  // counted when the send fails: a mail whose answer was lost may have arrived all the same.
   const counted = (await db.execute(sql`
     INSERT INTO care_accounts AS c (user_id, code_hash, code_expires_at, code_day, codes_today)
     VALUES (${user.id}::uuid, ${hash}, now() + make_interval(mins => ${CODE_MINUTES}::int), ${TODAY}, 1)
@@ -46,9 +47,6 @@ export async function sendCode(db: Db, user: { id: string; email: string }, send
     await send({ to: user.email, ...codeMail(code), key: `care-code-${hash}` });
     return "sent";
   } catch (err) {
-    // A mail that did not go out does not use up one of the day's codes.
-    await db.execute(sql`
-      UPDATE care_accounts SET codes_today = GREATEST(codes_today - 1, 0) WHERE user_id = ${user.id}::uuid AND code_hash = ${hash}`);
     logWarn("care-code-not-sent", "the code to confirm an email address was not accepted", { user_id: user.id, error: err instanceof Error ? err.message.slice(0, 300) : String(err) });
     return "not_sent";
   }

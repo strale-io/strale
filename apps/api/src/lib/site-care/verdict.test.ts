@@ -57,21 +57,25 @@ describe("the email", () => {
   const now = new Date("2027-01-01T12:00:00Z");
   const down = { kind: "down" as const, site: "shop.example", reason: "It refused the connection.", since: "2027-01-01T11:58:10.123+00:00" };
   it("says what happened and since when", () => {
-    const mail = composeMail([down], now);
+    const mail = composeMail([down], { now });
     expect(mail.subject).toBe("shop.example is down");
     expect(mail.text).toContain("It refused the connection. First seen: 1 January 2027, 11:58 UTC. We checked twice before writing.");
   });
   it("says from when to when once it is up", () => {
-    const mail = composeMail([{ kind: "up", site: "shop.example", since: down.since, until: "2027-01-01T12:10:00Z" }], now);
+    const mail = composeMail([{ kind: "up", site: "shop.example", since: down.since, until: "2027-01-01T12:10:00Z" }], { now });
     expect(mail).toMatchObject({ subject: "shop.example is up again" });
     expect(mail.text).toContain("It was down from 1 January 2027, 11:58 UTC to 1 January 2027, 12:10 UTC.");
   });
   it.each([["2027-01-08T13:00:00Z", "ends in 7 days"], ["2027-01-02T13:00:00Z", "ends in 1 day"], ["2027-01-01T13:00:00Z", "ends within a day"], ["2026-12-31T13:00:00Z", "has ended"]])(
     "counts the days of a certificate: %s %s", (validTo, words) => {
-      expect(composeMail([{ kind: "certificate", site: "shop.example", validTo }], now).subject).toBe(`The certificate of shop.example ${words}`);
+      expect(composeMail([{ kind: "certificate", site: "shop.example", validTo }], { now }).subject).toBe(`The certificate of shop.example ${words}`);
     });
+  it("says when it is the last of the day", () => {
+    expect(composeMail([down], { now }).text).not.toContain("last alert");
+    expect(composeMail([down], { now, lastToday: true }).text).toContain("This is the last alert we email you today, because something keeps changing. News after this waits until midnight UTC and then comes in one email.");
+  });
   it("puts several updates in one mail", () => {
-    const mail = composeMail([down, { ...down, site: "blog.example" }], now);
+    const mail = composeMail([down, { ...down, site: "blog.example" }], { now });
     expect(mail.subject).toBe("2 updates about your websites");
     expect(mail.text).toContain("shop.example is down\n");
     expect(mail.text).toContain("blog.example is down\n");

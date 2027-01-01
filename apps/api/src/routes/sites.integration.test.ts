@@ -19,17 +19,21 @@ import { generateApiKey, getKeyPrefix, hashApiKey } from "../lib/auth.js";
 import { useTestDatabase } from "../test-support/integration-db.js";
 
 /** The mail provider, for what goes out through our own sender: the code that confirms an address. */
-const provider = vi.hoisted(() => ({ sent: [] as Array<{ to: string; subject: string; text: string }>, error: null as null | { name: string; message: string } }));
+const provider = vi.hoisted(() => ({ sent: [] as Array<{ to: string; subject: string; text: string }>, keys: [] as string[], error: null as null | { name: string; message: string } }));
 vi.mock("resend", () => ({
   Resend: class {
     emails = {
-      send: async (mail: { to: string; subject: string; text: string }) => {
+      send: async (mail: { to: string; subject: string; text: string }, options: { idempotencyKey: string }) => {
+        provider.keys.push(options.idempotencyKey);
         if (!provider.error) provider.sent.push(mail);
         return { error: provider.error };
       },
     };
   },
 }));
+
+const team = vi.hoisted(() => ({ alerts: [] as Array<{ key: string; body: string }> }));
+vi.mock("../lib/alert-once.js", () => ({ alertOnce: async (key: string, _ms: number, alert: { body: string }) => { team.alerts.push({ key, body: alert.body }); return true; } }));
 
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
@@ -91,7 +95,7 @@ describeMaybe("looking after websites against a real database", () => {
   beforeEach(() => {
     vi.stubEnv("STRALE_PLANS_ENABLED", "true");
     vi.stubEnv("RESEND_API_KEY", "re_test");
-    provider.sent = []; provider.error = null;
+    provider.sent = []; provider.keys = []; provider.error = null; team.alerts = [];
     answers = {}; online = true; mails = []; mailFails = false; calls = [];
     certificate = { valid_from: new Date(Date.now() - 30 * DAY_MS).toISOString(), valid_to: new Date(Date.now() + 60 * DAY_MS).toISOString() };
   });
@@ -112,7 +116,7 @@ describeMaybe("looking after websites against a real database", () => {
   });
 
   interface Account { id: string; key: string; scopedKey: string; email: string }
-  async function account(plan: string | null = "level-1", confirmed = true): Promise<Account> {
+  async function account(plan: string | null = "sites-25", confirmed = true): Promise<Account> {
     const id = randomUUID();
     const [key, scopedKey] = [generateApiKey(), generateApiKey()];
     const email = `owner-${id}@sites.test`;
@@ -276,7 +280,7 @@ describeMaybe("looking after websites against a real database", () => {
     });
 
     it("waits half an hour before it says down again, and then only if it still is", async () => {
-      const a = await account("level-2"); // checks every five minutes
+      const a = await account("sites-100"); // checks every five minutes
       const id = await site(a.id, "shop.test", { checkMinutes: 5 });
       const flap = async (to: number, minutes: number) => { answers["shop.test"] = to; await wait(id, minutes); await tick(); };
       await flap(500, 0); await flap(500, 1); await flap(200, 5);
@@ -378,8 +382,13 @@ describeMaybe("looking after websites against a real database", () => {
       const down = (userId: string, id: string) => db.insert(careAlerts).values({ siteId: id, userId, kind: "down", detail: {} });
       const first = await site(a.id, "a.test");
       await down(a.id, first);
+      const noticed = async () => (await call(a.key, "GET", "/v1/sites")).body;
+      expect(await noticed()).toMatchObject({ max_alert_emails_a_day: 30 });
+      expect((await noticed()).notice).toBeUndefined();
       await tick();
       expect(mails.map((m) => m.subject)).toEqual(["a.test is down"]);
+      expect(mails[0]!.text).toContain("This is the last alert we email you today");
+      expect((await noticed()).notice).toBe("Today's 30 alert emails have been sent. News after that waits until midnight UTC and then comes in one email.");
 
       await db.delete(careSites).where(eq(careSites.id, first));
       await down(a.id, await site(a.id, "a.test"));
@@ -390,6 +399,8 @@ describeMaybe("looking after websites against a real database", () => {
       await db.execute(sql`UPDATE care_accounts SET mail_day = mail_day - 1 WHERE user_id = ${a.id}::uuid`); // the next day
       await tick();
       expect(mails.map((m) => m.subject)).toEqual(["a.test is down", "other.test is down", "a.test is down"]);
+      expect(mails.slice(1).map((m) => m.text).join()).not.toContain("last alert");
+      expect((await noticed()).notice).toBeUndefined();
     });
 
     it("does not count another try of the same mail", async () => {
@@ -404,13 +415,28 @@ describeMaybe("looking after websites against a real database", () => {
       expect((await db.select().from(careAccounts).where(eq(careAccounts.userId, a.id)))[0]!.mailsToday).toBe(1);
     });
 
-    it("takes a mail the provider already has as sent", async () => {
+    it("keeps the provider's key for the same words, and takes another one when they changed", async () => {
       const a = await account();
       const id = await site(a.id);
       await db.insert(careAlerts).values({ siteId: id, userId: a.id, kind: "down", detail: {} });
+      const again = async () => {
+        await db.update(careAlerts).set({ nextAttemptAt: new Date(Date.now() - 1000) }).where(eq(careAlerts.siteId, id));
+        await alertsLib.sendCareAlerts(db as never);
+      };
+      // Refused for any reason is not sent: the provider does not say what became of the earlier try.
       provider.error = { name: "invalid_idempotent_request", message: "Same key, other body" };
-      await alertsLib.sendCareAlerts(db as never);
+      await again();
+      expect((await alertsOf(id))[0]!.state).toBe("pending");
+      await again();
+      await db.update(careSites).set({ name: "New name" }).where(eq(careSites.id, id));
+      provider.error = null;
+      await again();
       expect((await alertsOf(id))[0]!.state).toBe("sent");
+      const [first, second, third] = provider.keys;
+      expect(first).toMatch(/^care-[0-9a-f-]{36}-[0-9a-f]{16}$/);
+      expect(second).toBe(first);
+      expect(third).not.toBe(first);
+      expect(third!.slice(0, 41)).toBe(first!.slice(0, 41));
     });
 
     it("says a certificate ends once per step, and again for a new certificate", async () => {
@@ -429,6 +455,13 @@ describeMaybe("looking after websites against a real database", () => {
       expect(mails.map((m) => m.subject)).toEqual(["The certificate of shop.test ends in 13 days"]);
       await daily(6.5);
       expect(mails).toHaveLength(2);
+      // Alerts off and on again: what ends soon is said once more.
+      for (const alerts of [false, true]) expect((await call(a.key, "PATCH", `/v1/sites/${id}`, { alerts })).status).toBe(200);
+      for (let i = 0; i < 2; i++) {
+        await db.update(careSites).set({ nextCertificateAt: new Date() }).where(eq(careSites.id, id));
+        await tick();
+      }
+      expect(mails).toHaveLength(3);
     });
 
     it("has no certificate to read on a site without https, and tries again within the hour when one cannot be read", async () => {
@@ -449,7 +482,7 @@ describeMaybe("looking after websites against a real database", () => {
     const confirm = (key: string, code: unknown) => call(key, "POST", "/v1/sites/email/confirm", { code });
 
     it("sends no alert to an address nobody confirmed, and the state of things once it is", async () => {
-      const a = await account("level-1", false);
+      const a = await account("sites-25", false);
       const id = await site(a.id, "shop.test", { status: "down", statusSince: new Date(), name: "Words for a stranger", nextCertificateAt: new Date(0) });
       certificate = { ...certificate!, valid_to: new Date(Date.now() + 5.5 * DAY_MS).toISOString() };
       answers = { "shop.test": 500 };
@@ -467,6 +500,8 @@ describeMaybe("looking after websites against a real database", () => {
       expect(shown.body.email_confirmed).toBe(false);
       expect(shown.body.notice).toContain("POST /v1/sites/email");
       expect((await call(a.key, "GET", `/v1/sites/${id}`)).body.email_confirmed).toBe(false);
+      const changed = await call(a.key, "PATCH", `/v1/sites/${id}`, { alerts: true });
+      expect([changed.body.email_confirmed, changed.body.notice, changed.body.max_alert_emails_a_day]).toEqual([false, shown.body.notice, 30]);
 
       const asked = await call(a.key, "POST", "/v1/sites/email");
       expect([asked.status, asked.body.email_confirmed]).toEqual([200, false]);
@@ -488,7 +523,7 @@ describeMaybe("looking after websites against a real database", () => {
     });
 
     it("takes only the last code, from the same account, in time", async () => {
-      const [a, b] = [await account("level-1", false), await account("level-1", false)];
+      const [a, b] = [await account("sites-25", false), await account("sites-25", false)];
       const ask = async (who: Account) => {
         expect((await call(who.key, "POST", "/v1/sites/email")).status).toBe(200);
         return codeIn(provider.sent.at(-1)!.text);
@@ -503,8 +538,8 @@ describeMaybe("looking after websites against a real database", () => {
       expect((await confirm(b.key, ` ${theirs}\n`)).status).toBe(200);
     });
 
-    it("sends three codes a day, and does not count one that did not go out", async () => {
-      const a = await account("level-1", false);
+    it("sends at most three codes a day, and counts one whose answer was lost: it may have arrived", async () => {
+      const a = await account("sites-25", false);
       const ask = async () => {
         const { status, body } = await call(a.key, "POST", "/v1/sites/email");
         return status === 429 ? body.message : status;
@@ -512,15 +547,15 @@ describeMaybe("looking after websites against a real database", () => {
       provider.error = { name: "application_error", message: "provider is out" };
       expect(await ask()).toBe(503);
       provider.error = null;
-      expect([await ask(), await ask(), await ask(), await ask()]).toEqual([200, 200, 200, "At most 3 codes are sent a day."]);
-      expect(provider.sent).toHaveLength(3);
+      expect([await ask(), await ask(), await ask()]).toEqual([200, 200, "At most 3 codes are sent a day."]);
+      expect(provider.keys).toHaveLength(3);
       await nextSecond();
       await db.execute(sql`UPDATE care_accounts SET code_day = code_day - 1 WHERE user_id = ${a.id}::uuid`);
       expect(await ask()).toBe(200);
     });
 
     it("needs a plan and the primary key, and does not exist while plans are off", async () => {
-      const [a, free] = [await account("level-1", false), await account(null, false)];
+      const [a, free] = [await account("sites-25", false), await account(null, false)];
       expect((await call(free.key, "POST", "/v1/sites/email")).status).toBe(403);
       for (const path of ["/v1/sites/email", "/v1/sites/email/confirm"]) {
         expect((await call(a.scopedKey, "POST", path, { code: "x" })).body.error_code).toBe("primary_key_required");
@@ -580,26 +615,52 @@ describeMaybe("looking after websites against a real database", () => {
     });
 
     it("two runners at once check a site once", async () => {
-      const a = await account("level-2");
+      const a = await account("sites-100");
       for (let i = 0; i < 10; i++) await site(a.id, `s${i}.test`);
       await Promise.all([tick(), tick(), tick()]);
       expect(calls.filter((c) => c.startsWith("uptime")).sort()).toEqual(Array.from({ length: 10 }, (_, i) => `uptime-check https://s${i}.test/`));
     });
 
     it("gives every account a turn before one account gets a second", async () => {
-      const big = await account("level-4");
+      const big = await account("sites-100");
       const [b, c] = [await account(), await account()];
       const before = new Date(Date.now() - 600_000);
-      // A whole batch of one account's sites has waited longest.
-      for (let i = 0; i < 70; i++) await site(big.id, `big${i}.test`, { nextCheckAt: before, nextCertificateAt: before });
+      // One account's sites have waited longest, and fill every batch of a tick.
+      for (let i = 0; i < 100; i++) await site(big.id, `big${i}.test`, { nextCheckAt: before, nextCertificateAt: before });
       for (const [user, host] of [[b.id, "b1.test"], [b.id, "b2.test"], [c.id, "c1.test"]] as const) await site(user, host, { nextCertificateAt: new Date() });
       await tick({ budgetMs: 1, slowBudgetMs: 1 }); // time for one batch of each
       const first = (tool: string) => calls.filter((x) => x.startsWith(tool)).map((x) => x.split(" ")[1]!);
-      for (const tool of ["uptime-check", "ssl-certificate-chain"]) {
+      for (const [tool, checked] of [["uptime-check", 100], ["ssl-certificate-chain", 25]] as const) {
         const seen = first(tool);
-        expect(seen).toHaveLength(50);
+        expect(seen).toHaveLength(checked);
         expect(["b1.test", "b2.test", "c1.test"].filter((h) => seen.some((x) => x.includes(h)))).toEqual(["b1.test", "b2.test", "c1.test"]);
       }
+    });
+
+    it("one slow site does not keep the others waiting", async () => {
+      const a = await account("sites-100");
+      for (let i = 0; i < 100; i++) await site(a.id, `s${i}.test`, { nextCheckAt: new Date(Date.now() - (i === 0 ? 60_000 : 1_000)) });
+      const slow = async (slug: string, input: Record<string, unknown>) => {
+        if (String(input.url).includes("//s0.")) await new Promise((r) => setTimeout(r, 700));
+        return run(slug, input);
+      };
+      // Every lane but one comes back for more well before the slow site answers.
+      const b = await account("sites-100");
+      for (let i = 0; i < 60; i++) await site(b.id, `t${i}.test`);
+      await tick({ run: slow, budgetMs: 600 });
+      expect(calls.filter((x) => x.startsWith("uptime"))).toHaveLength(160);
+      expect(team.alerts).toEqual([]);
+    });
+
+    it("tells us when websites wait long past their time, and not when a tick is merely full", async () => {
+      const [a, b] = [await account("sites-100"), await account()];
+      for (let i = 0; i < 100; i++) await site(a.id, `s${i}.test`);
+      for (let i = 0; i < 5; i++) await site(b.id, `t${i}.test`);
+      await tick({ budgetMs: 1 });
+      expect(team.alerts).toEqual([]);
+      await db.execute(sql`UPDATE care_sites SET next_check_at = now() - interval '6 minutes' WHERE user_id IN (${a.id}::uuid, ${b.id}::uuid)`);
+      await tick({ budgetMs: 1 });
+      expect(team.alerts).toEqual([{ key: "site-care-behind", body: expect.stringContaining("5 websites on a monthly plan") }]);
     });
 
     it("still looks at certificates and links when sites that do not answer used up the time", async () => {
@@ -626,32 +687,32 @@ describeMaybe("looking after websites against a real database", () => {
     it("drops a result that comes back after the site was claimed again", async () => {
       const a = await account();
       const id = await site(a.id);
-      await tick({ run: async (slug: string, input: Record<string, unknown>) => { await wait(id, 30); answers["shop.test"] = 500; return run(slug, input); } });
+      const claimAgain = () => db.update(careSites).set({ nextCheckAt: new Date(Date.now() + 900_000) }).where(eq(careSites.id, id));
+      await tick({ run: async (slug: string, input: Record<string, unknown>) => { await claimAgain(); answers["shop.test"] = 500; return run(slug, input); } });
       expect(await read(id)).toMatchObject({ status: "new", lastCheckedAt: null });
     });
   });
 
   describe("a plan's limits", () => {
     it("checks the oldest sites a smaller plan covers, and says so about the rest", async () => {
-      const a = await account("level-1"); // three sites
-      const ids: string[] = [];
-      for (let i = 0; i < 4; i++) ids.push(await site(a.id, `s${i}.test`, { createdAt: new Date(Date.now() - (10 - i) * 60_000) }));
+      const a = await account("sites-25");
+      for (let i = 0; i < 26; i++) await site(a.id, `s${i}.test`, { createdAt: new Date(Date.now() - (100 - i) * 60_000) });
       await tick();
-      expect(calls.sort()).toEqual([0, 1, 2].map((i) => `uptime-check https://s${i}.test/`));
+      expect(calls.sort()).toEqual(Array.from({ length: 25 }, (_, i) => `uptime-check https://s${i}.test/`).sort());
       const { body } = await call(a.scopedKey, "GET", "/v1/sites");
-      expect(body.counts).toEqual({ up: 3, down: 0, waiting: 0, not_checked: 1 });
-      expect(body.summary).toBe("3 of 4 websites are up.");
-      expect(body.sites[3]).toMatchObject({ status: "not_checked", summary: "s3.test is not checked: the plan covers 3 websites." });
+      expect(body.counts).toEqual({ up: 25, down: 0, waiting: 0, not_checked: 1 });
+      expect(body.summary).toBe("25 of 26 websites are up.");
+      expect(body.sites[25]).toMatchObject({ status: "not_checked", summary: "s25.test is not checked: the plan covers 25 websites." });
     });
 
     it("checks nothing without a paid month, and goes no faster than the plan allows", async () => {
       const none = await account(null);
       const id = await site(none.id, "none.test");
-      const slow = await account("level-1");
+      const slow = await account("sites-25");
       const fast = await site(slow.id, "fast.test", { checkMinutes: 1 });
       await tick();
       expect(calls).toEqual(["uptime-check https://fast.test/"]);
-      expect((await read(fast)).nextCheckAt.getTime() - Date.now()).toBeGreaterThan(14 * 60_000);
+      expect((await read(fast)).nextCheckAt.getTime() - Date.now()).toBeGreaterThan(4 * 60_000);
       expect((await call(none.key, "GET", `/v1/sites/${id}`)).body.site).toMatchObject({ status: "not_checked", summary: "none.test is not checked: there is no paid plan." });
     });
 
@@ -684,7 +745,7 @@ describeMaybe("looking after websites against a real database", () => {
       const a = await account();
       const added = await call(a.key, "POST", "/v1/sites", { url: `${PUBLIC}/shop#top`, name: " Shop " });
       expect(added.status).toBe(201);
-      expect(added.body.site).toMatchObject({ url: `${PUBLIC}/shop`, name: "Shop", status: "waiting", summary: "Shop has not been checked yet.", check_minutes: 15, alerts: true });
+      expect(added.body.site).toMatchObject({ url: `${PUBLIC}/shop`, name: "Shop", status: "waiting", summary: "Shop has not been checked yet.", check_minutes: 5, alerts: true });
       const again = await call(a.key, "POST", "/v1/sites", { url: `${PUBLIC}/shop` });
       expect([again.status, again.body.site.id]).toEqual([200, added.body.site.id]);
       const { id } = added.body.site;
@@ -696,7 +757,7 @@ describeMaybe("looking after websites against a real database", () => {
 
     it("gives the last place to one of several requests", async () => {
       const a = await account();
-      await site(a.id, "one.test"); await site(a.id, "two.test");
+      for (let i = 0; i < 24; i++) await site(a.id, `s${i}.test`);
       const { addSite } = await import("../lib/site-care/sites.js");
       const { planFor } = await import("../lib/plans/entitlement.js");
       const plan = (await planFor(db, a.id))!;
@@ -712,8 +773,8 @@ describeMaybe("looking after websites against a real database", () => {
       [{ url: "https://user:secret@93.184.216.34/" }, "'url' must be an address without a user name or password."],
       [{ url: "ftp://93.184.216.34/" }, null],
       [{ url: "https://www.northdata.com/" }, "This website's terms do not allow automated checks, so it cannot be added."],
-      [{ url: PUBLIC, check_minutes: 5 }, "'check_minutes' must be at least 15 on this plan."],
-      [{ url: PUBLIC, check_minutes: 7 }, "'check_minutes' must be one of: 1, 5, 15, 30, 60."],
+      [{ url: PUBLIC, check_minutes: 1 }, "'check_minutes' must be one of: 5, 15, 30, 60."],
+      [{ url: PUBLIC, check_minutes: 7 }, "'check_minutes' must be one of: 5, 15, 30, 60."],
       [{ url: PUBLIC, alerts: "no" }, "'alerts' must be true or false."],
       [{ url: PUBLIC, email: "x@y.z" }, "Unknown field(s): email."],
     ])("refuses %j", async (body, message) => {

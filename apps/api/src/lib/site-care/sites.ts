@@ -12,14 +12,13 @@ import { UrlValidationError, validateUrl } from "../url-validator.js";
 
 export type CareSite = typeof careSites.$inferSelect;
 
-/** The choices offered; a plan's own shortest interval applies on top. */
-export const CHECK_MINUTES = [1, 5, 15, 30, 60] as const;
+/** The choices offered, as far as the plan allows them. */
+const CHECK_MINUTES = [5, 15, 30, 60];
 const MAX_URL = 2_000;
 
-export function minutesProblem(value: unknown, plan: Entitlement | null): string | null {
-  if (!CHECK_MINUTES.includes(value as never)) return `'check_minutes' must be one of: ${CHECK_MINUTES.join(", ")}.`;
-  const shortest = plan?.limits.minCheckMinutes;
-  return shortest && (value as number) < shortest ? `'check_minutes' must be at least ${shortest} on this plan.` : null;
+function minutesProblem(value: unknown, plan: Entitlement | null): string | null {
+  const choices = CHECK_MINUTES.filter((m) => m >= (plan?.limits.minCheckMinutes ?? 0));
+  return choices.includes(value as number) ? null : `'check_minutes' must be one of: ${choices.join(", ")}.`;
 }
 
 /** The address as it will be fetched, or what is wrong with it. */
@@ -82,14 +81,15 @@ export async function addSite(userId: string, plan: Entitlement, url: string, se
 
 /**
  * Turning alerts off drops what was not sent yet and forgets what the owner was
- * told, so turning them on again reports the site as it is then.
+ * told, so turning them on again reports the site as it is then: a site that is
+ * down at its next check, a certificate that ends soon at its daily one.
  */
 export async function changeSite(userId: string, id: string, settings: SiteSettings): Promise<CareSite | null> {
   return getDb().transaction(async (tx) => {
     const [site] = await tx.update(careSites).set({
       ...(settings.name !== undefined ? { name: settings.name } : {}),
       ...(settings.alerts !== undefined ? { alerts: settings.alerts } : {}),
-      ...(settings.alerts === false ? { toldDown: false } : {}),
+      ...(settings.alerts === false ? { toldDown: false, certificateToldTo: null } : {}),
       // A shorter interval starts now rather than at the end of the old one.
       ...(settings.checkMinutes !== undefined
         ? { checkMinutes: settings.checkMinutes, nextCheckAt: sql`LEAST(${careSites.nextCheckAt}, now() + make_interval(mins => ${settings.checkMinutes}::int))` }

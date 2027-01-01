@@ -47,8 +47,12 @@ function body(item: MailItem): string {
     "If it renews by itself, check that the renewal works.";
 }
 
-export function composeMail(items: readonly MailItem[], now = new Date()): { subject: string; text: string } {
+const LAST_TODAY = "This is the last alert we email you today, because something keeps changing. " +
+  "News after this waits until midnight UTC and then comes in one email. GET /v1/sites shows how your websites are now.";
+
+export function composeMail(items: readonly MailItem[], { now = new Date(), lastToday = false } = {}): { subject: string; text: string } {
   const subject = items.length === 1 ? headline(items[0]!, now) : `${items.length} updates about your websites`;
   const parts = items.map((item) => (items.length === 1 ? body(item) : `${headline(item, now)}\n${body(item)}`));
+  if (lastToday) parts.push(LAST_TODAY);
   return { subject, text: `${parts.join("\n\n")}\n\n${FOOTER}\n` };
 }

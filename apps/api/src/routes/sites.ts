@@ -16,6 +16,7 @@ import { authMiddleware, requirePrimaryKey } from "../lib/middleware.js";
 import { plansSwitch } from "../lib/plans/config.js";
 import { planFor, type Entitlement } from "../lib/plans/entitlement.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
+import { dayIsFull, MAX_MAILS_A_DAY } from "../lib/site-care/alerts.js";
 import { CODE_MINUTES, CODES_A_DAY, confirmCode, emailConfirmed, sendCode } from "../lib/site-care/confirm-email.js";
 import { addSite, changeSite, readSettings, readSiteUrl, removeSite, type CareSite } from "../lib/site-care/sites.js";
 import type { AppEnv, User } from "../types.js";
@@ -83,13 +84,14 @@ async function readBody(c: Context<AppEnv>, allowed: Set<string>): Promise<{ bod
   return unknown.length ? { problem: `Unknown field(s): ${unknown.join(", ").slice(0, 200)}.` } : { body };
 }
 
-/** Alerts need a confirmed address; until then every answer about the sites says so. */
+/** What decides whether an alert is emailed, with every answer about the sites: a confirmed address, and the day's limit. */
 async function alertsEmail(userId: string) {
-  const confirmed = await emailConfirmed(getDb(), userId);
-  return {
-    email_confirmed: confirmed,
-    ...(confirmed ? {} : { notice: "No alert is emailed yet: the account's email address must be confirmed first. POST /v1/sites/email sends a code to it." }),
-  };
+  const db = getDb();
+  const [confirmed, full] = await Promise.all([emailConfirmed(db, userId), dayIsFull(db, userId)]);
+  const notice = !confirmed ? "No alert is emailed yet: the account's email address must be confirmed first. POST /v1/sites/email sends a code to it."
+    : full ? `Today's ${MAX_MAILS_A_DAY} alert emails have been sent. News after that waits until midnight UTC and then comes in one email.`
+    : null;
+  return { email_confirmed: confirmed, max_alert_emails_a_day: MAX_MAILS_A_DAY, ...(notice ? { notice } : {}) };
 }
 
 const refuse = (c: Context<AppEnv>, message: string) => c.json(apiError("invalid_request", message), 400);
@@ -119,7 +121,7 @@ sitesRoute.post("/sites", authMiddleware, requirePrimaryKey, rateLimitByKey(5, 1
   return c.json({ site: present(result.site, place, plan), ...(await alertsEmail(user.id)) }, result.kind === "added" ? 201 : 200);
 });
 
-const CONFIRMED = { email_confirmed: true, message: "The account's email address is confirmed. Alerts are sent to it." };
+const CONFIRMED = { email_confirmed: true, message: `The account's email address is confirmed. Alerts are sent to it, at most ${MAX_MAILS_A_DAY} emails a day.` };
 
 sitesRoute.post("/sites/email", authMiddleware, requirePrimaryKey, rateLimitByKey(5, 1000), async (c) => {
   const user = c.get("user") as User;
@@ -135,10 +137,10 @@ sitesRoute.post("/sites/email", authMiddleware, requirePrimaryKey, rateLimitByKe
       });
     case "too_many":
       return c.json(apiError("rate_limited", `At most ${CODES_A_DAY} codes are sent a day.`, {
-        fix: `Use the last code within ${CODE_MINUTES} minutes, or ask for a new one tomorrow.`, retryable: false,
+        fix: `The last code works for ${CODE_MINUTES} minutes. You can ask for a new one after midnight UTC.`, retryable: false,
       }), 429);
     case "not_sent":
-      return c.json(apiError("capability_unavailable", "The code could not be sent.", { next_step: "Try again in a few minutes." }), 503);
+      return c.json(apiError("capability_unavailable", "The code could not be sent.", { next_step: "Try again in a few minutes. If the email arrives after all, its code works." }), 503);
   }
 });
 
@@ -211,7 +213,7 @@ sitesRoute.patch("/sites/:id", authMiddleware, requirePrimaryKey, rateLimitByKey
   const changed = UUID.test(id) ? await changeSite(user.id, id, wanted.settings) : null;
   if (!changed) return missing(c);
   const place = (await sitesOf(user.id)).findIndex((s) => s.id === id);
-  return c.json({ site: present(changed, place, plan) });
+  return c.json({ site: present(changed, place, plan), ...(await alertsEmail(user.id)) });
 });
 
 sitesRoute.delete("/sites/:id", authMiddleware, requirePrimaryKey, rateLimitByKey(5, 1000), async (c) => {

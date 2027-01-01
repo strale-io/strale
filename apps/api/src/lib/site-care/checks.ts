@@ -23,6 +23,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import { getExecutor } from "../../capabilities/index.js";
 import { getDb } from "../../db/index.js";
+import { alertOnce } from "../alert-once.js";
 import { logError, logWarn } from "../log.js";
 import { planInternalAccountIds, plansMode } from "../plans/config.js";
 import { activePlans, type Entitlement } from "../plans/entitlement.js";
@@ -44,11 +45,18 @@ export interface CareDeps {
   slowBudgetMs?: number;
 }
 
-/** No new batch is started after this; one batch can add a check's own time limit. */
+/** No new batch is started after this; the last one can add a check's own time limit. */
 const CHECK_BUDGET_MS = 20_000;
 /** The same for the certificates, and again for the weekly checks: sites that do not answer cannot use it up. */
 const SLOW_BUDGET_MS = 5_000;
-const BATCH = 50;
+/**
+ * Each lane claims a batch, checks it and writes it, then takes the next: a
+ * site that answers slowly holds up its own lane and not the others.
+ */
+const LANES = 4;
+const BATCH = 25;
+/** Sites waiting this long past their time mean there are more than a tick can check. */
+const BEHIND = sql`interval '5 minutes'`;
 const CHECK_TIMEOUT_MS = 10_000;
 /** A failed check counts as the first of two only if the site was looked at this recently. */
 const SECOND_CHECK_WITHIN = sql`interval '15 minutes'`;
@@ -139,27 +147,32 @@ async function usableTools(db: Db): Promise<Set<string>> {
 
 interface ClaimedSite { id: string; url: string; token: string }
 
+/** The sites a plan covers: the oldest ones when an account has more than its plan allows. */
+function covered(plans: Entitlement[]): SQL {
+  const allowed = plans.map((p) => ({ user_id: p.userId, max_sites: p.limits.maxSites, min_minutes: p.limits.minCheckMinutes }));
+  return sql`covered AS (
+      SELECT id, minutes FROM (
+        SELECT s.id, GREATEST(s.check_minutes, p.min_minutes) AS minutes, p.max_sites,
+               row_number() OVER (PARTITION BY s.user_id ORDER BY s.created_at, s.id) AS place
+          FROM care_sites s
+          JOIN jsonb_to_recordset(${json(allowed)}) AS p(user_id uuid, max_sites int, min_minutes int) ON p.user_id = s.user_id
+      ) placed WHERE place <= max_sites
+    )`;
+}
+
 /**
- * Take the sites that are due, and move each to its next time. Only the sites
- * a plan covers: the oldest ones when an account has more than its plan allows.
+ * Take the covered sites that are due, and move each to its next time.
  *
  * Accounts take turns: every account's longest waiting site comes before any
  * account's second, so a hundred slow sites of one customer do not keep
  * another customer's from being checked.
  */
 async function claim(db: Db, plans: Entitlement[], column: SQL, next: SQL, limit: number, only: SQL = sql``): Promise<ClaimedSite[]> {
-  const allowed = plans.map((p) => ({ user_id: p.userId, max_sites: p.limits.maxSites, min_minutes: p.limits.minCheckMinutes }));
   return rows<ClaimedSite>(await db.execute(sql`
-    WITH plan AS (
-      SELECT * FROM jsonb_to_recordset(${json(allowed)}) AS p(user_id uuid, max_sites int, min_minutes int)
-    ), covered AS (
-      SELECT s.id, GREATEST(s.check_minutes, p.min_minutes) AS minutes, p.max_sites,
-             row_number() OVER (PARTITION BY s.user_id ORDER BY s.created_at, s.id) AS place
-        FROM care_sites s JOIN plan p ON p.user_id = s.user_id
-    ), waiting AS (
+    WITH ${covered(plans)}, waiting AS (
       SELECT s.id, c.minutes, row_number() OVER (PARTITION BY s.user_id ORDER BY s.${column}, s.id) AS turn
         FROM care_sites s JOIN covered c ON c.id = s.id
-       WHERE c.place <= c.max_sites AND s.${column} <= now() ${only}
+       WHERE s.${column} <= now() ${only}
     ), due AS MATERIALIZED (
       SELECT s.id, w.minutes
         FROM care_sites s JOIN waiting w ON w.id = s.id
@@ -180,8 +193,36 @@ async function claim(db: Db, plans: Entitlement[], column: SQL, next: SQL, limit
 const NEXT_CHECK = sql`s.next_check_at + make_interval(mins => due.minutes * (floor(extract(epoch FROM now() - s.next_check_at) / (due.minutes * 60)) + 1)::int)`;
 
 async function checkUptime(db: Db, plans: Entitlement[], run: RunTool, online: () => Promise<boolean>, timeLeft: () => boolean): Promise<void> {
+  // The lanes claim one after the other: at the same moment they would see the same sites due and split them unevenly.
+  let claiming: Promise<unknown> = Promise.resolve();
+  const next = (): Promise<ClaimedSite[]> => {
+    const mine = claiming.then(() => claim(db, plans, sql.raw("next_check_at"), NEXT_CHECK, BATCH));
+    claiming = mine;
+    return mine;
+  };
+  const lanes = await Promise.allSettled(Array.from({ length: LANES }, () => uptimeLane(db, next, run, online, timeLeft)));
+  const failed = lanes.find((lane) => lane.status === "rejected");
+  if (failed) throw failed.reason;
+  if (!timeLeft()) await reportBehind(db, plans);
+}
+
+/** The budget ran out. That is fine now and then; sites that wait for long mean the job has outgrown it. */
+async function reportBehind(db: Db, plans: Entitlement[]): Promise<void> {
+  const [{ waiting }] = rows<{ waiting: number }>(await db.execute(sql`
+    WITH ${covered(plans)}
+    SELECT count(*)::int AS waiting FROM care_sites s JOIN covered c ON c.id = s.id WHERE s.next_check_at < now() - ${BEHIND}`)) as [{ waiting: number }];
+  if (!waiting) return;
+  logWarn("site-care-behind", "websites are checked later than promised", { waiting, plans: plans.length });
+  await alertOnce("site-care-behind", 24 * 60 * 60 * 1000, {
+    subject: "Website checks are running late",
+    severity: "warning",
+    body: `${waiting} websites on a monthly plan have waited more than 5 minutes past the time of their check.\n\nThe job checks as many as it can in 20 seconds of every minute. More customers or a slow network both cause this. LANES and CHECK_BUDGET_MS in apps/api/src/lib/site-care/checks.ts set how much it does.`,
+  }).catch((err: unknown) => logError("site-care-behind-alert-failed", err));
+}
+
+async function uptimeLane(db: Db, next: () => Promise<ClaimedSite[]>, run: RunTool, online: () => Promise<boolean>, timeLeft: () => boolean): Promise<void> {
   while (timeLeft()) {
-    const sites = await claim(db, plans, sql.raw("next_check_at"), NEXT_CHECK, BATCH);
+    const sites = await next();
     if (!sites.length) return;
     let verdicts = await Promise.all(sites.map(async (site): Promise<Verdict> => {
       try {

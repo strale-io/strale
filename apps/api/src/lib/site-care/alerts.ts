@@ -27,9 +27,10 @@ const MAX_IN_ONE_MAIL = 100;
 /**
  * Mails to one account in a day (UTC). Counted on the account, so removing a
  * website and adding it again does not start over. What comes after waits for
- * the next day and goes out together.
+ * the next day and goes out together. The day's last mail says so, and so does
+ * every answer of /v1/sites.
  */
-const MAX_MAILS_A_DAY = 30;
+export const MAX_MAILS_A_DAY = 30;
 /** Later news waits behind a failed mail, so the last delay is short and repeats. */
 const RETRY_DELAYS_SECONDS = [30, 120, 600];
 /** News older than this would read as something that just happened. */
@@ -60,7 +61,7 @@ export async function sendCareAlerts(db: Db, send: SendMail = sendWithResend): P
     let error: string | null = null;
     const mail = composeMail(batch.map((a) => ({
       kind: a.kind, site: a.name || new URL(a.url).host, reason: a.detail.reason, since: a.detail.since, until: a.detail.until, validTo: a.detail.valid_to,
-    })));
+    })), { lastToday: first!.last_today });
     try {
       await send({ to: first!.email, ...mail, key: `care-${first!.batch_id}` });
     } catch (err) {
@@ -83,6 +84,14 @@ interface ClaimedAlert {
   batch_id: string; user_id: string; attempts: number; kind: AlertKind;
   detail: { reason?: string; since?: string; until?: string; valid_to?: string };
   email: string; url: string; name: string | null;
+  /** This mail is the last the account gets today. */
+  last_today: boolean;
+}
+
+/** The account has had all its mails of today. */
+export async function dayIsFull(db: Db, userId: string): Promise<boolean> {
+  return rows(await db.execute(sql`
+    SELECT 1 FROM care_accounts WHERE user_id = ${userId}::uuid AND mail_day = ${TODAY} AND mails_today >= ${MAX_MAILS_A_DAY}::int`)).length > 0;
 }
 
 /** Nothing of this account is on its way or waiting for another try. */
@@ -106,6 +115,11 @@ async function claimBatch(db: Db): Promise<ClaimedAlert[] | null> {
       : sql`id IN (SELECT id FROM care_alerts WHERE user_id = ${due.user_id}::uuid AND state = 'pending' AND batch_id IS NULL
                       AND ${nothingEarlier(sql`${due.user_id}::uuid`)}
                     ORDER BY created_at, id LIMIT ${MAX_IN_ONE_MAIL})`;
+    if (!due.batch_id) {
+      await tx.execute(sql`
+        UPDATE care_accounts SET mail_day = ${TODAY}, mails_today = 1 + CASE WHEN mail_day = ${TODAY} THEN mails_today ELSE 0 END
+         WHERE user_id = ${due.user_id}::uuid`);
+    }
     const claimed = rows<ClaimedAlert>(await tx.execute(sql`
       WITH batch AS (SELECT COALESCE(${due.batch_id}::uuid, gen_random_uuid()) AS id), taken AS (
         UPDATE care_alerts a SET batch_id = (SELECT id FROM batch), attempts = a.attempts + 1,
@@ -113,14 +127,10 @@ async function claimBatch(db: Db): Promise<ClaimedAlert[] | null> {
          WHERE ${which} AND a.state = 'pending' AND a.next_attempt_at <= now()
         RETURNING a.*
       )
-      SELECT t.batch_id, t.user_id, t.attempts, t.kind, t.detail, u.email, s.url, s.name
+      SELECT t.batch_id, t.user_id, t.attempts, t.kind, t.detail, u.email, s.url, s.name,
+             EXISTS (SELECT 1 FROM care_accounts c WHERE c.user_id = t.user_id AND c.mail_day = ${TODAY} AND c.mails_today >= ${MAX_MAILS_A_DAY}::int) AS last_today
         FROM taken t JOIN users u ON u.id = t.user_id JOIN care_sites s ON s.id = t.site_id
        ORDER BY t.created_at, t.id`));
-    if (claimed.length && !due.batch_id) {
-      await tx.execute(sql`
-        UPDATE care_accounts SET mail_day = ${TODAY}, mails_today = 1 + CASE WHEN mail_day = ${TODAY} THEN mails_today ELSE 0 END
-         WHERE user_id = ${due.user_id}::uuid`);
-    }
     return claimed.length ? claimed : null;
   });
 }

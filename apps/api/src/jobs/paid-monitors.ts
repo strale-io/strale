@@ -21,12 +21,13 @@
  */
 import { registerJobSync } from "../lib/job-coordinator.js";
 import { markJobNotStarted } from "../lib/job-heartbeats.js";
-import { log, logWarn } from "../lib/log.js";
+import { log, logError, logWarn } from "../lib/log.js";
 import { monitorsMode } from "../lib/monitors/config.js";
 import { runMonitorTick } from "../lib/monitors/runner.js";
 import { endTrialIfDue, logTrialSummaryDaily } from "../lib/monitors/trial.js";
 import { plansMode, plansSwitch } from "../lib/plans/config.js";
 import { runSiteCareTick } from "../lib/site-care/checks.js";
+import { withDeadline } from "../lib/with-deadline.js";
 
 export const PAID_MONITORS_JOB = "paid-monitors";
 /**
@@ -36,33 +37,44 @@ export const PAID_MONITORS_JOB = "paid-monitors";
  */
 const TICK_INTERVAL_MS = 5_000;
 const TICK_BUDGET_MS = 25_000;
-/**
- * Longer than a whole tick: the run phase (TICK_BUDGET_MS to start runs, plus
- * one sync call's ceiling) and the alert phase (ALERT_BUDGET_MS, 20 s, plus
- * one DELIVERY_TIMEOUT_MS send, 10 s), after the websites (at most about two
- * minutes, when nothing answers: 20 s to start batches and 20 s for the last
- * one, 5 s and 10 s for certificates, 5 s and 22 s for the weekly checks, and
- * twice 20 s of mail).
- */
+/** The coordinator waits three minutes for a job with this lease (watchdogFor), then leaves it alone until the lease is over. */
 const LEASE_MS = 5 * 60_000;
+/**
+ * So no part may take that long. The websites need about two minutes when
+ * nothing at all answers: 20 s to start checks and 20 s for the last of them
+ * and our own control addresses, 15 s for certificates, 27 s for the weekly
+ * checks and twice 20 s of mail. The monitors need TICK_BUDGET_MS
+ * to start runs and 30 s for alerts, plus the last call, and a tool may run for
+ * up to five minutes. A part that is not done by now is left to finish by
+ * itself: a second runner beside it is safe for both (see above, and
+ * lib/site-care/checks.ts).
+ */
+const PART_MAX_MS = 150_000;
 
 /**
- * One tick: the websites first, as they are checked by the minute, then the
- * monitors. One part failing does not stop the other, and still fails the tick.
+ * One tick: the websites and the monitors, side by side, so a slow call of one
+ * does not hold up the other. One part failing does not stop the other, and
+ * still fails the tick.
  *
  * The monitors have the one-week trial around them (lib/monitors/trial.ts;
  * remove with it): the trial is ended before anything is claimed, so no run starts
  * after its time, and its daily line is written after.
  */
 export async function paidMonitorsTick(): Promise<void> {
-  let failed: { err: unknown } | null = null;
-  await runSiteCareTick().catch((err: unknown) => { failed = { err }; });
-  if (monitorsMode() !== "off") {
-    await endTrialIfDue();
-    await runMonitorTick({ budgetMs: TICK_BUDGET_MS });
-    await logTrialSummaryDaily();
-  }
-  if (failed) throw (failed as { err: unknown }).err;
+  const parts = await Promise.allSettled([
+    withDeadline("website checks", PART_MAX_MS, runSiteCareTick()),
+    withDeadline("monitors", PART_MAX_MS, monitorsPart()),
+  ]);
+  const errors = parts.flatMap((part) => (part.status === "rejected" ? [part.reason as unknown] : []));
+  for (const err of errors.slice(1)) logError("paid-monitors-part-failed", err);
+  if (errors.length) throw errors[0];
+}
+
+async function monitorsPart(): Promise<void> {
+  if (monitorsMode() === "off") return;
+  await endTrialIfDue();
+  await runMonitorTick({ budgetMs: TICK_BUDGET_MS });
+  await logTrialSummaryDaily();
 }
 
 export function startPaidMonitors(): boolean {
