@@ -259,10 +259,6 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
     value: { query: "best project management software", country: "US", num_results: 10 },
     reason: "A question about products. It names no one.",
   },
-  "google-news-search": {
-    value: { query: "technology news", num_results: 3 },
-    reason: "A subject, not a person. The label is there because news headlines can name people.",
-  },
   "search-and-read": {
     value: { query: "IANA example domains RFC 2606", pages: 1 },
     reason: "A public internet standard. The label is there because web pages can name people.",

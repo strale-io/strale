@@ -175,7 +175,10 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
 
   return {
     output: {
-      ...part,
+      text: part.text,
+      truncated: part.truncated,
+      total_characters: part.total_characters,
+      next_start: part.next_start,
       title: storable(title),
       meta_description: metaDescription === null ? null : storable(metaDescription),
       language,
