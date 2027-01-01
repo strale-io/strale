@@ -13,7 +13,7 @@ import {
   type PromotionEvidenceRow,
 } from "../jobs/capability-promotion.js";
 import { registerDataAccess } from "./data-access.js";
-import { sourceTermsFor, VENDOR_TERMS_RECORDS } from "./vendor-terms.js";
+import { recordPermitsResale, sourceTermsFor, VENDOR_TERMS_RECORDS } from "./vendor-terms.js";
 
 // Promotion semantics pinned both directions (DEC-20260504-A). Each test
 // asserts one specific gate, so breaking that gate breaks that test — verified
@@ -145,7 +145,7 @@ describe("evaluatePromotion — a green tool whose source terms are not recorded
     registerDataAccess("promotion-test-page-reader", { lane: "allowed_with_checks", acquisition_method: "customer_directed_fetch" });
     expect(green("promotion-test-page-reader").action).toBe("none");
     expect(green("broken-link-check").action).toBe("promote");
-    const refused = VENDOR_TERMS_RECORDS.find((r) => r.resale !== "permitted" && r.capabilities.length > 0);
+    const refused = VENDOR_TERMS_RECORDS.find((r) => !recordPermitsResale(r) && r.capabilities.length > 0);
     expect(green(refused!.capabilities[0]).action).toBe("none");
   });
 });
@@ -153,12 +153,17 @@ describe("evaluatePromotion — a green tool whose source terms are not recorded
 describe("sourceTermsFor", () => {
   const permitted = { capabilities: ["t"], resale: "permitted" } as const;
   const unverified = { capabilities: ["t"], resale: "unverified" } as const;
+  const silent = { capabilities: ["t"], resale: "silent" } as const;
   it.each([
     ["no record, fetches from a source", "preferred", [], "unrecorded"],
     ["no record, lane unknown", undefined, [], "unrecorded"],
     ["no record, fetches nothing", "not_applicable", [], "no_source"],
     ["a record for another tool", "preferred", [{ capabilities: ["u"], resale: "permitted" as const }], "unrecorded"],
     ["one permitted record", "preferred", [permitted], "permitted"],
+    ["silent terms with a notice", "preferred", [{ ...silent, notice: "N-1" }], "permitted"],
+    ["silent terms without a notice", "preferred", [silent], "not_permitted"],
+    ["silent terms with something else for a notice", "preferred", [{ ...silent, notice: "asked in chat" }], "not_permitted"],
+    ["forbidden terms with a notice", "preferred", [{ ...silent, resale: "prohibited" as const, notice: "N-1" }], "not_permitted"],
     ["one permitted and one unverified record", "preferred", [permitted, unverified], "not_permitted"],
   ])("%s", (_label, lane, register, expected) => {
     expect(sourceTermsFor("t", lane, register)).toBe(expected);

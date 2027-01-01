@@ -828,6 +828,9 @@ jobs:
       # (DEC-20261223-A). REGISTER: always runs. Needs the full history above.
       - run: npm run new-tools:check
       - run: npm run new-tools:test
+      # A price increase is announced 14 days ahead (DEC-20270101-A, number 6). Here as well as
+      # in the website's own tests, because a merge waits for this job and not for that one.
+      - run: npm run price-changes:check
       # Tools that are settings on a shared engine (apps/api/src/families): the
       # manifests follow from the settings, and every tool gives its known
       # answers on the publisher's recorded data. REGISTER: always runs.

@@ -289,10 +289,10 @@ for (const [what, [change, line]] of Object.entries(FAMILY_REFUSED)) {
   });
 }
 
-test("a tool with personal data, or a screening output, is marked as needing Petter's yes", async () => {
-  const marks = async manifest => (await check({ manifest })).lines.filter(l => l.startsWith("  needs Petter's yes: "));
+test("a tool with personal data is marked for the reviewer, and a screening output as needing Petter's yes", async () => {
+  const marks = async manifest => (await check({ manifest })).lines.filter(l => /^  (?:needs Petter's yes: |for the reviewer, personal data: )/.test(l));
   assert.deepEqual(await marks({ processes_personal_data: false, gdpr_art_22_classification: "data_lookup" }), []);
-  assert.match((await marks({ processes_personal_data: true, gdpr_art_22_classification: "data_lookup" })).join("\n"), /^[^\n]*personal data[^\n]*$/);
+  assert.match((await marks({ processes_personal_data: true, gdpr_art_22_classification: "data_lookup" })).join("\n"), /^  for the reviewer, personal data: [^\n]*Anything else about people needs Petter's yes$/);
   assert.match((await marks({ processes_personal_data: false, gdpr_art_22_classification: "screening_signal" })).join("\n"), /^[^\n]*screening_signal[^\n]*sanctions-type[^\n]*$/);
 });
 
@@ -367,7 +367,7 @@ for (const [form, code] of Object.entries(OPEN_ADDRESS)) {
     assert.ok(without.lines.some(l => l.startsWith("  TERMS NO_UPSTREAM_NOTE: ") && where.test(l)), without.lines.join("\n"));
     const { ok, lines } = await check({ ...executor, manifest: { ...executor.manifest, upstream_note: NOTE } });
     assert.ok(ok, lines.join("\n"));
-    assert.ok(lines.includes(`  for the reviewer, upstream_note (a page or host the caller names is outside the standing approval and needs Petter's yes): ${NOTE}`)
+    assert.ok(lines.includes(`  for the reviewer, upstream_note (a page the caller names must go through the safe page reader, web-provider.ts or safe-fetch.ts; a host the caller names that is reached another way, or a page a search picked, needs Petter's yes): ${NOTE}`)
       && lines.some(l => where.test(l)), lines.join("\n"));
   });
 }
@@ -482,13 +482,17 @@ test("a tag counts only on a test that runs and asserts", () => {
     `it("[success]", () => { /* expect(run()).toBe(1) */ run(); });`, `it("[success]", () => { run("expect(1)"); });`, `// it("[success]", () => { expect(1); });`]) assert.deepEqual(found(source), [], source);
 });
 
-test("CI runs the check and its tests on every pull request, with the history it needs", () => {
+test("CI runs the checks and their tests in the job a merge waits for, with the history they need", () => {
   const { jobs } = parseYaml(readFileSync(join(REPO, ".github/workflows/ci.yml"), "utf8"));
   const job = Object.values(jobs).find(j => j.steps?.some(s => s.run === "npm run new-tools:check"));
   assert.ok(job, "no job runs new-tools:check");
-  for (const name of ["new-tools:check", "new-tools:test"]) {
+  assert.equal(job, jobs.gates);
+  assert.ok([jobs.check.needs].flat().includes("gates"));
+  for (const name of ["new-tools:check", "new-tools:test", "vendor-terms:check", "vendor-terms:test", "price-changes:check"]) {
     const step = job.steps.find(s => s.run === `npm run ${name}`);
     assert.ok(step && !step.if && !step["continue-on-error"], name);
   }
   assert.equal(job.steps.find(s => s.uses?.startsWith("actions/checkout"))?.with?.["fetch-depth"], 0);
+  const { scripts } = JSON.parse(readFileSync(join(REPO, "package.json"), "utf8"));
+  assert.match(scripts["price-changes:check"], /--test .*apps\/web\/test\/price-changes\.test\.ts$/);
 });

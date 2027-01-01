@@ -251,6 +251,9 @@ cache: a deletion written down is not a deletion executed.
 `preauthorized_notice` items whose window has matured execute on their stated
 default. `approval_required` items hold indefinitely — check whether the work
 stream around each can advance regardless, and route around it if it can.
+The run acts on decided items, and on lines under `## NOTICES` whose 72 hours have
+run out, unless Petter objected or a question is open. An objection or a question
+in chat or mail goes on the line first, before anything else the run does.
 
 **D. Do the highest-leverage work** against the active milestone in GOALS.md.
 Prefer finishing one thing to starting three. Agents that edit files must run

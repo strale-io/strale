@@ -18,6 +18,14 @@
 
 // ─── Solution definitions ───────────────────────────────────────────────────
 
+/**
+ * €0.02 to €49 for a bundle, always above our cost (DEC-20270101-A, number 6). Outside it is Petter's.
+ * The test for "above our cost" reads the manifests. Where a paid step does not state what it costs us,
+ * its selling price stands in for that cost, so a tool sold at a loss would not show there.
+ */
+export const PRICE_BAND_MIN_CENTS = 2;
+export const PRICE_BAND_MAX_CENTS = 4900;
+
 export interface SolutionStep {
   capabilitySlug: string;
   stepOrder: number;
