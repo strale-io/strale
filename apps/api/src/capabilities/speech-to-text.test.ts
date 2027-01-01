@@ -80,13 +80,13 @@ describe("speech-to-text", () => {
   });
 
   it("[success] sends an inline file, the language and the part asked for", async () => {
-    reply.body = { ...READING, start_seconds: 900, next_start_seconds: 1804.2, total_seconds: 4000, notes: ["sound_missing"], missing_seconds: 21.6 };
+    reply.body = { ...READING, start_seconds: 900, next_start_seconds: 1804.2, total_seconds: 4000, notes: ["unheard"], unheard: { seconds: 21.6, start: 0, end: 0, unplaced: 21.6, between: 0, count: 0, places: [] } };
     const { output } = await exec({ audio_base64: SOUND.toString("base64"), language: "EN-us", start_seconds: 900 });
     expect(safeFetch).not.toHaveBeenCalled();
     expect(asked[1].body.equals(SOUND)).toBe(true);
     expect(asked[1].path).toContain("&language=en&start=900");
     expect(output).toMatchObject({ complete: false, next_start_seconds: 1804.2, end_seconds: 912.3 });
-    expect((output.notes as string[])[0]).toMatch(/^The file holds 21\.6 seconds less sound than it says/);
+    expect((output.notes as string[])[0]).toBe("The file holds about 22 seconds less sound than it says, and does not show where. Any words in them are not in the text.");
   });
 
   it("[bad-input] refuses before asking anyone", async () => {
@@ -170,18 +170,35 @@ describe("speech-to-text", () => {
   });
 
   it("[success] says it when the recording sounds like another language, or not all of it is there", async () => {
-    reply.body = { ...READING, notes: ["sound_missing", "no_end_mark", "trimmed", "silent_parts", "more_tracks"], hidden_seconds: 4.5, silent: [[10, 12.5], [1, 2], [1, 2], [1, 2], [3, 4], [1, 2]] };
+    reply.body = { ...READING, notes: ["breaks_off", "no_end_mark", "no_length", "odd_clock", "trimmed", "more_tracks"], hidden_seconds: 4.5 };
     expect((await exec({ url: LINK })).output.notes).toEqual([
-      "The file is cut off: its end is missing, and so are any words in it.",
+      "The file stops in the middle of a part, as after a download that broke off. Its end may be missing, and any words in it.",
       "The file does not say how long it should be. If its end was cut off, nothing in it shows that.",
+      "The file does not say how long it should be. If a piece of it was lost, nothing in it shows that.",
+      "The clock in the file does not start at 0, as when a live stream is saved. If its beginning is missing, nothing else in it shows that.",
       "The file says that 4.5 seconds of its sound are to be left out, as after trimming on a phone. They are not in the text.",
-      "There is no sound at all at 10 to 12.5, 1 to 2, 1 to 2, 1 to 2, 3 to 4 seconds and in 1 more place. The recording was muted or paused there, or that sound is lost.",
       "The file has more than one sound track. Only the first was read.",
     ]);
     reply.body = { ...READING, language: "de", notes: ["partly_unreadable", "other_language"] };
     const notes = (await exec({ url: LINK, language: "de" })).output.notes as string[];
     expect(notes[0]).toMatch(/parts of the sound are damaged/);
     expect(notes[1]).toBe("The recording may be in English and not in German. It was read as German, as you asked. If that is wrong, do not use this text.");
+  });
+
+  it("[success] says how many seconds have no sound, and where", async () => {
+    const none = { seconds: 0, start: 0, end: 0, unplaced: 0, between: 0, count: 0, places: [] as [number, number][] };
+    const why = "That sound is missing, was muted or was never recorded, and any words in it are not in the text.";
+    const times = "Times in the answer count from where the file now begins.";
+    for (const [unheard, note] of [
+      [{ seconds: 8, start: 8 }, `About 8 seconds of this file have no sound at the start of the file. ${why} ${times}`],
+      [{ seconds: 4, between: 4, count: 1, places: [[5.1, 9.1]] }, `About 4 seconds of this file have no sound at 5.1 to 9.1 seconds. ${why}`],
+      [{ seconds: 6.1, between: 6.1, count: 12, places: [[0.4, 1], [11.4, 12]] }, `About 6.1 seconds of this file have no sound in 12 short gaps between 0.4 and 12 seconds. ${why}`],
+      [{ seconds: 14.2, start: 8.2, between: 4, count: 2, places: [[5.1, 7.1], [8, 10]], end: 2 },
+        `About 14 seconds of this file have no sound: 8.2 at the start of the file; 4 at 5.1 to 7.1, 8 to 10 seconds; 2 at the end of the file. ${why} ${times}`],
+    ] as const) {
+      reply.body = { ...READING, notes: ["unheard"], unheard: { ...none, ...unheard } };
+      expect((await exec({ url: LINK })).output.notes).toEqual([note]);
+    }
   });
 
   it("[upstream-failure] a service without room never counts against the tool, a lost one does", async () => {

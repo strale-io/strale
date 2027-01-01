@@ -31,9 +31,12 @@ class Walk:
     # Packets of the first sound track, and how long they last where the bytes say so.
     packets: int = 0
     seconds: float | None = None
-    # The file stops in the middle of a part, or holds less than it says; by how many seconds, if it says.
+    # The file stops in the middle of a part.
     cut: bool = False
-    missing: float | None = None
+    # Seconds of sound it holds less than it counts itself, where a count says so.
+    missing: float = 0.0
+    # When the file says that it ends, in seconds on its own clock. What lacks before that shows on the clock.
+    until: float | None = None
     # Whether the file says where it ends. If not, a clean cut there leaves no trace.
     ends: bool = True
     # For MP3: the first byte of each frame of sound, its length, and how long one lasts.
@@ -52,9 +55,12 @@ def need(ok):
         raise NotWhole
 
 
-def zeros(data, at):
-    """Whether only zeros are left: the padding some programs end a file with."""
-    return not any(data[at:].strip(b"\0"))
+def used(data):
+    """Length of the data without the zeros some programs end a file with.
+
+    Worked out once for each file. Looking at all the rest at every gap took minutes for a file made of gaps.
+    """
+    return len(data.rstrip(b"\0"))
 
 
 # --- MP3 --------------------------------------------------------------------
@@ -139,7 +145,7 @@ def _tag(data, at):
 def mp3(data):
     lengths = _mp3_lengths()
     at, size, same, starts, sizes, said, doubt = 0, len(data), None, [], [], [], False
-    w = Walk()
+    w, filled = Walk(), used(data)
     while at < size:
         long = lengths[data[at + 1] << 8 | data[at + 2]] if data[at] == 0xFF and at + 4 <= size else 0
         if long:
@@ -164,7 +170,7 @@ def mp3(data):
             doubt = doubt or data[at : at + 3] == b"ID3" and not _id3_is_full(data, at, at + long)
             at += long
             continue
-        if zeros(data, at):
+        if at >= filled:
             break
         if not data[at]:
             # Before the first frame some programs leave room. Later it may be sound that was wiped: only the count can tell.
@@ -189,7 +195,7 @@ def mp3(data):
     if short and abs(sum(less)) <= len(less):
         w.ends = True
     elif short:
-        w.cut, w.missing = True, short * w.frame_s
+        w.missing = short * w.frame_s
     need(not doubt or w.ends)
     return w
 
@@ -207,14 +213,14 @@ def _ogg_checksum(page):
 
 
 def ogg(data):
-    at, size, w = 0, len(data), Walk()
+    at, size, filled, w = 0, len(data), used(data), Walk()
     streams, begun = {}, False
     while at < size:
         if data[at : at + 4] != b"OggS":
             if b"OggS".startswith(data[at:]):
                 w.cut = True
                 break
-            need(zeros(data, at))
+            need(at >= filled)
             break
         parts = data[at + 27 : at + 27 + data[at + 26]] if at + 27 <= size else b""
         long = 27 + len(parts) + sum(parts)
@@ -227,7 +233,7 @@ def ogg(data):
         if kind & 2:
             # All tracks begin before the first goes on; one that begins later is another recording.
             need(not begun and serial not in streams)
-            streams[serial] = {"head": page[27 + len(parts) :][:8], "packets": 0, "next": number, "end": False}
+            streams[serial] = {"head": page[27 + len(parts) :][:16], "last": 0, "packets": 0, "next": number, "end": False}
         else:
             begun = True
         need(serial in streams)
@@ -235,12 +241,17 @@ def ogg(data):
         need(number == s["next"] and not s["end"])
         s["next"] += 1
         s["end"] = bool(kind & 4)
+        s["last"] = max(s["last"], struct.unpack("<q", page[6:14])[0])
         s["packets"] += len(parts) - parts.count(255)
         at += long
     sound = [(s, heads) for s in streams.values() for sign, heads in ((b"OpusHead", 2), (b"\x01vorbis", 3)) if s["head"].startswith(sign)]
     need(sound)
-    w.packets = sound[0][0]["packets"] - sound[0][1]
-    w.ends = sound[0][0]["end"]
+    (first, heads), *_ = sound
+    w.packets, w.ends, head = first["packets"] - heads, first["end"], first["head"]
+    # A page says when it ends. Opus counts 48,000 a second, and the encoder's run-up too.
+    early, per_s = (int.from_bytes(head[10:12], "little"), 48_000) if heads == 2 else (0, int.from_bytes(head[12:16], "little"))
+    need(per_s)
+    w.until = (first["last"] - early) / per_s
     return w
 
 
@@ -288,7 +299,7 @@ def _inside(data, at, end, known):
         name, first, long = _element(data, at)
         need(name in known if known else True)
         need(long is not None and first + long <= end)
-        need(name != _VOID or zeros(data[first : first + long], 0))
+        need(name != _VOID or not used(data[first : first + long]))
         if name == 0xBF and at == begin:
             need(long == 4 and zlib.crc32(data[first + 4 : end]) == int.from_bytes(data[first : first + 4], "little"))
         yield name, first, first + long
@@ -337,7 +348,7 @@ def matroska(data):
                     need(name in _IN_CLUSTER and n is not None)
                     if a + n > size:
                         raise _Cut
-                    need(a + n <= last and (name != _VOID or zeros(data[a : a + n], 0)))
+                    need(a + n <= last and (name != _VOID or not used(data[a : a + n])))
                     if name == 0xE7:
                         now = int.from_bytes(data[a : a + n])
                     elif name == 0xA3:
@@ -354,7 +365,7 @@ def matroska(data):
             need(long is not None)
             if first + long > size:
                 raise _Cut
-            need(first + long <= end and (name != _VOID or zeros(data[first : first + long], 0)))
+            need(first + long <= end and (name != _VOID or not used(data[first : first + long])))
             if name == _INFO:
                 need(lasts is None)
                 for name, a, b in _inside(data, first, first + long, None):
@@ -375,12 +386,12 @@ def matroska(data):
     except _Cut:
         w.cut = True
     if not w.cut:
-        need(zeros(data, at))
+        need(at >= used(data))
     need(sound is not None)
     w.packets = counts.get(sound, 0)
     w.ends = lasts is not None
-    if lasts is not None and (lasts - latest) * scale / 1e9 > 1:
-        w.cut, w.missing = True, (lasts - latest) * scale / 1e9
+    w.until = max(latest, lasts or 0) * scale / 1e9
+    need(0 <= w.until < 1e10)
     return w
 
 
@@ -409,7 +420,7 @@ def _boxes(data, at, end, top=False):
         if long == 1:
             long, head = int.from_bytes(data[at + 8 : at + 16]), 16
         elif long == 0 and top:
-            if zeros(data, at):
+            if at >= used(data):
                 return
             need(name == b"mdat")
             long = end - at
@@ -450,30 +461,33 @@ def _one(tree, name):
 
 
 def _samples(data, table):
-    """((place, length) of each run of packets, lengths, durations) by the tables of one track."""
+    """((place, length) of each run of packets, how many packets, durations) by the tables of one track."""
     stts, stsc = _one(table, b"stts"), _one(table, b"stsc")
     pairs = _numbers(data, stts, 8, count=2 * _count(data, stts)).reshape(-1, 2)
     if b"stsz" in table:
         stsz = _one(table, b"stsz")
         same, n = _count(data, stsz), _count(data, stsz, 8)
-        sizes = np.full(n, same) if same else _numbers(data, stsz, 12, count=n)
+        sizes = None if same else _numbers(data, stsz, 12, count=n)
     else:
         stz2 = _one(table, b"stz2")
         need(data[stz2[0] + 7] in (8, 16))
-        sizes = _numbers(data, stz2, 12, data[stz2[0] + 7] // 8, _count(data, stz2, 8))
-    need(pairs[:, 0].sum() == len(sizes))
+        n = _count(data, stz2, 8)
+        sizes = _numbers(data, stz2, 12, data[stz2[0] + 7] // 8, n)
+    need(pairs[:, 0].sum() == n)
     wide = b"co64" in table
     chunks = _one(table, b"co64" if wide else b"stco")
     places = _numbers(data, chunks, 8, 8 if wide else 4, _count(data, chunks))
     runs = _numbers(data, stsc, 8, count=3 * _count(data, stsc)).reshape(-1, 3)
-    if not len(sizes):
-        return np.zeros((0, 2), np.int64), sizes, pairs
+    if not n:
+        return np.zeros((0, 2), np.int64), 0, pairs
     need(len(runs) and runs[0, 0] == 1 and (np.diff(runs[:, 0]) > 0).all() and runs[-1, 0] <= len(places))
     each = np.repeat(runs[:, 1], np.diff(np.append(runs[:, 0], len(places) + 1)))
-    need(each.sum() == len(sizes))
+    need(each.sum() == n)
+    if sizes is None:
+        return np.stack([places, each * same], 1), n, pairs
     ends = np.concatenate(([0], np.cumsum(sizes)))
     upto = np.cumsum(each)
-    return np.stack([places, ends[upto] - ends[upto - each]], 1), sizes, pairs
+    return np.stack([places, ends[upto] - ends[upto - each]], 1), n, pairs
 
 
 def _piece(data, moof, start, defaults, tracks):
@@ -503,21 +517,60 @@ def _piece(data, moof, start, defaults, tracks):
                 at, a = base + int.from_bytes(data[a : a + 4], signed=True), a + 4
             a += 4 if flags & 4 else 0
             fields = [f for f in (0x100, 0x200, 0x400, 0x800) if flags & f]
-            need(a + 4 * n * len(fields) == b)
+            need(a + 4 * n * len(fields) == b and n <= len(data))
             rows = np.frombuffer(data, ">u4", n * len(fields), a).astype(np.int64).reshape(n, len(fields))
-            sizes = rows[:, fields.index(0x200)] if 0x200 in fields else np.full(n, size)
-            lasts = rows[:, fields.index(0x100)] if 0x100 in fields else np.full(n, long)
-            tracks[track]["places"].append(np.array([[at, sizes.sum()]], np.int64))
+            full = int(rows[:, fields.index(0x200)].sum()) if 0x200 in fields else n * size
+            need(full < 1 << 40)
+            tracks[track]["places"].append(np.array([[at, full]], np.int64))
             tracks[track]["packets"] += n
-            tracks[track]["lasts"] += int(lasts.sum())
-            at += int(sizes.sum())
+            tracks[track]["lasts"] += int(rows[:, fields.index(0x100)].sum()) if 0x100 in fields else n * long
+            tracks[track]["timed"] &= b"tfdt" in traf
+            at += full
         after = at
+
+
+def _clock(data, box):
+    """(units in a second, length) of an mvhd or mdhd box; the length is 0 when it is not known."""
+    a, _ = box
+    wide = data[a]
+    lasts = int.from_bytes(data[a + 24 : a + 32]) if wide else _count(data, box, 16)
+    return _count(data, box, 20 if wide else 12), 0 if lasts == (1 << (64 if wide else 32)) - 1 else lasts
+
+
+def _said_end(data, moov, sidx):
+    """Seconds after which the file says it ends, by its head or by the index of its pieces; 0 if it does not say."""
+    per_s, lasts = _clock(data, _one(moov, b"mvhd"))
+    for a, b in moov.get(b"mvex", [{}])[0].get(b"mehd", []):
+        lasts = max(lasts, int.from_bytes(data[a + 4 : b]))
+    ends = [lasts / max(1, per_s)]
+    for a, b in sidx:
+        n = 8 if data[a] else 4
+        first, rows = int.from_bytes(data[a + 12 : a + 12 + n]), a + 16 + 2 * n
+        need(rows + 12 * int.from_bytes(data[rows - 2 : rows]) == b)
+        ends.append((first + sum(int.from_bytes(data[at + 4 : at + 8]) for at in range(rows, b, 12))) / max(1, _count(data, (a, b), 8)))
+    return max(ends)
+
+
+def _pieces_are_all_there(data, moofs, mfra, timed):
+    """Whether the pieces of a file written live are numbered without a gap and the list at its end finds them all.
+
+    Where each piece has its time, a lost one shows on the clock, and programs number as they like.
+    """
+    if not timed:
+        numbers = [_count(data, _one(tree, b"mfhd")) for _, tree in moofs]
+        need(not numbers or numbers[0] <= 1 and all(b - a == 1 for a, b in zip(numbers, numbers[1:])))
+    places = {at for at, _ in moofs}
+    for tree in mfra:
+        for a, b in tree.get(b"tfra", []):
+            n, sizes = 8 if data[a] else 4, _count(data, (a, b), 8)
+            row = 2 * n + 3 + (sizes >> 4 & 3) + (sizes >> 2 & 3) + (sizes & 3)
+            need(a + 16 + row * _count(data, (a, b), 12) == b)
+            need(all(int.from_bytes(data[at + n : at + 2 * n]) in places for at in range(a + 16, b, row)))
 
 
 def _left_out(data, moov, trak, lasts):
     """Seconds of a track of `lasts` seconds that its edit list leaves out."""
-    a, _ = _one(moov, b"mvhd")
-    per_s = _count(data, (a, 0), 20 if data[a] else 12)
+    per_s, _ = _clock(data, _one(moov, b"mvhd"))
     kept = []
     for edts in trak.get(b"edts", []):
         for a, b in edts.get(b"elst", []):
@@ -548,13 +601,12 @@ def mov(data):
         a, _ = _one(trak, b"tkhd")
         number = _count(data, (a, 0), 20 if data[a] else 12)
         media = _one(trak, b"mdia")
-        a, _ = _one(media, b"mdhd")
-        per_s, lasts = (_count(data, (a, 0), 20), int.from_bytes(data[a + 24 : a + 32])) if data[a] else (_count(data, (a, 0), 12), _count(data, (a, 0), 16))
+        per_s, lasts = _clock(data, _one(media, b"mdhd"))
         kind = data[_one(media, b"hdlr")[0] + 8 :][:4]
-        places, sizes, pairs = _samples(data, _one(_one(media, b"minf"), b"stbl"))
+        places, packets, pairs = _samples(data, _one(_one(media, b"minf"), b"stbl"))
         need(per_s and number not in tracks)
-        tracks[number] = {"places": [places], "packets": len(sizes), "lasts": int((pairs[:, 0] * pairs[:, 1]).sum()),
-                          "said": lasts, "per_s": per_s, "sizes": sizes}
+        tracks[number] = {"places": [places], "packets": packets, "lasts": int((pairs[:, 0] * pairs[:, 1]).sum()),
+                          "said": lasts, "per_s": per_s, "timed": True}
         if kind == b"soun" and sound is None:
             sound = tracks[number]
             w.hidden = _left_out(data, moov, trak, sound["lasts"] / per_s)
@@ -563,9 +615,12 @@ def mov(data):
     for trex in moov.get(b"mvex", [{}])[0].get(b"trex", []):
         need(trex[1] - trex[0] == 24)
         defaults[_count(data, trex)] = _count(data, trex, 12), _count(data, trex, 16)
-    for name, a, b in top:
-        if name == b"moof":
-            _piece(data, _tree(data, a, b), a - 8, defaults, tracks)
+    moofs = [(a - 8, _tree(data, a, b)) for name, a, b in top if name == b"moof"]
+    for at, moof in moofs:
+        _piece(data, moof, at, defaults, tracks)
+    _pieces_are_all_there(data, moofs, [_tree(data, a, b) for name, a, b in top if name == b"mfra"], sound["timed"])
+    sidx = [(a, b) for name, a, b in top if name == b"sidx" and b <= size]
+    w.until = _said_end(data, moov, sidx)
     w.packets, w.seconds = sound["packets"], sound["lasts"] / sound["per_s"]
     full = [(a, b) for name, a, b in top if name == b"mdat"]
     places = np.concatenate([p for t in tracks.values() for p in t["places"]])
@@ -575,27 +630,26 @@ def mov(data):
     spare = sum(int(p[:, 1].sum()) for p in sound["places"]) / max(w.seconds, 1) / 2
     lost = sum(b - a for name, a, b in top if name not in _BOXES)
     until = np.maximum.accumulate(places[:, 0] + places[:, 1]) if len(places) else places[:, 0]
-    for a, b in full:
-        mine = np.flatnonzero((places[:, 0] >= a) & (places[:, 0] < b))
-        gaps = [(a, b)] if not len(mine) else [(a, int(places[mine[0], 0])), (int(until[mine[-1]]), b)]
-        if len(mine) > 1:
-            f, t = until[mine[:-1]], places[mine[1:], 0]
+    begins, ends = np.array(full, np.int64).reshape(-1, 2).T
+    for a, b, i, j in zip(begins.tolist(), ends.tolist(), np.searchsorted(places[:, 0], begins).tolist(), np.searchsorted(places[:, 0], ends).tolist()):
+        gaps = [(a, b)] if i == j else [(a, int(places[i, 0])), (int(until[j - 1]), b)]
+        if j - i > 1:
+            f, t = until[i : j - 1], places[i + 1 : j, 0]
             gaps += [(int(x), int(y)) for x, y in zip(f[t > f], t[t > f])]
         lost += sum(y - x for x, y in gaps if y > x and any(data[x:y].strip(b"\0")))
     need(lost <= spare)
-    inside = np.zeros(len(places), bool)
-    for a, b in full:
-        inside |= (places[:, 0] >= a) & (places[:, 0] + places[:, 1] <= b)
-    need(w.cut or inside.all())
+    part = np.searchsorted(begins, places[:, 0], "right") - 1
+    need(w.cut or not len(places) or part.min() >= 0 and (places[:, 0] + places[:, 1] <= ends[part]).all())
     if w.cut and not live:
         # The packets of sound that lie past the end of the file. One written live does not say how many more came.
         mine = np.concatenate(sound["places"])
         past = np.clip(mine[:, 0] + mine[:, 1] - size, 0, mine[:, 1]).sum() / max(1, mine[:, 1].sum())
         w.missing = float(past) * w.seconds
     if live:
-        w.ends = b"mfra" in names
-    elif not w.cut and sound["said"] != 0xFFFFFFFF and sound["said"] / sound["per_s"] > w.seconds + 1:
-        w.cut, w.missing = True, sound["said"] / sound["per_s"] - w.seconds
+        # An index of one piece says nothing of the pieces after it.
+        w.ends = b"mfra" in names or len(sidx) == 1 and sidx[0][1] - sidx[0][0] > 44
+    elif not w.cut:
+        w.missing = max(0.0, sound["said"] / sound["per_s"] - w.seconds)
     return w
 
 
@@ -617,21 +671,21 @@ def random_data(data, width, channels):
         rows = rows[: len(rows) // n * n].reshape(-1, n)
         bins = np.stack([(rows >> 4 == i).sum(1) for i in range(16)])
         even = ((bins - n / 16) ** 2).sum(0) / (n / 16) < 45
-        for row in rows[even]:
-            v = row.astype(np.int8 if width > 1 else np.int16).astype(float)
-            v -= v.mean()
-            if all(abs((v[k:] * v[:-k]).sum()) < 0.2 * (v * v).sum() for k in {1, channels}):
-                return True
+        v = rows[even].astype(np.int8 if width > 1 else np.int16).astype(float)
+        v -= v.mean(1, keepdims=True)
+        if np.all([np.abs((v[:, k:] * v[:, :-k]).sum(1)) < 0.2 * (v * v).sum(1) for k in (1, channels)], axis=0).any():
+            return True
     return False
 
 
 def wav(data):
     size, w, at, fmt, sound, big = len(data), Walk(), 12, None, None, None
     need(data[8:12] == b"WAVE")
+    filled = used(data)
     while at < size:
         name, long, first = data[at : at + 4], int.from_bytes(data[at + 4 : at + 8], "little"), at + 8
         if size - at < 8:
-            need(size - at <= 1 or zeros(data, at))
+            need(size - at <= 1 or at >= filled)
             break
         if name == b"fmt ":
             need(fmt is None and long >= 16)
@@ -649,7 +703,7 @@ def wav(data):
                 w.cut = True
                 w.missing = (first + long - size) / max(1, fmt[3])
             sound = first, min(size, first + long)
-        elif sound and zeros(data, at):
+        elif sound and at >= filled:
             break
         else:
             need(name in _WAV_PARTS and first + long <= size)
@@ -697,7 +751,7 @@ def flac(data):
 
 def flac_ends(last):
     """Whether only tags or padding follow the last frame, given the bytes from its beginning to the end of the file."""
-    crc = 0
+    crc, filled = 0, used(last)
     for at, byte in enumerate(last[: 1 << 20], 1):
         crc ^= byte << 8
         for _ in range(8):
@@ -707,7 +761,7 @@ def flac_ends(last):
             rest = at
             while long := _tag(last, rest):
                 rest += long
-            if rest == len(last) or rest < len(last) and zeros(last, rest):
+            if rest == len(last) or filled <= rest < len(last):
                 return True
     return False
 
@@ -737,5 +791,5 @@ def kind_of(data):
 def walk(data, kind):
     try:
         return WALKS[kind](data)
-    except (_Cut, IndexError, struct.error, ValueError, OverflowError, MemoryError):
+    except (_Cut, IndexError, struct.error, ValueError, OverflowError, MemoryError, RecursionError):
         raise NotWhole from None

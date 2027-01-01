@@ -94,9 +94,9 @@ interface Reading {
   total_seconds: number | null;
   next_start_seconds: number | null;
   notes: string[];
-  missing_seconds?: number | null;
+  /** Seconds without sound, and where. `places` holds all of them, or the first and the last when there are more than five. */
+  unheard?: { seconds: number; start: number; end: number; unplaced: number; between: number; count: number; places: [number, number][] } | null;
   hidden_seconds?: number | null;
-  silent?: [number, number][];
 }
 
 /** The kinds the service can prove whole (KINDS in apps/speech/transcribe.py). */
@@ -159,17 +159,33 @@ function refusalFor(r: Refusal, field: string): Error {
   }
 }
 
+const about = (s: number) => (s < 10 ? Math.round(s * 10) / 10 : Math.round(s));
+
+/** How much of the file has no sound, and where. Why is not known, so the reasons it can have are named. */
+function unheardNote(r: Reading): string {
+  const u = r.unheard!;
+  const at = u.count > u.places.length
+    ? `in ${u.count} short gaps between ${u.places[0][0]} and ${u.places[1][1]} seconds`
+    : `at ${u.places.map(([a, b]) => `${a} to ${b}`).join(", ")} seconds`;
+  const places = ([[u.start, "at the start of the file"], [u.between, at], [u.end, "at the end of the file"]] as [number, string][]).filter(([s]) => s > 0);
+  const seconds = places.reduce((sum, [s]) => sum + s, 0);
+  const said: string[] = [];
+  if (seconds > 0.5 || !u.unplaced) {
+    const where = places.length === 1 ? ` ${places[0][1]}` : `: ${places.map(([s, place]) => `${about(s)} ${place}`).join("; ")}`;
+    said.push(`About ${about(seconds)} seconds of this file have no sound${where}. That sound is missing, was muted or was never recorded, and any words in it are not in the text.`);
+  }
+  if (u.unplaced) said.push(`The file holds about ${about(u.unplaced)} seconds less sound than it says, and does not show where. Any words in them are not in the text.`);
+  if (u.start) said.push("Times in the answer count from where the file now begins.");
+  return said.join(" ");
+}
+
 const NOTES: Record<string, (r: Reading) => string> = {
-  sound_missing: (r) => r.missing_seconds
-    ? `The file holds ${r.missing_seconds} seconds less sound than it says. They are missing at its end, or somewhere in the middle, and so are any words in them.`
-    : "The file is cut off: its end is missing, and so are any words in it.",
+  unheard: unheardNote,
+  breaks_off: () => "The file stops in the middle of a part, as after a download that broke off. Its end may be missing, and any words in it.",
   no_end_mark: () => "The file does not say how long it should be. If its end was cut off, nothing in it shows that.",
+  no_length: () => "The file does not say how long it should be. If a piece of it was lost, nothing in it shows that.",
+  odd_clock: () => "The clock in the file does not start at 0, as when a live stream is saved. If its beginning is missing, nothing else in it shows that.",
   trimmed: (r) => `The file says that ${r.hidden_seconds} seconds of its sound are to be left out, as after trimming on a phone. They are not in the text.`,
-  silent_parts: (r) => {
-    const parts = r.silent ?? [];
-    const more = parts.length > 5 ? ` and in ${parts.length - 5} more place${parts.length > 6 ? "s" : ""}` : "";
-    return `There is no sound at all at ${parts.slice(0, 5).map(([a, b]) => `${a} to ${b}`).join(", ")} seconds${more}. The recording was muted or paused there, or that sound is lost.`;
-  },
   partly_unreadable: () => "Very short parts of the sound are damaged. A word may be missing or wrong there.",
   more_tracks: () => "The file has more than one sound track. Only the first was read.",
   other_language: (r) => `The recording may be in ${languageName(r.heard_language)} and not in ${languageName(r.language)}. It was read as ${languageName(r.language)}, as you asked. If that is wrong, do not use this text.`,

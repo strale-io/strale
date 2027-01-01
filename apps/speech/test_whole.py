@@ -18,8 +18,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import wave
+from unittest import mock
 
 import numpy as np
 
@@ -61,6 +63,15 @@ WAYS = {
     "s16.flac": [],
     "s24.flac": ["-sample_fmt", "s32", "-ar", 48000, "-ac", 2],
 }
+# Written in parts of a fifth of a second or less, for taking some out neatly, as a lost piece of a live stream is.
+PARTS = {
+    "parts.mp4": ["-b:a", "64k", "-movflags", "frag_keyframe+empty_moov+default_base_moof", "-frag_duration", 200000],
+    "picture parts.mp4": [*PICTURE, "-c:v", "mpeg4", "-b:a", "64k", "-movflags", "frag_keyframe+empty_moov+default_base_moof", "-g", 2],
+    "indexed parts.mp4": ["-b:a", "64k", "-movflags", "frag_keyframe+empty_moov+default_base_moof+global_sidx", "-frag_duration", 200000],
+    "parts.ogg": ["-c:a", "libopus", "-b:a", "24k", "-page_duration", 200000],
+    "vorbis parts.ogg": ["-c:a", "libvorbis", "-ar", 44100, "-page_duration", 200000],
+    **{way: WAYS[way] for way in ("cbr.mp3", "bare.mp3", "s16.wav", "phone.wav", "opus.webm", "picture.webm", "live.webm", "picture.mkv", "mp3.mkv")},
+}
 
 
 def ffmpeg(*args):
@@ -95,7 +106,7 @@ def cover():
 def written(way, first, n):
     """The bytes of a healthy file with n seconds of tones."""
     path = WORK / f"{first}-{n}-{way}"
-    args = [cover() if a == "COVER" else a for a in WAYS[way]]
+    args = [cover() if a == "COVER" else a for a in {**WAYS, **PARTS}[way]]
     ffmpeg("-i", tones(first, n), *args, path)
     return path.read_bytes()
 
@@ -121,28 +132,28 @@ def read(data, start=0, name="file"):
     path.write_bytes(data)
     try:
         walk, info, holds, kind = transcribe.proven(str(path))
-        audio, clean = transcribe.read_sound(str(path), start, 900, kind, walk, holds, info)
+        audio, real, clean = transcribe.read_sound(str(path), start, 900, kind, walk, holds, info)
     except transcribe.Refusal as r:
         raise Refused(r.body["error"]["code"]) from None
-    return audio, {**transcribe.to_tell(walk, info, audio, start, clean), "total": holds.total}
+    return audio, {**transcribe.to_tell(walk, info, holds, audio, real, start, True, clean), "total": holds.total}
 
 
 def unsaid(lost, held, told):
-    """The lost seconds that no note names. `held` are all seconds that were in the file, in order."""
-    notes = told["notes"]
-    left = [s for s in lost]
-    if "sound_missing" in notes:
-        # By how much, or, where the file does not say how long it was, that its end is gone.
-        if told["missing_seconds"]:
-            left = left[max(0, int(told["missing_seconds"] + 1.5)) :]
-        else:
-            left = [s for s in left if s not in held[len(held) - len(lost) :]]
-    if "no_end_mark" in notes:
-        left = [s for s in left if s not in held[len(held) - len(lost) :]]
-    if "silent_parts" in notes:
-        quiet = sum(b - a for a, b in told["silent"])
-        left = left[int(quiet + 1.2) :]
-    return left
+    """The lost seconds that no note names at their place. `held` are all seconds that were in the file, in order."""
+    found = [s for s in held if s not in lost] or [held[-1] + 1]
+    notes, lacks = told["notes"], told["unheard"] or {"start": 0, "end": 0, "between": 0, "unplaced": 0, "places": []}
+    if "no_length" in notes:
+        return []
+    early = sum(b - a for a, b in lacks["places"] if a < 0.1)
+    left = []
+    for named, unsure, seconds in (
+            (lacks["start"] + early, "odd_clock" in notes, [s for s in lost if s < found[0]]),
+            (lacks["between"], False, [s for s in lost if found[0] < s < found[-1]]),
+            (lacks["end"] + lacks["between"], "breaks_off" in notes or "no_end_mark" in notes, [s for s in lost if s > found[-1]])):
+        if not unsure:
+            # A gap that begins in the middle of a second takes that second's tone too.
+            left += seconds[int(named + 1.2) if named else 0 :]
+    return left[int(lacks["unplaced"] + 1.2) if lacks["unplaced"] else 0 :]
 
 
 # Names of parts, near which a few wrong bytes do the most harm.
@@ -190,6 +201,93 @@ def damaged(rng, way):
     return f"{what} {a}+{b - a} of {size}", done, held
 
 
+def element(name, content):
+    return name.to_bytes((name.bit_length() + 7) // 8) + (1 << 56 | len(content)).to_bytes(8) + content
+
+
+def without(data, gone, mended, bare=False):
+    """The file without the parts whose second of sound is gone(second), and its clock left as it was.
+
+    With `mended` what the file says of its length and where its parts are is
+    taken out too. With `bare` the pieces of an MP4 have no time of their own.
+    """
+    kind, out = whole.kind_of(data), []
+    if kind == "wav":
+        at = data.index(b"data") + 8
+        per_s = int.from_bytes(data[28:32], "little")
+        step = per_s // 10
+        return data[:at] + b"".join(data[i : i + step] for i in range(at, len(data), step) if not gone((i - at) / per_s))
+    if kind == "mp3":
+        w = whole.mp3(data)
+        out = [data[: w.frames[0]]]
+        return b"".join(out + [data[a : a + n] for i, (a, n) in enumerate(zip(w.frames.tolist(), w.sizes.tolist())) if not gone(i * w.frame_s)])
+    if kind == "ogg":
+        at, pages = 0, []
+        while at < len(data):
+            n = data[at + 26]
+            pages.append(data[at : at + 27 + n + sum(data[at + 27 : at + 27 + n])])
+            at += len(pages[-1])
+        rate, t, number = 48000 if b"OpusHead" in data[:60] else 44100, 0, 0
+        for page in pages:
+            ends = int.from_bytes(page[6:14], "little") / rate
+            if ends and gone((t + ends) / 2):
+                t = ends
+                continue
+            t = ends or t
+            page = page[:18] + number.to_bytes(4, "little") + bytes(4) + page[26:]
+            out.append(page[:22] + whole._ogg_checksum(page).to_bytes(4, "little") + page[26:])
+            number += 1
+        return b"".join(out)
+    if kind == "mov":
+        boxes, per_s, keep, number = list(whole._boxes(data, 0, len(data), top=True)), {}, True, 0
+        for name, a, b in boxes:
+            part = data[a - 8 : b]
+            if name == b"moov":
+                for trak in whole._tree(data, a, b)[b"trak"]:
+                    per_s[whole._count(data, trak[b"tkhd"][0], 12)] = whole._count(data, trak[b"mdia"][0][b"mdhd"][0], 12)
+            if name == b"moof":
+                traf = whole._tree(data, a, b)[b"traf"][0]
+                begins = traf[b"tfdt"][0]
+                keep = not gone(int.from_bytes(data[begins[0] + 4 : begins[1]]) / per_s[whole._count(data, traf[b"tfhd"][0])] + 0.1)
+                number += keep
+                if bare:
+                    part = part.replace(b"tfdt", b"free")
+                elif mended:
+                    part = part[:20] + number.to_bytes(4) + part[24:]
+            if (keep or name not in (b"moof", b"mdat")) and not (mended and name in (b"mfra", b"sidx")):
+                out.append(part)
+        return b"".join(out)
+    at = 0
+    name, a, n = whole._element(data, 0)
+    head, (name, at, n) = data[: a + n], whole._element(data, a + n)
+    end, scale = len(data) if n is None else at + n, 1000
+    while at < end:
+        name, a, n = whole._element(data, at)
+        if name == whole._CLUSTER:
+            here, last, now, inside = a, end if n is None else a + n, 0, b""
+            while here < last:
+                inner, b, m = whole._element(data, here)
+                if n is None and inner in whole._TOP - {0xEC, 0xBF}:
+                    break
+                if inner == 0xE7:
+                    now = int.from_bytes(data[b : b + m])
+                block = b if inner == 0xA3 else whole._element(data, b)[1] if inner == 0xA0 else None
+                if block is None and inner != 0xBF or block is not None and not gone((now + whole._frames_in(data, block)[2]) / scale):
+                    inside += data[here : b + m]
+                here = b + m
+            if b"\xa3" in inside or b"\xa0" in inside:
+                out.append(element(name, inside))
+            at = here
+            continue
+        part = data[at : a + n]
+        if name == whole._INFO and mended:
+            part = element(name, b"".join(element(i, data[b:c]) for i, b, c in whole._inside(data, a, a + n, None) if i not in (0x4489, 0xBF)))
+        if not (mended and name in (0x1C53BB6B, 0x114D9B74)):
+            out.append(part)
+        at = a + n
+    return head + element(whole._SEGMENT, b"".join(out))
+
+
 @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
 class Damage(unittest.TestCase):
     def test_lost_sound_is_refused_or_named(self):
@@ -211,6 +309,45 @@ class Damage(unittest.TestCase):
                     self.assertEqual(unsaid(lost, held, told), [], f"lost {lost}, told {told}")
         print("\n" + "\n".join(f"{way}: {found}" for way, found in outcomes.items()))
 
+    def test_parts_taken_out_neatly_are_named_by_length_and_place(self):
+        """At the start, in the middle, at the end, several of these, or a piece of every second."""
+        n, outcomes = 12, {}
+        for way in PARTS:
+            rng = random.Random(f"{SEED} parts {way}")
+            k = [rng.randint(1, 4) for _ in range(3)]
+            taken = {"start": lambda t: t < k[0], "middle": lambda t: 5 <= t < 5 + k[1], "end": lambda t: t >= n - k[2],
+                     "start and end": lambda t: t < k[0] or t >= n - k[2], "pieces": lambda t: t % 1 < 0.6, "small pieces": lambda t: t % 1 < 0.25}
+            for _ in range(CASES // 3):
+                long, every, upto = rng.uniform(0.2, 2), rng.uniform(1, 5), rng.uniform(3, n)
+                taken[f"{long:.2f} of every {every:.2f} to {upto:.2f}"] = lambda t, long=long, every=every, upto=upto: t < upto and t % every < long
+            whole_file, tally = written(way, 0, n), outcomes.setdefault(way, {"named": 0, "refused": 0})
+            # A count that fits again leaves no trace in MP3 and WAV: those are other files, and healthy.
+            forms = [(False, False)] if way.endswith((".mp3", ".wav")) else [(False, False), (True, False)] + [(False, True), (True, True)] * way.endswith(".mp4")
+            for mended, bare in forms:
+                for what, gone in taken.items():
+                    with self.subTest(way=way, what=what, mended=mended, bare=bare, k=k):
+                        try:
+                            audio, told = read(without(whole_file, gone, mended, bare))
+                        except Refused:
+                            tally["refused"] += 1
+                            continue
+                        tally["named"] += 1
+                        if "no_length" in told["notes"]:
+                            continue
+                        rows = audio[: len(audio) // 800 * 800].reshape(-1, 800)
+                        lost = n - float((np.sqrt((rows**2).mean(1)) > 0.05).sum()) / 20
+                        said = told["unheard"]["seconds"] if told["unheard"] else 0
+                        # Counted in twentieths of a second, of which one is half full at each edge.
+                        near = 0.4 + 0.05 * (told["unheard"] or {"count": 0})["count"]
+                        if "no_end_mark" in told["notes"]:
+                            lost -= next((i for i in range(1, 400) if not gone(n - i / 20)), 0) / 20
+                        self.assertLess(lost - said, 0.8 if not said else near, told)
+                        self.assertLess(said - lost, near, told)
+                        gone_s = [s for s in range(n) if s not in seconds_in(audio, n)]
+                        self.assertEqual(unsaid(gone_s, list(range(n)), told), [], told)
+            self.assertGreater(tally["named"], 0, way)
+        print("\n" + "\n".join(f"{way}: {found}" for way, found in outcomes.items()))
+
     def test_what_was_once_sold_as_complete(self):
         live = written("dash.mp4", 0, 10)
         fragment = [m.start() for m in re.finditer(b"moof", live)][3] - 4
@@ -223,8 +360,52 @@ class Damage(unittest.TestCase):
                 data = written(way, 0, 10)
                 sound = len(data) - (data.index(b"mdat") if way == "cover.m4a" else 0)
                 audio, told = read(data[: -(sound * 4 // 10 // 2 * 2)])
-                self.assertEqual(told["notes"], ["sound_missing"])
-                self.assertAlmostEqual(told["missing_seconds"], 4, delta=0.7)
+                self.assertEqual(told["notes"], ["unheard"])
+                self.assertAlmostEqual(told["unheard"]["seconds"], 4, delta=0.7)
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+class ManyParts(unittest.TestCase):
+    """One file is read at a time, so a file made of very many parts holds up everyone."""
+
+    def test_eight_megabytes_of_empty_parts_take_seconds(self):
+        mp3, wav, mkv, mp4, ogg = (written(way, 0, 3) for way in ("cbr.mp3", "s16.wav", "live.webm", "dash.mp4", "opus.ogg"))
+        empty = ogg[:5] + bytes(9) + ogg[14:18]
+        piece = mp4[mp4.index(b"moof") - 4 :]
+        noise = np.roll(np.random.default_rng(1).integers(0, 256, 4096, np.uint8), 1).repeat(2).tobytes()
+        cases = {
+            "gaps and titles in MP3": (mp3, b"\0TAG" + bytes(125)), "tags in MP3": (mp3, b"ID3\3" + bytes(6)),
+            "lyrics in MP3": (mp3, b"LYRICSBEGINLYRICSEND"), "small frames": (mp3[:0], b"\xff\xf3\x14\xc4" + bytes(20)),
+            "parts of WAV": (wav, b"LIST" + bytes(4)), "noise in WAV": (wav[:-4], noise),
+            "nothing in WebM": (mkv, b"\xec\x80"), "boxes in MP4": (mp4, (8).to_bytes(4) + b"free"),
+            "data in MP4": (mp4, (9).to_bytes(4) + b"mdat\0"), "pieces of MP4": (mp4, piece),
+            "pages of Ogg": (ogg, empty),
+        }
+        for name, (head, part) in cases.items():
+            with self.subTest(name=name):
+                data = head + part * (8_000_000 // len(part))
+                began = time.process_time()
+                try:
+                    whole.walk(data, whole.kind_of(data))
+                except whole.NotWhole:
+                    pass
+                self.assertLess(time.process_time() - began, 12)
+        began = time.process_time()
+        self.assertFalse(whole.flac_ends(bytes(8_000_000) + b"x"))
+        self.assertLess(time.process_time() - began, 12)
+
+    def test_boxes_inside_each_other_are_refused(self):
+        n = 20_000
+        data = written("aac.m4a", 0, 3) + b"".join(((n - i) * 8).to_bytes(4) + b"moof" for i in range(n))
+        with self.assertRaises(whole.NotWhole):
+            whole.walk(data, "mov")
+
+    def test_a_walk_that_takes_too_long_is_given_up(self):
+        path = WORK / "parts.webm"
+        path.write_bytes(written("live.webm", 0, 3) + b"\xec\x80" * 2_000_000)
+        with mock.patch.object(transcribe, "WALK_S", 0.3), self.assertRaises(transcribe.Refusal) as e:
+            transcribe.proven(str(path))
+        self.assertEqual(e.exception.body["error"]["code"], "format")
 
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
@@ -243,7 +424,7 @@ class Ordinary(unittest.TestCase):
         for way in WAYS:
             for start in (0, 3.5, 11):
                 with self.subTest(way=way, start=start):
-                    self.whole(written(way, 0, 14), 14, ["no_end_mark"] if way in ("bare.mp3", "live.webm") else [], start)
+                    self.whole(written(way, 0, 14), 14, {"bare.mp3": ["no_length"], "live.webm": ["no_end_mark"]}.get(way, []), start)
 
     def test_every_kind_is_read_under_the_limits_of_the_service(self):
         """The child that reads may write no file, which a test in this process would not notice."""
@@ -267,7 +448,7 @@ class Ordinary(unittest.TestCase):
         big = written("cover.mp3", 0, 4)
         for middle in ("cover.mp3", "cbr.mp3", "bare.mp3"):
             with self.subTest(middle=middle):
-                self.whole(big + written(middle, 4, 4) + written("cover.mp3", 8, 4), 12, ["no_end_mark"] if middle == "bare.mp3" else [], parts=3)
+                self.whole(big + written(middle, 4, 4) + written("cover.mp3", 8, 4), 12, ["no_length"] if middle == "bare.mp3" else [], parts=3)
         mono = self.made("mono.mp3", "-i", tones(0, 4), "-ar", 44100, "-ac", 1, "-b:a", "48k")
         self.whole(mono + written("vbr.mp3", 4, 4), 8, parts=2)
         for start in (2, 5):
@@ -294,9 +475,9 @@ class Ordinary(unittest.TestCase):
         for flags, inside in (0x80, b"APIC" + len(cover).to_bytes(4) + bytes(2) + cover.replace(b"\xff", b"\xff\0")), (0x40, (6).to_bytes(4) + bytes(6)):
             long = len(inside)
             head = b"ID3\3\0" + bytes([flags, 0, long >> 14, long >> 7 & 127, long & 127])
-            self.whole(head + inside + bare, 8, ["no_end_mark"])
+            self.whole(head + inside + bare, 8, ["no_length"])
         # Without a count of its frames the zeros could be sound that was lost.
-        self.whole(written("bare.mp3", 0, 8) + bytes(20_000), 8, ["no_end_mark"])
+        self.whole(written("bare.mp3", 0, 8) + bytes(20_000), 8, ["no_length"])
 
     def test_a_picture_that_starts_after_the_sound(self):
         for name, codec in {"late.webm": ["-c:v", "libvpx", "-c:a", "libopus"], "late.mkv": ["-c:v", "mpeg4", "-c:a", "aac"],
@@ -314,15 +495,15 @@ class Ordinary(unittest.TestCase):
             with self.subTest(name=name):
                 data = self.made(name, "-itsoffset", 4, "-i", tones(0, 6), "-f", "lavfi", "-i", "testsrc=s=160x120:r=10:d=12",
                                  "-map", 0, "-map", 1, *codec)
-                self.whole(data, 6, ["silent_parts"], first=4)
+                self.whole(data, 6, ["unheard"], first=4)
         for name in ("p.webm", "p.m4a", "p.mka"):
             with self.subTest(name=name):
                 data = self.made(name, "-i", tones(0, 6), "-af", "aresample=48000,asetnsamples=480,asetpts='if(gte(T,3),PTS+5/TB,PTS)'",
                                  "-c:a", "aac" if name == "p.m4a" else "libopus")
                 audio, told = read(data)
                 self.assertEqual(sorted(seconds_in(audio, 6)), list(range(6)))
-                self.assertEqual(told["notes"], ["silent_parts"])
-                np.testing.assert_allclose(told["silent"], [[3, 8]], atol=0.2)
+                self.assertEqual(told["notes"], ["unheard"])
+                np.testing.assert_allclose(told["unheard"]["places"], [[3, 8]], atol=0.2)
 
     def test_chapters_titles_and_more_tracks(self):
         about = WORK / "about.txt"

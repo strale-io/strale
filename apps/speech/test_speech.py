@@ -493,8 +493,8 @@ class Reading(unittest.TestCase):
         cut = long.with_name("cut.wav")
         cut.write_bytes(long.read_bytes()[: long.stat().st_size // 4 * 2])
         got = transcribe.transcribe(str(cut), language="en")
-        self.assertEqual(got["notes"], ["sound_missing"])
-        self.assertAlmostEqual(got["missing_seconds"], 21.6, delta=0.3)
+        self.assertEqual(got["notes"], ["unheard"])
+        self.assertAlmostEqual(got["unheard"]["unplaced"], 21.6, delta=0.3)
         # Muted to the sample: ffmpeg's volume filter mutes whole blocks, of another length in each version.
         data = bytearray(long.read_bytes())
         sound, per_s = data.index(b"data") + 8, int.from_bytes(data[28:32], "little")
@@ -502,7 +502,7 @@ class Reading(unittest.TestCase):
         muted = long.with_name("muted.wav")
         muted.write_bytes(data)
         got = transcribe.transcribe(str(muted), language="en")
-        self.assertEqual((got["notes"], got["silent"], got["missing_seconds"]), (["silent_parts"], [[10, 20]], None))
+        self.assertEqual((got["notes"], got["unheard"]["places"], got["unheard"]["unplaced"]), (["unheard"], [[10, 20]], 0))
 
     def test_a_joined_podcast_is_in_the_text_whole(self):
         one = self.made("-i", FIXTURES / "english.ogg", name="one.mp3").read_bytes()

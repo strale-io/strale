@@ -2,8 +2,9 @@
 
 Run as a child process, once per file: python transcribe.py <file> <json options>.
 It prints one JSON object. A child per file means a job can be stopped at its
-deadline, a crash in a decoder cannot take the service down, and the models'
-memory (1.5 to 4 GB) is given back as soon as the file is done.
+deadline, a crash in a decoder cannot take the service down, and its memory is
+given back as soon as the file is done: 15 minutes of speech without a pause
+used 3.1 to 4.0 GB, so the service needs 6.
 
 The steps: a walk through the file's bytes shows whether anything is missing
 (whole.py), ffmpeg decodes it to 16 kHz mono and is held to what the walk found,
@@ -15,9 +16,11 @@ import json
 import os
 import re
 import resource
+import signal
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 
 import numpy as np
 
@@ -62,9 +65,17 @@ MISSING_PART = 0.03
 FEW = 4
 # A clock that jumps back by more than this has started again. Less is rounding.
 JUMP_S = 0.1
-# A stretch this long without any sound at all is named to the caller: a muted
-# microphone, a pause, or a part that was lost look the same.
-SILENT_S = 0.7
+# The caller is told when more than this is without sound between 0 on the file's
+# clock and its end, all places together. Lost, muted or never recorded look the same.
+UNHEARD_S = 0.7
+# Sound that is there but has no noise in it, only zeros, counts from this length on.
+STILL_S = 0.7
+# A file whose clock starts later than this was cut from a live stream, or carries the time of day.
+DAY_S = 86_400
+# Places named one by one to the caller. More are given together.
+PLACES = 5
+# Processor time for finding a file's parts. Ordinary files of 100 MB took 2 seconds, one made of empty parts 45.
+WALK_S = 20
 # Packets of AAC last this many samples, or twice as many (HE-AAC).
 AAC_SAMPLES = (480, 512, 960, 1024, 1920, 2048)
 # MP3 frames lean on the ones before them.
@@ -74,7 +85,8 @@ LEAD_FRAMES = 12
 # overrules the one the caller named. Measured on FLEURS, 18 clips of about ten
 # seconds per language: one of 450 in the 25 languages would be refused wrongly,
 # and none of 150 files of three clips. In Norwegian 16 of 18 and 5 of 6 are
-# refused, the others get a note.
+# refused. The rest are heard as one of the 25: with that one named, they are
+# read as it without a note (3 of 18 clips when Swedish was named).
 SURE = 0.5
 # Heard for each other by the check. Maltese is always heard as Arabic.
 ALIKE = {"hr": {"bs", "sr"}, "mt": {"ar"}}
@@ -222,7 +234,7 @@ def held(path, kind, walk, info):
     # The last packet may be half there when the file is cut off.
     fits = 0 <= fewer <= walk.cut
     if kind == "mov":
-        gone = (walk.missing or 0) + walk.hidden if walk.cut or walk.hidden else 0
+        gone = walk.missing + walk.hidden
         fits = fewer == 0 or fewer > 0 and gone and fewer * walk.seconds / walk.packets < gone + MISSING_S
     if not fits:
         raise Refusal("not_whole")
@@ -280,10 +292,41 @@ def runs(marks):
     return list(zip(edges[::2].tolist(), edges[1::2].tolist()))
 
 
-def silent(audio, start):
-    """[[from, to]] in seconds of the file where there is no sound at all, not even noise: zeros, or one value repeated."""
-    still = np.append(np.diff(audio) == 0, False) | (np.abs(audio) < 2.5 / 32768)
-    return [[round(start + a / RATE, 1), round(start + b / RATE, 1)] for a, b in runs(still) if b - a >= SILENT_S * RATE]
+def unheard(walk, info, holds, audio, real, start, last):
+    """The seconds without sound between 0 on the file's clock and its end, or None when they are few.
+
+    One account for every kind of file: what is missing before the first sound,
+    in the gaps of the part that was read, and after the last sound.
+    """
+    gaps = ~real
+    # Zeros, or one value repeated: no sound either, not even noise.
+    still = np.append(np.diff(audio) == 0, False)[: len(audio)] | (np.abs(audio) < 2.5 / 32768)
+    for a, b in runs(still):
+        if b - a >= STILL_S * RATE:
+            gaps[a:b] = True
+    places = [[start + a / RATE, start + b / RATE] for a, b in runs(gaps)]
+    before = info["clock"] if 0 < info["clock"] < DAY_S else 0.0
+    heard = start + len(audio) / RATE if last else holds.total
+    after = max(0.0, holds.total - heard, (walk.until or 0) - info["clock"] - heard)
+    # A gap beside what is missing at the start or the end is one place with it.
+    if before and places and places[0][0] < 0.05:
+        before += places.pop(0)[1]
+    if last and after and places and places[-1][1] > heard - 0.05:
+        a, b = places.pop()
+        after += b - a
+    between = sum(b - a for a, b in places)
+    # Missing by the file's own count, and not seen on its clock: MP3 and WAV have none. Where there is
+    # one the count is the rougher of the two.
+    unplaced = max(0.0, walk.missing - after - (holds.total - holds.sound))
+    if walk.until is not None and unplaced < 1:
+        unplaced = 0.0
+    total = before + between + after + unplaced
+    if total <= UNHEARD_S:
+        return None
+    some = lambda s: round(s, 1) if s >= 0.1 else 0
+    return {"seconds": some(total), "start": some(before), "end": some(after), "unplaced": some(unplaced),
+            "between": some(between), "count": len(places),
+            "places": [[round(a, 1), round(b, 1)] for a, b in (places if len(places) <= PLACES else [places[0], places[-1]])]}
 
 
 def decode_frames(path, start, seconds, walk):
@@ -305,11 +348,14 @@ def decode_frames(path, start, seconds, walk):
     if abs(len(audio) / RATE - len(first) * walk.frame_s) > GONE_S:
         raise Refusal("not_whole")
     lead = round((start - begin * walk.frame_s) * RATE)
-    return audio[lead:][: int(seconds * RATE)], bad == 0
+    audio = audio[lead:][: int(seconds * RATE)]
+    return audio, np.ones(len(audio), bool), bad == 0
 
 
 def read_sound(path, start, seconds, kind, walk, holds, info):
-    """The sound from `start`, or a refusal when it is not all there."""
+    """The sound from `start`, for each sample whether it was in the file, and whether all of it could be read.
+
+    Or a refusal when it is not all there."""
     if walk.frames is not None:
         return decode_frames(path, start, seconds, walk)
     if kind != "ogg" and start:
@@ -331,7 +377,7 @@ def read_checked(path, start, seconds, kind, walk, holds, info, late):
             or abs(length - len(audio) / RATE) > MISSING_S):
         raise Refusal("not_whole")
     # In a file that is cut off the last packet may be half there, and the caller is told of the cut.
-    return audio, bad == 0 or walk.cut
+    return audio, real, bad == 0 or walk.cut
 
 
 def find_speech(audio):
@@ -468,19 +514,30 @@ class Swedish:
         return out, probs
 
 
+@contextmanager
+def processor_time(seconds):
+    """Give up on a file made of so many small parts that finding them would hold up every other caller."""
+    def stop(*_):
+        raise whole.Unproven
+    signal.signal(signal.SIGPROF, stop)
+    signal.setitimer(signal.ITIMER_PROF, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_PROF, 0)
+
+
 def proven(path):
     """(walk, what ffprobe says, packets, kind) of a file whose every byte has a place, or a refusal."""
     with open(path, "rb") as f:
         data = f.read()
     try:
-        kind = whole.kind_of(data)
-    except whole.NotWhole:
-        raise Refusal("not_whole") from None
-    if not kind:
-        raise Refusal("format")
-    info = probe(path, kind)
-    try:
-        walk = whole.walk(data, kind)
+        with processor_time(WALK_S):
+            kind = whole.kind_of(data)
+            if not kind:
+                raise Refusal("format")
+            info = probe(path, kind)
+            walk = whole.walk(data, kind)
     except whole.NotWhole:
         raise Refusal("not_whole") from None
     except whole.Unproven:
@@ -490,24 +547,24 @@ def proven(path):
     return walk, info, held(path, kind, walk, info), kind
 
 
-def to_tell(walk, info, audio, start, clean):
-    """What the caller must know about a file that is read but may not be all there."""
-    notes = []
-    if walk.cut:
-        notes.append("sound_missing")
-    elif not walk.ends:
-        notes.append("no_end_mark")
+def to_tell(walk, info, holds, audio, real, start, last, clean):
+    """What the caller must know about a file that is read but may not be all there. `last`: the file ends with this part."""
+    lacks = unheard(walk, info, holds, audio, real, start, last)
+    notes = ["unheard"] if lacks else []
+    if walk.cut and not (lacks and (lacks["end"] or lacks["unplaced"])):
+        notes.append("breaks_off")
+    elif not walk.cut and not walk.ends:
+        # MP3 and WAV have no clock, so nothing shows a piece lost from the middle either.
+        notes.append("no_end_mark" if walk.until is not None else "no_length")
+    if info["clock"] >= DAY_S:
+        notes.append("odd_clock")
     if walk.hidden:
         notes.append("trimmed")
-    quiet = silent(audio, start)
-    if quiet:
-        notes.append("silent_parts")
     if not clean:
         notes.append("partly_unreadable")
     if info["tracks"] > 1:
         notes.append("more_tracks")
-    return {"notes": notes, "silent": quiet, "missing_seconds": round(walk.missing, 1) if walk.missing else None,
-            "hidden_seconds": round(walk.hidden, 1) or None}
+    return {"notes": notes, "unheard": lacks, "hidden_seconds": round(walk.hidden, 1) or None}
 
 
 def transcribe(path, start=None, max_seconds=900, language=None):
@@ -522,7 +579,7 @@ def transcribe(path, start=None, max_seconds=900, language=None):
     if more and start is None:
         raise Refusal("too_long", total_seconds=round(holds.total, 1))
     try:
-        audio, clean = read_sound(path, offset, window + 1, kind, walk, holds, info)
+        audio, real, clean = read_sound(path, offset, window + 1, kind, walk, holds, info)
     except Refusal as r:
         if more and start is not None:
             r.body["error"]["next_start_seconds"] = offset + max_seconds
@@ -562,7 +619,8 @@ def transcribe(path, start=None, max_seconds=900, language=None):
     confidence = float(np.exp(np.mean(probs))) if probs else 0.0
     if confidence < reader.enough:
         raise Refusal("not_understood", next_start_seconds=next_start)
-    told = to_tell(walk, info, audio[: int(covered_to * RATE)], offset, clean)
+    upto = round(covered_to * RATE)
+    told = to_tell(walk, info, holds, audio[:upto], real[:upto], offset, not more, clean)
     if doubt:
         told["notes"].append("other_language")
     return {
