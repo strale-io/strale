@@ -25,6 +25,8 @@ export const PACKAGES = {
 export interface Snippet { label: string; lang: "shell" | "json" | "plain"; code: string }
 
 const indent = (text: string, by: string) => text.replace(/\n/g, `\n${by}`);
+/** One shell argument, whatever it holds: inside single quotes only the single quote itself is special. */
+const shellArg = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 /** A Python literal for JSON-shaped data (strings keep their JSON escaping, which Python accepts). */
 export function pyValue(v: unknown, depth = 0): string {
   const pad = "    ".repeat(depth + 1), end = "    ".repeat(depth);
@@ -55,7 +57,7 @@ export function toolSnippets(opts: { slug: string; inputs: Record<string, unknow
         `curl -X POST ${API_BASE}/v1/do \\`,
         ...(free ? [] : [`  -H "Authorization: Bearer $STRALE_API_KEY" \\`]),
         `  -H 'Content-Type: application/json' \\`,
-        `  -d '${indent(body, "  ")}'`,
+        `  -d ${shellArg(indent(body, "  "))}`,
       ].join("\n"),
     },
     {
@@ -89,7 +91,7 @@ export function solutionSnippets(opts: { slug: string; inputs: Record<string, un
         `curl -X POST ${API_BASE}/v1/solutions/${slug}/execute \\`,
         `  -H "Authorization: Bearer $STRALE_API_KEY" \\`,
         `  -H 'Content-Type: application/json' \\`,
-        `  -d '${indent(JSON.stringify({ inputs, max_price_cents: priceCents }, null, 2), "  ")}'`,
+        `  -d ${shellArg(indent(JSON.stringify({ inputs, max_price_cents: priceCents }, null, 2), "  "))}`,
       ].join("\n"),
     },
   ];
@@ -107,7 +109,7 @@ function x402Snippet(x: X402Item, inputs: Record<string, unknown>): Snippet {
     code: [
       "# No account. The first request answers 402 with the price in USDC;",
       "# an x402 client pays it from your wallet and repeats the request.",
-      get ? `curl -i '${url}'` : `curl -i -X POST ${url} \\\n  -H 'Content-Type: application/json' \\\n  -d '${indent(JSON.stringify(inputs, null, 2), "  ")}'`,
+      get ? `curl -i ${shellArg(url)}` : `curl -i -X POST ${url} \\\n  -H 'Content-Type: application/json' \\\n  -d ${shellArg(indent(JSON.stringify(inputs, null, 2), "  "))}`,
     ].join("\n"),
   };
 }
