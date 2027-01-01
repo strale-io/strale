@@ -19,6 +19,7 @@ import {
   conditionText,
   currentWeather,
   feelsLikeC,
+  hourlyForecast,
   MET_CACHE_MAX_ENTRIES,
   MET_NORWAY_ATTRIBUTION,
   metForecast,
@@ -141,6 +142,7 @@ describe("current weather", () => {
       wind_speed_kmh: 9, // 2.5 m/s
       wind_direction_deg: 151.8,
       condition: "Partly cloudy",
+      pressure_hpa: 1020.5, cloud_cover_percent: 58, dew_point_c: 9.5, uv_index_clear_sky: null,
     });
   });
 
@@ -158,6 +160,7 @@ describe("current weather", () => {
     expect(currentWeather(parseSteps(b), utc("2026-07-01T06:10"))).toEqual({
       temperature_c: 5, feels_like_c: null, humidity_percent: null, precipitation_mm: null,
       wind_speed_kmh: null, wind_direction_deg: null, condition: "Unknown",
+      pressure_hpa: null, cloud_cover_percent: null, dew_point_c: null, uv_index_clear_sky: null,
     });
   });
 
@@ -186,6 +189,36 @@ describe("current weather", () => {
     expect(feelsLikeC(35, null, 1)).toBeNull();
     expect(feelsLikeC(5, 80, null)).toBeNull();
     expect(feelsLikeC(null, 80, 5)).toBeNull();
+  });
+});
+
+describe("the next hours", () => {
+  it("gives the place's own clock, across midnight and a clock change", () => {
+    // Stockholm leaves summer time at 01:00 UTC on 2026-10-25: 02:00 comes twice.
+    const s = steps({ from: "2026-10-24T22:00", hours: 6, rain: (t) => new Date(t).getUTCHours() / 10 });
+    expect(hourlyForecast(s, "Europe/Stockholm", utc("2026-10-24T22:30"), 5).map((h) => [h.time, h.precipitation_mm])).toEqual([
+      ["2026-10-25T00:00:00+02:00", 2.2],
+      ["2026-10-25T01:00:00+02:00", 2.3],
+      ["2026-10-25T02:00:00+02:00", 0],
+      ["2026-10-25T02:00:00+01:00", 0.1],
+      ["2026-10-25T03:00:00+01:00", 0.2],
+    ]);
+    expect(hourlyForecast(s, "Asia/Kolkata", utc("2026-10-24T22:00"), 1)[0].time).toBe("2026-10-25T03:30:00+05:30");
+    expect(hourlyForecast(s, "America/St_Johns", utc("2026-10-24T22:00"), 1)[0].time).toBe("2026-10-24T19:30:00-02:30");
+  });
+
+  it("gives every value of an hour, in the same units as the current weather", () => {
+    const s = steps({ from: "2026-07-01T06:00", hours: 2, symbol: () => "lightrain" });
+    expect(hourlyForecast(s, "UTC", utc("2026-07-01T06:00"), 1)).toEqual([{
+      time: "2026-07-01T06:00:00+00:00", temperature_c: 10, feels_like_c: 10, precipitation_mm: 0,
+      humidity_percent: 80, wind_speed_kmh: 18, wind_direction_deg: 200, condition: "Light rain",
+    }]);
+  });
+
+  it("never spreads a 6-hour value over hours: fewer hours come back when the source has fewer", () => {
+    const s = steps({ from: "2026-07-01T06:00", hours: 3, sixHourly: 4 });
+    for (const step of s.slice(3)) expect(step.next1h).toBeNull();
+    expect(hourlyForecast(s, "UTC", utc("2026-07-01T06:00"), 24)).toHaveLength(3);
   });
 });
 
@@ -475,6 +508,29 @@ describe("requests to MET", () => {
     expect(provenance).toMatchObject({ source: "api.met.no", attribution: output.attribution });
   });
 
+  it("gives the next 24 hours unless asked for another number, and never asks MET twice for them", async () => {
+    fetchMock.mockResolvedValue(answer());
+    const at = (more: object) => exec({ latitude: 59.3293, longitude: 18.0686, ...more }).then((r) => r.output.forecast_hourly);
+    expect(await at({})).toHaveLength(24);
+    expect(await at({ hours: 48 })).toHaveLength(48);
+    expect(await at({ hours: "6" })).toHaveLength(6);
+    expect(await at({ hours: 0 })).toEqual([]);
+    expect(await at({ hours: " " })).toHaveLength(24);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["59.3293, 18.0686", "(59.3293;18.0686)"])("reads %s as a position, with no geocoder", async (text) => {
+    vi.stubEnv("GEOAPIFY_API_KEY", "");
+    fetchMock.mockResolvedValue(answer());
+    const { output } = await exec({ query: text });
+    expect(output).toMatchObject({ coordinates: { latitude: 59.3293, longitude: 18.0686 }, matched_place: null, location: text });
+  });
+
+  it("does not read whole numbers as a position", async () => {
+    vi.stubEnv("GEOAPIFY_API_KEY", "");
+    await expect(exec({ city: "10, 20" })).rejects.toThrow(/not configured/);
+  });
+
   it("needs the geocoder's key for a place name, and says so before any request", async () => {
     vi.stubEnv("GEOAPIFY_API_KEY", "");
     await expect(exec({ city: "Stockholm" })).rejects.toThrow(/not configured/);
@@ -494,6 +550,9 @@ describe("requests to MET", () => {
   it.each([
     [{ latitude: 91, longitude: 0 }, /'latitude' must be between/],
     [{ latitude: 0, longitude: -181 }, /'longitude' must be between/],
+    [{ latitude: 1, longitude: 1, hours: 49 }, /'hours' must be a whole number from 0 to 48/],
+    [{ latitude: 1, longitude: 1, hours: 1.5 }, /'hours' must be/],
+    [{ latitude: 1, longitude: 1, hours: "day" }, /'hours' must be/],
     [{ latitude: "", longitude: "" }, /is required/],
     [{}, /'city' \(location name\) or 'latitude'\/'longitude' is required\./],
   ])("refuses %j before any request", async (input, message) => {

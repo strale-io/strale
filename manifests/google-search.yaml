@@ -3,7 +3,7 @@
 
 slug: google-search
 name: "Google Search"
-description: "Search Google and get structured results: title, link, snippet and position for each."
+description: "Search the web with Google: up to 20 results with title, link, snippet and date, plus related questions. Filter by country, language, site or time."
 category: web-scraping
 cost_class: paid_prepaid
 quota_window: none
@@ -19,121 +19,71 @@ input_schema:
       description: Search query
     country:
       type: string
-      description: >-
-        Country to scope results to, as an ISO 3166-1 alpha-2 code (MX), alpha-3 code (MEX), numeric code (484), or
-        exact country name (Mexico). "UK" is accepted as an alias for GB. Unrecognised values are rejected before the
-        search runs rather than silently ignored. Omit for unscoped global results.
+      description: ISO 3166-1 code (MX, MEX or 484) or exact country name
     language:
       type: string
-      description: >-
-        Language for results, as an ISO 639-1 code ("en"), optionally with a region ("pt-BR"). Validated for shape and
-        rejected before the search runs if malformed, rather than silently ignored. Omit for Google's default.
+      description: Such as en or pt-BR
     num_results:
       type: integer
-      description: Number of results (default 10, max 20)
+      description: Default 10, max 20. max_results, limit, num and count work too.
+    site:
+      type: string
+      description: One website only, such as example.com
+    time_range:
+      type: string
+      enum: [hour, day, week, month, year]
+      description: How recent results must be
 output_schema:
   type: object
+  # Illustrates the shape; not a recorded answer.
   example:
-    query: Stripe payment processing
+    query: what is stripe
     results:
-      - url: https://stripe.com/payments
+      - position: 1
+        title: Stripe | Financial Infrastructure
+        url: https://stripe.com/
+        domain: stripe.com
+        url_unresolved: false
+        snippet: Stripe helps businesses accept payments.
         date: null
-        title: Stripe Payments | Global Payment Processing Platform
-        snippet: >-
-          Accept payments online, in person, and around the world with a payments solution built for any business—from
-          scaling startups to global enterprises ...
-        position: 1
-        sitelinks:
-          - link: https://stripe.com/guides/introduction-to-online-payments
-            title: Collecting online payments
-          - link: https://stripe.com/payments/payment-methods
-            title: Stripe Payment Methods
-          - link: https://docs.stripe.com/payments
-            title: Payments
-          - link: https://stripe.com/payments/features
-            title: Features
-          - link: https://stripe.com/resources/more/card-payments
-            title: Card payments explained
-      - url: https://stripe.com/resources/more/payment-processing-explained
-        date: Jan 21, 2025
-        title: How payment processing works | Stripe
-        snippet: Payment processing is the sequence of actions that securely transfer funds between a payer and a payee.
-        position: 2
         sitelinks: null
-      - url: https://stripe.com/
-        date: null
-        title: Stripe | Financial Infrastructure to Grow Your Revenue
-        snippet: >-
-          Stripe is a financial services platform that helps all types of businesses accept payments, build flexible
-          billing models, and manage money movement.
-        position: 3
-        sitelinks: null
-      - url: https://stripe.com/pricing
-        date: null
-        title: Pricing & Fees - Stripe
-        snippet: >-
-          Find Stripe fees and pricing information. Find our processing fees for credit cards, pricing models and
-          pay-as-you-go fees for businesses.
-        position: 4
-        sitelinks: null
-      - url: https://stripe.com/resources/more/payment-processor-vs-payment-gateway
-        date: Jan 23, 2025
-        title: Payment processor vs. payment gateway | Stripe
-        snippet: >-
-          Payment processors and payment gateways play different but complementary roles in facilitating secure and
-          efficient electronic transactions for businesses and ...
-        position: 5
-        sitelinks: null
-      - url: https://stripe.com/resources/more/how-payment-transaction-processing-works
-        date: Jan 22, 2025
-        title: 'How payment transaction processing works: A quick guide - Stripe'
-        snippet: >-
-          Payment transaction processing is the series of steps that occur when a customer initiates a financial
-          transaction with a business.
-        position: 6
-        sitelinks: null
-      - url: https://www.nerdwallet.com/business/software/learn/what-is-stripe
-        date: Mar 20, 2026
-        title: What Is Stripe, and How Does It Work to Accept Payments?
-        snippet: >-
-          Stripe is a payment service provider that accepts credit cards, digital wallets and many other payment
-          methods.
-        position: 7
-        sitelinks: null
-    answer_box: null
-    result_count: 7
+    result_count: 1
     knowledge_graph: null
+    answer_box: null
     people_also_ask:
-      - link: https://tipalti.com/resources/learn/stripe-fee-calculator/
-        snippet: |-
-          Stripe Fee Examples Transaction Amount Fee $10 $0.59 $50 $1.75 $100 $3.20
-          Transaction Amount
-          Fee
-          $10
-          $0.59
-          $50
-          $1.75
-          $100
-          $3.20
-        question: How much is the Stripe fee for $100?
-      - link: https://en.wikipedia.org/wiki/Stripe,_Inc.
-        snippet: >-
-          In May 2011, Stripe received a $2 million investment from venture capitalists Peter Thiel, Elon Musk, Sequoia
-          Capital, SV Angel, and Andreessen Horowitz. Stripe launched publicly in September 2011 after an extensive
-          private beta.
-        question: Is Stripe owned by Elon Musk?
+      - question: Is Stripe a bank?
+        snippet: No, a payment service provider.
+        link: https://example.com/a
+    related_searches:
+      - stripe pricing
+    unresolved_url_count: 0
+    link_resolution_attempted: false
     search_parameters:
-      country: null
-      language: null
+      language: en
+      country: us
+      site: null
+      time_range: null
   properties:
     query:
       type: string
     results:
       type: array
+    result_count:
+      type: integer
+    knowledge_graph:
+      type: [object, "null"]
+    answer_box:
+      type: [object, "null"]
+    people_also_ask:
+      type: array
+    related_searches:
+      type: array
     unresolved_url_count:
       type: number
     link_resolution_attempted:
       type: boolean
+    search_parameters:
+      type: object
 data_source: Serper.dev API (Google Search results)
 data_source_type: api
 transparency_tag: algorithmic
@@ -162,11 +112,18 @@ test_fixtures:
         reliability: guaranteed
         value: array
   health_check_input:
-    query: test
+    query: best project management software
     country: US
+    num_results: 10
 output_field_reliability:
   query: guaranteed
   results: guaranteed
+  result_count: guaranteed
+  people_also_ask: guaranteed
+  related_searches: guaranteed
+  search_parameters: guaranteed
+  knowledge_graph: rare
+  answer_box: rare
   # Google's `/goto` redirect wrapper (2026-10-30): links past the top
   # three come back opaque and are resolved through Serper's free
   # `/resolve`. These say what resolution could not open, so a caller
@@ -175,6 +132,18 @@ output_field_reliability:
   link_resolution_attempted: guaranteed
 
 limitations:
+  - title: A few result addresses can be missing
+    text: >-
+      Google hides some addresses behind a redirect. One that could not be turned into the result's own
+      address comes back as null with url_unresolved set to true, and unresolved_url_count counts them.
+    category: coverage
+    severity: info
+  - title: One website at a time, without a path
+    text: >-
+      The site input takes one domain, such as example.com. An address with a path is refused and not
+      charged.
+    category: coverage
+    severity: info
   - title: Private and paywalled content is not accessible
     text: >-
       Results from Serper.dev API — limited to Google's index; paywalled, login-required, or deep web content is not

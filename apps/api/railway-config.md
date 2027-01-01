@@ -118,7 +118,7 @@ belongs to whoever runs the August revisit.
 
 | Variable | Value | Purpose |
 |---|---|---|
-| `LAUNCH_ARGS` | `--no-sandbox --disable-dev-shm-usage --disable-gpu --disable-setuid-sandbox` | v1 fallback path; primary path is the per-request `?launch=` payload from `buildBrowserlessRequestUrl` in `apps/api/src/lib/browserless-launch.ts`. Keep this set so Chrome boots cleanly even on requests that bypass the helper. |
+| `LAUNCH_ARGS` | `--no-sandbox --disable-dev-shm-usage --disable-gpu --disable-setuid-sandbox` | v1 fallback path; primary path is the per-request `--flag=value` parameters from `apps/api/src/lib/browserless-launch.ts`. Keep this set so Chrome boots cleanly even on a request typed by hand. |
 | `TOKEN` | `<same as BROWSERLESS_API_KEY in strale>` | Auth token — must match |
 | `CONCURRENT` | `10` | Max concurrent browser sessions |
 | `TIMEOUT` | `30000` | Default timeout per session in ms |
@@ -126,11 +126,16 @@ belongs to whoever runs the August revisit.
 
 ### Critical notes
 
-- The 4 launch flags reach Chrome via two independent paths under v1: the
-  per-request `?launch=` query (helper-driven, what Strale's code uses)
-  and the `LAUNCH_ARGS` env var (fallback). Either is sufficient. v1
-  dedupes both paths against its internal default-arg list (see "Why v1"
-  above) — only the 2 load-bearing flags need to reach Chrome.
+- The launch flags reach Chrome via two independent paths under v1: the
+  per-request `--flag=value` query parameters (helper-driven, what Strale's
+  code uses) and the `LAUNCH_ARGS` env var (fallback). v1 does not read the
+  `?launch=` JSON the helper also sends; that is for v2. Checked 2027-01-01
+  against the 1.61.1 image with its own `browserless:chrome-helper` log.
+- Every address from the helper also carries `headless=new` and the
+  page-loading rules (`PAGE_LOADING_RULES` in `browserless-launch.ts`), which
+  need Chrome's full headless mode. Before changing the image, check that the
+  new one still reads all of them: run a page through each route and look at
+  the flags in the same log.
 - The strale service connects via `BROWSERLESS_URL=http://chromium.railway.internal:8080`.
 - Health probe: `POST /content` with `data:text/html,<html><body>ok</body></html>`
   (not `/health` — the `/health` endpoint only checks the wrapper, not Chromium itself).

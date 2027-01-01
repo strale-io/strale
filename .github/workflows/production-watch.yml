@@ -10,6 +10,8 @@ permissions:
   contents: read
   issues: write
   checks: read
+  # To see when the weekly listings check last succeeded.
+  actions: read
 concurrency:
   group: production-watch
   cancel-in-progress: false

@@ -280,11 +280,11 @@ describe("the x402 SDK keeps the provider metadata Bazaar indexes", () => {
     const manifest = loadManifest("cve-details");
     const body = postChallenge(manifest);
     const parsed = PaymentRequiredV2Schema.parse(body);
-    expect(parsed.resource).toMatchObject({ serviceName: "Strale", tags: body.resource.tags, iconUrl: "https://strale.io/favicon-32x32.png" });
+    expect(parsed.resource).toMatchObject({ serviceName: "CVE Details by Strale", tags: body.resource.tags, iconUrl: "https://strale.io/favicon-32x32.png" });
     expect(parsed.resource.tags.length).toBeGreaterThan(0);
     // A v2 client echoes the resource in its payment payload, which is what the facilitator receives.
     const payload = PaymentPayloadV2Schema.parse({ x402Version: 2, resource: body.resource, accepted: body.accepts[0], payload: { signature: "0x" }, extensions: body.extensions });
-    expect(payload.resource).toMatchObject({ serviceName: "Strale", iconUrl: "https://strale.io/favicon-32x32.png" });
+    expect(payload.resource).toMatchObject({ serviceName: "CVE Details by Strale", iconUrl: "https://strale.io/favicon-32x32.png" });
     expect(payload.extensions?.bazaar).toBeDefined();
   });
 });

@@ -19,6 +19,52 @@ the vendor register (`config/vendors.yaml`) and the digest priority readers
 for why this registry did not exist before this batch: it is a genuine gap,
 not a mapping exercise.
 
+## The weekly check of what listings say
+
+Every Monday `.github/workflows/weekly-listings.yml` reads every place in this register, compares
+it with the live facts (`/v1/platform/facts` and `/v1/capabilities`) and with the text we own, and
+keeps one issue, "Listings to correct", up to date. It needs no account, no secret and no AI, and
+anyone with the repository can run the same check with `npm run listings`.
+
+| Result | Meaning |
+|---|---|
+| right | It was read, and nothing it shows is out of date |
+| wrong | The issue quotes the old words and names the right fact |
+| gone | The page or the entry no longer exists |
+| could not be read | With the reason. Never counted as right; after three weeks in a row it asks for a person, and after a refusal at once |
+| a person must read it | The place needs a sign-in, or has refused automatic reading (`refused_sites`) |
+
+When a place was last read is kept in the issue. For a place only a person can read, it is the
+row's `status_date`; with `status: unknown`, the issue says that nobody knows what it says.
+
+**To add a place, add one row** to `distribution-registry.yaml`. `npm run distribution:check`
+refuses a row without an address, the facts it shows, or the way to correct it:
+
+```yaml
+  - id: example-directory
+    surface: Example Directory
+    kind: registry-listing
+    target: example.com
+    status: listed
+    status_date: 2027-01-01
+    evidence: https://example.com/tools/strale
+    watch:
+      read: page               # how it is read; the schema lists the others. person: needs a sign-in
+      address: https://example.com/tools/strale
+      shows: [counts, sentences, prices, tool_names, links]
+      fix: person              # or pull-request, package-release, platform-sync
+      how: Sign in at example.com and edit the entry.
+```
+
+Then try it: `npm run listings -- --only example-directory`. If the site's own words are taken for
+ours, name them under `ignore`. A site that refuses goes on `refused_sites`, and its rows become
+`read: person`; never look for a way around it. A page counts as read only when it has real text about
+Strale: a name, a sign-in page or a page that needs its scripts is "could not be read".
+
+To correct a place: `npm run listings -- --text <id>` prints the text we own for it, and
+`npm run listings:regenerate` writes the published tool catalogue again from the live one. The
+check never writes to another site.
+
 ## Sources and searches (with hit counts)
 
 Every row cites a URL or a repository path as `evidence`. No row was
