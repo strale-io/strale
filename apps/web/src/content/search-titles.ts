@@ -204,6 +204,7 @@ export const TOOL_TITLES: Record<string, SearchTitle | null> = {
   "uptime-check": ["Uptime Check API", "status code, latency, redirects and TLS"],
   "url-health-check": ["URL Health Check API", "status, redirects, SSL validity"],
   "website-carbon-estimate": ["Website Carbon Estimate API", "CO2 of a page's HTML, A+ to F"],
+  "website-popularity": ["Website Popularity Checker API", "Chrome visit band, link rank"],
   "whois-lookup": ["WHOIS Lookup API", "registrar, creation and expiry dates"],
   "workflow-security-audit": ["GitHub Actions Security Audit API", "supply-chain risks"],
 
