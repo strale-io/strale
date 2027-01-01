@@ -23,6 +23,7 @@ import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { logWarn } from "./log.js";
+import { toStorableJson } from "./storable-json.js";
 import { resolveDiscoverySource } from "./discovery-source.js";
 
 export interface ClientMeta {
@@ -52,10 +53,11 @@ export interface HeaderReader {
 
 const MAX_FIELD = 300;
 
+/** Stored on the call's row, so never a character that would keep the row from being written. */
 function clip(v: string | undefined | null): string | undefined {
   if (!v) return undefined;
   const t = v.trim();
-  return t ? t.slice(0, MAX_FIELD) : undefined;
+  return toStorableJson(t.slice(0, MAX_FIELD)).value || undefined;
 }
 
 /**
