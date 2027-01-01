@@ -62,7 +62,7 @@ import {
 } from "./dispatch.js";
 import { spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
-import { PAGE_SPEED_MIN_TIMEOUT_SECONDS, PAGE_SPEED_RUNS_PER_CALLER } from "./timeout.js";
+import { LOCAL_BUSINESS_MIN_TIMEOUT_SECONDS, PAGE_SPEED_MIN_TIMEOUT_SECONDS, PAGE_SPEED_RUNS_PER_CALLER } from "./timeout.js";
 import { envelopeKeysIn } from "./envelope-keys.js";
 import { assertNoFilesOffAsyncPath } from "../jobs/files.js";
 
@@ -95,6 +95,7 @@ export const BATCH_ITEMS_PER_MINUTE = 300;
  */
 const TOOL_LIMITS: ReadonlyMap<string, { concurrency: number; minStartMs: number }> = new Map([
   ["page-speed-test", { concurrency: PAGE_SPEED_RUNS_PER_CALLER, minStartMs: PAGE_SPEED_MIN_TIMEOUT_SECONDS * 1000 }],
+  ["local-business-search", { concurrency: 1, minStartMs: LOCAL_BUSINESS_MIN_TIMEOUT_SECONDS * 1000 }],
 ]);
 
 /**

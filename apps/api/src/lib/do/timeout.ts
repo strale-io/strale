@@ -56,6 +56,14 @@ export const PAGE_SPEED_RUNS_PER_CALLER = 3;
 export const TRANSLATE_DEFAULT_TIMEOUT_SECONDS = 50;
 
 /**
+ * local-business-search: its POST /v1/do default and x402 budget (50, not 60:
+ * the SDKs and many MCP clients stop waiting at 60 seconds), and the least time
+ * a search that had to wait for another still starts with.
+ */
+export const LOCAL_BUSINESS_DEFAULT_TIMEOUT_SECONDS = 50;
+export const LOCAL_BUSINESS_MIN_TIMEOUT_SECONDS = 20;
+
+/**
  * Tools whose answer routinely takes longer than the 30-second default.
  * Values stay inside DO_MAX_TIMEOUT_SECONDS.
  *
@@ -71,11 +79,14 @@ export const TRANSLATE_DEFAULT_TIMEOUT_SECONDS = 50;
  *   that lands after the caller has left is still charged.
  * - translate: a translation that uses its whole output budget (4,000 tokens)
  *   can take longer than 30 seconds to write. 50 for the reason above.
+ * - local-business-search: searches run one at a time, so a call can wait for
+ *   another before its own, which takes up to 20 seconds in a large city.
  */
 const LONGER_DEFAULT_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_DEFAULT_TIMEOUT_SECONDS],
   ["page-speed-test", PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS],
   ["translate", TRANSLATE_DEFAULT_TIMEOUT_SECONDS],
+  ["local-business-search", LOCAL_BUSINESS_DEFAULT_TIMEOUT_SECONDS],
 ]);
 
 /** The default budget for `slug` when the caller sends no timeout_seconds. */
@@ -105,6 +116,7 @@ const X402_CALL_BUDGET_SECONDS: ReadonlyMap<string, number> = new Map([
   ["hong-kong-company-data", HONG_KONG_MAX_BUDGET_SECONDS],
   ["page-speed-test", PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS],
   ["translate", TRANSLATE_DEFAULT_TIMEOUT_SECONDS],
+  ["local-business-search", LOCAL_BUSINESS_DEFAULT_TIMEOUT_SECONDS],
 ]);
 
 /** The one budget for a whole x402 call of `slug`, in ms, or null for none. */

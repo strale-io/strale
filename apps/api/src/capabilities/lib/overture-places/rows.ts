@@ -30,6 +30,9 @@ export function commonFields(r: Record<string, unknown>) {
   };
 }
 
+/** Without case, accents or apostrophes. Done by the database on both sides, so that every script is treated alike. */
+const comparable = (sql: string): string => `translate(strip_accents(lower(${sql})), '''’', '')`;
+
 /** One page of the businesses asked for, from `source`: a table function or table with the columns of Overture's places. */
 export async function queryBusinessRows(c: DuckDBConnection, source: string, q: BusinessQuery): Promise<Omit<BusinessResult, "release">> {
   // Hits are kept once and counted from there: count(*) OVER () would make
@@ -53,9 +56,9 @@ export async function queryBusinessRows(c: DuckDBConnection, source: string, q: 
          AND ($cats IS NULL OR list_contains(string_split($cats, ','), basic_category)
               OR list_contains(string_split($cats, ','), taxonomy.primary)
               OR list_has_any(taxonomy.hierarchy, string_split($cats, ',')))
-         AND ($brand IS NULL OR strip_accents(lower(brand.names.primary)) = $brand
-              OR strip_accents(lower(names.primary)) = $brand
-              OR starts_with(strip_accents(lower(names.primary)), $brand || ' '))
+         -- A name counts only where the row has no brand, and only whole:
+         -- "Apple Tree" is not an Apple, and "Target" can be another firm's name.
+         AND ($brand IS NULL OR ${comparable("coalesce(brand.names.primary, names.primary)")} = ${comparable("$brand")})
     ), hits AS MATERIALIZED (
       SELECT *, len(row_sources) > 0
                 AND len(list_filter(row_sources, lambda s: NOT coalesce(list_contains(string_split($licenses, ','), s.license), false))) = 0 AS known_license

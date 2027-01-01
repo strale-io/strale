@@ -56,7 +56,7 @@ export interface BusinessQuery {
   circle: { latitude: number; longitude: number; radius_m: number } | null;
   /** Category ids, any of which counts; null for every kind. */
   categories: string[] | null;
-  /** In lower case without accents; matches the brand, or a name that is or starts with it. */
+  /** As the caller wrote it; matches the row's brand, or the whole name of a row without one. */
   brand: string | null;
   /** Licences a row may carry; a row with a source under any other is left out and counted. */
   licenses: string[];

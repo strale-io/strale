@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WorkerRequest, WorkerResponse } from "./shared.js";
 
 /** A fake worker: answers each request through `respond`, records what it was sent. */
@@ -21,15 +21,18 @@ class FakeChild extends EventEmitter {
 const children: FakeChild[] = [];
 let respond: (req: WorkerRequest, self: FakeChild) => WorkerResponse | null = () => null;
 let sendError: Error | null = null;
+let forked: unknown[] = [];
 vi.mock("node:child_process", () => ({
-  fork: () => { const c = new FakeChild(respond); c.sendError = sendError; children.push(c); return c; },
+  fork: (...args: unknown[]) => { forked = args; const c = new FakeChild(respond); c.sendError = sendError; children.push(c); return c; },
 }));
 vi.mock("./shared.js", async (orig) => ({
   ...(await orig<typeof import("./shared.js")>()),
   resolvePlacesRelease: async () => ({ release: "2026-10-21.0", files: ["s3://x"] }),
 }));
 
-const { queryBusinesses, queryPlaces, stopPlacesWorker } = await import("./client.js");
+const { MAX_BUSINESS_WAITING, queryBusinesses, queryPlaces, stopPlacesWorker } = await import("./client.js");
+const { runAsCaller } = await import("../../../lib/caller-scope.js");
+const { setCostDeadline, withCallCost } = await import("../../../lib/call-cost.js");
 const q = { latitude: 59, longitude: 18, radius_m: 100, query: null, category: null, limit: 1 };
 const ok = (req: WorkerRequest, retire = false): WorkerResponse =>
   ({ id: req.id, ok: true, result: { release: req.release.release, files_scanned: 1, rows: [] }, retire });
@@ -43,14 +46,6 @@ describe("places worker client", () => {
     await queryPlaces(q);
     expect(children).toHaveLength(1);
     expect(children[0].sent[0].release.release).toBe("2026-10-21.0");
-  });
-
-  it("sends both tools' searches to the same worker, one at a time", async () => {
-    respond = (req) => ok(req);
-    const business = { box: { west: 11, east: 12, south: 57, north: 58 }, circle: null, categories: ["hotel"], brand: null, licenses: [], limit: 1, offset: 0 };
-    await Promise.all([queryPlaces(q), queryBusinesses(business)]);
-    expect(children).toHaveLength(1);
-    expect(children[0].sent.map((m) => m.job)).toEqual([{ kind: "search", query: q }, { kind: "businesses", query: business }]);
   });
 
   it("forks a fresh worker after one retires, instead of sending into its exit", async () => {
@@ -93,5 +88,79 @@ describe("places worker client", () => {
     respond = (_req, self) => { queueMicrotask(() => self.emit("exit", 1)); return null; };
     stopPlacesWorker();
     await expect(queryPlaces(q)).rejects.toThrow(/exited \(code 1\)/);
+  });
+});
+
+describe("local-business-search beside places-search", () => {
+  const business = { box: { west: 11, east: 12, south: 57, north: 58 }, circle: null, categories: ["hotel"], brand: null, licenses: [], limit: 1, offset: 0 };
+  const search = (caller: string, seconds = 50) =>
+    runAsCaller(caller, () => withCallCost(() => { setCostDeadline(seconds * 1000); return queryBusinesses(business); }, 1));
+  /** The outcome so far, without waiting for one. */
+  const watch = (call: Promise<unknown>) => {
+    const seen = { state: "waiting" };
+    call.then(() => { seen.state = "answered"; }, (err: Error) => { seen.state = err.message; });
+    return seen;
+  };
+  const passes = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+  const businessOnly = (answer: (req: WorkerRequest) => WorkerResponse | null) => (req: WorkerRequest) => (req.job.kind === "search" ? ok(req) : answer(req));
+
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(async () => { await passes(120_000); stopPlacesWorker(); children.length = 0; vi.useRealTimers(); });
+
+  it("never delays or refuses a places-search, however many large searches run and wait", async () => {
+    respond = businessOnly(() => null); // no business search ever answers
+    const searches = ["a", "b", "c", "d"].map((caller) => watch(search(caller)));
+    await passes(0);
+    // As many as places-search takes on its own: one running and four waiting.
+    const places = [queryPlaces(q)];
+    await passes(0);
+    for (let i = 0; i < 4; i++) places.push(queryPlaces(q));
+    const seen = places.map(watch);
+    await passes(0);
+    expect(seen.map((s) => s.state)).toEqual(Array(5).fill("answered"));
+    expect(searches[0].state).toBe("waiting");
+    // Each tool has its own worker, so a large search stopped or retired takes no places-search with it.
+    expect(children.map((c) => c.sent.map((m) => m.job.kind))).toEqual([["businesses"], Array(5).fill("search")]);
+  });
+
+  it("runs one search per caller and keeps at most two waiting; the rest are refused as busy", async () => {
+    respond = businessOnly(() => null);
+    const calls = ["a", "a", "b", "c", "d"].map((caller) => watch(search(caller)));
+    await passes(0);
+    expect(MAX_BUSINESS_WAITING).toBe(2);
+    expect(calls.map((c) => c.state)).toEqual(["waiting", expect.stringMatching(/your previous search is still running.*not charged/), "waiting", "waiting", expect.stringMatching(/other searches are running.*not charged/)]);
+    expect(children[0].sent).toHaveLength(1);
+  });
+
+  it("lets the waiting ones run in turn, and the same caller again once done", async () => {
+    respond = businessOnly((req) => ok(req));
+    await expect(Promise.all(["a", "b", "c"].map((caller) => search(caller)))).resolves.toHaveLength(3);
+    await expect(search("a")).resolves.toBeDefined();
+    expect(children).toHaveLength(1);
+  });
+
+  it("stops a search when its call is out of time, and refuses a waiting one that can no longer fit", async () => {
+    respond = businessOnly(() => null);
+    const [first, second, late] = [watch(search("a", 50)), watch(search("b", 60)), watch(search("c", 30))];
+    await passes(9_000);
+    expect(late.state).toMatch(/other searches are running/);
+    await passes(39_900);
+    expect(first.state).toBe("waiting");
+    expect(children[0].connected).toBe(true);
+    await passes(200);
+    expect(first.state).toMatch(/^Upstream unavailable: .*timeout: .*not charged/);
+    expect(children[0].connected).toBe(false); // the query does not run on for a caller that has gone
+    expect(second.state).toMatch(/other searches are running/);
+    respond = businessOnly((req) => ok(req));
+    await expect(search("a")).resolves.toBeDefined();
+  });
+});
+
+describe("startWorker", () => {
+  it("starts this folder's worker with no argument and no setting from elsewhere", async () => {
+    respond = (req) => ok(req);
+    await queryPlaces(q);
+    expect(forked).toEqual([expect.stringMatching(/overture-places\/worker\.ts$/), [], { execArgv: ["--import", "tsx"], stdio: ["ignore", "ignore", "inherit", "ipc"] }]);
+    stopPlacesWorker();
   });
 });

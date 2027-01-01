@@ -1,6 +1,7 @@
 /**
- * Child-process side of places-search and local-business-search: DuckDB over the Overture Maps places
- * GeoParquet release on its public S3 bucket (AWS Open Data, anonymous reads).
+ * Child-process side of places-search and local-business-search, which run one
+ * such process each: DuckDB over the Overture Maps places GeoParquet release on
+ * its public S3 bucket (AWS Open Data, anonymous reads).
  * The parent names the release and its files (shared.ts resolvePlacesRelease);
  * DuckDB reads only byte ranges of those files.
  *
@@ -42,7 +43,11 @@ let index: { release: string; files: FileIndex[] } | null = null;
 
 async function connection(): Promise<DuckDBConnection> {
   if (conn) return conn;
-  const db = await DuckDBInstance.create(":memory:", { memory_limit: "256MB", threads: "2" });
+  const db = await DuckDBInstance.create(":memory:", {
+    memory_limit: "256MB",
+    threads: "2",
+    temp_directory: join(tmpdir(), "strale-overture-places-spill"),
+  });
   const c = await db.connect();
   // Anonymous reads: blank keys stop DuckDB picking up any AWS_* credentials
   // from the environment, which the public bucket refuses.
@@ -168,8 +173,14 @@ async function search(r: PlacesRelease, q: PlacesQuery): Promise<PlacesResult> {
   };
 }
 
-/** Row groups are fetched side by side, one per thread: a large town reads 80 of them (2 threads 16 s, 4 threads 8 s). */
-const BUSINESS_THREADS = 4;
+/**
+ * A large city is some 100 row groups, fetched one per thread: twice the
+ * threads take half the time. Half the memory limit more than pays for them
+ * (measured 2027-01-01 over 40 by 40 km of New York and Tokyo: 385 MB resident
+ * at most; 4 threads at the full limit, over 50 by 50 km, had taken 590 MB).
+ * The settings stay: this worker gets no other kind of query (client.ts).
+ */
+const BUSINESS_SETTINGS = "SET threads=4; SET memory_limit='128MB'; SET parquet_metadata_cache=true;";
 
 async function businesses(r: PlacesRelease, q: BusinessQuery): Promise<BusinessResult> {
   const { release, files } = await ensureIndex(r);
@@ -178,13 +189,9 @@ async function businesses(r: PlacesRelease, q: BusinessQuery): Promise<BusinessR
   if (targets.length === 0) return { release, total: 0, withheld_unknown_license: 0, rows: [] };
 
   const c = await connection();
-  await c.run(`SET parquet_metadata_cache=true; SET threads=${BUSINESS_THREADS};`);
-  try {
-    const list = targets.map((u) => `'${u}'`).join(",");
-    return { release, ...(await queryBusinessRows(c, `read_parquet([${list}])`, q)) };
-  } finally {
-    await c.run("SET threads=2;");
-  }
+  await c.run(BUSINESS_SETTINGS);
+  const list = targets.map((u) => `'${u}'`).join(",");
+  return { release, ...(await queryBusinessRows(c, `read_parquet([${list}])`, q)) };
 }
 
 /** Above this resident size the worker retires after replying; the next call forks a fresh one. */
@@ -197,7 +204,7 @@ process.on("message", async (msg: WorkerRequest) => {
     const result = job.kind === "search" ? await search(msg.release, job.query) : await businesses(msg.release, job.query);
     reply = { id: msg.id, ok: true, result, retire: process.memoryUsage().rss > RSS_CAP_BYTES };
   } catch (err) {
-    // degraded-ok: the parent gets ok:false with the message and rejects the call with it, unbilled (client.ts runOne).
+    // degraded-ok: the parent gets ok:false with the message and rejects the call with it, unbilled (client.ts run).
     const error = err instanceof Error ? err.message : String(err);
     reply = { id: msg.id, ok: false, error, retire: process.memoryUsage().rss > RSS_CAP_BYTES };
   }

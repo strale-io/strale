@@ -16,6 +16,7 @@
  * requests whose address is not written in the code (`open`). It lists what
  * neither file can see.
  */
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 import ts from "typescript";
@@ -72,16 +73,22 @@ export const NOT_REQUESTED = {
   "https://serper.dev/": "where the price of a search was read, in lib/call-cost.ts; requests go to google.serper.dev",
 };
 /**
- * Files that may start a program, because the program is always the same file
- * of ours: { the file: the file it starts }. The walk goes into that file
- * as if it were imported, so its hosts need terms records like any other.
- * Anything else the file starts is still refused (startsOnly below). A reviewer
- * reads every line added here.
+ * Files that may start a program, because it is always the same file of ours:
+ * { the file: { starts, sha256 of the file's text } }. Judging from the code
+ * what a file can start was tried and missed cases, so the exact text a
+ * reviewer read is what is allowed: after any edit the file is refused like any
+ * other, until a reviewer has read it again and updated the hash. Keep such a
+ * file to the one call. The walk goes into the file it starts as if it were
+ * imported, so its hosts need terms records like any other.
  */
 export const OWN_WORKERS = {
   // DuckDB over Overture's open place data, in its own process to keep its memory out of the API's.
-  "apps/api/src/capabilities/lib/overture-places/client.ts": "apps/api/src/capabilities/lib/overture-places/worker.ts",
+  "apps/api/src/capabilities/lib/overture-places/start-worker.ts": {
+    starts: "apps/api/src/capabilities/lib/overture-places/worker.ts",
+    sha256: "5901c6d5fe89bda2f950d7e1c942e08f71f0b8153c2f3bd9066066a149606f8f",
+  },
 };
+export const textHash = text => createHash("sha256").update(text.replace(/\r\n/g, "\n")).digest("hex");
 const NETWORK_MODULES = /^(?:node:)?(?:dns|dns\/promises|net|tls|http|https|http2|dgram)$|^(?:undici|ws|whoiser|axios|got|node-fetch)$/;
 /** Every URL in a piece of text whose host is written out. */
 const urlsIn = text => [...text.matchAll(URLS)].map(([url, host]) => ({ host: host.replace(/\.$/, "").toLowerCase(), url })).filter(u => HOST.test(u.host));
@@ -158,33 +165,6 @@ function parse(root, path) {
   return info;
 }
 
-/**
- * Does this file start only `worker`? It may import nothing but fork from
- * child_process, call it once, and name no file but the worker (and its
- * compiled .js) outside its imports.
- */
-function startsOnly({ tree, path }, worker) {
-  let forks = 0, other = false;
-  const named = new Set();
-  const visit = node => {
-    if (ts.isImportDeclaration(node)) {
-      const clause = node.importClause, bindings = clause?.namedBindings;
-      if (/^(?:node:)?child_process$/.test(node.moduleSpecifier.text) && !clause?.isTypeOnly) {
-        if (clause?.name || !bindings || !ts.isNamedImports(bindings) || bindings.elements.some(e => !e.isTypeOnly && (e.propertyName || e.name.text !== "fork"))) other = true;
-      }
-      return;
-    }
-    if (ts.isIdentifier(node) && node.text === "fork") {
-      if (ts.isCallExpression(node.parent) && node.parent.expression === node) forks++; else other = true;
-    }
-    if (ts.isStringLiteralLike(node) && /^(?:node:)?child_process$/.test(node.text)) other = true;
-    if (ts.isStringLiteralLike(node) && /\.[cm]?[jt]s$/.test(node.text) && node.text.includes("/")) named.add(posix.join(dirname(path), node.text).replace(/\.js$/, ".ts"));
-    ts.forEachChild(node, visit);
-  };
-  visit(tree);
-  return !other && forks === 1 && named.size === 1 && named.has(worker);
-}
-
 /** An index over one checkout: which file registers which slug, parsed lazily. */
 export function sourceIndex(root) {
   const cache = new Map();
@@ -232,7 +212,7 @@ export function upstreamsOf(slug, index) {
     for (const specifier of file.imports) {
       if (SDK_HOSTS[specifier]) { add(SDK_HOSTS[specifier], `https://${SDK_HOSTS[specifier]}/`, path); network = true; }
       if (NETWORK_MODULES.test(specifier)) network = true;
-      if (/^(?:node:)?child_process$/.test(specifier) && OWN_WORKERS[path] && startsOnly(file, OWN_WORKERS[path])) { walk(OWN_WORKERS[path]); continue; }
+      if (/^(?:node:)?child_process$/.test(specifier) && OWN_WORKERS[path]?.sha256 === textHash(file.tree.text)) { walk(OWN_WORKERS[path].starts); continue; }
       if (!specifier.startsWith(".")) { imports.push({ specifier, file: path }); continue; }
       // TypeScript is imported under the name it compiles to: ./x.js is x.ts, ./x.mjs is x.mts.
       const target = [specifier.replace(/\.(m?)js$/, ".$1ts"), specifier].map(s => posix.join(dirname(path), s))

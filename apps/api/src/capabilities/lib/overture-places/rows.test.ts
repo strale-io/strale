@@ -44,9 +44,17 @@ beforeAll(async () => {
   await add({ id: "no-source", name: "Oddest", sources: [] });
   await add({ id: "elsewhere", name: "Far", lat: 59.3, lon: 18.1 });
   await add({ id: "nameless", name: null });
-  await add({ id: "cafe-brand", name: "Torget", cat: "cafe", brand: "Café Nord" });
-  await add({ id: "cafe-name", name: "Café Nord Hamnen", cat: "cafe" });
-  await add({ id: "cafe-other", name: "Café Nordic", cat: "cafe" });
+  const named = (id: string, name: string, brand?: string) => add({ id, name, cat: "shop", brand });
+  await named("brand", "Torget", "Café Nord");
+  await named("name", "Café Nord");
+  await named("name-starts-alike", "Café Nord Hamnen");
+  await named("other-brand", "Café Nord", "Kaffehuset");
+  await named("korean", "스타벅스 강남점", "스타벅스");
+  await named("korean-name", "스타벅스");
+  await named("korean-other", "스타필드", "스타필드");
+  await named("japanese", "ガスト 新宿店", "ガスト");
+  await named("japanese-other", "ガストロ");
+  await named("apostrophe", "Bageri", "Anna’s Bröd");
 });
 
 describe("queryBusinessRows", () => {
@@ -75,8 +83,15 @@ describe("queryBusinessRows", () => {
     expect(r.rows.map((row) => row.distance_m)).toEqual([0, 1112, 2224]);
   });
 
-  it("finds a chain by its brand or the start of its name, whatever the accents", async () => {
-    expect(ids(await ask({ categories: null, brand: "cafe nord" })).sort()).toEqual(["cafe-brand", "cafe-name"]);
-    expect((await ask({ brand: "cafe nord" })).total).toBe(0);
+  it.each([
+    ["cafe nord", ["brand", "name"]],
+    ["CAFÉ NORD", ["brand", "name"]],
+    ["스타벅스", ["korean", "korean-name"]],
+    ["ガスト", ["japanese"]],
+    ["ガスト".normalize("NFD"), ["japanese"]],
+    ["Anna's Brod", ["apostrophe"]],
+  ])("finds the brand %s by the row's brand, or by the whole name where it has none", async (brand, expected) => {
+    expect(ids(await ask({ categories: null, brand })).sort()).toEqual(expected);
+    expect((await ask({ brand })).total).toBe(0);
   });
 });

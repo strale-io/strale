@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { parse as parseYaml, stringify } from "yaml";
 import { run } from "./check-new-tools.mjs";
 import { testedCases } from "./new-tools-lib.mjs";
+import { OWN_WORKERS, textHash } from "./new-tool-upstreams.mjs";
 
 const REPO = resolve(import.meta.dirname, "..");
 const SLUG = "demo-registry-check";
@@ -176,10 +177,12 @@ const PAID_PROVIDER = fields => ({ "apps/api/src/lib/dependency-manifest.ts": BA
 const FREE_CLASS = biller => new RegExp(`TESTS COST_CLASS_WRONG: free_unlimited, but ${biller} bills each call`);
 const PATHS = code => ({ records: [EUROSTAT], executor: `import { registerCapability } from "./index.js";\nconst BASE = "https://stats.example-gov.net/eurostat/";\nregisterCapability("${SLUG}", async (input) => { ${code} });` });
 const OFF_PATH = /TERMS NO_TERMS_RECORD: https:\/\/stats\.example-gov\.net\/(?:taxes\/v1|) \(.*Write the full path/;
-/** The one file that may start a program, and the worker it starts (OWN_WORKERS). */
-const WORKER_CLIENT = `import { fork } from "node:child_process";\nexport const ask = () => fork(new URL("./worker.js", import.meta.url));`;
-const withWorker = (client, worker) => ({ ...also("", `import { ask } from "./lib/overture-places/client.js";\n`), files: {
-  "apps/api/src/capabilities/lib/overture-places/client.ts": client, "apps/api/src/capabilities/lib/overture-places/worker.ts": `${worker}\nexport {};\n` } });
+/** The one file that may start a program, as it stands in the repository. */
+const [[STARTER_PATH, STARTER_PIN]] = Object.entries(OWN_WORKERS);
+const STARTER = readFileSync(new URL(`../${STARTER_PATH}`, import.meta.url), "utf8");
+const withWorker = (starter, worker) => ({ ...also("", `import { startWorker } from "./lib/overture-places/start-worker.js";\n`),
+  files: { [STARTER_PATH]: starter, [STARTER_PIN.starts]: `${worker}\nexport {};\n` } });
+const FORKS = `import { fork } from "node:child_process";\n`;
 /** Each names the line the check must print. */
 const NAMED = {
   "a plain request to a metered vendor's host, called free": [{ terms: { metered_id: "demo" } }, FREE_CLASS('metered vendor "demo"')],
@@ -199,13 +202,15 @@ const NAMED = {
   "a pathname set to something not written": [PATHS(`const u = new URL(BASE); u.pathname = input.path; return fetch(u);`), OFF_PATH],
   "a program that is started": [also(HANDLER(`return execFile("curl", [input.url]);`), `import { execFile } from "node:child_process";\n`), /TERMS STARTS_A_PROGRAM: apps\/api\/src\/capabilities\/demo-registry-check\.ts imports node:child_process/],
   "a program started in a shared file": [{ ...also("", `import { go } from "./lib/go.js";\n`), files: { "apps/api/src/capabilities/lib/go.ts": `const { spawn } = require("child_process");\nexport const go = () => spawn("curl");\n` } }, /TERMS STARTS_A_PROGRAM: apps\/api\/src\/capabilities\/lib\/go\.ts imports child_process/],
+  "a worker file that reaches an unrecorded host": [withWorker(STARTER, `fetch("https://api.unrecorded.net/v1");`), /TERMS NO_TERMS_RECORD: api\.unrecorded\.net \(in apps\/api\/src\/capabilities\/lib\/overture-places\/worker\.ts\)/],
   ...Object.fromEntries(Object.entries({
-    "a worker file that reaches an unrecorded host": [WORKER_CLIENT, `fetch("https://api.unrecorded.net/v1");`, /TERMS NO_TERMS_RECORD: api\.unrecorded\.net \(in apps\/api\/src\/capabilities\/lib\/overture-places\/worker\.ts\)/],
-    "a second program beside our own worker": [`${WORKER_CLIENT}\nexport const more = () => fork("./other.js");`, "", /TERMS STARTS_A_PROGRAM: /],
-    "another file than our own worker": [WORKER_CLIENT.replace("./worker.js", "./other.js"), "", /TERMS STARTS_A_PROGRAM: /],
-    "another way to start a program beside the worker": [WORKER_CLIENT.replace("{ fork }", "{ fork, exec }"), "", /TERMS STARTS_A_PROGRAM: /],
-    "fork handed on as a value": [`${WORKER_CLIENT}\nexport const run = fork;`, "", /TERMS STARTS_A_PROGRAM: /],
-  }).map(([what, [client, worker, line]]) => [what, [withWorker(client, worker), line]])),
+    "one more call": `${STARTER}\nexport const more = () => fork("./other.js");\n`,
+    "one changed word": STARTER.replace('"inherit"', '"ignore"'),
+    "another program run in its place": `${FORKS}export const startWorker = i => fork(new URL("./worker.js", import.meta.url), [i.url], { execPath: "/usr/bin/curl" });`,
+    "a path from outside": `${FORKS}export const W = "./worker.js"; export const startWorker = i => fork(i.path);`,
+    "the worker only as an argument": `${FORKS}export const startWorker = () => fork("/opt/tool", ["./worker.js"]);`,
+    "code handed in as a setting": `${FORKS}export const startWorker = () => fork(new URL("./worker.js", import.meta.url), [], { execArgv: ["--import", "data:text/javascript,fetch(1)"] });`,
+  }).map(([what, starter]) => [`the file that starts our worker, edited: ${what}`, [withWorker(starter, ""), /TERMS STARTS_A_PROGRAM: apps\/api\/src\/capabilities\/lib\/overture-places\/start-worker\.ts /]])),
   "a client from one of our own packages": [{ manifest: COMPUTED, executor: `import { lookup } from "strale-mcp/tools";\n${PURE}` }, /TERMS WORKSPACE_IMPORT: .* imports "strale-mcp\/tools"/],
   "a path the terms record does not cover": [STATS("https://stats.example-gov.net/taxes/v1/"),
     /TERMS NO_TERMS_RECORD: https:\/\/stats\.example-gov\.net\/taxes\/v1\/ .*covers only https:\/\/stats\.example-gov\.net\/eurostat\/\. Write the full path/],
@@ -243,7 +248,7 @@ test("the same tools pass once they are right", async () => {
     "a pathname inside the path the record covers": PATHS(`const u = new URL(BASE); u.pathname = "/eurostat/v2"; return fetch(u);`),
     "a pathname on a host recorded as a whole": also(HANDLER("const u = new URL(LISTED); u.pathname = input.path; return fetch(u);")),
     "a tool that calls a model": { ...BILLED, records: [model], manifest: { ...BILLED.manifest, ...COMPUTED }, executor: CLAUDE, tests: cases("success", "bad-input", "upstream-failure") },
-    "our own worker, which reaches nothing unrecorded": withWorker(WORKER_CLIENT, `fetch("https://register.example-gov.net/v1/");`),
+    "our own worker, which reaches nothing unrecorded": withWorker(STARTER, `fetch("https://register.example-gov.net/v1/");`),
     "a licence page": also(HANDLER(`return { attribution: "https://www.openstreetmap.org/copyright" };`)),
     "an import written with .mjs": { ...also("", `import { x } from "../lib/x.mjs";\n`), files: { "apps/api/src/lib/x.mts": "export const x = 1;\n" } },
   })) {
@@ -257,6 +262,13 @@ test("a tool with personal data, or a screening output, is marked as needing Pet
   assert.deepEqual(await marks({ processes_personal_data: false, gdpr_art_22_classification: "data_lookup" }), []);
   assert.match((await marks({ processes_personal_data: true, gdpr_art_22_classification: "data_lookup" })).join("\n"), /^[^\n]*personal data[^\n]*$/);
   assert.match((await marks({ processes_personal_data: false, gdpr_art_22_classification: "screening_signal" })).join("\n"), /^[^\n]*screening_signal[^\n]*sanctions-type[^\n]*$/);
+});
+
+test("every file allowed to start a program is still the text a reviewer read", () => {
+  for (const [path, { sha256 }] of Object.entries(OWN_WORKERS)) {
+    const now = textHash(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
+    assert.equal(now, sha256, `${path} was edited. Have the edit reviewed: may it still start only our own file? Then put ${now} in OWN_WORKERS.`);
+  }
 });
 
 test("the price has a floor and no ceiling", async () => {
