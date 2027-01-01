@@ -1,0 +1,132 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "input_url": {
+        "type": "string",
+        "title": "Address",
+        "description": "The address as it was typed in the input.",
+        "example": "https://example.com"
+      },
+      "status": {
+        "type": "string",
+        "title": "Status",
+        "description": "ok when the address was checked, failed when it was not. Only ok rows are charged.",
+        "enum": [
+          "ok",
+          "failed"
+        ]
+      },
+      "final_url": {
+        "type": "string",
+        "title": "Final address",
+        "description": "The address of the page that was read, after redirects."
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Title",
+        "description": "The title of the page."
+      },
+      "word_count": {
+        "type": "integer",
+        "title": "Words",
+        "description": "The number of words in the Markdown."
+      },
+      "markdown": {
+        "type": "string",
+        "title": "Markdown",
+        "description": "The text of the page as Markdown, up to 50,000 characters."
+      },
+      "main_content_only": {
+        "type": "boolean",
+        "title": "Main content only",
+        "description": "True when the main text was recognised and the rest left out; false when the whole page was converted."
+      },
+      "truncated": {
+        "type": "boolean",
+        "title": "Cut off",
+        "description": "True when the page was longer than the limit and the end is missing."
+      },
+      "error_code": {
+        "type": "string",
+        "title": "Error code",
+        "description": "Only in failed rows: a fixed code for the reason, for example not_found or blocked_by_robots_txt."
+      },
+      "error_message": {
+        "type": "string",
+        "title": "Error",
+        "description": "Only in failed rows: the reason in words."
+      },
+      "checked_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Checked at",
+        "description": "When the check of this address began (UTC, ISO 8601). Empty when it was not started."
+      },
+      "duration_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Time taken (ms)",
+        "description": "How long the check took, in milliseconds."
+      }
+    },
+    "required": [
+      "input_url",
+      "status",
+      "checked_at",
+      "duration_ms"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "input_url",
+          "title",
+          "word_count",
+          "markdown",
+          "truncated",
+          "error_message"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "input_url": {
+            "label": "Page",
+            "format": "link"
+          },
+          "title": {
+            "label": "Title",
+            "format": "text"
+          },
+          "word_count": {
+            "label": "Words",
+            "format": "number"
+          },
+          "markdown": {
+            "label": "Markdown",
+            "format": "text"
+          },
+          "truncated": {
+            "label": "Cut off",
+            "format": "boolean"
+          },
+          "error_message": {
+            "label": "Error",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}

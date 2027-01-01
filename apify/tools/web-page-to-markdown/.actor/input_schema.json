@@ -1,0 +1,40 @@
+{
+  "title": "Web Page to Markdown",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Web addresses",
+      "type": "array",
+      "description": "The pages to convert, one per line.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "placeholderValue": "https://example.com",
+      "prefill": [
+        "https://example.com",
+        "https://www.iana.org/help/example-domains"
+      ],
+      "minItems": 1,
+      "maxItems": 1000
+    },
+    "include_links": {
+      "title": "Keep links",
+      "type": "boolean",
+      "description": "When on, links stay in the text with their complete address. When off, only the link text stays.",
+      "default": true,
+      "editor": "checkbox"
+    },
+    "include_images": {
+      "title": "Keep pictures",
+      "type": "boolean",
+      "description": "When on, pictures stay in the text as links to the picture with their alt text.",
+      "default": true,
+      "editor": "checkbox"
+    }
+  },
+  "required": [
+    "urls"
+  ]
+}

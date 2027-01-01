@@ -1,0 +1,9 @@
+{
+  "seoTitle": "Website Health Audit for Many Pages at Once",
+  "seoDescription": "Audit many pages at once: search basics, accessibility basics, security headers, certificate end date, robots.txt and speed of answer, with a fix for each.",
+  "categories": [
+    "SEO tools",
+    "Developer tools"
+  ],
+  "defaultRunTimeoutSecs": 3600
+}

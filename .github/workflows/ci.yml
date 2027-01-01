@@ -1064,6 +1064,56 @@ jobs:
           done
           exit "$failed"
 
+  # ─── Apify tools (apify/) ───────────────────────────────────────────────
+  #
+  # A package of its own, with its own lockfile, bundled from files in
+  # apps/api/src. So it is also checked when one of those changes: a new import
+  # there could pull the database into a tool, and the build stops on that.
+  # Vitest and TypeScript come from the root install. Nothing is published.
+  # Like `packages` and `web`, it reports by itself and is not part of `check`:
+  # a red result here does not stop a merge.
+  apify:
+    needs: classify
+    if: needs.classify.outputs.docs_only == 'false' && needs.classify.outputs.tested_in_queue != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide whether the tools or the code they share changed
+        id: scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          BASE=$(git merge-base "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")
+          CHANGED=$(git diff --name-only "$BASE" "${{ github.event.pull_request.head.sha }}")
+          if grep -Eq '^(apify/|apps/api/src/(lib|capabilities)/|package-lock\.json$|\.github/workflows/ci\.yml$)' <<< "$CHANGED"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No change to the Apify tools; skipping their checks."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.scope.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apify/package-lock.json
+      - if: steps.scope.outputs.run == 'true'
+        run: npm ci
+      - if: steps.scope.outputs.run == 'true'
+        run: npm ci --ignore-scripts
+        working-directory: apify
+      - if: steps.scope.outputs.run == 'true'
+        run: npm run typecheck && npm run licences && npm run build && npm test
+        working-directory: apify
+
   # ─── Website (apps/web, DEC-20260902-A) ─────────────────────────────────
   #
   # apps/web is a standalone package (its own lockfile, not an npm

@@ -1,0 +1,9 @@
+{
+  "seoTitle": "Tech Stack Detector for Lists of Websites",
+  "seoDescription": "Find the CMS, shop software, analytics, payment, hosting and email provider behind any website. Send a list of addresses, get one row each, with evidence.",
+  "categories": [
+    "Developer tools",
+    "Lead generation"
+  ],
+  "defaultRunTimeoutSecs": 3600
+}
