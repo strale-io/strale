@@ -12,6 +12,8 @@
  * the older job (lib/capability-promotion.ts), which this rule never overrides.
  */
 
+import type { SourceTerms } from "./vendor-terms.js";
+
 export const SAME_DAY_RULE = "DEC-20270102-B";
 
 /** The tools waiting when the rule was decided. Petter was told about these 15. */
@@ -122,7 +124,7 @@ export interface WaitingTool {
   deactivationReason: string | null;
   marketplaceEligible: boolean;
   maintenanceClass: string | null;
-  sourceTerms: "permitted" | "not_permitted" | "unrecorded" | string;
+  sourceTerms: SourceTerms;
   breakerState: string | null;
   /** action_taken of the newest event that changed whether the tool was listed. */
   lastListingEvent: string | null;
@@ -162,7 +164,8 @@ export function nextStep(t: WaitingTool, e: LaunchEvidence, now: Date): LaunchSt
   if (!t.isActive) return hold("switched off");
   if (t.deactivationReason !== null) return hold("has a deactivation reason");
   if (!t.marketplaceEligible) return hold("not eligible for the marketplace");
-  if (t.sourceTerms !== "permitted") return hold("no record that its source permits resale");
+  if (t.sourceTerms === "not_permitted") return hold("its terms record does not permit resale");
+  if (t.sourceTerms === "unrecorded") return hold("no terms record permits selling its source");
   if (t.breakerState !== null && t.breakerState !== "closed") return hold("its circuit breaker is open");
   if (t.maintenanceClass !== null && (SAME_DAY_CONFIG.manualReviewClasses as readonly string[]).includes(t.maintenanceClass)) {
     return hold(`maintenance class '${t.maintenanceClass}' needs a person's decision`);

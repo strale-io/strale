@@ -67,6 +67,7 @@ import { sourceTermsFor } from "../lib/vendor-terms.js";
 import { shouldExecuteAsync } from "../lib/execution-routing.js";
 import { logError, logWarn } from "../lib/log.js";
 import { registerJobSync } from "../lib/job-coordinator.js";
+import { isCovered, TAKEN_OFF } from "../lib/same-day-launch.js";
 
 const STARTUP_DELAY_MS = 20 * 60 * 1000; // after the floor's 15min, so the two never race a boot
 const INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -208,7 +209,7 @@ const PRE_LISTING_MOVE = "^(draft|validating|probation) → (draft|validating|pr
  * bypasses one but not the other.
  */
 export const LISTING_EVENT_MATCH_SQL = `(   (e.event_type = 'quality_floor'        AND e.action_taken = 'quarantined' AND e.details->>'mode' = 'enforce')
-        OR (e.event_type = 'capability_promotion' AND e.action_taken LIKE 'promoted%' AND e.details->>'mode' = 'enforce')
+        OR (e.event_type = 'capability_promotion' AND (e.action_taken LIKE 'promoted%' OR e.action_taken = '${TAKEN_OFF}') AND e.details->>'mode' = 'enforce')
         OR (e.event_type = 'lifecycle_transition' AND (e.action_taken LIKE 'Unpublished%'
                                                     OR e.action_taken LIKE 'Suspended%'
                                                     OR e.action_taken LIKE 'Published%'
@@ -234,7 +235,7 @@ export function isListingStateEvent(
     return actionTaken === "quarantined" && detailsMode === "enforce";
   }
   if (eventType === "capability_promotion") {
-    return actionTaken.startsWith("promoted") && detailsMode === "enforce";
+    return (actionTaken.startsWith("promoted") || actionTaken === TAKEN_OFF) && detailsMode === "enforce";
   }
   if (eventType === "lifecycle_transition") {
     return (
@@ -377,7 +378,21 @@ export async function runCapabilityPromotionOnce(): Promise<{
       // LEFT JOIN on test_results: a capability with zero results must still
       // appear, as a zero-evidence row the core rejects — an INNER JOIN would
       // make "never tested" indistinguishable from "not a candidate".
-      const rows = await sql.unsafe<PromotionEvidenceRow[]>(PROMOTION_EVIDENCE_SQL);
+      const evidence = await sql.unsafe<PromotionEvidenceRow[]>(PROMOTION_EVIDENCE_SQL);
+      // New tools go on sale by DEC-20270102-B alone (jobs/same-day-launch.ts).
+      // Left in here, one would also go on sale after a green week without a
+      // real call, and one that rule took off would be flagged every day.
+      const added = await sql.unsafe<Array<{ slug: string; created_at: Date | string }>>(
+        "SELECT slug, created_at FROM capabilities WHERE visible = false",
+      );
+      const createdAt = new Map(added.map((r) => [r.slug, new Date(r.created_at)]));
+      const rows = evidence.filter((r) => !isCovered({
+        slug: r.slug,
+        createdAt: createdAt.get(r.slug) ?? new Date(0),
+        visible: r.visible,
+        lifecycleState: r.lifecycle_state,
+        lastListingEvent: r.last_listing_event,
+      }));
 
       const decisions = evaluatePromotion(toPromotionStats(rows), DEFAULT_PROMOTION_CONFIG);
       const promoted: string[] = [];
