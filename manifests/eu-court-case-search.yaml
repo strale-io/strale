@@ -14,9 +14,12 @@ input_schema:
   properties:
     court:
       type: string
+      maxLength: 200
       description: "cjeu or echr (default: cjeu)"
     query:
       type: string
+      maxLength: 1000
+      description: Up to 1,000 characters.
 output_schema:
   type: object
   example:

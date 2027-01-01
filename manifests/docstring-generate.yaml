@@ -18,6 +18,7 @@ input_schema:
       type: string
     style:
       type: string
+      maxLength: 200
       description: google/numpy/sphinx
 output_schema:
   type: object

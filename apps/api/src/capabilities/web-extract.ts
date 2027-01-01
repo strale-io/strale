@@ -9,8 +9,6 @@ import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { fenceUntrusted } from "./lib/llm-structured.js";
 import { removeBlocks, replaceTags, textOnlyContent } from "./lib/strip-tags.js";
 
-/** Longest 'extract' instruction accepted. Checked before the page is fetched or the model called. */
-export const WEB_EXTRACT_MAX_INSTRUCTION_CHARS = 2000;
 /** Output budget. Truncation is an unbilled "narrow your request" refusal, see llm-extract.ts. */
 export const WEB_EXTRACT_MAX_TOKENS = 4000;
 
@@ -34,14 +32,6 @@ registerCapability("web-extract", async (input: CapabilityInput) => {
   // (Pure string check — runs before fetchRenderedHtml's DNS-touching
   // validateUrl, same ordering rationale as every other web-provider caller.)
   assertTargetAllowed(url);
-
-  if (extract.length > WEB_EXTRACT_MAX_INSTRUCTION_CHARS) {
-    throw inputRefusal(
-      `'extract' must be ${WEB_EXTRACT_MAX_INSTRUCTION_CHARS} characters or less (got ${extract.length}).`,
-      "extract",
-      "Send 'extract' as a sentence or two describing the data you want, for example product names and prices.",
-    );
-  }
 
   const browserlessUrl = process.env.BROWSERLESS_URL;
   const browserlessKey = process.env.BROWSERLESS_API_KEY;

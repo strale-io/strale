@@ -16,7 +16,8 @@ input_schema:
   properties:
     description:
       type: string
-      description: Schedule in natural language or cron expression
+      maxLength: 2000
+      description: Schedule in natural language or cron expression. Up to 2,000 characters.
 output_schema:
   type: object
   example:

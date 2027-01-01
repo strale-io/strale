@@ -13,7 +13,9 @@ vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create: mess
 
 import { getDirectExecutor } from "./index.js";
 import "./risk-narrative-generate.js";
-import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { CapabilityRefusalError, isRefusalMessage } from "../lib/capability-refusal.js";
+import { isUserInputError } from "../lib/circuit-breaker.js";
+import { runAsBundleStep } from "../lib/bundle-step.js";
 
 const checks = {
   "vat-validate": { valid: true, company_name: "EXAMPLE AB" },
@@ -93,6 +95,18 @@ describe("risk-narrative-generate hardening", () => {
     const err = await run({ check_results: big, context: "kyb" }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(CapabilityRefusalError);
     expect(messagesCreate).not.toHaveBeenCalled();
+  });
+
+  it("refuses, unbilled, when the answer was cut off, instead of charging for the fallback", async () => {
+    messagesCreate.mockResolvedValue({ stop_reason: "max_tokens", model: "resolved-model", content: [{ type: "text", text: '{"risk_level": "hi' }] });
+    await expect(run()).rejects.toBeInstanceOf(CapabilityRefusalError);
+    await expect(run()).rejects.toThrow("Send fewer results in one call");
+    // Also told apart from our own faults by its message alone, which is all some callers keep.
+    await run().catch((e: Error) => { expect(isRefusalMessage(e.message)).toBe(true); expect(isUserInputError(e.message)).toBe(true); });
+    // A bundle keeps its other results, and says the narrative is not the model's.
+    const { provenance, output } = await runAsBundleStep(() => run());
+    expect(provenance).toMatchObject({ source: "algorithmic-fallback", fallback_reason: "llm_output_cut_off" });
+    expect(output.note).toContain("algorithmic fallback used");
   });
 
   it("lets a typed refusal from the model call through instead of a billed fallback", async () => {

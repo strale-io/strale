@@ -6,7 +6,7 @@ import { adminOnly } from "../lib/admin-auth.js";
 import { log, logError } from "../lib/log.js";
 import { persistCapability } from "../lib/capability-persistence.js";
 import { SYSTEM_ACCOUNT_EMAIL, isInternalAccountEmail } from "../lib/internal-accounts.js";
-import { users } from "../db/schema.js";
+import { capabilities, users } from "../db/schema.js";
 import { AccountAlreadyClosedError, closeAccount } from "../lib/close-account.js";
 import { credit, lockWalletForUser, readBalance } from "../lib/wallet-service.js";
 import { wasDeactivatedDeliberately } from "../lib/solution-activation.js";
@@ -684,9 +684,6 @@ adminRoute.post("/reset-circuit-breaker", async (c) => {
   return c.json({ reset: rows2[0] });
 });
 
-// ─── Capability reprice (admin-only) ────────────────────────────────────────
-// POST /v1/admin/reprice — update a capability's price_cents
-
 // ─── Capability creation (admin-only) ───────────────────────────────────────
 // POST /v1/admin/create-capability — insert a new capability row
 //
@@ -795,47 +792,58 @@ adminRoute.post("/add-fixture", async (c) => {
   return c.json({ inserted: toRows(result)[0] });
 });
 
+// ─── Capability reprice (admin-only) ────────────────────────────────────────
+// POST /v1/admin/reprice — update a capability's price_cents.
+//
+// A bundle's price is set by hand and stays as it is. Only its stored sum of the
+// parts follows the tool, because GET /v1/solutions/:slug publishes that sum.
+// Send `recompute_bundles: true` to also overwrite the price of every bundle that
+// contains the tool with the markup formula in lib/solution-pricing.ts.
+
 adminRoute.post("/reprice", async (c) => {
   const body = await c.req.json().catch(() => null);
   if (!body?.slug || typeof body.slug !== "string" || typeof body.price_cents !== "number") {
     return c.json(apiError("invalid_request", "slug and price_cents are required"), 400);
   }
+  if (body.recompute_bundles !== undefined && typeof body.recompute_bundles !== "boolean") {
+    return c.json(apiError("invalid_request", "recompute_bundles must be true or false"), 400);
+  }
 
+  const { shiftBundleComponentSums, recomputeAffectedSolutions } = await import("../lib/solution-pricing.js");
   const db = getDb();
-  const result = await db.execute(sql`
-    UPDATE capabilities
-    SET price_cents = ${body.price_cents}
-    WHERE slug = ${body.slug}
-    RETURNING slug, price_cents
-  `);
-
-  const rows2 = toRows(result);
-  if (rows2.length === 0) {
+  const result = await db.transaction(async (tx) => {
+    const [before] = await tx
+      .select({ priceCents: capabilities.priceCents })
+      .from(capabilities)
+      .where(eq(capabilities.slug, body.slug))
+      .for("update");
+    if (!before) return null;
+    await tx.update(capabilities).set({ priceCents: body.price_cents }).where(eq(capabilities.slug, body.slug));
+    return shiftBundleComponentSums(tx, body.slug, body.price_cents - before.priceCents);
+  });
+  if (!result) {
     return c.json(apiError("not_found", `Capability '${body.slug}' not found`), 404);
   }
 
-  // Recompute prices for all solutions that include this capability
-  let solutionUpdates: Array<{ slug: string; oldPrice: number; newPrice: number }> = [];
-  try {
-    const { recomputeAffectedSolutions } = await import("../lib/solution-pricing.js");
-    const updates = await recomputeAffectedSolutions(body.slug);
-    solutionUpdates = updates.filter((u) => u.changed).map((u) => ({
-      slug: u.slug, oldPrice: u.oldPrice, newPrice: u.newPrice,
-    }));
-    if (solutionUpdates.length > 0) {
-      c.get("log").info(
-        { label: "admin-reprice-done", capability_slug: body.slug, solutions_recomputed: solutionUpdates.length },
-        "admin-reprice-done",
-      );
-    }
-  } catch (err) {
-    c.get("log").error(
-      { label: "admin-solution-recompute-failed", err: err instanceof Error ? { message: err.message, stack: err.stack } : err },
-      "admin-solution-recompute-failed",
-    );
+  const updated = { slug: body.slug, price_cents: body.price_cents };
+  if (body.recompute_bundles !== true) {
+    return c.json({ updated, solutions_recomputed: [], solutions_unchanged: result });
   }
 
-  return c.json({ updated: rows2[0], solutions_recomputed: solutionUpdates });
+  const updates = await recomputeAffectedSolutions(body.slug);
+  const recomputed = updates.filter((u) => u.changed).map((u) => ({
+    slug: u.slug, oldPrice: u.oldPrice, newPrice: u.newPrice,
+  }));
+  c.get("log").info(
+    { label: "admin-reprice-done", capability_slug: body.slug, solutions_recomputed: recomputed.length },
+    "admin-reprice-done",
+  );
+  const moved = new Set(recomputed.map((u) => u.slug));
+  return c.json({
+    updated,
+    solutions_recomputed: recomputed,
+    solutions_unchanged: result.filter((s) => !moved.has(s.slug)),
+  });
 });
 
 // ─── Solution creation (admin-only) ─────────────────────────────────────────

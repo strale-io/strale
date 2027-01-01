@@ -18,8 +18,12 @@ input_schema:
       type: boolean
     language:
       type: string
+      maxLength: 1000
+      description: Programming language of the project. Up to 1,000 characters.
     framework:
       type: string
+      maxLength: 1000
+      description: Framework the project uses. Up to 1,000 characters.
     multi_stage:
       type: boolean
 output_schema:

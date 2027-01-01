@@ -16,10 +16,12 @@
       ],
       "properties": {
         "company_number": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         },
         "company_name": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         }
       }
     },
@@ -221,22 +223,28 @@
       "required": [],
       "properties": {
         "org_number": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         },
         "company_name": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         },
         "company_number": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         },
         "name": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         },
         "query": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         },
         "task": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         }
       },
       "anyOf": [
@@ -354,22 +362,28 @@
       "required": [],
       "properties": {
         "business_id": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         },
         "org_number": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         },
         "company_name": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         },
         "name": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         },
         "query": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         },
         "task": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000
         }
       },
       "anyOf": [
