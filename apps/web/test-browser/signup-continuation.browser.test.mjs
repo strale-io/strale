@@ -72,3 +72,19 @@ test('missing, unknown and hostile tool selections retain the ordinary signup qu
     await page.close();
   }} finally { await browser.close(); }
 });
+
+test('a sign-up sends one word for the site that led here, and nothing else about it', async () => {
+  const browser = await launch();
+  try { for (const [referer, src] of [['https://www.google.com/search?q=private-words', 'search-engine'], [undefined, undefined]]) {
+    const page = await browser.newPage(); let registration;
+    await page.route('https://strale.io/**', r => r.fulfill({ contentType: 'text/html', body: html }));
+    await page.route('https://api.strale.io/v1/auth/register', r => { registration = r.request().postDataJSON(); return r.fulfill({ json: { api_key: 'fixture-key-not-real' } }); });
+    await page.goto('https://strale.io/signup', referer ? { referer } : {});
+    await page.locator('[data-signup-form] button').click();
+    await page.locator('[data-signup-done]').waitFor({ state: 'visible' });
+    assert.equal(registration.src, src);
+    assert.doesNotMatch(JSON.stringify(registration), /google|private-words/);
+    assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length), 0);
+    await page.close();
+  } } finally { await browser.close(); }
+});
