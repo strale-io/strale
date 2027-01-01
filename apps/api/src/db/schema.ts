@@ -206,6 +206,53 @@ export const startupToolCounts = pgTable("startup_tool_counts", {
   lastGoodAt: timestamp("last_good_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// ─── mail_check_* ───────────────────────────────────────────────────────────
+// The daily mail check's memory (docs/operations/daily-mail-check.md): times,
+// counts, cost, keyed hashes of mail ids, and the encrypted sign-in. Never an
+// address, a subject or text from a mail. Created by startup-migration block
+// 0218; read and written by lib/mail-check/store.ts.
+export const mailCheckRuns = pgTable("mail_check_runs", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  localDay: date("local_day").notNull(),
+  status: text("status").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  beatAt: timestamp("beat_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  readThrough: timestamp("read_through", { withTimezone: true }),
+  errorCode: text("error_code"),
+  drafts: integer("drafts").notNull().default(0),
+  decisions: integer("decisions").notNull().default(0),
+  skipped: integer("skipped").notNull().default(0),
+  summarySent: boolean("summary_sent").notNull().default(false),
+}, (table) => [
+  uniqueIndex("mail_check_runs_one_running").on(table.status).where(sql`status = 'running'`),
+]);
+
+export const mailCheckMessages = pgTable("mail_check_messages", {
+  messageKey: text("message_key").primaryKey(),
+  state: text("state").notNull(),
+  firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  reportedAt: timestamp("reported_at", { withTimezone: true }),
+});
+
+export const mailCheckSpend = pgTable("mail_check_spend", {
+  month: text("month").primaryKey(),
+  heldMicroEur: bigint("held_micro_eur", { mode: "number" }).notNull().default(0),
+  spentMicroEur: bigint("spent_micro_eur", { mode: "number" }).notNull().default(0),
+  calls: integer("calls").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const mailCheckSignin = pgTable("mail_check_signin", {
+  id: integer("id").primaryKey(),
+  tokenSealed: text("token_sealed"),
+  tokenSavedAt: timestamp("token_saved_at", { withTimezone: true }),
+  stateHash: text("state_hash"),
+  linkExpiresAt: timestamp("link_expires_at", { withTimezone: true }),
+  code: text("code"),
+  codeAt: timestamp("code_at", { withTimezone: true }),
+});
+
 // ─── wallet_transactions ────────────────────────────────────────────────────
 // ─── WP11: trial entitlement ledger ─────────────────────────────────────────
 //
