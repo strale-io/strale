@@ -1,6 +1,6 @@
 ---
 slug: dns-lookup-agent-python
-title: "How do I run DNS lookups in a Python AI agent?"
+title: "DNS lookup in Python: query records, SPF and DMARC by API"
 description: "Query a domain's DNS records with the Strale Python SDK, including whether SPF and DMARC are set up. Code included."
 group: web
 framework: "Python SDK"

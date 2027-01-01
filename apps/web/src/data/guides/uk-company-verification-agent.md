@@ -1,6 +1,6 @@
 ---
 slug: uk-company-verification-agent
-title: "How do I verify a UK company in a Python AI agent?"
+title: "UK company lookup in Python: Companies House by number"
 description: "Look up a UK company at Companies House by company number from a Pydantic AI agent with the Strale Python SDK. Code included."
 group: companies
 framework: "Pydantic AI"
