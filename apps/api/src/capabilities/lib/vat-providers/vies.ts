@@ -60,6 +60,17 @@ function extractTag(xml: string, tag: string): string | null {
   return match ? match[1].trim() : null;
 }
 
+const XML_CHARACTERS: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+
+/** The text inside an XML element as it reads: XML writes "&" as "&amp;". Each mark is read once. */
+function plainText(xml: string): string {
+  return xml.replace(/&(?:#x([0-9a-fA-F]{1,6})|#(\d{1,7})|(amp|lt|gt|quot|apos));/g, (mark, hex, decimal, name) => {
+    if (name) return XML_CHARACTERS[name];
+    const code = hex ? parseInt(hex, 16) : Number(decimal);
+    return code <= 0x10ffff ? String.fromCodePoint(code) : mark;
+  });
+}
+
 async function callVies(parsed: ParsedVat): Promise<VatProviderResult> {
   const soapBody = buildSoapRequest(parsed.countryCode, parsed.number);
 
@@ -124,8 +135,8 @@ async function callVies(parsed: ParsedVat): Promise<VatProviderResult> {
     );
   }
   const valid = validTag === "true";
-  const name = extractTag(xml, "name") || "";
-  const address = extractTag(xml, "address") || "";
+  const name = plainText(extractTag(xml, "name") ?? "");
+  const address = plainText(extractTag(xml, "address") ?? "");
   const requestDate = extractTag(xml, "requestDate") || new Date().toISOString();
 
   return {
