@@ -27,7 +27,8 @@ What it cannot say, and shows as unknown or not recorded:
 
 - which x402 directory sent a wallet, unless the address it called carried our tag or the directory names itself;
 - which app an MCP client is, and whether an `npx strale-mcp` user found us on npm or elsewhere;
-- connector calls and website sign-up sources from before this table shipped;
+- connector calls from before this table shipped;
+- where most website sign-ups came from: the site records it only for our tagged links;
 - that two wallets, or a wallet and an account, belong to one person.
 
 A tag not in `KNOWN_VENUES`, `PUBLISHED_SOURCE_TAGS` or the narrow MCP servers' list is printed as "other tag", because anyone can write one. Add a new tagged link to `PUBLISHED_SOURCE_TAGS` in `apps/api/src/lib/discovery-source.ts`. `apps/api/scripts/attribution-rollup.ts` stays for looking at discovery traffic by hand; it does not exclude our own accounts, so take buyers and revenue from the email.

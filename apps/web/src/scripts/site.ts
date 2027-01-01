@@ -1,18 +1,6 @@
 // Site behaviour: disclosures (mobile menu), tabs, copy buttons.
 // Adapted from the Open Flow specimen script. Toggles classes and attributes; the only style values it sets
 // are the pointer-position custom properties at the end of this file.
-import { labelledLink, NO_REFERRER, signupLabel } from "../lib/signup-label.ts";
-
-// Links to our public pages keep the one-word label for the site that sent the visitor here.
-const sourceLabel = signupLabel(location.href, document.referrer);
-if (sourceLabel !== NO_REFERRER) {
-  for (const a of document.querySelectorAll<HTMLAnchorElement>("a[href]")) {
-    const href = a.getAttribute("href")!;
-    const next = labelledLink(href, location.href, sourceLabel);
-    if (next !== href) a.setAttribute("href", next);
-  }
-}
-
 const root = document.documentElement;
 // Disclosures: Escape closes and returns focus; an outside click closes.
 const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-disclosure]"));

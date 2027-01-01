@@ -60,34 +60,50 @@ suite("payers by source on disposable Postgres", () => {
         const trial = await user("trial@customer.test", null, "2026-12-09T08:00:00Z");
         await ledger(trial.wallet, "trial_credit", 200, "2026-12-09T08:00:00Z");
         await paid({ user: trial.id, cents: 60, at: "2026-12-10T09:00:00Z" });
+        // Who paid before turns on the first top-up: one account topped up and then called, with a second top-up later,
+        // the other spent welcome credit in the earlier week and topped up only in this one.
+        const regular = await user("regular@customer.test", null, "2026-11-01T08:00:00Z");
+        await ledger(regular.wallet, "top_up", 1000, "2026-12-02T09:00:00Z");
+        await ledger(regular.wallet, "top_up", 1000, "2026-12-09T09:00:00Z");
+        await paid({ user: regular.id, cents: 30, at: "2026-12-03T10:00:00Z", meta: { client_header: "strale-cli/1" } });
+        await paid({ user: regular.id, cents: 30, at: "2026-12-09T10:00:00Z", meta: { client_header: "strale-cli/1" } });
+        const starter = await user("starter@customer.test", null, "2026-11-01T08:00:00Z");
+        await ledger(starter.wallet, "top_up", 1000, "2026-12-08T09:00:00Z");
+        await paid({ user: starter.id, cents: 20, at: "2026-12-03T10:00:00Z", meta: { client_header: "strale-a2a/1" } });
+        await paid({ user: starter.id, cents: 20, at: "2026-12-09T10:00:00Z", meta: { client_header: "strale-a2a/1" } });
         // Signed up less than a day before the report: not judged yet.
-        await user("fresh@customer.test", "website", "2026-12-13T20:00:00Z");
+        await user("fresh@customer.test", "github", "2026-12-13T20:00:00Z");
         // Ours.
-        const own = await user("harness@strale.internal", "website", "2026-12-09T08:00:00Z");
+        const own = await user("harness@strale.internal", "github", "2026-12-09T08:00:00Z");
         await ledger(own.wallet, "top_up", 100000, "2026-12-09T08:00:00Z");
         await paid({ user: own.id, cents: 50000, at: "2026-12-09T09:00:00Z" });
 
         const { last, before } = await collectPayerSources(WEEK_END, new Date("2026-12-14T08:00:00Z"));
         expect(last).toMatchObject({
           from: "2026-12-07T00:00:00.000Z", to: "2026-12-13T23:59:59.999Z",
-          cash_cents: 1011, billed_cents: 1161, cash_without_top_cents: 311, unattributed_cents: 0,
-          payers: 4, new_payers: 3, returning_payers: 1, returning_cents: 700,
+          cash_cents: 1061, billed_cents: 1211, cash_without_top_cents: 361, unattributed_cents: 0,
+          payers: 6, new_payers: 4, returning_payers: 2, returning_cents: 730,
           signups: 3, signups_judged: 2, signups_called: 1,
-          attempts: 7, failed_our_side: 1, failed_unclassified: 0,
+          attempts: 9, failed_our_side: 1, failed_unclassified: 0,
         });
         expect(last.sources).toEqual([
           { source: "x402 (x402scan)", payers: 1, new_payers: 0, cents: 700 },
           { source: "x402 (other tag)", payers: 1, new_payers: 1, cents: 200 },
           { source: "Composio", payers: 1, new_payers: 1, cents: 100 },
+          { source: "Strale command line", payers: 1, new_payers: 0, cents: 30 },
+          { source: "A2A", payers: 1, new_payers: 1, cents: 20 },
           { source: "x402 (directory unknown, client axios)", payers: 1, new_payers: 1, cents: 11 },
         ]);
         expect(last.signup_sources).toEqual([
           { source: "search-engine", signups: 1, payers: 1, cents: 100 },
-          { source: "not recorded", signups: 1, payers: 0, cents: 0 },
-          { source: "website, no referrer", signups: 1, payers: 0, cents: 0 },
+          { source: "not recorded", signups: 1, payers: 2, cents: 50 },
+          { source: "github", signups: 1, payers: 0, cents: 0 },
         ]);
-        expect(before).toMatchObject({ cash_cents: 63, payers: 2, signups: 1, signups_judged: 1, signups_called: 0 });
-        expect(before.sources).toEqual([{ source: "x402 (x402scan)", payers: 2, new_payers: 2, cents: 63 }]);
+        expect(before).toMatchObject({ cash_cents: 93, payers: 3, signups: 1, signups_judged: 1, signups_called: 0 });
+        expect(before.sources).toEqual([
+          { source: "x402 (x402scan)", payers: 2, new_payers: 2, cents: 63 },
+          { source: "Strale command line", payers: 1, new_payers: 1, cents: 30 },
+        ]);
         expect(JSON.stringify({ last, before })).not.toMatch(/payer-|customer\.test|private note|jane|user:v1|x402:v1/);
 
         // The same cash the rest of the summary gives for that week.

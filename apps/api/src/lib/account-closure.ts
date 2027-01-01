@@ -104,7 +104,7 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
   },
   {
     table: "users",
-    columns: ["email", "name", "api_key_hash", "key_prefix", "signup_ip_hash"],
+    columns: ["email", "name", "api_key_hash", "key_prefix", "signup_ip_hash", "signup_src"],
     disposition: "anonymized",
   },
   {
@@ -439,6 +439,7 @@ export async function applyClosurePlan(
       apiKeyHash: hashApiKey(generateApiKey()),
       keyPrefix: "REDACTED",
       signupIpHash: null,
+      signupSrc: null,
       deletedAt: params.anonymisedAt,
       deletionReason: params.deletionReason,
       updatedAt: params.anonymisedAt,

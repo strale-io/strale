@@ -1,7 +1,7 @@
 // /signup: POST /v1/auth/register and show the new key once. The key lives only in this page's
 // DOM: nothing is written to storage, a cookie or the address (as on strale-frontend's Signup.tsx).
 import { openingBalance, registerBody, registerErrorMessage, type RegisterResponse } from "../lib/wallet.ts";
-import { signupLabel } from "../lib/signup-label";
+import { campaignFromUrl } from "../lib/campaign";
 import { track } from "./analytics";
 import { signupContinuation, type SignupTool } from "../lib/signup-continuation";
 
@@ -70,7 +70,7 @@ if (root) {
       const res = await fetch(`${api}/v1/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...registerBody(email.value, name.value), src: signupLabel(location.href, document.referrer) }),
+        body: JSON.stringify({ ...registerBody(email.value, name.value), ...signupSource() }),
       });
       if (!res.ok) {
         await res.json().catch(() => null);
@@ -122,3 +122,8 @@ if (root) {
 }
 
 export {};
+
+function signupSource(): { src?: string } {
+  const source = campaignFromUrl(location.href).utm_source;
+  return source ? { src: source } : {};
+}

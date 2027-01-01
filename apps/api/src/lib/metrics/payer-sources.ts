@@ -88,9 +88,7 @@ function venueOf(s: SourceSignals): string | null {
 
 /** The sign-up part of an account's source, as it is printed. */
 export function signupSourceName(signup: string | null | undefined): string {
-  const label = printable(signup);
-  if (label === "website") return "website, no referrer";
-  return label ?? "not recorded";
+  return printable(signup) ?? "not recorded";
 }
 
 /** One fixed name per paid call. The tool it came through first, then the venue, then the sign-up. */
@@ -269,15 +267,18 @@ async function collectWeek(from: Date, endExclusive: Date, asOf: Date): Promise<
   const knowsHistory = coversWindow("x402_payer_identity", new Date(from.getTime() - NEW_PAYER_LOOKBACK_DAYS * DAY)).ok;
   const [calls, prior, signups, attempts] = await Promise.all([
     cashedCallsBy(from, to, SIGNALS),
-    // Everyone who paid cash before the week: x402, or a wallet call after the first top-up.
+    // Everyone who paid cash before the week: x402, or a wallet call after the first top-up. The first
+    // top-up is worked out once per account: looking it up per call reads the whole ledger every time.
     knowsHistory ? rows<{ actor_key: string | null }>(sql`
+      WITH first_cash AS (
+        SELECT w.user_id, MIN(wt.created_at) AS at
+        FROM wallet_transactions wt JOIN wallets w ON w.id = wt.wallet_id
+        WHERE wt.type IN (${cashTypes}) GROUP BY w.user_id)
       SELECT DISTINCT ${sql.raw(ACTOR_KEY_SQL)} AS actor_key
-      FROM transactions t
+      FROM transactions t LEFT JOIN first_cash fc ON fc.user_id = t.user_id
       WHERE t.status = 'completed' AND t.price_cents > 0 AND t.created_at < ${fromIso}
         AND ${externalCustomers("t")}
-        AND (t.payment_method = 'x402' OR EXISTS (
-          SELECT 1 FROM wallets w JOIN wallet_transactions wt ON wt.wallet_id = w.id
-          WHERE w.user_id = t.user_id AND wt.type IN (${cashTypes}) AND wt.created_at <= t.created_at))`) : null,
+        AND (t.payment_method = 'x402' OR fc.at <= t.created_at)`) : null,
     rows<SignupRow>(sql`
       SELECT u.signup_src AS signup, COUNT(*)::int AS signups,
         COUNT(*) FILTER (WHERE u.created_at <= ${new Date(asOf.getTime() - DAY).toISOString()})::int AS judged,

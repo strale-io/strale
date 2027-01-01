@@ -18,7 +18,6 @@ describe("naming a source", () => {
     [{ client: "n8n-nodes-strale" }, "account", "n8n"],
     [{ client: "strale-a2a" }, "account", "A2A"],
     [{ signup: "search-engine" }, "account", "Direct API (sign-up: search-engine)"],
-    [{ signup: "website" }, "account", "Direct API (sign-up: website, no referrer)"],
     [{}, "account", "Direct API (sign-up: not recorded)"],
     [{ src: "x402scan" }, "x402", "x402 (x402scan)"],
     [{ referer_host: "www.agentcash.dev" }, "x402", "x402 (agentcash)"],
