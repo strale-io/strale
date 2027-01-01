@@ -62,6 +62,8 @@
     "claims:check": "node scripts/check-claims.mjs",
     "claims:test": "node --test scripts/claims.test.mjs scripts/claims-machine-readable.test.mjs",
     "docs:check": "node scripts/check-docs-index.mjs",
+    "notes:check": "node scripts/check-note-identifiers.mjs",
+    "notes:test": "node --test scripts/check-note-identifiers.test.mjs",
     "docs:test": "node --test scripts/check-docs-index.test.mjs",
     "archive:index": "node scripts/generate-archive-index.mjs",
     "archive:index:test": "node --test scripts/generate-archive-index.test.mjs",

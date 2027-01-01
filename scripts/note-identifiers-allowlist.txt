@@ -1,0 +1,110 @@
+# Identifiers that may appear in docs/, handoff/ and archive/, read by
+# scripts/check-note-identifiers.mjs. One per line: <value> :: <reason>.
+#
+# Only three things belong here: a published contact at a supplier, register or
+# authority; something of our own or public by nature; a made-up example.
+# Never a customer, a buyer, a sign-up or a private person. A line that no note
+# uses any more fails the check, so remove it.
+
+# Our own
+petter@stridemacro.com :: Strale's founder
+petterlindstrom@hotmail.com :: Strale's founder
+sdktest@test.com :: our SDK test account
+hello@stripe.io :: our own test sign-up, no such mailbox
+0x66d7c2f952362bfb24fd7f02a9bec9c754ea83bc :: Strale's receiving wallet, in every 402 answer
+0x538dbdd :: our own test wallet, shortened
+0xdbc5f2c0 :: our own test payment, April 2026
+0xe910ad0c :: our own test payment, August 2026
+0x548828e4 :: our own test payment, August 2026
+32abb6eb :: internal test account's wallet, shortened
+2e3d9f92 :: internal test account, shortened
+2e3d9f92-2301-48f8-96cf-cab285451c70 :: internal test account
+374b977e :: the system account, shortened
+374b977e-42d9-432a-ac72-fd0893a24a45 :: the system account
+
+# Public contracts and wallets
+0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 :: USDC on Base
+0x036cbd53842c5426634e7929541ec2318f3dcf7e :: USDC on Base Sepolia
+0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 :: USDC on Ethereum
+0xd8da6bf26964af9d7eed9e03e53415d37aa96045 :: vitalik.eth, the usual public example
+
+# Registers and authorities
+ares@mfcr.cz :: Czech business register
+contatti@infocamere.it :: Italian business register
+cvrselvbetjening@erst.dk :: Danish business register
+dati@ur.gov.lv :: Latvian business register
+efilingcodes@drcor.meci.gov.cy :: Cypriot business register
+helpdesk@lbr.lu :: Luxembourg business register
+ictsupport.mbr@mbr.mt :: Maltese business register
+info.mbr@mbr.mt :: Maltese business register
+orders.mbr@mbr.mt :: Maltese business register
+info@ajpes.si :: Slovenian business register
+info@rik.ee :: Estonian register centre
+info@statistics.sk :: Slovak statistics office
+invoice-web-api@nta.go.jp :: Japanese tax agency
+justizonline-iwg@brz.gv.at :: Austrian justice ministry's data desk
+kammer@notar.or.at :: Austrian chamber of notaries
+kbo-bce-webservice@economie.fgov.be :: Belgian business register
+account@kvk.nl :: Dutch business register
+protocollo@gpdp.it :: Italian data protection authority
+recom@onrc.ro :: Romanian business register
+regon_bir@stat.gov.pl :: Polish statistics office
+richieste.distributori@infocamere.it :: Italian business register
+servicedrm@hmrc.gov.uk :: UK tax authority
+softwaredevelopersupport@service.hmrc.gov.uk :: UK tax authority
+sudski.registar@pravosudje.hr :: Croatian court register
+uid@bfs.admin.ch :: Swiss company id register
+zefix@bj.admin.ch :: Swiss commercial register
+
+# Suppliers, platforms and directories
+developer-support@coinbase.com :: published support address
+developers@middesk.com :: published support address
+directory@stripe.com :: published contact address
+domainabuse@cscglobal.com :: registrar's abuse contact in whois output
+hello@dlgt.io :: published contact address
+hello@serper.dev :: supplier
+hotline@manz.at :: supplier
+info@bosch.com :: published on the company's own imprint page
+info@dilisense.com :: supplier
+info@geoapify.com :: supplier
+info@ir.ee :: supplier
+info@lursoft.lv :: supplier
+info@manz.at :: supplier
+info@registercheck.de :: supplier
+info@rekvizitai.lt :: supplier
+integration-testing@zapier.com :: published reviewer address
+jack@opensanctions.org :: supplier's contact in a decision record
+kniparko@anysphere.com :: directory's published submission contact
+legal@alchemy.com :: published contact address
+ltu.info@creditinfo.com :: supplier
+machine-payments@stripe.com :: published contact address
+mcp-review@anthropic.com :: published reviewer address
+mirko@dilisense.com :: supplier's contact in our own correspondence
+noreply@anthropic.com :: commit trailer
+office@compass.at :: supplier
+openapi@legalmail.it :: supplier's sandbox answer about itself
+sales@compass.at :: supplier
+sales@dilisense.com :: supplier
+sales@geomatic.dk :: supplier
+sales@stripe.com :: published contact address
+support@auszug.at :: supplier
+support@cobaltintelligence.com :: supplier
+support@dataforseo.com :: supplier
+support@pipedream.com :: published support address
+support@serper.dev :: supplier
+support@transparentdata.pl :: supplier
+u003esales@stripe.com :: sales@stripe.com after an escaped ">"
+vertrieb@manz.at :: supplier
+
+# Made-up examples and public package metadata
+a@b.com :: example
+a@gmail.com :: example
+ceo@evil.vercel.app :: example of a hostile page
+i@izs.me :: author line in a public npm package
+jane.doe@0-mail.com :: test input for the disposable address list
+jane@acme.io :: example
+pw@shop.google.dev :: test input, a password in a web address
+test@google.com :: example
+test@tempmail.com :: example
+victim@corp.com :: example
+x@y.com :: example

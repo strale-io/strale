@@ -34,7 +34,7 @@ Established read-only against production, 2026-08-22:
 
 | Claim in the email | Production reality |
 |---|---|
-| Settlement `STARVE-SET-1` | No such row in `x402_settlement_intents`. **Ever.** Every real settlement id is a 66-char `0x`-prefixed on-chain tx hash (e.g. `0x8038579bff…`). `STARVE-SET-1` is not that shape, so it cannot reference an on-chain settlement and there is no facilitator response to retrieve. |
+| Settlement `STARVE-SET-1` | No such row in `x402_settlement_intents`. **Ever.** Every real settlement id is a 66-char `0x`-prefixed on-chain tx hash. `STARVE-SET-1` is not that shape, so it cannot reference an on-chain settlement and there is no facilitator response to retrieve. |
 | `slug=real-cap` | No capability with that slug exists in the 340-capability catalogue. |
 | `99 cents` | No x402 transaction has ever been priced at 99c. The rail's observed ladder is 0/2/3/5/8/10/12/15/20/24/25/26/27/30/35/40/50/54/62/70/80/100. |
 | "lost its transaction row" | No `transactions` row with that settlement id or payment hash. |

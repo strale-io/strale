@@ -258,7 +258,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "b8f9089d59ad82843634fc93bc0997262b769bb84f5511c81e6726084a90800d",
+      "sha256": "17055507c58e0a87ea0e9af2940ab17454ed761e2359b5c66cd98364a3d38a0b",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -644,6 +644,8 @@
         "packages/zapier-strale/test/fixtures/README.md",
         "scripts/candidates.test.mjs",
         "scripts/check-agent-instructions.mjs",
+        "scripts/check-note-identifiers.mjs",
+        "scripts/check-note-identifiers.test.mjs",
         "scripts/check-receipts.mjs",
         "scripts/ci/docs-only-scanner-gate.test.mjs",
         "scripts/ci/run-without-docs-reads.mjs",
@@ -662,6 +664,7 @@
         "scripts/handoff/regenerate-indexes.test.mjs",
         "scripts/m2-closure-register-lib.mjs",
         "scripts/m2-closure-register.test.mjs",
+        "scripts/note-identifiers-allowlist.txt",
         "scripts/production-watch/classify.mjs",
         "scripts/production-watch/watch.test.mjs",
         "scripts/program-tracks.test.mjs",
