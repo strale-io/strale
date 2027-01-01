@@ -549,18 +549,18 @@ threads:
       except those on a short exceptions list, credit "Data via Strale" with a link, and they support
       their own users.
     unblocks: A partner channel where many buyers reach Strale through one account
-    sent: null
+    sent: 2027-01-01
     sent_by: petter
     follow_up_by: null
-    status: draft
-    note: Arrived 2027-01-01 16:24 CET in Junk Email. Drafted in petter@strale.io's Outlook the same day, rewritten 18:36 CET; wait for the exceptions list before sending. Petter sends (DEC-20261221-A).
+    status: awaiting_reply
+    note: Arrived 2027-01-01 16:24 CET in Junk Email. Drafted in petter@strale.io's Outlook the same day, rewritten 18:36 CET; sent by Petter the same evening (DEC-20261221-A).
   - id: wholesale-enquiry-2026-12-30
     to: "The company that wrote on 2026-12-30; address in the petter@strale.io mailbox"
     subject: "RE: their wholesale enquiry of 2026-12-30"
     asked: Which of two offers fits them, and five questions about how they would use it
     unblocks: A decision on whether to build for this buyer
-    sent: null
+    sent: 2027-01-01
     sent_by: petter
     follow_up_by: null
-    status: draft
-    note: Drafted in petter@strale.io's Outlook on 2027-01-01; Petter sends (DEC-20261221-A).
+    status: awaiting_reply
+    note: Drafted and sent by Petter on 2027-01-01 (DEC-20261221-A).
