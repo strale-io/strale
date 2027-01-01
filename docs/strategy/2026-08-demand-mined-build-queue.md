@@ -81,18 +81,8 @@ The #2 pair is a **Brazilian company → contact-verification pipeline**, and it
 
 ### 2.3 Startup-status research — served by a capability that shipped dark today
 
-Verbatim `google-search` / `brand-mention-search` queries, 90 days:
-
-```
-Qapital app 2026 shutting down OR layoffs OR "still active" news
-Neurable company 2026 news layoffs acquired shutdown
-DressX 2026 lawsuit OR layoffs OR "shut down" OR raises OR undress follow-up
-"TruPlay" raised OR raises OR funding OR investors million
-Synthesis school Chrisman Frank funding "led by" a16z OR seed OR Series
-Swsh joinswsh funding round raised Scooter Braun employees
-Upbound Group Brigit acquisition
-Southeast Asia M&A funding deals July 2026
-```
+Queries to `google-search` and `brand-mention-search` over 90 days ask about a named
+startup together with words like shutdown, layoffs, acquired, funding or raised.
 
 ~18 news/funding-intent queries: *is this startup still alive, did it raise, was it acquired.* `google-news-search` shipped dark this morning and serves this directly. **This is a merchandising task, not a build** — see §4.
 
