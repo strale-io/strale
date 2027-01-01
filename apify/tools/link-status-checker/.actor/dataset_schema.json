@@ -1,0 +1,223 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "input_url": {
+        "type": "string",
+        "title": "Address",
+        "description": "The address as it was typed in the input.",
+        "example": "https://example.com"
+      },
+      "status": {
+        "type": "string",
+        "title": "Status",
+        "description": "ok when the address was checked, failed when it was not. Only ok rows are charged.",
+        "enum": [
+          "ok",
+          "failed"
+        ]
+      },
+      "verdict": {
+        "type": "string",
+        "title": "Verdict",
+        "description": "What somebody who follows the address meets: working, broken (404 or 410), server_error, access_refused, too_many_redirects, not_followed (it leads to a site that is not opened) or other.",
+        "enum": [
+          "working",
+          "broken",
+          "server_error",
+          "access_refused",
+          "too_many_redirects",
+          "not_followed",
+          "other"
+        ]
+      },
+      "status_code": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "HTTP status",
+        "description": "The status code of the last answer."
+      },
+      "final_url": {
+        "type": "string",
+        "title": "Final address",
+        "description": "Where the address ends up after redirects."
+      },
+      "redirect_count": {
+        "type": "integer",
+        "title": "Redirects",
+        "description": "The number of redirect steps."
+      },
+      "redirects": {
+        "type": "array",
+        "title": "Redirect steps",
+        "description": "Each step in order, with its address and status code.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "issues": {
+        "type": "array",
+        "title": "Redirect problems",
+        "description": "What is wrong with the redirects, in words, such as a mix of http and https.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "uses_https": {
+        "type": "boolean",
+        "title": "HTTPS",
+        "description": "Whether the final address uses HTTPS."
+      },
+      "response_ms": {
+        "type": "integer",
+        "title": "Response time (ms)",
+        "description": "The time for all steps together, in milliseconds."
+      },
+      "links_found": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Links found",
+        "description": "Different links on the page. Empty when the links were not checked."
+      },
+      "links_working": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Links working",
+        "description": "Links that answered with a page."
+      },
+      "links_broken": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Links broken",
+        "description": "Links that lead nowhere."
+      },
+      "links_not_checked": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Links not checked",
+        "description": "Links without an answer either way; links_not_checked_reasons says why."
+      },
+      "broken_links": {
+        "type": "array",
+        "title": "Broken links",
+        "description": "Each broken link with its address, link text, status code and the reason in words.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "links_not_checked_reasons": {
+        "type": "array",
+        "title": "Why links were not checked",
+        "description": "Each reason with the number of links it applies to.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "links_note": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Note on links",
+        "description": "Why the links on this page were not checked, when they were not."
+      },
+      "error_code": {
+        "type": "string",
+        "title": "Error code",
+        "description": "Only in failed rows: a fixed code for the reason, for example not_found or blocked_by_robots_txt."
+      },
+      "error_message": {
+        "type": "string",
+        "title": "Error",
+        "description": "Only in failed rows: the reason in words."
+      },
+      "checked_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Checked at",
+        "description": "When the check of this address began (UTC, ISO 8601). Empty when it was not started."
+      },
+      "duration_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Time taken (ms)",
+        "description": "How long the check took, in milliseconds."
+      }
+    },
+    "required": [
+      "input_url",
+      "status",
+      "checked_at",
+      "duration_ms"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "input_url",
+          "verdict",
+          "status_code",
+          "redirect_count",
+          "final_url",
+          "links_broken",
+          "links_found",
+          "error_message"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "input_url": {
+            "label": "Address",
+            "format": "link"
+          },
+          "verdict": {
+            "label": "Verdict",
+            "format": "text"
+          },
+          "status_code": {
+            "label": "HTTP status",
+            "format": "number"
+          },
+          "redirect_count": {
+            "label": "Redirects",
+            "format": "number"
+          },
+          "final_url": {
+            "label": "Final address",
+            "format": "link"
+          },
+          "links_broken": {
+            "label": "Broken links",
+            "format": "number"
+          },
+          "links_found": {
+            "label": "Links found",
+            "format": "number"
+          },
+          "error_message": {
+            "label": "Error",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}

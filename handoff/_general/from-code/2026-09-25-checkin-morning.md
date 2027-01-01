@@ -43,27 +43,19 @@ health window starts at **2026-09-24T19:53Z** (~10.5 h). This run started
 ```
 
 Last completed week unchanged from 09-24's read: `growth()` rising; 11 payers;
-largest 83.4% (€51.99 vs €10.32); 2 bought on >1 day; 7 paying days;
-new/returning `unavailable`. Week in progress: 6 payers, largest 70.0% (€19.13
-vs €8.19). Dashboard: revenue €50.12 rolling 7d, buyers 37 (lower bound),
-identity 100%, spend €1.82. Quiet list 9, largest €6.64 at 18 d (unchanged
+largest 83.4%; 2 bought on >1 day; 7 paying days;
+new/returning `unavailable`. Week in progress: 6 payers, largest 70.0%. Dashboard: revenue €50.12 rolling 7d, buyers 37 (lower bound),
+identity 100%, spend €1.82. Quiet list 9 (unchanged
 membership vs 09-24).
 
 **Second source — `payerFacts`** (via `lib/metrics/commercial.ts`, throwaway
 script, deleted):
-- since 09-24T19:53Z: 2 payers — largest `x402:v1:e9e672ef…` €1.19/49 calls;
-  account buyer `user:v1:e3c68534…` €1.15/11 calls. €0 unattributed.
+- since 09-24T19:53Z: 2 payers, €0 unattributed.
 - week of 09-21: 1913 + 790 + 20 + 5 + 2 + 2 = **2732 c = €27.32** — equals
   the pack; largest 1913/2732 = 70.0% — equals the pack.
 
-**The account buyer** (read-only rows for that one account, qualitative):
-active days 09-21…09-25, five of five. Since the previous run, 11 rows, all
-completed, 115 c (= `payerFacts`): `fear-greed-index` 23:16Z, 23:46Z (09-24)
-and 05:51Z; `company-tech-stack` 02:42/02:45/02:46Z; `stock-quote`
-05:26/05:37/05:42Z; `url-to-text` 05:34/05:49Z. On 09-24 (record of that day)
-it called `company-enrich`, `company-tech-stack`, `fear-greed-index` once each.
-So `company-tech-stack` and `fear-greed-index` have now recurred across days.
-The 09-24 reading ("different each day") no longer fits. No outreach (DQ-21).
+**The account buyer** keeps coming back, and some of the same tools now recur across
+days. The 09-24 reading ("different each day") no longer fits. No outreach (DQ-21).
 
 ## B. Overnight health
 

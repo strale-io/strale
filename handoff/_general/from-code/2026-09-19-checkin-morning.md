@@ -17,12 +17,8 @@ Proactivity level 5. Everything below is second-sourced or marked
    fall ends unless something is refunded. Not called as growth until Monday's
    completed week; the instrument says "falling" because it only reads
    completed weeks, correctly.
-2. **The account (card) buyer made their biggest visit yet** — 61 calls,
-   €5.02, 48 distinct capabilities, all completed, evening of 09-18. Third
-   breadth survey; still evaluation. This week they are €8.91 of the €9.84
-   that everyone except the largest buyer spent.
-3. **German runway.** The largest buyer is back on German (32 paid calls in
-   two days, 15 answered). OpenRegister is at 328/500 credits; at 11 credits
+2. **The account (card) buyer made another broad visit**, all completed. Still evaluation.
+3. **German runway.** German lookups are in paid use again. OpenRegister is at 328/500 credits; at 11 credits
    per answered lookup that is ~29 answers before the 2026-10-07 reset. The
    08-27 buy trigger has not fired. Watch daily.
 4. **Overnight: nothing a customer saw.** Four suites quarantined
@@ -49,29 +45,17 @@ batch worktree at `origin/main` tip `8856a085`. (First attempt failed with
 ```
 
 Completed weeks identical to yesterday's run (instrument stable). `growth()`
-falling; 14 payers; top share 93.5% (€48.57 vs €3.40); 4 bought on more than
+falling; 14 payers; top share 93.5%; 4 bought on more than
 one day; new-vs-returning `unavailable`. Week in progress, day 6: 8 payers,
-largest 82.0% (€44.84 vs €9.84). Yesterday's day-5 reading: €39.31, largest
-€34.49 vs €4.82 — so the last ~24 h added €10.35 from the largest and €5.02
-from the rest. Dashboard: revenue €58.95 rolling 7d, buyers 34 (lower bound),
-identity 100%, spend €2.11. Quiet list: 6, largest €6.64 at 12 d.
+largest 82.0%. Yesterday's day-5 reading: €39.31. Dashboard: revenue €58.95 rolling 7d, buyers 34 (lower bound),
+identity 100%, spend €2.11. Quiet list: 6.
 
-**Second source — `payerFacts`** (module call, window 2026-09-18T06:45Z → now):
-two payers, €0 unattributed — `x402:v1:e9e672ef…` €10.01 / 149 calls (first
-slug in window `german-company-data`) and `user:v1:e3c68534…` €5.02 / 61
-calls. Sum €15.03 against the pack's +€15.37 day-over-day; the 34¢ gap is the
-window edges (the pack's day-5 reading was taken before 06:45Z). Consistent.
+**Second source — `payerFacts`** (module call, window 2026-09-18T06:45Z → now): €0
+unattributed, consistent with the pack's day-over-day change.
 
-**The account buyer, by week** (`payerFacts` per discrete week): €2.00 (08-17,
-2 calls), €9.09 (08-24, 20 calls, 3 d), none (08-31), none (09-07), **€8.91
-(09-14, 84 calls, 3 d, week open)**. Slug mix of the 09-18 visit, read-only
-query on that one account's transactions (qualitative, not a population
-number): 48 distinct slugs, all `completed`, 1–6 calls each, heavily
-alphabetical-early (address-*, bank-bic-lookup, barcode-lookup, charity,
-code-*, company-*, contract-extract, cookie-scan, cve-lookup ×6 …). A survey,
-same shape as 08-25 and 09-15. GOALS.md updated, including a correction: the
-09-17 entry said this account sits outside the payer measure; `payerFacts`
-keys it `user:v1:…`, so it is inside.
+**The account buyer.** Another survey of the catalogue, the same shape as before.
+GOALS.md updated, including a correction: the 09-17 entry said this account sits outside
+the payer measure; `payerFacts` keys registered accounts too, so it is inside.
 
 ## B. Overnight health
 
@@ -116,7 +100,7 @@ German's `known_answer` suites have **no** run in 14 d. `unverified:` that the
 free-quota test budget is what suppresses them — consistent with the timing,
 not traced in code today. DQ-33 updated: the German half deliberately waits
 for the 10-07 reset, because a passing corrected check spends 11 credits a
-run from the allowance the paying buyer depends on.
+run from the allowance paid lookups depend on.
 
 **`npm run scheduled:outcomes`**: exit 1, `weekly-drift.yml` five consecutive
 failed scheduled runs, last green 2026-08-10. DQ-34, unchanged; next scheduled
@@ -199,8 +183,7 @@ code change. Considered and rejected:
 - **German `dependency_health` block (DQ-33's last row)** — would spend 11
   scarce credits per passing run; defer to after 10-07, and verify `SAP SE`
   live then with a fresh allowance.
-- **Returning German candidate matches as data** (GOALS 09-17 entry) — a
-  capability output-contract change for the largest buyer; wants its own
+- **Returning German candidate matches as data** (GOALS 09-17 entry) — a capability output-contract change; wants its own
   session under the onboarding protocol, not a morning run's tail.
 
 ## E. Authorities updated

@@ -8,15 +8,15 @@ Proactivity level 5. Batch worktree `strale-wt-checkin-2026-11-30` on `chore/che
 
 1. **Week 2026-11-23 closed: €126.23 from 12 payers, 2,453 calls** (commercial pack, `scripts/commercial-brief.ts`). Prior weeks: 11-16 €190.35 (8 payers), 11-09 €62.63, 11-02 €92.25, 10-26 €175.27. Pack verdict: falling against 11-16, which carried one buyer's large batch days.
    - Second source: the daily business-summary emails for 11-23 to 11-28 sum to €104.28; the 11-29 email had not arrived by 07:15Z, so 11-29 is implied at €21.95, consistent with the €19.98 recorded at 15:51Z yesterday. CEO dashboard trailing 7 days to 07:05Z: €126.42 (window shifted by seven hours; consistent).
-2. Largest payer 64.6% (€81.60 vs €44.63 from all others; 62.4% the week before). 6 new, 6 returning; 3 payers bought on more than one day; someone paid on all 7 days. Pack: "2 buyers other than the largest came back on a later day" — the `fa6a0cd5` daily pattern recorded yesterday, plus `e3c68534`.
+2. Largest payer 64.6%. 6 new, 6 returning; 3 payers bought on more than one day; someone paid on all 7 days. Pack: "2 buyers other than the largest came back on a later day" — the two account buyers recorded yesterday.
 3. New payers' first tools: `fear-greed-index` (2), `classify-text`, `url-to-text`, `uk-company-data`, `customs-duty-lookup`.
-4. Quiet list: 23 (unchanged), largest €6.58 at 60 days.
+4. Quiet list: 23 (unchanged).
 5. Week 11-30 in progress: €2.52, 3 payers, day 1. No conclusion.
 6. Free funnel (D10): 74 free IPs over 90 days; November 43 IPs / 125 calls (October 38 / 138).
 
 ## Defect found and fixed: pubmed-search over NCBI's rate limit for a paying buyer
 
-- `who-called --slug pubmed-search --days 14 --errors`: one **registered paying account, 338 calls, 13 failed**, all NCBI HTTP 429 — 8 as `PubMed summary returned HTTP 429.` (the esummary step, a bare `Error`), 5 as the esearch step's friendly message. Harness 3 more. NCBI allows 3 requests/s per IP without an API key; each call makes two requests, so the buyer's overlapping calls went over. €0.03 a call, ~€10 in the window.
+- `who-called --slug pubmed-search --days 14 --errors`: paying calls, **13 failed**, all NCBI HTTP 429 — 8 as `PubMed summary returned HTTP 429.` (the esummary step, a bare `Error`), 5 as the esearch step's friendly message. Harness 3 more. NCBI allows 3 requests/s per IP without an API key; each call makes two requests, so overlapping calls went over.
 - Fix (`apps/api/src/capabilities/pubmed-search.ts`): `createEutilsPacer` reserves each E-utilities request's slot synchronously (the Nominatim throttle pattern from #1106), 350 ms apart. A request more than 1.5 s from its slot is not sent: `UpstreamUnavailableError` with `ownBudget`, retryable false → unbilled, fault `strale`, not counted against the tool. Non-ok responses are now typed `UpstreamUnavailableError` (`code: HTTP n`): 429 and 5xx retryable, other 4xx not.
 - Tests: `apps/api/src/capabilities/pubmed-search.test.ts` (4 new) plus the existing `free-public-api-capabilities.test.ts`: 14 passed. **Discrimination:** all 4 fail against `origin/main` 0c2c4c9f's executor (with no-op pacer stubs so imports resolve) and pass with the fix. Receipt: `archive/receipts/2026-11-30-test-run-pubmed-search-ncbi-pacing.json`. `npm run typecheck` clean.
 - Independent same-provider review, separate read-only context. Round 1 GO with MEDIUMs, all applied: wait cap 2.5 s → 1.5 s (worst-case sync path 23 s, of which 20 s is the two pre-existing 10 s fetch timeouts — not changed here, noted); non-429 4xx no longer retried; LOW: ownBudget refusal not retried; module pacer reset per test (`resetEutilsPacerForTests`). Round 2 GO, LOW only (the 1.5 s default is not pinned by a test; accepted).
@@ -61,4 +61,4 @@ All folders since 11-29 15:00Z (3 messages), Junk newest 10, sender search `prob
 3. Still open from 11-29: exercise `us-company-data` with free-text names from a key-holding session.
 4. R3 x402 watch exit receipt on or after 2026-12-01.
 5. The three overdue weekly rows, from a session with the private workspace.
-6. With Petter's go: DataCircle reply and benchmark credit; probe402 follow-up.
+6. With Petter's go: DataCircle reply; probe402 follow-up.

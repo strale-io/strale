@@ -8,7 +8,7 @@ Needs Petter (money, accounts, or writing in his name):
 
 - **Dilisense invoice 010882-000004, EUR 134.90, unpaid.** Reminder of 2026-12-07: the automatic card charge failed. pep-check, sanctions-check and adverse-media-check depend on Dilisense. The cause of the size of this bill was fixed on 2026-12-01 (`2026-12-01-dilisense-invoice-trust-index.md`).
 - **HMRC** (`hmrc-production-cns433`): replied 2026-11-18; wants a PDF proving Swedish registration, in English. Unseen until now.
-- **o11** (Ajay Misra, 2026-12-11): estimates about USD 1,700 next month if Strale lists as a seller on o11.ai/sellers. Petter's 2026-11-06 decision was "integration only, through a normal account, no signed agreement"; a seller listing means an account and terms, so it is his call.
+- **o11** (2026-12-11): estimates about USD 1,700 next month if Strale lists as a seller on o11.ai/sellers. Petter's 2026-11-06 decision was "integration only, through a normal account, no signed agreement"; a seller listing means an account and terms, so it is his call.
 - **datacircle** (`datacircle-benchmark` reply_4): repeat of the benchmark ask; recommendation unchanged.
 - **x402apis.com**: Strale is listed; offer to claim the listing (an account). Low value; Arthur Roddam's "trust snapshot" mail is the same company's pitch.
 

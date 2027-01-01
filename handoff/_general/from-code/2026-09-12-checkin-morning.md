@@ -53,20 +53,18 @@ primary checkout at `origin/main` tip (`e498d574`, clean).
 2026-08-03     €27.38    451 calls
 ```
 
-`growth()`: **falling**. Last completed week: 10 payers, top share **92.3%**
-(€54.26 against €4.51 from everyone else), 100% attributed, 2 bought on more
+`growth()`: **falling**. Last completed week: 10 payers, top share **92.3%**, 100% attributed, 2 bought on more
 than one day, someone paid on all 7 days. New-vs-returning still `unavailable`
 and not guessed. Dashboard: revenue €58.03 rolling 7d, buyers 28 (lower bound),
 identity 100%, spend €2.14.
 
 Week in progress (day 6 of 7, **no conclusion drawn**): 12 payers, largest
-share 94.8% (€45.20 against €2.50).
+share 94.8%.
 
-Quiet list: 3 previously-paying buyers silent, the largest €11.09 at **14d** —
-the card customer, two weeks silent against a previous longest gap of two days.
-The `quietPayers` as-of-today fix from 2026-09-11 is holding: the pack reports
-14d and prints the end-of-last-completed-week figure (9d) separately and
-labelled, so the two cannot be confused again.
+Quiet list: 3 previously-paying buyers silent, the card customer among them. The
+`quietPayers` as-of-today fix from 2026-09-11 is holding: the pack reports the silence
+as of today and prints the end-of-last-completed-week figure separately and labelled, so
+the two cannot be confused again.
 
 **Second source — external traffic by capability, 7d, harness excluded**
 (`transactions` joined to `users`, `email <> 'system@strale.internal'`):
@@ -84,27 +82,17 @@ labelled, so the two cannot be confused again.
 | `tech-stack-detect` | 23 | 23 | €0.69 |
 | `uptime-check` | 21 | 21 | €0.42 |
 
-Consistent with the pack's totals and with the standing read: the business is
-one buyer's basket of everyday lookups plus one compliance line.
+Consistent with the pack's totals and with the standing read: the business is a basket of everyday lookups plus one compliance line.
 
 **Per-payer, last completed week, through `payerFacts` — a module call, not a
 hand-rolled query.** 10 payers, €0 unattributed:
 
-| payer | revenue | calls | active days | first slug in window |
-|---|---|---|---|---|
-| `x402:v1:e9e672ef…` | €54.26 | 1106 | 6 | `email-validate` |
-| `x402:v1:42a6533c…` | €3.15 | 21 | 1 | `serp-analyze` |
-| `x402:v1:35f8dfc0…` | €1.12 | 17 | 2 | `sanctions-check` |
-| seven others | €0.02–€0.05 each | 1 each | 1 | various |
+Per-payer figures are not written down here.
 
 **Correction to a read I had started to write.** An earlier draft of today's
 brief said the only repeat buying outside the largest payer is on cheap
 utilities, pointing at the utility thread GOALS.md has been following. The
-per-payer data contradicts it: of the nine non-largest payers, two bought more
-than once — `42a6…` on search tools (and the only non-largest payer seen in
-three separate weeks) and `35f8…` on `sanctions-check` across two days. One of
-the two repeat buyers is on a compliance product. The honest read is that
-€4.51 across nine payers is too thin to point anywhere, and both artifacts now
+per-payer data contradicts it: of the nine non-largest payers, two bought more than once, one on search tools and one on a compliance product. The honest read is that nine small payers are too thin to point anywhere, and both artifacts now
 say that instead. Caught by checking a slug-level table against `payerFacts`
 before it reached the brief — the slug table alone attributes nothing to a
 payer, and reading a direction off it would have been an attribution I had not
@@ -394,8 +382,7 @@ text is explicit about.
 3. **Run `npm run fixtures:drift` in the health sweep.** If DQ-33 is answered,
    the six corrections are one attended session's work.
 4. **The second-payer question is still the ranking one, and this week's data
-   does not answer it.** Nine non-largest payers, €4.51, two of them repeat
-   buyers — one on search tools, one on `sanctions-check`. Do not read a
+   does not answer it.** Nine small payers, two of them repeat buyers. Do not read a
    direction out of that; the utility-versus-compliance question needs
    outward-facing work, not another week of the same measurement.
 

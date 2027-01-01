@@ -41,18 +41,15 @@ window **2026-10-18T06:15Z → 2026-10-19T~06:15Z** (24 h). Batch worktree
 2026-09-14     €62.31   1038 calls
 ```
 
-Growth: rising. Week 10-12: 7 payers, largest 94.7% (€73.43 vs €4.14),
+Growth: rising. Week 10-12: 7 payers, largest 94.7%,
 €0 unattributed, 2 payers bought on >1 day, 7 paying days. New/returning
 and first-purchase: `unavailable` (identity instrument younger than
-lookback). Quiet list 11 (largest €6.66 at 18 d). Dashboard: revenue €77.22
+lookback). Quiet list 11. Dashboard: revenue €77.22
 rolling 7d, buyers 22, identity 100%, spend €2.58 (estimated).
 
 **Second source:** `revenueCents` and `payerFacts` over
 10-12T00:00Z → 10-18T23:59:59Z (scratchpad `week.mts`): both **7757 c**,
-€0 unattributed. Payers: `x402:v1:e9e672ef…` 7343 c (7 days, last 10-18
-23:17Z); `x402:v1:6bfcaec6…` 200 c (1 day, 10-12); `user:v1:e3c68534…`
-156 c (3 days, last 10-17); four others ≤ 29 c, one day each. In the health
-window only the largest bought (368 c, last 10-19 05:26Z). DQ-21 stands: no
+€0 unattributed. In the health window only the largest buyer bought. DQ-21 stands: no
 outreach.
 
 ## B. Overnight health

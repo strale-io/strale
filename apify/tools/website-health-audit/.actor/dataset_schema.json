@@ -1,0 +1,197 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "input_url": {
+        "type": "string",
+        "title": "Address",
+        "description": "The address as it was typed in the input.",
+        "example": "https://example.com"
+      },
+      "status": {
+        "type": "string",
+        "title": "Status",
+        "description": "ok when the address was checked, failed when it was not. Only ok rows are charged.",
+        "enum": [
+          "ok",
+          "failed"
+        ]
+      },
+      "final_url": {
+        "type": "string",
+        "title": "Final address",
+        "description": "The address of the page that was read, after redirects."
+      },
+      "overall_score": {
+        "type": "integer",
+        "title": "Overall score",
+        "description": "From 0 to 100. The README says how it is made up."
+      },
+      "search_score": {
+        "type": "integer",
+        "title": "Search score",
+        "description": "Title, description, headings, pictures, links and other search basics, from 0 to 100."
+      },
+      "accessibility_score": {
+        "type": "integer",
+        "title": "Accessibility score",
+        "description": "Accessibility basics that can be read from the HTML, from 0 to 100."
+      },
+      "security_headers_score": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Security headers score",
+        "description": "From 0 to 100. Empty when the headers could not be checked."
+      },
+      "issue_count": {
+        "type": "integer",
+        "title": "Problems",
+        "description": "How many problems were found."
+      },
+      "issues": {
+        "type": "array",
+        "title": "Problems and fixes",
+        "description": "Each problem with its area, priority (high, medium or low) and how to fix it, the most important first.",
+        "items": {
+          "type": "object"
+        }
+      },
+      "search": {
+        "type": "object",
+        "title": "Search details",
+        "description": "Title, description, headings, pictures, canonical address, Open Graph, structured data and link counts."
+      },
+      "accessibility": {
+        "type": "object",
+        "title": "Accessibility details",
+        "description": "The problems with the guideline each belongs to, and what was in order."
+      },
+      "security_headers": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Security header details",
+        "description": "Grade, the headers that are there and the ones that are missing."
+      },
+      "certificate": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Certificate",
+        "description": "Issuer, dates and days left. Empty without HTTPS or when it could not be read."
+      },
+      "robots_txt": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "robots.txt",
+        "description": "Whether there is one, whether it blocks all crawlers, and its sitemaps."
+      },
+      "response": {
+        "type": "object",
+        "title": "Response",
+        "description": "Status code, response time, size of the HTML, redirects and whether HTTPS is used."
+      },
+      "needs_javascript": {
+        "type": "boolean",
+        "title": "Needs JavaScript",
+        "description": "True when the HTML holds almost no text and a browser has to fill it in. The search and accessibility findings then describe the empty page."
+      },
+      "not_checked": {
+        "type": "array",
+        "title": "Parts not checked",
+        "description": "Parts that could not be checked on this site. They do not count in the score.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "error_code": {
+        "type": "string",
+        "title": "Error code",
+        "description": "Only in failed rows: a fixed code for the reason, for example not_found or blocked_by_robots_txt."
+      },
+      "error_message": {
+        "type": "string",
+        "title": "Error",
+        "description": "Only in failed rows: the reason in words."
+      },
+      "checked_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Checked at",
+        "description": "When the check of this address began (UTC, ISO 8601). Empty when it was not started."
+      },
+      "duration_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Time taken (ms)",
+        "description": "How long the check took, in milliseconds."
+      }
+    },
+    "required": [
+      "input_url",
+      "status",
+      "checked_at",
+      "duration_ms"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "input_url",
+          "overall_score",
+          "search_score",
+          "accessibility_score",
+          "security_headers_score",
+          "issue_count",
+          "error_message"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "input_url": {
+            "label": "Page",
+            "format": "link"
+          },
+          "overall_score": {
+            "label": "Score",
+            "format": "number"
+          },
+          "search_score": {
+            "label": "Search",
+            "format": "number"
+          },
+          "accessibility_score": {
+            "label": "Accessibility",
+            "format": "number"
+          },
+          "security_headers_score": {
+            "label": "Security headers",
+            "format": "number"
+          },
+          "issue_count": {
+            "label": "Problems",
+            "format": "number"
+          },
+          "error_message": {
+            "label": "Error",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}
