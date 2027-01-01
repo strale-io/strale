@@ -1627,6 +1627,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0219_startupToolCounts",
       "runMigration0222_checkLists",
       "runMigration0225_clearNotKeptAnswers",
+      "runMigration0226_usBankCheckTextNumber",
     ]);
   });
 });
@@ -2591,7 +2592,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(225);
+    expect(Math.max(...numbers)).toBe(226);
   });
 });
 
