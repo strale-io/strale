@@ -6,7 +6,8 @@
  * It sells nothing new. Every check is an ordinary POST /v1/do call to a tool
  * already on sale, at that tool's own price, and a call that fails is not
  * charged (lib/lists/runner.ts). Email has two tools on sale, one address a
- * call or up to 100: a list takes whichever makes the whole list cheaper, so
+ * call or up to 100, and the account's free monthly calls cover only the first:
+ * a list takes whichever makes the whole list cheaper with those counted, so
  * nobody pays more here than through the tool itself.
  *
  * VAT numbers are left out: the EU's VAT service (VIES) publishes no right to

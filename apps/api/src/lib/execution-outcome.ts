@@ -892,7 +892,8 @@ export function shouldCountAgainstCapability(error: unknown, call?: AttributedCa
   // WP5: a settlement-intent write failure is Strale's database, not the
   // capability. Matched by name rather than by import to keep the billing
   // authority from depending on the x402 rail.
-  if ((error as Error | null)?.name === "SettlementIntentUnavailableError") {
+  // The same for a result that came after the call was closed (do/late-call.ts).
+  if (["SettlementIntentUnavailableError", "CallAlreadyClosedError", "ReservationNotOpenError"].includes((error as Error | null)?.name ?? "")) {
     return false;
   }
   if (error instanceof UnbillableOutputError) {

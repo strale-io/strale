@@ -44,7 +44,7 @@ function generateAvailabilityInput(
     if (name === "domain" || name === "hostname" || name === "host") { input[key] = "example.com"; continue; }
 
     // Email
-    if (name.includes("email")) { input[key] = "test@example.com"; continue; }
+    if (name.includes("email")) { input[key] = "hello@strale.io"; continue; }
 
     // Company identifiers — use well-known values
     if (name === "domain" || name === "hostname") { input[key] = "google.com"; continue; }

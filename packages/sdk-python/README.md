@@ -90,7 +90,7 @@ This client always sends an API key. With a key your account has a monthly numbe
 ```bash
 curl -X POST https://api.strale.io/v1/do?src=pypi-readme \
   -H 'Content-Type: application/json' \
-  -d '{"capability_slug": "email-validate", "inputs": {"email": "hello@example.com"}}'
+  -d '{"capability_slug": "email-validate", "inputs": {"email": "hello@strale.io"}}'
 ```
 
 The current list of free tools is `free_tier_slugs` in [`/v1/platform/facts`](https://api.strale.io/v1/platform/facts).

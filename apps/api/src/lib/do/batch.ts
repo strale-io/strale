@@ -64,6 +64,7 @@ import { spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
 import { PAGE_SPEED_MIN_TIMEOUT_SECONDS, PAGE_SPEED_RUNS_PER_CALLER } from "./timeout.js";
 import { envelopeKeysIn } from "./envelope-keys.js";
+import { CallAlreadyClosedError, stillOpen } from "./late-call.js";
 import { assertNoFilesOffAsyncPath } from "../jobs/files.js";
 
 /** Most inputs one batch may carry. */
@@ -406,7 +407,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
     await db.transaction(async (tx) => {
       await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
       await walletService.lockWalletForUser(tx, user.id);
-      await tx.update(transactions).set({
+      const recorded = await tx.update(transactions).set({
         status: "completed",
         complianceHashState: "pending",
         output: capResult.output,
@@ -414,7 +415,8 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
         latencyMs,
         completedAt: new Date(),
         auditTrail: audit,
-      }).where(eq(transactions.id, transactionId));
+      }).where(stillOpen(transactionId)).returning({ id: transactions.id });
+      if (!recorded.length) throw new CallAlreadyClosedError(transactionId);
       const captured = await reservations.capture(tx, { reservationId });
       if (!captured) throw new reservations.ReservationNotOpenError(reservationId, "capture");
     });
@@ -434,7 +436,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
         completedAt: new Date(),
         auditTrail: buildFailureAudit({ transactionId, startTime, capability, executionInput: input, errorMessage, executionMode: "sync" }),
         provenance: buildFailureProvenance(capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error"),
-      }).where(and(eq(transactions.id, transactionId), inArray(transactions.status, ["executing", "deferred"])));
+      }).where(stillOpen(transactionId));
       await reservations.release(tx, { reservationId, reason: timedOut ? "batch item timeout" : "batch item execution failed" });
     });
 
@@ -448,7 +450,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
       error: {
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
-        retryable: timedOut,
+        retryable: timedOut || err instanceof CallAlreadyClosedError,
         detail: sanitizeFailureReason(errorMessage, { input, inputSchema: capability.inputSchema }),
         ...(refusalDetails(err) ?? sourceBlockDetails(err)),
       },
@@ -573,7 +575,8 @@ export async function loadBatchResults(db: ReturnType<typeof getDb>, order: Batc
       error: {
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
-        retryable: timedOut,
+        // A call the reconciler closed says nothing about the input.
+        retryable: timedOut || hold.terminalReason === reservations.ABANDONED,
         detail: sanitizeFailureReason(row.error ?? "unknown error", row),
       },
     };

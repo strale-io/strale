@@ -20,6 +20,8 @@ export interface List {
   checks_per_call: number;
   /** Per call. */
   price_cents: number;
+  /** Calls that the account's free monthly calls pay for. Not in the maximum. */
+  free_calls: number;
   max_total_price_cents: number;
   checked: number;
   failed: number;
@@ -31,8 +33,6 @@ export interface List {
   // Only in the answer to an upload:
   columns?: string[];
   unlikely?: number;
-  free_calls?: number;
-  expected_max_price_cents?: number;
 }
 
 export const NOUNS: Record<Check, { one: string; many: string }> = {
@@ -49,14 +49,21 @@ const things = (check: Check | null, count: number) => {
 
 const grouped = (l: List) => l.checks_per_call > 1;
 
-/** "500 IBANs × €0.05 = €25.00 at most", or "500 email addresses, 5 groups × €0.15 = €0.75 at most" */
+/**
+ * "500 IBANs × €0.05 = €25.00 at most", "500 email addresses, 5 groups × €0.15 = €0.75 at most",
+ * "310 IBANs, 300 of them free, 10 × €0.05 = €0.50 at most" or "6 IBANs, all free = €0.00"
+ */
 export function quoteLine(l: List): string {
-  const groups = grouped(l) ? `, ${n(l.calls)} ${l.calls === 1 ? "group" : "groups"}` : "";
-  return `${things(l.check, l.checks)}${groups} × ${centsToEur(l.price_cents)} = ${centsToEur(l.max_total_price_cents)} at most`;
+  const paid = l.calls - l.free_calls;
+  if (paid === 0) return `${things(l.check, l.checks)}, all free = ${centsToEur(0)}`;
+  const calls = l.free_calls ? `, ${n(l.free_calls)} of them free, ${n(paid)}`
+    : grouped(l) ? `, ${n(l.calls)} ${l.calls === 1 ? "group" : "groups"}` : "";
+  return `${things(l.check, l.checks)}${calls} × ${centsToEur(l.price_cents)} = ${centsToEur(l.max_total_price_cents)} at most`;
 }
 
 /** What is paid for and what is not. */
 export function paidFor(l: List): string {
+  if (l.calls === l.free_calls) return "You pay nothing for this list.";
   return grouped(l)
     ? `Email addresses are checked in groups of up to ${n(l.checks_per_call)}, and you pay per group. A group costs nothing if none of its addresses could be checked. You never pay more than the maximum above.`
     : "You pay for each answer, also when the answer is “not valid”. A row we cannot check costs nothing. You never pay more than the maximum above.";
@@ -69,10 +76,8 @@ export function quoteNotes(l: List): string[] {
   if (empty > 0) notes.push(`${n(empty)} ${empty === 1 ? "row has" : "rows have"} an empty cell in this column and will not be checked or charged.`);
   if (l.rows_to_check > l.checks) notes.push("Some values appear more than once. Each is checked once, and every row gets its answer.");
   if (l.unlikely) notes.push(`${things(l.check, l.unlikely).replace(/^(\S+) .*/, "$1")} of them ${l.unlikely === 1 ? "does" : "do"} not look like ${l.check === "iban" ? "an IBAN" : l.check === "website" ? "a website" : "an email address"}. They are checked like the rest.`);
-  if (l.free_calls && l.expected_max_price_cents !== undefined) {
-    notes.push(l.expected_max_price_cents === 0
-      ? "Your free calls this month cover the whole list."
-      : `Your free calls this month cover ${n(l.free_calls)} of ${grouped(l) ? "the groups" : "them"}, so you should pay at most ${centsToEur(l.expected_max_price_cents)}.`);
+  if (l.free_calls) {
+    notes.push(`Your free calls this month cover ${l.free_calls === l.calls ? "the whole list" : `${n(l.free_calls)} of them`}. If you use them up elsewhere before the list is done, it stops and does not charge you more.`);
   }
   return notes;
 }
@@ -81,6 +86,7 @@ const STOPPED: Record<string, string> = {
   stopped_by_you: "You stopped this list.",
   insufficient_balance: "Your balance ran out. Top up, then continue.",
   price_changed: "The price went up while the list was running, so it stopped. Upload the rest as a new list to see the new price.",
+  free_calls_used_up: "Your free calls for this month ran out while the list was running, so it stopped. Upload the rest as a new list to see the price.",
   key_revoked: "The API key that started this list no longer works. Upload the file again with your new key.",
   key_total_cap_reached: "The API key that started this list has reached its total spending limit.",
   tool_unavailable: "This check is not available right now. Try again later.",
@@ -88,7 +94,7 @@ const STOPPED: Record<string, string> = {
   took_too_long: "The list took more than a day, so it stopped. You can continue it.",
 };
 /** Stops that the same button cannot undo. */
-const FINAL = new Set(["price_changed", "key_revoked", "key_total_cap_reached", "account_closed"]);
+const FINAL = new Set(["price_changed", "free_calls_used_up", "key_revoked", "key_total_cap_reached", "account_closed"]);
 
 export const canContinue = (l: List): boolean => l.status === "stopped" && l.left > 0 && !FINAL.has(l.stop_reason ?? "");
 

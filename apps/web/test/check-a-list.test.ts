@@ -10,7 +10,7 @@ import { canContinue, downloadName, paidFor, quoteLine, quoteNotes, rowWords, st
 const web = resolve(import.meta.dirname, "..");
 const list = (over: Partial<List> = {}): List => ({
   id: "x", check: "email", status: "quoted", stop_reason: null, waiting: null, column: { name: "Email", number: 2 },
-  rows: 500, rows_to_check: 500, checks: 500, calls: 500, checks_per_call: 1, price_cents: 3, max_total_price_cents: 1500, checked: 0, failed: 0, left: 500,
+  rows: 500, rows_to_check: 500, checks: 500, calls: 500, checks_per_call: 1, price_cents: 3, free_calls: 0, max_total_price_cents: 1500, checked: 0, failed: 0, left: 500,
   charged_cents: 0, created_at: "2027-01-01T10:00:00.000Z", deleted_after: "2027-01-08T10:00:00.000Z", file_url: null, ...over,
 });
 
@@ -31,17 +31,19 @@ test("the price line multiplies what is charged, not the rows", () => {
   assert.equal(quoteLine(list({ check: "iban", checks: 1, calls: 1, price_cents: 5, max_total_price_cents: 5 })), "1 IBAN × €0.05 = €0.05 at most");
   assert.equal(quoteLine(groups()), "500 email addresses, 5 groups × €0.15 = €0.75 at most");
   assert.equal(quoteLine(groups({ checks: 5, calls: 1, max_total_price_cents: 15 })), "5 email addresses, 1 group × €0.15 = €0.15 at most");
+  assert.equal(quoteLine(list({ free_calls: 300, max_total_price_cents: 600 })), "500 email addresses, 300 of them free, 200 × €0.03 = €6.00 at most");
+  assert.equal(quoteLine(list({ free_calls: 500, max_total_price_cents: 0 })), "500 email addresses, all free = €0.00");
 });
 
 test("the notes say what is skipped, merged, odd and free, and nothing when there is nothing", () => {
   assert.deepEqual(quoteNotes(list()), []);
-  assert.deepEqual(quoteNotes(list({ rows: 503, rows_to_check: 502, checks: 500, unlikely: 1, free_calls: 10, expected_max_price_cents: 1470 })), [
+  assert.deepEqual(quoteNotes(list({ rows: 503, rows_to_check: 502, checks: 500, unlikely: 1, free_calls: 10 })), [
     "1 row has an empty cell in this column and will not be checked or charged.",
     "Some values appear more than once. Each is checked once, and every row gets its answer.",
     "1 of them does not look like an email address. They are checked like the rest.",
-    "Your free calls this month cover 10 of them, so you should pay at most €14.70.",
+    "Your free calls this month cover 10 of them. If you use them up elsewhere before the list is done, it stops and does not charge you more.",
   ]);
-  assert.deepEqual(quoteNotes(list({ free_calls: 500, expected_max_price_cents: 0 })), ["Your free calls this month cover the whole list."]);
+  assert.deepEqual(quoteNotes(list({ free_calls: 500 })), ["Your free calls this month cover the whole list. If you use them up elsewhere before the list is done, it stops and does not charge you more."]);
 });
 
 test("every state has its own words, and failures are said to be free", () => {
@@ -57,12 +59,14 @@ test("every state has its own words, and failures are said to be free", () => {
 test("an address that could not be checked is called free only where each answer is paid for", () => {
   assert.match(paidFor(list()), /A row we cannot check costs nothing\./);
   assert.match(paidFor(groups()), /in groups of up to 100, and you pay per group\. A group costs nothing if none of its addresses could be checked\./);
+  assert.equal(paidFor(list({ free_calls: 500 })), "You pay nothing for this list.");
   assert.equal(statusWords(groups({ status: "done", checked: 499, failed: 1, left: 0, charged_cents: 75 })).body, "500 of 500 done. 1 could not be checked. Charged: €0.75.");
 });
 
 test("a list continues only where continuing can work", () => {
   assert.equal(canContinue(list({ status: "stopped", stop_reason: "stopped_by_you" })), true);
   assert.equal(canContinue(list({ status: "stopped", stop_reason: "price_changed" })), false);
+  assert.equal(canContinue(list({ status: "stopped", stop_reason: "free_calls_used_up" })), false);
   assert.equal(canContinue(list({ status: "stopped", stop_reason: "stopped_by_you", left: 0 })), false);
   assert.equal(canContinue(list({ status: "done" })), false);
 });

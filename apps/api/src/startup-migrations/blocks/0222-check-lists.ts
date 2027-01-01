@@ -32,6 +32,7 @@ export async function runMigration0222_checkLists(tx: MigrationExecutor): Promis
       check_count integer NOT NULL,
       per_call integer NOT NULL,
       price_cents integer NOT NULL,
+      free_calls integer NOT NULL DEFAULT 0,
       idempotency_hash varchar(64),
       request_hash varchar(64),
       last_claimed_at timestamptz,

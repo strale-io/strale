@@ -1849,6 +1849,8 @@ export const checkLists = pgTable(
     perCall: integer("per_call").notNull(),
     /** The tool's price for one call when the file was priced; a call never pays more. */
     priceCents: integer("price_cents").notNull(),
+    /** How many of its calls, the first ones, were priced as free monthly calls. They are never charged. */
+    freeCalls: integer("free_calls").notNull().default(0),
     /** SHA-256 of the upload's Idempotency-Key. */
     idempotencyHash: varchar("idempotency_hash", { length: 64 }),
     requestHash: varchar("request_hash", { length: 64 }),

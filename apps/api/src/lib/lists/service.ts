@@ -39,7 +39,7 @@ const LIST_COLUMNS = {
   id: checkLists.id, userId: checkLists.userId, apiKeyId: checkLists.apiKeyId, capabilitySlug: checkLists.capabilitySlug,
   status: checkLists.status, stopReason: checkLists.stopReason, waitReason: checkLists.waitReason, notBefore: checkLists.notBefore,
   columnName: checkLists.columnName, delimiter: checkLists.delimiter, hasHeader: checkLists.hasHeader, columnIndex: checkLists.columnIndex,
-  rowCount: checkLists.rowCount, valueRows: checkLists.valueRows, checkCount: checkLists.checkCount, perCall: checkLists.perCall, priceCents: checkLists.priceCents,
+  rowCount: checkLists.rowCount, valueRows: checkLists.valueRows, checkCount: checkLists.checkCount, perCall: checkLists.perCall, priceCents: checkLists.priceCents, freeCalls: checkLists.freeCalls,
   idempotencyHash: checkLists.idempotencyHash, requestHash: checkLists.requestHash, lastClaimedAt: checkLists.lastClaimedAt,
   startedAt: checkLists.startedAt, finishedAt: checkLists.finishedAt, deletedAt: checkLists.deletedAt,
   expiresAt: checkLists.expiresAt, createdAt: checkLists.createdAt,
@@ -94,9 +94,9 @@ async function progressOf(ids: readonly string[]): Promise<Map<string, Progress>
 
 /** Calls a list of this many distinct values takes. */
 const callsFor = (checks: number, perCall: number) => Math.ceil(checks / perCall);
-const maximumOf = (l: Pick<ListRow, "checkCount" | "perCall" | "priceCents">) => callsFor(l.checkCount, l.perCall) * l.priceCents;
-const priced = (calls: number, perCall: number, priceCents: number) =>
-  `${calls} ${perCall > 1 ? `group${calls === 1 ? "" : "s"} of up to ${perCall}` : `check${calls === 1 ? "" : "s"}`} at ${euros(priceCents)}`;
+const maximumOf = (l: Pick<ListRow, "checkCount" | "perCall" | "priceCents" | "freeCalls">) => (callsFor(l.checkCount, l.perCall) - l.freeCalls) * l.priceCents;
+const priced = (calls: number, perCall: number, priceCents: number, free: number) =>
+  `${calls} ${perCall > 1 ? `group${calls === 1 ? "" : "s"} of up to ${perCall}` : `check${calls === 1 ? "" : "s"}`} at ${euros(priceCents)}${free ? `, ${free} of them free` : ""}`;
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 
@@ -119,6 +119,7 @@ export async function presentLists(rows: readonly ListRow[]): Promise<Record<str
       calls: callsFor(l.checkCount, l.perCall),
       checks_per_call: l.perCall,
       price_cents: l.priceCents,
+      free_calls: l.freeCalls,
       max_total_price_cents: maximumOf(l),
       checked: p.checked,
       failed: p.failed,
@@ -145,13 +146,21 @@ async function onSale(tool: ListTool, db: Db | Tx): Promise<{ priceCents: number
 
 const unavailable = () => refuse(503, apiError("capability_unavailable", "This check is not available right now. Nothing was charged."));
 
-/** The tool that makes this many checks cheapest, at today's prices. */
-async function cheapest(check: ListCheck, checks: number, db: Db): Promise<{ tool: ListTool; cap: { priceCents: number; isFreeTier: boolean }; calls: number } | null> {
-  let best: { tool: ListTool; cap: { priceCents: number; isFreeTier: boolean }; calls: number } | null = null;
+interface Sale { tool: ListTool; cap: { priceCents: number; isFreeTier: boolean }; calls: number; free: number; maximum: number }
+
+/**
+ * The tool that makes this many checks cheapest for this account, its free
+ * monthly calls counted. At the same cost, the one that leaves those alone.
+ */
+async function cheapest(user: User, check: ListCheck, checks: number, db: Db): Promise<Sale | null> {
+  let best: Sale | null = null;
   for (const tool of listTools(check)) {
     const cap = await onSale(tool, db);
+    if (!cap) continue;
     const calls = callsFor(checks, tool.perCall);
-    if (cap && (!best || calls * cap.priceCents < best.calls * best.cap.priceCents)) best = { tool, cap, calls };
+    const free = await freeCallsFor(user, cap, calls, db);
+    const maximum = (calls - free) * cap.priceCents;
+    if (!best || maximum < best.maximum || (maximum === best.maximum && free < best.free)) best = { tool, cap, calls, free, maximum };
   }
   return best;
 }
@@ -165,10 +174,8 @@ async function freeCallsFor(user: User, tool: { priceCents: number; isFreeTier: 
 
 interface StartCheck { needCents: number; availableCents: number }
 
-async function balanceFor(user: User, tool: { priceCents: number; isFreeTier: boolean }, calls: number, db: Db | Tx): Promise<StartCheck> {
-  const free = await freeCallsFor(user, tool, calls, db);
-  const wallet = await readWalletSnapshot(db, user.id);
-  return { needCents: (calls - free) * tool.priceCents, availableCents: wallet?.availableCents ?? 0 };
+async function balanceFor(user: User, needCents: number, db: Db | Tx): Promise<StartCheck> {
+  return { needCents, availableCents: (await readWalletSnapshot(db, user.id))?.availableCents ?? 0 };
 }
 
 const tooLittle = (b: StartCheck) => refuse(402, apiError("insufficient_balance",
@@ -215,18 +222,17 @@ export async function uploadList(user: User, apiKeyId: string | null, req: Uploa
   if (!plan.ok) return refuse(400, apiError("invalid_request", plan.problem, plan.columns ? { columns: plan.columns } : undefined));
 
   const checks = plan.values.length;
-  const sale = await cheapest(req.check, checks, db);
+  const sale = await cheapest(user, req.check, checks, db);
   if (!sale) return unavailable();
-  const { tool, cap, calls } = sale;
-  const maximum = calls * cap.priceCents;
+  const { tool, cap, calls, free, maximum } = sale;
   const startNow = req.maxTotalCents !== null;
   if (startNow && req.maxTotalCents! < maximum) {
     return refuse(402, apiError("budget_exceeded",
-      `This list can cost up to ${euros(maximum)} (${priced(calls, tool.perCall, cap.priceCents)}), which is above your max_total_price_cents of ${req.maxTotalCents}. Nothing was run or charged.`,
-      { checks, calls, price_cents: cap.priceCents, max_total_price_cents: maximum }));
+      `This list can cost up to ${euros(maximum)} (${priced(calls, tool.perCall, cap.priceCents, free)}), which is above your max_total_price_cents of ${req.maxTotalCents}. Nothing was run or charged.`,
+      { checks, calls, price_cents: cap.priceCents, free_calls: free, max_total_price_cents: maximum }));
   }
   if (startNow) {
-    const b = await balanceFor(user, cap, calls, db);
+    const b = await balanceFor(user, maximum, db);
     if (b.availableCents < b.needCents) return tooLittle(b);
   }
 
@@ -242,9 +248,9 @@ export async function uploadList(user: User, apiKeyId: string | null, req: Uploa
       }
       const [row] = rowsOf<{ id: string }>(await tx.execute(sql`
         INSERT INTO check_lists (user_id, api_key_id, capability_slug, status, content, column_name, delimiter, has_header, column_index,
-                                 row_count, value_rows, check_count, per_call, price_cents, idempotency_hash, request_hash, started_at, expires_at)
+                                 row_count, value_rows, check_count, per_call, price_cents, free_calls, idempotency_hash, request_hash, started_at, expires_at)
         VALUES (${user.id}, ${apiKeyId}, ${tool.slug}, ${startNow ? "running" : "quoted"}, ${decoded.text}, ${plan.columnNames[plan.column]!},
-                ${plan.delimiter}, ${plan.hasHeader}, ${plan.column}, ${plan.rowCount}, ${plan.valueRows}, ${checks}, ${tool.perCall}, ${cap.priceCents},
+                ${plan.delimiter}, ${plan.hasHeader}, ${plan.column}, ${plan.rowCount}, ${plan.valueRows}, ${checks}, ${tool.perCall}, ${cap.priceCents}, ${free},
                 ${keyHash}, ${requestHash}, ${startNow ? sql`now()` : sql`NULL`},
                 now() + ${startNow ? sql`make_interval(days => ${LIST_KEEP_DAYS})` : sql`make_interval(hours => ${LIST_QUOTE_KEEP_HOURS})`})
         RETURNING id`));
@@ -257,16 +263,7 @@ export async function uploadList(user: User, apiKeyId: string | null, req: Uploa
     });
     if (!made.ok) return made;
     if (startNow) wakeListRunner();
-    const free = await freeCallsFor(user, cap, calls, db);
-    return {
-      ok: true, list: made.list, replay: false,
-      extra: {
-        columns: plan.columnNames,
-        unlikely: plan.unlikely,
-        free_calls: free,
-        expected_max_price_cents: (calls - free) * cap.priceCents,
-      },
-    };
+    return { ok: true, list: made.list, replay: false, extra: { columns: plan.columnNames, unlikely: plan.unlikely } };
   } catch (err) {
     if (isUniqueViolation(err, "check_lists_one_running_unique")) return anotherRunning();
     if (keyHash && isUniqueViolation(err, "check_lists_idempotency_unique")) {
@@ -303,16 +300,25 @@ export async function startList(user: User, apiKeyId: string | null, list: ListR
   if (maxTotalCents < maximum) {
     return refuse(402, apiError("budget_exceeded",
       `This list can cost up to ${euros(maximum)}, which is above your max_total_price_cents of ${maxTotalCents}. Nothing was run or charged.`,
-      { checks: list.checkCount, calls: callsFor(list.checkCount, list.perCall), price_cents: list.priceCents, max_total_price_cents: maximum }));
+      { checks: list.checkCount, calls: callsFor(list.checkCount, list.perCall), price_cents: list.priceCents, free_calls: list.freeCalls, max_total_price_cents: maximum }));
   }
   if (cap.priceCents > list.priceCents) {
     return refuse(409, apiError("budget_exceeded",
       `The price of this check is now ${euros(cap.priceCents)}, above the ${euros(list.priceCents)} this list was priced at. Upload the file again to see the new total. Nothing was charged.`,
       { price_cents: cap.priceCents, quoted_price_cents: list.priceCents }));
   }
-  const [left] = rowsOf<{ n: number }>(await db.execute(sql`
-    SELECT count(DISTINCT call_no)::int AS n FROM check_list_items WHERE list_id = ${list.id} AND state IN ('queued', 'running')`));
-  const b = await balanceFor(user, { ...cap, priceCents: list.priceCents }, left?.n ?? 0, db);
+  // What is on its way has its hold or its free call already.
+  const [left] = rowsOf<{ calls: number; free: number }>(await db.execute(sql`
+    SELECT count(DISTINCT call_no)::int AS calls, count(DISTINCT call_no) FILTER (WHERE call_no <= ${list.freeCalls})::int AS free
+    FROM check_list_items WHERE list_id = ${list.id} AND state = 'queued'`));
+  const { calls, free } = left ?? { calls: 0, free: 0 };
+  const freeNow = await freeCallsFor(user, cap, calls, db);
+  if (freeNow < free) {
+    return refuse(409, apiError("budget_exceeded",
+      "You have fewer free calls left than this list was priced on. Upload the file again to see the new total. Nothing was charged.",
+      { free_calls_needed: free, free_calls_left: freeNow }));
+  }
+  const b = await balanceFor(user, (calls - freeNow) * list.priceCents, db);
   if (b.availableCents < b.needCents) return tooLittle(b);
 
   try {

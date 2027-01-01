@@ -90,7 +90,7 @@ async function purgeBatch(db: Db, total: PurgeSummary): Promise<number> {
     const waiting = sql`
       EXISTS (SELECT 1 FROM ${calls} c JOIN transactions t ON t.user_id = c.user_id AND t.idempotency_key = c.key
               WHERE c.list_id = l.id AND t.legal_hold = false AND t.redacted_at IS NULL AND t.deleted_at IS NULL)
-      OR EXISTS (SELECT 1 FROM check_list_items i WHERE i.list_id = l.id AND i.state = 'running'
+      OR EXISTS (SELECT 1 FROM check_list_items i WHERE i.list_id = l.id AND i.state IN ('running', 'queued')
                  AND i.claimed_at > now() - make_interval(mins => ${LATE_CALL_MINUTES}))`;
     const ready = rowsOf<{ id: string }>(await tx.execute(sql`SELECT l.id FROM check_lists l WHERE l.id IN (${lists}) AND NOT (${waiting})`)).map((row) => row.id);
     if (ready.length) {

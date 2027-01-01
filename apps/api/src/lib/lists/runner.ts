@@ -59,6 +59,7 @@ export type StopReason =
   | "stopped_by_you"
   | "insufficient_balance"
   | "price_changed"
+  | "free_calls_used_up"
   | "key_revoked"
   | "key_total_cap_reached"
   | "tool_unavailable"
@@ -75,6 +76,8 @@ export interface ClaimedCall {
   apiKeyId: string | null;
   slug: string;
   priceCents: number;
+  /** Priced as one of the account's free monthly calls, so it runs free or not at all. */
+  freeOnly: boolean;
 }
 
 export const callKey = (listId: string, callNo: number): string => `list:${listId}:${callNo}`;
@@ -83,15 +86,15 @@ export const callKeySql = (item: string) => sql.raw(`'list:' || ${item}.list_id 
 
 /** Put one call's values in `running`, and read what it needs. Null when none of them has the state `from` any more. */
 async function take(tx: Pick<Db, "execute">, listId: string, callNo: number, from: "queued" | "running"): Promise<ClaimedCall | null> {
-  const rows = rowsOf<{ position: number; value: string; user_id: string; api_key_id: string | null; capability_slug: string; price_cents: number }>(await tx.execute(sql`
+  const rows = rowsOf<{ position: number; value: string; user_id: string; api_key_id: string | null; capability_slug: string; price_cents: number; free_calls: number }>(await tx.execute(sql`
     UPDATE check_list_items i SET state = 'running', claimed_at = now()
     FROM check_lists l
     WHERE l.id = ${listId} AND l.deleted_at IS NULL AND i.list_id = l.id AND i.call_no = ${callNo} AND i.state = ${from}
-    RETURNING i.position, i.value, l.user_id, l.api_key_id, l.capability_slug, l.price_cents
+    RETURNING i.position, i.value, l.user_id, l.api_key_id, l.capability_slug, l.price_cents, l.free_calls
   `)).sort((a, b) => a.position - b.position);
   const first = rows[0];
   return first
-    ? { listId, callNo, values: rows.map((r) => r.value), userId: first.user_id, apiKeyId: first.api_key_id, slug: first.capability_slug, priceCents: first.price_cents }
+    ? { listId, callNo, values: rows.map((r) => r.value), userId: first.user_id, apiKeyId: first.api_key_id, slug: first.capability_slug, priceCents: first.price_cents, freeOnly: callNo <= first.free_calls }
     : null;
 }
 
@@ -100,7 +103,9 @@ export async function claimNext(db: Db = getDb()): Promise<ClaimedCall | null> {
   return db.transaction(async (tx) => {
     const [lock] = rowsOf<{ acquired: boolean }>(await tx.execute(sql`SELECT pg_try_advisory_xact_lock(${CLAIM_LOCK}) AS acquired`));
     if (!lock?.acquired) return null;
-    // A list whose next sites are all busy is passed over, not waited for.
+    // A list whose next sites are all busy is passed over, not waited for. A
+    // list's paid calls wait until its free ones have ended: started earlier
+    // they would use up the free calls those were priced on.
     const [next] = rowsOf<{ id: string; call_no: number }>(await tx.execute(sql`
       WITH calls AS MATERIALIZED (
         SELECT DISTINCT list_id, call_no FROM check_list_items
@@ -112,8 +117,12 @@ export async function claimNext(db: Db = getDb()): Promise<ClaimedCall | null> {
       )
       SELECT l.id, n.call_no FROM check_lists l
       CROSS JOIN LATERAL (
+        SELECT EXISTS (SELECT 1 FROM check_list_items f
+                       WHERE f.list_id = l.id AND f.call_no <= l.free_calls AND f.state IN ('queued', 'running')) AS only
+      ) free
+      CROSS JOIN LATERAL (
         SELECT q.call_no FROM check_list_items q
-        WHERE q.list_id = l.id AND q.state = 'queued' AND (q.site IS NULL OR q.site NOT IN (SELECT site FROM busy))
+        WHERE q.list_id = l.id AND q.state = 'queued' AND (q.call_no <= l.free_calls OR NOT free.only) AND (q.site IS NULL OR q.site NOT IN (SELECT site FROM busy))
         ORDER BY q.position LIMIT 1
       ) n
       WHERE l.status = 'running' AND l.deleted_at IS NULL AND l.expires_at > now()
@@ -184,13 +193,17 @@ function settlementFromLedger(t: { status: string; output: unknown; error: strin
     : { kind: "failed", outcome: "interrupted", error: notCharged(t.error, tool) };
 }
 
-/** Write a settlement down. Safe to repeat: only values still `running` change. */
+/**
+ * Write a settlement down. Safe to repeat: only values without an end change.
+ * An answer also counts for a call that recoverStale has put back in the queue.
+ */
 export async function settle(db: Db, call: Pick<ClaimedCall, "listId" | "callNo" | "values">, s: Settlement): Promise<void> {
   if (s.kind === "leave") return;
   const finished = await db.transaction(async (tx) => {
     const [list] = rowsOf<{ deleted: boolean }>(await tx.execute(sql`SELECT deleted_at IS NOT NULL AS deleted FROM check_lists WHERE id = ${call.listId} FOR UPDATE`));
     if (!list) return null; // deleted with its account
-    const mine = sql`list_id = ${call.listId} AND call_no = ${call.callNo} AND state = 'running'`;
+    const mine = sql`list_id = ${call.listId} AND call_no = ${call.callNo}
+      AND state IN ('running', ${s.kind === "done" || s.kind === "failed" ? "queued" : "running"})`;
     if (s.kind === "done" || s.kind === "failed") {
       // A deleted list learns that the call ended and nothing else.
       const answers: ValueAnswer[] = list.deleted ? [] : s.kind === "done" ? s.answers : call.values.map(() => ({ error: s.error }));
@@ -204,7 +217,9 @@ export async function settle(db: Db, call: Pick<ClaimedCall, "listId" | "callNo"
       // Whatever had no answer of its own still ends: the call is over and is not made again.
       await tx.execute(sql`UPDATE check_list_items SET state = 'failed', outcome = 'no_answer', finished_at = now() WHERE ${mine}`);
     } else {
-      await tx.execute(sql`UPDATE check_list_items SET state = 'queued', claimed_at = NULL WHERE ${mine}`);
+      // claimed_at stays: it says that a transaction may exist, now or later
+      // (service.ts progressOf, purge.ts).
+      await tx.execute(sql`UPDATE check_list_items SET state = 'queued' WHERE ${mine}`);
       await tx.execute(s.kind === "stop"
         ? sql`UPDATE check_lists SET status = 'stopped', stop_reason = ${s.reason}, not_before = NULL, wait_reason = NULL, finished_at = now()
               WHERE id = ${call.listId} AND status = 'running'`
@@ -236,7 +251,9 @@ export async function runCall(call: ClaimedCall, db: Db = getDb()): Promise<Sett
         apiKeyId: call.apiKeyId,
         capabilitySlug: call.slug,
         inputs: tool.input(call.values),
-        maxPriceCents: call.priceCents,
+        // POST /v1/do runs a free tool whatever the maximum while free calls are
+        // left, and after that refuses a price above it. Every price is over 1 cent.
+        maxPriceCents: call.freeOnly ? 1 : call.priceCents,
         idempotencyKey: callKey(call.listId, call.callNo),
         caller: { source: "check_list", userAgent: "Strale-Lists/1", ownRateBucket: `list:${call.userId}` },
       });
@@ -247,6 +264,7 @@ export async function runCall(call: ClaimedCall, db: Db = getDb()): Promise<Sett
       return { kind: "leave" };
     }
     s = settlementFor(answer, tool, call.values);
+    if (call.freeOnly && s.kind === "stop" && s.reason === "price_changed") s = { kind: "stop", reason: "free_calls_used_up" };
   }
   await settle(db, call, s);
   return s;

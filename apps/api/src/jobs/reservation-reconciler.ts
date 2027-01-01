@@ -157,7 +157,7 @@ export async function runReservationReconcilerOnce(): Promise<ReconcileSummary> 
 
         const didRelease = await reservations.release(tx, {
           reservationId: row.id,
-          reason: "abandoned — execution never reached a terminal state",
+          reason: reservations.ABANDONED,
         });
 
         return { didRelease, transactionMarked };
