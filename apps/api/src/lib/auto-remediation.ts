@@ -29,6 +29,7 @@ import { getDb } from "../db/index.js";
 import { testSuites, testResults, capabilities } from "../db/schema.js";
 import type { FailureClassification } from "./failure-classifier.js";
 import { logHealthEvent } from "./health-monitor.js";
+import { answerIsNotKept } from "./not-kept-outputs.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -493,7 +494,11 @@ export async function analyzeAndRemediate(
     .orderBy(desc(testResults.executedAt))
     .limit(1);
 
-  const actualOutput = (latestResult?.actualOutput ?? null) as Record<string, unknown> | null;
+  // The stored record of a tool whose answers are not kept has other fields than
+  // its answer. Read as an answer it would look like renamed and new fields.
+  const actualOutput = answerIsNotKept(suite.capabilitySlug)
+    ? null
+    : (latestResult?.actualOutput ?? null) as Record<string, unknown> | null;
   const failureReason = latestResult?.failureReason ?? lastCls.reason ?? "";
 
   // Get capability output_schema for drift detection

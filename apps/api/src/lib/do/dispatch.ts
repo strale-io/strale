@@ -22,6 +22,7 @@ import { computeServedFree, recordAnonymousInvocation } from "../invocation-fact
 import { logError, logWarn } from "../log.js";
 import { recordMilestone } from "../milestones.js";
 import { inputForPersistence } from "../never-persist-inputs.js";
+import { outputForPersistence } from "../not-kept-outputs.js";
 import { persistCallCost } from "../persist-call-cost.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
 import { recordQuality } from "../quality-capture.js";
@@ -490,7 +491,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
           .update(transactions)
           .set({
             status: "completed",
-            output: capResult.output,
+            output: outputForPersistence(capability.slug, capResult.output),
             provenance: capResult.provenance,
             auditTrail: audit,
             latencyMs,
@@ -760,7 +761,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       .update(transactions)
       .set({
         status: "completed",
-        output: capResult.output,
+        output: outputForPersistence(capability.slug, capResult.output),
         provenance: capResult.provenance,
         auditTrail: audit,
         latencyMs,
@@ -1093,7 +1094,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
             .set({
               status: "completed",
               complianceHashState: "pending",
-              output: capResult.output,
+              output: outputForPersistence(capability.slug, capResult.output),
               provenance: capResult.provenance,
               latencyMs,
               completedAt: new Date(),
@@ -1678,7 +1679,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
         .update(transactions)
         .set({
           status: "completed",
-          output: capResult.output,
+          output: outputForPersistence(capability.slug, capResult.output),
           provenance,
           auditTrail: audit,
           latencyMs,

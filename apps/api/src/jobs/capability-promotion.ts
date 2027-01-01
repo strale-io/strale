@@ -141,7 +141,7 @@ export function toPromotionStats(rows: PromotionEvidenceRow[]): PromotionStats[]
       marketplaceEligible: r.marketplace_eligible,
       deactivationReason: r.deactivation_reason,
       hasX402Method: r.has_x402_method,
-      runsAsync: shouldExecuteAsync(r.avg_latency_ms),
+      runsAsync: shouldExecuteAsync(r.avg_latency_ms, r.slug),
       breakerState: r.breaker_state,
       wasDelisted,
       delistingReason: wasDelisted ? r.last_listing_event : null,

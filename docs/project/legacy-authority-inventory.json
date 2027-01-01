@@ -259,7 +259,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "a5068b60419a6accdc174c10e611b023e480ad3650f827b318ea1ec710af2d4c",
+      "sha256": "01376c4be5897a8cde489aafbc951a13e5ff950e9b145fed94753b960953c220",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -386,7 +386,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "be8499241b029a9d4820b3b0cbde647489706fe86bfda9ffed4b8f95a082a211",
+      "sha256": "a36118359079da1a97de735fe99b032631160796111dcae50049e5c56a6561b5",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/skills/onboard-capability/SKILL.md",

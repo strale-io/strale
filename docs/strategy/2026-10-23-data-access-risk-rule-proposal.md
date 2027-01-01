@@ -106,9 +106,19 @@ There are three lanes.
     > a named organisation, story or topic. No storage, no search by a private person's name,
     > no profile building, and deletions honoured.
 
-  - *How to check that an operator "openly permits" it* (this and the points below are the
-    session's reading, not Petter's words). All three must hold, for each
-    network, and for Mastodon for each server:
+  - *Before a tool is sold* (this and the points below are the session's reading, not
+    Petter's words): post content is not kept in the transaction record; the tool refuses a
+    private person's name as the search; each call reads live, so deleted posts are not
+    returned.
+    - Post content here means the text, the author's name and the handle. The record keeps
+      the request, the time, the source, the number of posts, a hash and the cost.
+    - Repeating a request id must not hand out stored posts.
+    - This holds for every place that saves an answer, test runs and example answers included.
+  - *The personal-data label* of a new tool that returns post authors still needs Petter's
+    yes. The rule above does not give it.
+  - *How to check that an operator "openly permits" it.* All three must hold, for each
+    network, and for Mastodon for each server. Mastodon's general API documentation is not
+    enough on its own: the server itself must allow it.
     1. an official page or a documented API invites reading without an account;
     2. robots.txt on the host we call allows the path;
     3. no term of the operator forbids it. Read the terms of service and the developer
@@ -117,13 +127,15 @@ There are three lanes.
     sentence that permits reading, in the operator's words, its link and the date it was
     read. Say what the terms leave open. If one of the three cannot be shown, the network
     is not used.
-  - *An endpoint that refuses us* (401, 403 or 429 without an account) is not open, whatever
-    the documentation says. Stop there: no login, no other host.
+  - *An endpoint that answers 401 or 403* without an account is not open, whatever the
+    documentation says: no login, no other host. *A 429* means too many requests: stop that
+    call, and try no other route.
   - *Check again* when the operator announces new terms. If they close the door, the tool
     stops reading that network.
   - *Still never:* platforms that forbid automated access and enforce it, such as X,
-    LinkedIn, Facebook, Instagram and Reddit, whoever collects the data (never items 1 to 4
-    are unchanged).
+    LinkedIn, Facebook, Instagram and Reddit, whoever collects the data. The never lane is
+    unchanged.
+  - *Already on sale:* hacker-news-search predates this rule; its check is open.
 - **Vendor data, whatever the vendor's collection method.**
   - *What:* for example, search-result data from a SERP vendor.
   - *Conditions:*
