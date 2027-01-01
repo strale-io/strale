@@ -2,7 +2,7 @@ import { captureX402RecordingFailure } from "../lib/x402-recording.js";
 import { assertNoFilesOffAsyncPath } from "../lib/jobs/files.js";
 import { settleX402Execution } from "../lib/x402-settle.js";
 import { validateDispatchInput } from "../lib/input-validation.js";
-import { claimX402Payment, beginX402Execution, releaseX402Claim, findCachedX402Response, x402PaymentBoundElsewhere } from "../lib/x402-payment-claims.js";
+import { claimX402Payment, beginX402Execution, recordedForSettlement, releaseX402Claim, findCachedX402Response, x402PaymentBoundElsewhere, type X402Answer } from "../lib/x402-payment-claims.js";
 import { persistCallCost } from "../lib/persist-call-cost.js";
 import { setCostDeadline } from "../lib/call-cost.js";
 import { defaultTimeoutSeconds, x402CallBudgetMs } from "../lib/do/timeout.js";
@@ -1014,23 +1014,22 @@ export function __recordX402TransactionForTests(args: RecordX402Args): Promise<s
   return recordX402Transaction(args);
 }
 
-async function recordX402Transaction(args: RecordX402Args): Promise<string | null> {
+/** The record of an x402 call, as it is written when the call ends. */
+function x402Record(args: RecordX402Args) {
   // F-AUDIT-01 / CCO #3: dataJurisdiction is the actual processing region(s),
   // computed from Strale's region + LLM provider region based on transparencyTag.
   const jurisdictions = getProcessingJurisdictions(
     "stable_api",
     args.transparencyTag,
   ).join(",") || "unknown";
-  const db = getDb();
   // CRIT-8: build the rich audit_trail shape when cap-side context is
   // available (capability path); fall back to the leaner shape for
   // solutions and any path that doesn't supply capForAudit.
-  // transactionId is null at insert time — buildX402AuditTrail's
-  // shareable_url + endpoint paths are populated post-INSERT in a
-  // follow-up UPDATE so the row's own ID can be referenced.
+  // Without a claim the row has no id before the INSERT: buildX402AuditTrail's
+  // shareable_url is then filled in by a follow-up UPDATE.
   const auditTrail = args.capForAudit
     ? buildX402AuditTrail({
-        transactionId: null,
+        transactionId: args.claimId ?? null,
         cap: { slug: args.slug, ...args.capForAudit },
         inputs: args.inputs,
         output: args.output,
@@ -1053,47 +1052,64 @@ async function recordX402Transaction(args: RecordX402Args): Promise<string | nul
         // Same reason as the rich shape above.
         ...(args.error ? { error: sanitizeFailureReason(args.error).substring(0, 500) } : {}),
       };
+  return {
+    // Captured at INSERT because neither is recoverable later:
+    // the rail is not a property of the row, and the deploy commit
+    // drifts the moment anything redeploys (block 0110).
+    receiptRail: "x402",
+    receiptDeployCommit: deployCommitOrNull(),
+    userId: null,
+    capabilityId: args.capabilityId,
+    solutionSlug: args.solutionSlug,
+    status: args.error ? "failed" : "completed",
+    clientMeta: args.clientMeta ?? null,
+    // Never the raw value of a never-persisted field (lib/never-persist-inputs.ts).
+    input: inputForPersistence(args.slug, args.inputs),
+    output: outputForPersistence(args.slug, args.output) ?? undefined,
+    ...(args.provenance ? { provenance: args.provenance } : {}),
+    error: args.error ?? null,
+    priceCents: args.priceCents,
+    latencyMs: args.latencyMs,
+    auditTrail,
+    transparencyMarker: args.transparencyTag ?? "algorithmic",
+    dataJurisdiction: jurisdictions,
+    isFreeTier: false,
+    paymentMethod: "x402",
+    x402SettlementId: args.settlementId ?? null,
+    x402PaymentHash: args.error ? null : args.paymentHash ?? null,
+    complianceHashState: "pending",
+    // MCP funnel P0: stable pseudonymous payer identity for distinct-payer
+    // / repeat-rate analytics — see hashX402Payer's docstring. The raw
+    // address stays in auditTrail.payer_address (above) for refund/
+    // reconciliation; this column is the surface the weekly rollup reads.
+    x402PayerHash: hashX402Payer(args.payerAddress) ?? null,
+    priceUsd: args.priceUsd.toFixed(4),
+    completedAt: new Date(),
+  };
+}
+
+/**
+ * What a payment is about to buy, for settleX402Execution to keep while the money
+ * moves. `output` is the answer itself: openClaimedX402Intent keeps what may be kept.
+ */
+function x402Answer(args: RecordX402Args): X402Answer {
+  const { status: _s, error: _e, priceCents: _p, completedAt: _c, complianceHashState: _h, x402SettlementId: _i, x402PaymentHash: _ph, ...answer } = x402Record(args);
+  return { ...answer, output: args.output };
+}
+
+async function recordX402Transaction(args: RecordX402Args): Promise<string | null> {
+  const db = getDb();
   try {
-    const values = {
-                                                 // Captured at INSERT because neither is recoverable later:
-                                                 // the rail is not a property of the row, and the deploy commit
-                                                 // drifts the moment anything redeploys (block 0110).
-                                                 receiptRail: "x402",
-                                                 receiptDeployCommit: deployCommitOrNull(),
-      userId: null,
-      capabilityId: args.capabilityId,
-      solutionSlug: args.solutionSlug,
-      status: args.error ? "failed" : "completed",
-      clientMeta: args.clientMeta ?? null,
-      // Never the raw value of a never-persisted field (lib/never-persist-inputs.ts).
-      input: inputForPersistence(args.slug, args.inputs),
-      output: outputForPersistence(args.slug, args.output) ?? undefined,
-      ...(args.provenance ? { provenance: args.provenance } : {}),
-      error: args.error ?? null,
-      priceCents: args.priceCents,
-      latencyMs: args.latencyMs,
-      auditTrail,
-      transparencyMarker: args.transparencyTag ?? "algorithmic",
-      dataJurisdiction: jurisdictions,
-      isFreeTier: false,
-      paymentMethod: "x402",
-      x402SettlementId: args.settlementId ?? null,
-      x402PaymentHash: args.error ? null : args.paymentHash ?? null,
-      complianceHashState: "pending",
-      // MCP funnel P0: stable pseudonymous payer identity for distinct-payer
-      // / repeat-rate analytics — see hashX402Payer's docstring. The raw
-      // address stays in auditTrail.payer_address (above) for refund/
-      // reconciliation; this column is the surface the weekly rollup reads.
-      x402PayerHash: hashX402Payer(args.payerAddress) ?? null,
-      priceUsd: args.priceUsd.toFixed(4),
-      completedAt: new Date(),
-    };
+    const values = x402Record(args);
     const [row] = args.claimId
       ? await db.update(transactions).set(values).where(and(eq(transactions.id, args.claimId),
           eq(transactions.status, "executing"))).returning({ id: transactions.id })
       : await db.insert(transactions).values(values).returning({ id: transactions.id });
-    if (!row) throw new Error("x402 claim finalization matched no row");
-    const insertedId = row?.id ?? null;
+    // No open claim left to finish: fine if the reconciler recorded this very
+    // payment with its answer while the request was held up, lost in any other case.
+    const alreadyRecorded = !row && !!args.claimId && !!args.settlementId && await recordedForSettlement(args.claimId, args.settlementId);
+    if (!row && !alreadyRecorded) throw new Error("x402 claim finalization matched no row");
+    const insertedId = row?.id ?? args.claimId ?? null;
     // CRIT-8 follow-up: now that we have the row's id, rebuild the audit
     // with the shareable_url / endpoint fields populated and overwrite.
     // Same-tx rebuild not used here because the rich shape is only
@@ -1101,7 +1117,7 @@ async function recordX402Transaction(args: RecordX402Args): Promise<string | nul
     // INSERT's returning(). Best-effort UPDATE; failure leaves the row
     // with the pre-id audit body, which is still richer than the
     // pre-CRIT-8 stub.
-    if (insertedId && args.capForAudit) {
+    if (insertedId && args.capForAudit && !args.claimId) {
       const fullAudit = buildX402AuditTrail({
         transactionId: insertedId,
         cap: { slug: args.slug, ...args.capForAudit },
@@ -1590,12 +1606,32 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
     );
   }
 
+  const record: RecordX402Args = {
+    claimId,
+    clientMeta: extractClientMeta(c.req, {
+      src: c.req.query("src"),
+      ip: (clientIpOrNull(c) ?? undefined),
+    }) ?? null,
+    capabilityId: null,
+    solutionSlug: sol.slug,
+    slug: sol.slug,
+    inputs,
+    output: { steps: result.steps, errors: result.errors },
+    ...(result.provenance ? { provenance: result.provenance } : {}),
+    latencyMs: result.latency_ms,
+    priceCents: sol.priceCents,
+    priceUsd: sol.x402PriceUsd,
+    transparencyTag: "mixed",
+    payerAddress: verified ? extractPayerAddress(verified) : null,
+    paymentHash,
+  };
   let settlementId: string | undefined;
   if (verified) {
     const settled = await settleX402Execution({
       verified, paymentHash,
       intent: { slug: sol.slug, solutionSlug: sol.slug, priceCents: sol.priceCents, priceUsd: sol.x402PriceUsd },
       policy: { claimId, setReleaseClaim: (release) => { releaseClaim = release; } },
+      answer: x402Answer(record),
     });
     if (!settled.valid) {
       return c.json(
@@ -1619,27 +1655,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
   // F-AUDIT-01 / CCO #3: dataJurisdiction is no longer passed here; it's
   // computed inside recordX402Transaction from Strale's actual region +
   // LLM reach derived from transparencyTag.
-  const solPayerAddress = verified ? extractPayerAddress(verified) : null;
-  await recordX402Transaction({
-        claimId,
-    clientMeta: extractClientMeta(c.req, {
-      src: c.req.query("src"),
-      ip: (clientIpOrNull(c) ?? undefined),
-    }) ?? null,
-    capabilityId: null,
-    solutionSlug: sol.slug,
-    slug: sol.slug,
-    inputs,
-    output: { steps: result.steps, errors: result.errors },
-    ...(result.provenance ? { provenance: result.provenance } : {}),
-    latencyMs: result.latency_ms,
-    priceCents: sol.priceCents,
-    priceUsd: sol.x402PriceUsd,
-    transparencyTag: "mixed",
-    settlementId,
-    payerAddress: solPayerAddress,
-    paymentHash,
-  });
+  await recordX402Transaction({ ...record, settlementId });
 
   return c.json({
     solution: sol.slug,
@@ -2071,6 +2087,34 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
 
   const latencyMs = Date.now() - startMs;
 
+  const record: RecordX402Args = {
+    claimId,
+    clientMeta: extractClientMeta(c.req, {
+      src: c.req.query("src"),
+      ip: (clientIpOrNull(c) ?? undefined),
+    }) ?? null,
+    capabilityId: cap.id,
+    solutionSlug: null,
+    slug: cap.slug,
+    inputs,
+    output: result.output,
+    latencyMs,
+    priceCents: cap.priceCents,
+    priceUsd: cap.x402PriceUsd,
+    transparencyTag: cap.transparencyTag,
+    payerAddress: verified ? extractPayerAddress(verified) : null,
+    paymentHash,
+    capForAudit: {
+      transparencyTag: cap.transparencyTag,
+      capabilityType: cap.capabilityType,
+      dataSource: cap.dataSource,
+      dataClassification: cap.dataClassification,
+      processesPersonalData: cap.processesPersonalData,
+      personalDataCategories: cap.personalDataCategories,
+      outputSchema: cap.outputSchema,
+    },
+  };
+
   // Settle now that we have a real result. If settlement fails (rare — verify
   // already passed) surface a clear error; the client can retry the paid call.
   let settlementId: string | undefined;
@@ -2079,6 +2123,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       verified, paymentHash,
       intent: { slug: cap.slug, solutionSlug: null, priceCents: cap.priceCents, priceUsd: cap.x402PriceUsd },
       policy: { claimId, setReleaseClaim: (release) => { releaseClaim = release; } },
+      answer: x402Answer(record),
     });
     if (!settled.valid) {
       return c.json(
@@ -2100,35 +2145,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
   // in x402_orphan_settlements for reconciliation, not vanish.
   // CRIT-8: pass capForAudit so buildX402AuditTrail produces the rich
   // compliance shape (was a 7-field stub previously).
-  const payerAddress = verified ? extractPayerAddress(verified) : null;
-  await recordX402Transaction({
-        claimId,
-    clientMeta: extractClientMeta(c.req, {
-      src: c.req.query("src"),
-      ip: (clientIpOrNull(c) ?? undefined),
-    }) ?? null,
-    capabilityId: cap.id,
-    solutionSlug: null,
-    slug: cap.slug,
-    inputs,
-    output: result.output,
-    latencyMs,
-    priceCents: cap.priceCents,
-    priceUsd: cap.x402PriceUsd,
-    transparencyTag: cap.transparencyTag,
-    settlementId,
-    payerAddress,
-    paymentHash,
-    capForAudit: {
-      transparencyTag: cap.transparencyTag,
-      capabilityType: cap.capabilityType,
-      dataSource: cap.dataSource,
-      dataClassification: cap.dataClassification,
-      processesPersonalData: cap.processesPersonalData,
-      personalDataCategories: cap.personalDataCategories,
-      outputSchema: cap.outputSchema,
-    },
-  });
+  await recordX402Transaction({ ...record, settlementId });
 
   // Paid for, recorded and about to be sent: the same answer check and breaker
   // signal the wallet rail records. Not awaited, and it cannot throw here.

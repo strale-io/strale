@@ -31,6 +31,9 @@ import {
 import { assertTargetAllowed } from "./tos-blocklist.js";
 import { siteAccessRefusal } from "./site-access.js";
 import { SOLUTIONS } from "../db/solution-catalogue.js";
+import { CallAlreadyClosedError } from "./do/late-call.js";
+import { ReservationNotOpenError } from "./wallet-reservations.js";
+import { SettlementIntentUnavailableError } from "./x402-settlement-intent.js";
 
 const okStep = outcomeFromOutput("x", { answer: 1 });
 const failStep = outcomeFromOutput("x", { error: "upstream 503" });
@@ -412,6 +415,21 @@ describe("error classification drives retry and blame", () => {
     for (const e of [new Error("x"), "a string", null, { weird: true }, new Error("Upstream returned 400 Bad Request")]) {
       expect(outcomeFromError(e).billable).toBe(false);
     }
+  });
+});
+
+describe("a failure on Strale's own side does not count against the tool", () => {
+  it.each([
+    new CallAlreadyClosedError("t-1"),
+    new ReservationNotOpenError("r-1", "capture"),
+    new SettlementIntentUnavailableError("intent insert failed"),
+  ])("$name, whatever its text says", (error) => {
+    expect(shouldCountAgainstCapability(error)).toBe(false);
+    // The text alone would not tell: reworded like a fault of the source, it still is not one.
+    const counted = "registry returned HTTP 503";
+    expect(shouldCountAgainstCapability(new Error(counted))).toBe(true);
+    error.message = counted;
+    expect(shouldCountAgainstCapability(error)).toBe(false);
   });
 });
 

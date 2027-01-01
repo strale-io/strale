@@ -4,8 +4,9 @@
  */
 import { describe, expect, it } from "vitest";
 import { decodeFile, neutraliseFormula, parseTable, writeTable } from "./csv.js";
-import { CHECK_A_LIST_LIVE, LIST_MAX_COLUMNS, LIST_MAX_FILE_BYTES, LIST_MAX_ROWS, LIST_MAX_VALUE_CHARS, listToolBySlug, listTools, type ListTool } from "./config.js";
+import { CHECK_A_LIST_LIVE, LIST_CHECKS, LIST_MAX_COLUMNS, LIST_MAX_FILE_BYTES, LIST_MAX_ROWS, LIST_MAX_VALUE_CHARS, listToolBySlug, listTools, type ListTool } from "./config.js";
 import { settlementFor } from "./runner.js";
+import { answerIsNotKept } from "../not-kept-outputs.js";
 import { planList, renderList, type ItemAnswer, type ListPlan } from "./plan.js";
 
 const [email, emailGroups] = listTools("email") as [ListTool, ListTool];
@@ -135,6 +136,12 @@ describe("what will be checked", () => {
   it("says how many values do not look right, without refusing them", () => {
     expect(plan("email\na@b.se\nnot an address\n")).toMatchObject({ unlikely: 1, values: ["a@b.se", "not an address"] });
   });
+});
+
+it("uses only tools whose answers are kept", () => {
+  const slugs = LIST_CHECKS.flatMap((check) => listTools(check).map((tool) => tool.slug));
+  expect(slugs).toContain("email-validate");
+  expect(slugs.filter(answerIsNotKept)).toEqual([]);
 });
 
 describe("the download", () => {
