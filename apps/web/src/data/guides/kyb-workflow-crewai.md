@@ -1,6 +1,6 @@
 ---
 slug: kyb-workflow-crewai
-title: "How do I build a business verification (KYB) workflow with CrewAI?"
+title: "Business verification (KYB) workflow in Python with CrewAI"
 description: "Chain a company lookup, a VAT format check and sanctions screening in one CrewAI task. Code included."
 group: companies
 framework: "CrewAI"

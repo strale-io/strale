@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { BUNDLE_TITLES, TOOL_TITLES } from "../src/content/search-titles.ts";
-import { COMPLIANCE_BUNDLE_TITLES, COMPLIANCE_TOOL_TITLES, COUNTRY_BUNDLE } from "../src/content/search-titles-compliance.ts";
+import { COMPLIANCE_BUNDLE_TITLES, COMPLIANCE_TOOL_TITLES } from "../src/content/search-titles-compliance.ts";
 
 const dist = resolve(import.meta.dirname, "../dist");
 const text = (html: string) => html.replace(/<[^>]*>/g, " ").replaceAll("&#39;", "'").replaceAll("&quot;", '"').replaceAll("&#34;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&").replace(/\s+/g, " ").trim();
@@ -39,7 +39,7 @@ test("every page has one heading and a title and description no other page has",
 });
 
 test("every tool and bundle page's title says more than the name in its breadcrumb, or the entry says to keep that name", () => {
-  const waits = (slug: string) => TOOL_TITLES[slug] === null || BUNDLE_TITLES[slug] === null || COMPLIANCE_TOOL_TITLES[slug] === null || COMPLIANCE_BUNDLE_TITLES[slug] === null || COUNTRY_BUNDLE.test(slug);
+  const waits = (slug: string) => TOOL_TITLES[slug] === null || BUNDLE_TITLES[slug] === null || COMPLIANCE_TOOL_TITLES[slug] === null || COMPLIANCE_BUNDLE_TITLES[slug] === null;
   for (const p of [...tools, ...bundles]) {
     const name = crumbText(p).split(" / ").pop()!;
     if (waits(p.slug)) assert.ok(titleOf(p).length > name.length && headings(p)[0] === name, `${p.path}: "${titleOf(p)}"`);
