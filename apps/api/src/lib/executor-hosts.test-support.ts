@@ -3,6 +3,7 @@
  *
  * Starts at the file that registers a tool, follows its imports (static, re-exported and dynamic)
  * and the provider chain registered for it, and collects every web address written in that code.
+ * A tool on a shared engine (families/) starts at the engine, with the address in its source.yaml.
  * An address that is only a link in the answer counts too: telling links from calls would need a
  * guess, and a guess is how a source is missed. platform-resale.test.ts then asks that each address
  * is covered by a recorded source or explained in executor-hosts.explained.ts.
@@ -12,6 +13,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
+import { FAMILIES_DIR, familyNames, loadSource, toolFiles } from "../families/registry.js";
 
 const SRC = resolve(import.meta.dirname, "..");
 const CAPS = join(SRC, "capabilities");
@@ -93,6 +95,16 @@ export function reachedAddresses(): Map<string, ReachedAddress[]> {
     const p = parsed(path);
     for (const slug of [...p.slugs, ...p.chainSlugs]) starts.set(slug, [...(starts.get(slug) ?? []), path]);
   }
+  const settings = new Map<string, ReachedAddress>();
+  for (const family of familyNames()) {
+    const source = join(FAMILIES_DIR, family, "source.yaml");
+    const url = loadSource(family).base_url;
+    for (const file of toolFiles(family)) {
+      const slug = file.replace(/\.yaml$/, "");
+      starts.set(slug, [join(FAMILIES_DIR, family, "engine.ts"), join(FAMILIES_DIR, "source-fetch.ts")]);
+      settings.set(slug, { url, host: new URL(url).hostname.toLowerCase(), file: rel(source) });
+    }
+  }
   const out = new Map<string, ReachedAddress[]>();
   for (const [slug, paths] of starts) {
     const seen = new Set<string>();
@@ -108,7 +120,8 @@ export function reachedAddresses(): Map<string, ReachedAddress[]> {
       for (const url of p.urls) found.set(`${url} ${path}`, { url, host: new URL(url).hostname.toLowerCase(), file: rel(path) });
       queue.push(...importsOf(path));
     }
-    out.set(slug, [...found.values()]);
+    const own = settings.get(slug);
+    out.set(slug, own ? [own, ...found.values()] : [...found.values()]);
   }
   return out;
 }
