@@ -15,7 +15,7 @@ Three corrections to the 2026-08-12 ranking, each from evidence that document di
 
 1. **Rank #9 `package-download-stats` should be demoted, not built.** The 94 calls of workaround traffic that justified it are Strale's own free-tier ops agent fetching Strale's own package pages. Not customer demand. (§3.1)
 2. **A new Rank-0 fix outranks the entire build list: the test scheduler is rate-limiting a revenue-earning capability.** `brazilian-company-data` took **3,592 internal test calls** in 90 days against a free upstream, exhausted its quota, and the paying customer's calls now fail with `ReceitaWS returned HTTP 429`. (§3.2)
-3. **The paying customer's geography is LatAm, not the EU.** 50 paid Google searches for Mexican freight-carrier contacts and a Brazil→email-verification pipeline. Strale has ~20 EU registries and no Mexican one. (§2.1)
+3. **Paid demand points to LatAm, not the EU.** Paid searches look for Mexican business contacts, and Brazilian lookups are followed by email checks. Strale has ~20 EU registries and no Mexican one. (§2.1)
 
 ---
 
@@ -29,21 +29,19 @@ Three corrections to the 2026-08-12 ranking, each from evidence that document di
 | x402 share | 97.5% | 98.7% |
 | Distinct paying wallets | 19 | 36 |
 | **Revenue destroyed by failures** (failed calls × list price) | **€21.74** | €45.36 |
-| Top wallet `0x9D3d9410…` | **€118.56 (89.7%)** | — |
+| Top wallet's share of revenue | 89.7% | — |
 
 Monthly: Apr €47.84 · May €115.17 · Jun €107.57 · Jul €68.30 · **Aug (13d) €66.59**.
 
-Two things to read off this. First, **concentration got worse**, not better: 53% of 90-day revenue → 90% of 30-day revenue in one wallet, which ran 1,951 calls across 92 capabilities on 27 of the last 30 days. Second, **€21.74 of the €132.19 earned in 30 days was matched by €21.74 destroyed** — a 16.4% uplift available with no new source, no new licence, no new maintenance. The 2026-08-12 conclusion that fixes beat builds is not just still true; the ratio is now 1:1.
+Two things to read off this. First, **concentration got worse**, not better: 53% of 90-day revenue → 90% of 30-day revenue in one wallet. Second, **€21.74 of the €132.19 earned in 30 days was matched by €21.74 destroyed** — a 16.4% uplift available with no new source, no new licence, no new maintenance. The 2026-08-12 conclusion that fixes beat builds is not just still true; the ratio is now 1:1.
 
 `failed_requests` remains structurally unusable as a ranking input: **77 rows, all time**, and the x402 gateway still writes nothing to it (`failedRequests` inserts appear only at `apps/api/src/routes/do.ts:652, 880, 920, 968`; `x402-gateway-v2.ts` still returns bare 404s). 97.5% of revenue arrives on a rail that produces no miss signal. **Step 0 of the intake loop has not shipped.** Everything below is therefore mined from *purchase and failure* data — what people paid for and what broke — not from *miss* data.
 
----
+## 2. The strongest signal: the demand points to LatAm
 
-## 2. The strongest signal: the buyer's geography is LatAm
+### 2.1 Mexico — paid Google searches, zero capability
 
-### 2.1 Mexico — 50 paid Google searches, zero capability
-
-The top wallet ran 50 `google-search` calls in 30 days (€5.00, 100% success) with a single, mechanical query template. Verbatim, consecutive:
+Paid `google-search` calls repeat one mechanical query template that looks for the business contact details of Mexican companies, one company at a time. It is the clearest unmet need in the entire corpus, and it has three properties that make it unusually strong evidence:
 
 ```
 "AUTEK TRADING" 墨西哥 phone contact
@@ -58,11 +56,11 @@ The top wallet ran 50 `google-search` calls in 30 days (€5.00, 100% success) w
 
 This is a company-by-company sweep of Mexican freight carriers for business contact details, driven by a Chinese-language agent (`墨西哥` = "Mexico"). It is the clearest unmet need in the entire corpus, and it has three properties that make it unusually strong evidence:
 
-- **It is paid.** 50 calls at €0.10, not a probe, not a free-tier caller.
-- **It is a workaround.** The buyer is paying for unstructured Google HTML because no structured Mexican business-directory lookup exists. Every one of those 50 calls needed a downstream parse the buyer had to do themselves.
+- **It is paid.** Not a probe, not a free-tier caller.
+- **It is a workaround.** The buyer is paying for unstructured Google HTML because no structured Mexican business-directory lookup exists. Every one of those calls needed a downstream parse the buyer had to do themselves.
 - **It is repetitive and template-driven** — the signature of an automated pipeline, i.e. it will recur.
 
-Geographic tokens across all search-shaped inputs, 90 days: **Mexico 50 · UK 5 · US 3 · Brazil 3 · India 1**, rest untagged. The one country with double-digit geographic demand is the one country with no registry capability.
+Geographic tokens across all search-shaped inputs, 90 days: Mexico leads by a wide margin; the rest are mostly untagged. The one country with double-digit geographic demand is the one country with no registry capability.
 
 ### 2.2 Brazil — an earning pipeline the platform is breaking
 
@@ -234,7 +232,7 @@ Rank 0 items are not builds but sit at the top of the same queue because their e
 |---|---|---|---|
 | **0.1** | **Stop the test scheduler consuming quota-limited free upstreams** — exclude or fixture-mode them | 82,780 internal calls; `vat-validate` 1,961:0 vs VIES; `brazilian-company-data` 3,592/90d → paying customer gets 429 | Medium |
 | **0.2** | **`product-reviews-extract`** — restrict declared inputs to lawful sources, refuse the rest fast | 37/42 fail; **€9.25 lost** — the single largest lost-revenue line. 30× HTTP 403, 6× "Trustpilot ToS prohibits" | Medium (listing-honesty call) |
-| **0.3** | **`screenshot-url`** — remove `waitForSelector` for the v1 prod endpoint | 21/47 fail, €1.05 lost, **20× the same v1/v2 error**. Unchanged since 2026-08-12; hits the top wallet | Small, prod-verify required |
+| **0.3** | **`screenshot-url`** — remove `waitForSelector` for the v1 prod endpoint | 21/47 fail, €1.05 lost, **20× the same v1/v2 error**. Unchanged since 2026-08-12 | Small, prod-verify required |
 | **0.4** | **`tech-stack-detect`** — 403 handling + declare the input contract | 43/210 fail, €1.29 lost; 21× 403, **12× "Provide 'url' … or 'domain'"** | Small |
 | **0.5** | **`url-to-markdown`** — route `npmjs.com`/`api.npmjs.org` to `npm-package-info`; return JSON URLs as success | 16/51 fail; npmjs.com **26/26** and api.npmjs.org **6/6** across 90d | Small |
 | **0.6** | **`related_capabilities` hint in successful responses** | `domain-contact-extract` 0 calls vs 52 paid Google workarounds (§4) | Small |
@@ -246,7 +244,7 @@ Source rule: free/official, or a vendor already paid for and live in prod. Nothi
 
 | # | Capability | Demand evidence | Source & feasibility | Effort | Maint. | Price | Revenue hypothesis |
 |---|---|---|---|---|---|---|---|
-| **1** | **`mexican-company-data`** | **50 paid `google-search` calls**, verbatim `"AUTOFLETES CHIHUAHUA" 墨西哥 phone contact` ×50 distinct carriers, 100% success, one wallet, 30d. Zero Mexican capability exists | **INEGI DENUE API** — official, free, token via registration. `Nombre` method searches by name/razón social; returns `Nombre`, `Razon_social`, `Clase_actividad`, `Telefono`, `Correo_e`, `Sitio_internet`, `Latitud/Longitud`. 6M+ establishments | **M** | low | €0.05 | Replaces a €0.10 unstructured search with a €0.05 structured lookup at higher value. 50 calls/30d ≈ €2.50/mo from **one known buyer**; the real prize is proving the LatAm leg exists |
+| **1** | **`mexican-company-data`** | Paid `google-search` calls with one repeated template for Mexican business contacts. Zero Mexican capability exists | **INEGI DENUE API** — official, free, token via registration. `Nombre` method searches by name/razón social; returns `Nombre`, `Razon_social`, `Clase_actividad`, `Telefono`, `Correo_e`, `Sitio_internet`, `Latitud/Longitud`. 6M+ establishments | **M** | low | €0.05 | Replaces a €0.10 unstructured search with a €0.05 structured lookup at higher value. The real prize is proving the LatAm leg exists |
 | **2** | **`company-name-resolve`** | 45+ name-shaped arrivals across 8 registries (§2.4); **17/26 `us-company-data` failures**; verbatim `No confident SEC EDGAR match for "Apple"`; slug guesses `company-lookup`, `contact-verify`, `lead-enrich` | Composes existing primitives: Serper (paid, live) + DNS verification + the registries we already run. Organisation-level only — **no personal data, no email inference** | **M** | near-zero | €0.05 | Converts refusals into calls across the whole registry shelf. ~45 refused calls/30d → even 50% conversion is €1.10/mo direct, but it unblocks the 20-registry catalogue that has earned €0 |
 | **3** | **`product-offers-lookup`** | The retail recipe is real and entirely broken: `barcode-lookup → google-search` 20 pairs, `serp-analyze → barcode-lookup` 13, `serp-analyze → price-compare` 12. `product-search` **0/5**, `price-compare` 4/8, `product-reviews-extract` 5/42 — **€10.60 lost/30d** to 403s and 429s | **Serper.dev `/shopping`** — same vendor as `google-search`, key live in prod. Licensed SERP, **no scraping** (replaces the Tier-1-problematic scrapers) | **S** | near-zero | €0.10 | Directly recovers demand currently converting at ~15%. Even half the €10.60/30d lost line is €5/mo, and it retires two delisting candidates |
 | **4** | **`domain-email-provider-detect`** | The email cluster is the volume leader: `email-validate` 422 calls/100%, `email-deliverability-check` 136/100%, `lead-email-verify` the #1 solution (57 calls, €11.40). Adjacency `keyword-suggest → email-validate` 13 | DNS MX only, via the existing `mx-lookup` primitive. **Zero external cost, zero vendor** | **S** | **zero** | €0.03 | Low ticket, high attach. Sells on the same call as `email-validate`; at 10% attach to 422 calls ≈ €1.25/mo, and it is genuinely zero-maintenance |
@@ -267,7 +265,7 @@ Source rule: free/official, or a vendor already paid for and live in prod. Nothi
 
 ## 6. Honest caveats
 
-1. **n = 1, and it got worse.** One wallet is 89.7% of 30-day revenue. Candidates #1, #3 and most of Rank 0 are bets on that single customer's pipeline. If it stops, revenue falls to roughly €14/month. The 2026-08-12 recommendation — *find out who `0x9D3d9410…` is* — is now the highest-value action available, and this analysis strengthens rather than weakens it: we now know they run a **LatAm B2B contact-and-verification pipeline** with a Chinese-language operator layer, which is a specific enough profile to go looking for.
+1. **n = 1, and it got worse.** One wallet is 89.7% of 30-day revenue. Candidates #1, #3 and most of Rank 0 are bets on that single customer. If it stops, most of the revenue goes with it.
 2. **`failed_requests` still cannot rank anything.** 77 rows all-time, ~30 of them bot noise, and the 97.5%-of-revenue rail writes nothing. Every "demand" claim here is inferred from purchases and failures, which shows what people *bought*, not what they *wanted and could not get*. Rank 0.7 remains the single highest-leverage instrumentation gap.
 3. **`discovery_hits` has 4.5 hours of data.** §3.3 is a shape observation, not a finding. Re-run after two weeks before drawing any conclusion about discovery-to-revenue conversion. The zero-conversion result is what you would expect from crawler traffic and proves nothing yet.
 4. **The internal-test finding (§3.2) is not fully diagnosed.** I have counts and error strings, not a read of the scheduler's tier assignment. The claim "hourly free-only scheduling ignores upstream quota" is inferred from `external_cost_cents = 0` selecting ReceitaWS/VIES/GLEIF; someone should confirm against `test-runner.ts` before acting. The *effect* — 2,142 failed internal Brazil calls and a 429'd paying customer — is directly observed and not in doubt.

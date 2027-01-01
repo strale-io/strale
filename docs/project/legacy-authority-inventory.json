@@ -258,7 +258,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "496971549b9c4c47983a397d8a04b0da7305abe02adc4e813242d7b17b4a5419",
+      "sha256": "dafbf3b63f2761fe299b244efac4f8012f7e57195fc24908c25b426cd9c4bfb0",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -385,7 +385,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "0b55b107fafff7014c0e64b47c004a4e3c63329ef72120a29eaf314f4ff2979e",
+      "sha256": "62fbaa6afbf3d75c7a147f87bdeebab5213dde64acce1112117e51d457458f55",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -462,7 +462,7 @@
     {
       "path": "docs/remediation",
       "owner_area": "remediation-program",
-      "sha256": "ec2b121faf35eaf9f00ecc034d94f4409bab1bf5393dac900cb27e24ef9e57f3",
+      "sha256": "4f798a3891dd45349ded4ffc8db0c656478dfb2f7d7894ac0c0111ab52851229",
       "detected_references": [
         "apps/api/scripts/verify-ip-probe.mjs",
         "apps/api/scripts/wp10-cadence-verdict.mjs",
