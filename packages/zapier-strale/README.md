@@ -29,6 +29,9 @@ Potential name matches do not establish identity or determine whether to pay.
 | Check an Email Address | Email address | `email-validate` |
 | Screen a Name | Person’s name, optional country context and birth date | `sanctions-check` then `pep-check` |
 
+The Swedish lookup, `swedish-company-data`, is off sale for now, so choosing SE
+returns an error and is not charged. The choice stays for when it is back.
+
 All five actions are visible. Company lookup, VAT, IBAN and email are the
 general business checks; name screening is one action of five. Listing
 text names no team; the starter Zaps below are supplier, invoice and contact

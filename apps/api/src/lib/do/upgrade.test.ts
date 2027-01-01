@@ -35,6 +35,11 @@ describe("free-tier upgrade advice", () => {
     expect(block.paid_examples.map((e) => e.slug)).toEqual(["vat-validate"]);
   });
 
+  it("suggests three tools after a free call that has no suggestions of its own", () => {
+    const block = buildUpgradeBlock("timezone-convert", {}, undefined, new Map([["sanctions-check", 20], ["uk-company-data", 5], ["package-security-audit", 15]]));
+    expect(block.paid_examples.map((e) => e.slug)).toEqual(["sanctions-check", "uk-company-data", "package-security-audit"]);
+  });
+
   it("shows no prices rather than guessed ones when the catalogue is unavailable", () => {
     expect(buildUpgradeBlock("iban-validate", {}).paid_examples).toEqual([]);
   });

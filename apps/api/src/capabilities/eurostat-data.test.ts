@@ -312,8 +312,15 @@ describe("Eurostat label-aware country restrictions", () => {
   });
 });
 
-describe("Eurostat recorded dataset allowlist", () => {
+/** The audit of 2026-10-26 with the tables audited the same way since. */
+function audited() {
   const audit = recorded("dataset-audit-2026-10-26");
+  const datasets = [...audit.datasets, ...recorded("dataset-audit-additions").datasets];
+  return { ...audit, datasets: datasets.sort((a: { dataset: string }, b: { dataset: string }) => (a.dataset < b.dataset ? -1 : 1)) };
+}
+
+describe("Eurostat recorded dataset allowlist", () => {
+  const audit = audited();
   const isoCountries = new Set(audit.iso_3166_alpha2);
   it("matches every included audit row exactly and stays within the curated size bound", () => {
     expect(audit.checked_at).toBe("2026-10-26");
@@ -359,7 +366,7 @@ describe("Eurostat recorded dataset allowlist", () => {
 });
 
 describe("Eurostat regional geo codes", () => {
-  const audit = recorded("dataset-audit-2026-10-26");
+  const audit = audited();
   const included = audit.datasets.filter((row: { result: string }) => row.result === "included");
   const geoCodes = (metadata: JsonStat) => {
     const index = metadata.dimension.geo.category.index;

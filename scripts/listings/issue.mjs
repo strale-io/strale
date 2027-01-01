@@ -18,7 +18,8 @@ const MAX_BODY = 60_000;
 const MARKER = '<!-- weekly-listings-check -->\n';
 const STATE_START = '<!-- listings-state:';
 const STATE_END = ' -->';
-const FAILURE = /^<!-- listings-failure -->\n.*\n<!-- \/listings-failure -->\n\n/;
+/** GitHub drops empty lines at the end of a text, so the notice may also be the last thing in it. */
+const FAILURE = /^<!-- listings-failure -->\n.*\n<!-- \/listings-failure -->\n*/;
 
 const day = (date) => date.toISOString().slice(0, 10);
 /** Monday of the week, so that two runs in one week count once. */
@@ -79,6 +80,8 @@ export function merge({ places: previous, broken }, results, now) {
 }
 
 const WHO = { 'pull-request': 'pull request', 'package-release': 'package release', 'platform-sync': 'the site updates itself from our data', person: 'a person must sign in or ask' };
+/** Everything but a sign-in or a question to the site: a change in a repository, or a release of our own package. */
+const byAgent = (place) => place.fix !== 'person';
 const link = (place) => `[${own(place.name)}](${place.address})`;
 
 function placeLines(place, cap) {
@@ -87,6 +90,12 @@ function placeLines(place, cap) {
   for (const { says, truth, oursToo } of shown) lines.push(`- says ${code(says)}; true: ${code(truth)}${oursToo ? `. Our own ${code(oursToo)} says it too, so correct that first` : ''}`);
   if (place.total > shown.length) lines.push(`- and ${place.total - shown.length} more`);
   return [...lines, ''];
+}
+
+function wrongLines(wrong, cap) {
+  if (!wrong.length) return ['## To correct', '', 'Nothing.', ''];
+  const part = (title, places) => (places.length ? [`## To correct: ${title}`, '', ...places.flatMap((p) => placeLines(p, cap))] : []);
+  return [...part('an agent can do this', wrong.filter(byAgent)), ...part('a person must sign in or ask', wrong.filter((p) => !byAgent(p)))];
 }
 
 /** A site that said no is not asked again and again: somebody must look at once. */
@@ -109,7 +118,7 @@ export function render({ places, corrected, broken }, now) {
       `${MARKER}Checked on ${day(now)}: ${count('right')} right, ${count('wrong')} wrong, ${count('gone')} gone, ${count('unread')} could not be read, ${person.length} only a person can read.`, '',
       'This text is written by the weekly check. A line goes away once the place shows the right fact.', '',
       ...(broken ? ['The record of earlier weeks was damaged, so what was damaged starts again: weeks are counted from now, and nothing of it is called corrected.', ''] : []),
-      '## To correct', '', ...(wrong.length ? wrong.flatMap((p) => placeLines(p, cap)) : ['Nothing.', '']),
+      ...wrongLines(wrong, cap),
       ...(corrected.length ? ['## Corrected since the last check', '', ...corrected.slice(0, 30).map((c) => `- ${own(c.name)}: ${code(c.says)}`), ''] : []),
       ...(unread.length ? ['## Could not be read, so not known to be right', '', ...unread.map((p) => `- ${link(p)}: ${code(p.why)}. ${p.refused ? '**A person must look. The site does not want to be read, so add it to `refused_sites` and it is not asked again.**' : p.weeks >= UNREAD_LIMIT ? `**${p.weeks} weeks in a row: a person must look.**` : `Week ${p.weeks}.`}${p.read ? ` Last read on ${p.read}.` : ''}`), ''] : []),
       ...(unfollowed.length ? ['## Links to us that could not be followed', '', ...unfollowed.map((p) => `- ${link(p)}: ${p.unfollowed}`), ''] : []),

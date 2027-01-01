@@ -88,7 +88,7 @@ const balance = await client.getBalance();
 
 Each Strale capability becomes a kernel function with:
 
-- **name** — capability slug (e.g. `vat-validate`, `swedish-company-data`)
+- **name** — capability slug (e.g. `vat-validate`, `uk-company-data`)
 - **description** — what it does + price in EUR
 - **schema** — JSON Schema for parameters
 - **implementation** — calls the Strale API
@@ -105,10 +105,10 @@ This plugin and `StraleClient` run single capabilities only, and
 over REST; `GET /v1/solutions` lists them with their prices and inputs:
 
 ```typescript
-const res = await fetch("https://api.strale.io/v1/solutions/kyb-essentials-se/execute", {
+const res = await fetch("https://api.strale.io/v1/solutions/kyb-essentials-uk/execute", {
   method: "POST",
   headers: { Authorization: `Bearer ${process.env.STRALE_API_KEY}`, "Content-Type": "application/json" },
-  body: JSON.stringify({ inputs: { org_number: "5591674668" }, max_price_cents: 200 }),
+  body: JSON.stringify({ inputs: { company_number: "00445790" }, max_price_cents: 200 }),
 });
 const { result } = await res.json(); // result.status, result.steps, result.price_cents
 ```

@@ -113,10 +113,10 @@ const PAID_EXAMPLES = [
     inputs: '{"name": "John Smith"}',
   },
   {
-    slug: "swedish-company-data",
-    description: "Look up a Swedish company",
-    label: "Look up a Swedish company",
-    inputs: '{"query": "Spotify"}',
+    slug: "uk-company-data",
+    description: "Look up a UK company",
+    label: "Look up a UK company",
+    inputs: '{"company_number": "00445790"}',
   },
   {
     slug: "package-security-audit",
