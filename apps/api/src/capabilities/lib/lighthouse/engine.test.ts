@@ -4,12 +4,15 @@
  * refused address or a site block does. No browser and no network.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runAsCaller } from "../../../lib/caller-scope.js";
 import { recordFailure } from "../../../lib/circuit-breaker.js";
 import { shouldCountAgainstCapability } from "../../../lib/execution-outcome.js";
 import { UpstreamUnavailableError } from "../../../lib/upstream-result.js";
-import { MAX_PER_CALLER, MAX_RUNNING, MIN_RUN_MS, WORKER_HEAP_MB, measureWithLighthouse, type MeasureOptions } from "./engine.js";
+import { MAX_PER_CALLER, MAX_RUNNING, MIN_RUN_MS, STOP_MS, WORKER_HEAP_MB, measureWithLighthouse, type MeasureOptions } from "./engine.js";
 
 const { logWarnMock } = vi.hoisted(() => ({ logWarnMock: vi.fn() }));
 vi.mock("../../../lib/log.js", async (importOriginal) => ({
@@ -30,7 +33,7 @@ const measure = (path: string, over: Partial<MeasureOptions> = {}) =>
     userAgent: "test",
     deadline: Date.now() + 48_500,
     checkRequest: async () => {},
-    checkReached: async () => {},
+    checkReached: () => {},
     checkDocument: () => {},
     workerPath,
     ...over,
@@ -74,6 +77,7 @@ describe("one measurement", () => {
     expect(alive()).toBe(true);
     await vi.advanceTimersByTimeAsync(300);
     const err = await late;
+    await vi.advanceTimersByTimeAsync(STOP_MS); // this worker does not stop when asked
     vi.useRealTimers();
     expect(err).toBeInstanceOf(UpstreamUnavailableError);
     expect(err).toMatchObject({ code: "timeout", retryable: false });
@@ -167,10 +171,19 @@ describe("addresses the page asks for", () => {
 
   it("the address a part came from is judged too, and a refusal ends the measurement", async () => {
     const seen: string[][] = [];
-    const allowed = await measure("/reached", { checkReached: async (...asked) => { seen.push(asked); } });
+    const allowed = await measure("/reached", { checkReached: (...asked) => { seen.push(asked); } });
     expect(allowed.warnings).toEqual(["address allowed: true"]);
     expect(seen).toEqual([["https://example.test/reached", "192.0.2.7"]]);
-    expect(await failure(measure("/reached", { checkReached: async () => { throw refusal; } }))).toBe(refusal);
+    expect(await failure(measure("/reached", { checkReached: () => { throw refusal; } }))).toBe(refusal);
+  });
+
+  it("a run that ends without a report asks the worker to end the browser, and keeps its own error", async () => {
+    const note = join(mkdtempSync(join(tmpdir(), "stop-")), "note");
+    const checkRequest = async (url: string) => { if (url.includes("10.0.0.1")) throw refusal; };
+    // This worker reports a failure of its own when it is asked to stop, as the real one can once its browser is gone.
+    expect(await failure(measure(`/stop?note=${note}`, { checkRequest }))).toBe(refusal);
+    await vi.waitFor(() => expect(readFileSync(note, "utf8")).toBe("asked to stop"), { timeout: 5_000 });
+    expect(logWarnMock).not.toHaveBeenCalled();
   });
 
   it("a site block ends the measurement", async () => {

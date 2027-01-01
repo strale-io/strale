@@ -13,15 +13,17 @@
  *  - a run only starts with the time for a whole one (MIN_RUN_MS). A few calls
  *    wait for a place while they still have that; the rest are refused as
  *    busy, unbilled. Waiting never shortens the page's load wait;
- *  - one deadline per measurement: the child is killed at it, which also drops
- *    the browser session;
+ *  - one deadline per measurement. At it, or at a refusal, the child ends the
+ *    browser and then itself, and is killed if it has not within STOP_MS;
  *  - the child's heap is capped at WORKER_HEAP_MB, apart from the API's own;
  *  - the child gets a fixed minimal environment (none of the API's secrets)
  *    and, when the API runs as root, the unprivileged user document-ocr uses;
  *  - requests made by the page, its frames and its web workers are judged
  *    here, by the same checks the other fetch tools use, before the browser
  *    sends them, and so is the address each part of the page came from, once it
- *    answers. WebSocket connections and service workers are not.
+ *    answers. Service workers are switched off. WebSocket connections are not
+ *    judged here: only the browser's own rules apply to them
+ *    (browserless-launch.ts).
  */
 import { fork } from "node:child_process";
 import { constants, setPriority } from "node:os";
@@ -33,7 +35,7 @@ import { logWarn } from "../../../lib/log.js";
 import { UpstreamUnavailableError } from "../../../lib/upstream-result.js";
 import { childIdentity } from "../ocr/engine.js";
 import { LOAD_WAIT_MS } from "./shared.js";
-import type { CheckAnswer, DocumentSeen, LighthouseReport, RunRequest, Strategy, WorkerMessage } from "./shared.js";
+import type { CheckAnswer, DocumentSeen, LighthouseReport, RunRequest, StopRequest, Strategy, WorkerMessage } from "./shared.js";
 
 /**
  * Room for three calls at once from one customer, and one more so that
@@ -53,6 +55,8 @@ const START_UP_MS = 8_000;
 const AFTER_LOAD_MS = 19_000;
 /** A failure this close to the deadline is the deadline. */
 const DEADLINE_RACE_MS = 1_000;
+/** How long the child has to end the browser once a run is over without a report. */
+export const STOP_MS = 2_000;
 /** A run is not started with less than this left. */
 export const MIN_RUN_MS = START_UP_MS + LOAD_WAIT_MS + AFTER_LOAD_MS;
 export interface MeasureOptions {
@@ -69,7 +73,7 @@ export interface MeasureOptions {
    */
   checkRequest: (url: string, navigation: boolean) => Promise<void>;
   /** Judges the address a part of the page came from, by throwing; a refusal ends the measurement with that error. */
-  checkReached: (url: string, address: string) => Promise<void>;
+  checkReached: (url: string, address: string) => void;
   /** Judges the page's own answer, by throwing (a site block, for instance). */
   checkDocument: (seen: DocumentSeen) => void;
   /** Tests only: another worker script, and a shorter load wait. */
@@ -185,14 +189,23 @@ function runWorker(options: MeasureOptions): Promise<LighthouseReport> {
     let settled = false;
     /** The browser is up and has asked for the page: from here on, running out of time is the page's doing. */
     let pageAsked = false;
-    const finish = (settle: () => void) => {
+    const settleOnce = (settle: () => void) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      child.kill("SIGKILL");
       settle();
     };
-    const fail = (err: unknown) => finish(() => reject(err));
+    /**
+     * The caller gets this error at once, whatever the child says while it
+     * stops. It is asked to stop and not just killed: a browser that loses its
+     * connection first sends the requests that were still waiting for an answer.
+     */
+    const fail = (err: unknown) => settleOnce(() => {
+      const kill = setTimeout(() => child.kill("SIGKILL"), STOP_MS);
+      child.once("exit", () => clearTimeout(kill));
+      if (child.connected) child.send({ type: "stop" } satisfies StopRequest, () => undefined);
+      reject(err);
+    });
     const outOfTime = () => pageAsked
       ? tooHeavy(options.url, "timeout")
       : stoppedByUs("browser_no_start", "timeout: the browser did not open the page in the time this call had.");
@@ -227,10 +240,13 @@ function runWorker(options: MeasureOptions): Promise<LighthouseReport> {
           );
           return;
         case "reached":
-          options.checkReached(message.url, message.address).then(
-            () => answer({ type: "answer", id: message.id, allowed: true }),
-            fail,
-          );
+          try {
+            options.checkReached(message.url, message.address);
+            answer({ type: "answer", id: message.id, allowed: true });
+          } catch (err) {
+            // degraded-ok: nothing is swallowed; fail() rejects the measurement with this error.
+            fail(err);
+          }
           return;
         case "document":
           try {
@@ -241,7 +257,10 @@ function runWorker(options: MeasureOptions): Promise<LighthouseReport> {
           }
           return;
         case "report":
-          finish(() => resolve(message.report));
+          settleOnce(() => {
+            child.kill("SIGKILL");
+            resolve(message.report);
+          });
           return;
         case "failed": {
           const detail = stripToken(message.message).slice(0, 300);

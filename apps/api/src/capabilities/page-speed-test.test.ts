@@ -8,12 +8,16 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { measureMock, validateMock, robotsMock, preflightMock } = vi.hoisted(() => ({
-  measureMock: vi.fn(), validateMock: vi.fn(), robotsMock: vi.fn(), preflightMock: vi.fn(),
+const { logWarnMock, measureMock, validateMock, robotsMock, preflightMock } = vi.hoisted(() => ({
+  logWarnMock: vi.fn(), measureMock: vi.fn(), validateMock: vi.fn(), robotsMock: vi.fn(), preflightMock: vi.fn(),
 }));
 vi.mock("./lib/lighthouse/engine.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./lib/lighthouse/engine.js")>()),
   measureWithLighthouse: measureMock,
+}));
+vi.mock("../lib/log.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/log.js")>()),
+  logWarn: logWarnMock,
 }));
 vi.mock("../lib/url-validator.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/url-validator.js")>()),
@@ -72,6 +76,7 @@ const withCallDeadline = <T,>(deadline: number, call: () => Promise<T>) =>
 const sent = () => measureMock.mock.calls[0]![0] as MeasureOptions;
 
 beforeEach(() => {
+  logWarnMock.mockReset();
   for (const mock of [measureMock, validateMock, robotsMock, preflightMock]) mock.mockReset().mockResolvedValue(undefined);
   measureMock.mockResolvedValue(report());
   vi.stubEnv("BROWSERLESS_URL", "http://browser.test:3000");
@@ -301,11 +306,17 @@ describe("what the page does while it is measured", () => {
   it("the address a part came from goes through the same check, and a refusal is not charged", async () => {
     await run();
     const { checkReached } = sent();
-    for (const address of ["93.184.215.14", "[2606:2800:21f:cb07:6820:80da:af6b:8b2c]"]) await expect(checkReached("https://example.com/", address)).resolves.toBeUndefined();
+    for (const address of ["93.184.215.14", "[2606:2800:21f:cb07:6820:80da:af6b:8b2c]"]) expect(() => checkReached("https://example.com/", address)).not.toThrow();
+    expect(logWarnMock).not.toHaveBeenCalled();
     for (const address of ["10.0.0.1", "127.0.0.1", "[fd12::1]"]) {
-      const err = await checkReached("https://example.com/", address).then(() => null, (e: unknown) => e as Error);
+      logWarnMock.mockClear();
+      let err: unknown;
+      try { checkReached("https://example.com/", address); } catch (e) { err = e; }
       expect(err).toBeInstanceOf(UrlValidationError);
-      expect(outcomeFromError(err!)).toMatchObject({ billable: false });
+      expect(outcomeFromError(err as Error)).toMatchObject({ billable: false });
+      // What to look for after a deploy; it never names the address or the page.
+      expect(logWarnMock.mock.calls).toEqual([["page-speed-address-mismatch", expect.any(String), { family: address.startsWith("[") ? 6 : 4 }]]);
+      expect(JSON.stringify(logWarnMock.mock.calls)).not.toMatch(/10\.0\.0\.1|127\.0|fd12|example/);
     }
   });
 

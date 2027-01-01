@@ -48,6 +48,11 @@ export interface CheckAnswer {
   allowed: boolean;
 }
 
+/** "The measurement is over": the worker ends the browser, then itself. */
+export interface StopRequest {
+  type: "stop";
+}
+
 /** The page's own HTTP answer: sent when its headers arrive, and again with the start of its HTML. */
 export interface DocumentSeen {
   type: "document";

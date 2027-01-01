@@ -11,7 +11,7 @@ import net, { type AddressInfo } from "node:net";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import puppeteer, { type Browser } from "puppeteer-core";
 import { buildBrowserlessSocketUrl } from "../../../lib/browserless-launch.js";
-import { measureWithLighthouse } from "./engine.js";
+import { MIN_RUN_MS, measureWithLighthouse } from "./engine.js";
 
 const CHROME = ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
   .find((path) => existsSync(path));
@@ -21,6 +21,8 @@ const asked: Array<{ at: number; url: string; host: string; userAgent: string; a
 let privateConnections = 0;
 let privateBase = "";
 const MOVING = 30;
+/** An image, a frame, and a request by each of eight workers. */
+const WAITING = 10;
 const text = `<h1>Hello</h1><p>${"word ".repeat(200)}</p>`;
 
 const site = http.createServer((req, res) => {
@@ -34,8 +36,22 @@ const site = http.createServer((req, res) => {
   res.setHeader("content-type", "text/html");
   if (pathname === "/again") return res.end(`<meta http-equiv="refresh" content="0.2">again`);
   if (pathname === "/window") return res.end(`<script>setTimeout(() => fetch("/window-stayed"), 2000)</script>`);
-  if (pathname === "/outer") return res.end(`<title>t</title>${text}<iframe src="http://other.test:${(site.address() as AddressInfo).port}/inner"></iframe>`);
-  if (pathname === "/inner") return res.end(`<script>fetch("/inner-went-on")</script>`);
+  // Once the part from another site is in, the page and a worker of the page each ask for more.
+  if (pathname === "/outer") return res.end(`<title>t</title>${text}<script>
+    const worker = new Worker("/waiting.js");
+    const more = () => { fetch("/page-went-on"); worker.postMessage("go"); };
+    worker.onmessage = () => { Object.assign(new Image(), { onload: more, onerror: more }).src = "http://other.test:${(site.address() as AddressInfo).port}/inner"; };
+  </script>`);
+  if (pathname === "/waiting.js") return res.end(`onmessage = () => fetch("/worker-went-on"); postMessage("ready");`);
+  if (pathname === "/away") return void res.writeHead(302, { location: `http://refused.test:${(site.address() as AddressInfo).port}/landed` }).end();
+  if (pathname === "/offline") return res.end(`<title>t</title>${text}<script>
+    navigator.serviceWorker.register("/service.js").then(() => fetch("/registered"), () => fetch("/not-registered"));
+  </script><iframe src="http://other.test:${(site.address() as AddressInfo).port}/offline-frame"></iframe>`);
+  if (pathname === "/offline-frame") return res.end(`<script>
+    navigator.serviceWorker.register("/service.js").then(() => fetch("/registered"), () => fetch("/frame-not-registered"));
+  </script>`);
+  if (pathname === "/slow-answer") return res.end(`<title>t</title>${text}<img src="http://unanswered.test:${(site.address() as AddressInfo).port}/part.png"><iframe src="http://unanswered.test:${(site.address() as AddressInfo).port}/frame"></iframe><script>for (let i = 2; i < ${WAITING}; i++) new Worker("/asking.js")</script>`);
+  if (pathname === "/asking.js") return res.end(`fetch("http://unanswered.test:${(site.address() as AddressInfo).port}/worker-part", { mode: "no-cors" })`);
   if (pathname === "/late") return res.end(`<title>t</title>${text}<script src="/late.js"></script>`);
   if (pathname === "/late-ad") return res.end(`<title>t</title>${text}<script async src="/late-ad.js"></script><img src="/late.png" width="1" height="1">`);
   if (pathname === "/late-image") return res.end(`<title>t</title><h1>Shop</h1><img src="/late.png" style="width:300px;height:300px">${text}`);
@@ -61,9 +77,12 @@ const privateServer = http.createServer((_req, res) => res.end("private")).on("c
 async function launch(): Promise<Browser> {
   // The rules production sends, plus where this test's own names live.
   const rules = new URL(buildBrowserlessSocketUrl("http://browser.test", "t", 1)).searchParams.get("--host-resolver-rules");
+  const { port } = site.address() as AddressInfo;
   return puppeteer.launch({
     executablePath: CHROME!,
-    args: ["--no-sandbox", "--no-proxy-server", `--host-resolver-rules=${rules},MAP site.test 127.0.0.1,MAP refused.test 127.0.0.1,MAP other.test 127.0.0.1`],
+    args: ["--no-sandbox", "--no-proxy-server", `--host-resolver-rules=${rules},MAP site.test 127.0.0.1,MAP refused.test 127.0.0.1,MAP other.test 127.0.0.1,MAP unanswered.test 127.0.0.1`,
+      // Service workers need https or a site named here.
+      `--unsafely-treat-insecure-origin-as-secure=http://site.test:${port},http://other.test:${port}`],
   });
 }
 
@@ -119,22 +138,29 @@ async function listenIn(endpoint: string, commands: string[]): Promise<{ url: st
 
 const reached: string[] = [];
 
-async function measure(path: string, loadWaitMs: number, commands: string[] = [], refusedHost = "") {
+async function measure(path: string, loadWaitMs: number, over: { commands?: string[]; refusedHost?: string; allowedMs?: number } = {}) {
   const browser = await launch();
-  const connection = await listenIn(browser.wsEndpoint(), commands);
+  const connection = over.commands ? await listenIn(browser.wsEndpoint(), over.commands) : { url: browser.wsEndpoint(), close: () => {} };
   try {
     const report = await measureWithLighthouse({
       browserWSEndpoint: connection.url,
       url: `http://site.test:${(site.address() as AddressInfo).port}${path}`,
       strategy: "mobile",
       userAgent: USER_AGENT,
-      deadline: Date.now() + 80_000,
+      deadline: Date.now() + (over.allowedMs ?? 80_000),
       loadWaitMs,
-      checkRequest: async (url) => { if (new URL(url).hostname === "refused.test") throw new Error("refused"); },
-      checkReached: async (url, address) => {
+      checkRequest: async (url) => {
+        const { hostname } = new URL(url);
+        if (hostname === "refused.test") throw new Error("refused");
+        if (hostname === "unanswered.test") await new Promise(() => {});
+      },
+      checkReached: (url, address) => {
         const { hostname } = new URL(url);
         reached.push(`${hostname} ${address}`);
-        if (hostname === refusedHost) throw new Error("address refused");
+        if (hostname !== over.refusedHost) return;
+        // An answer that takes its time: the site hears afterwards whatever was sent meanwhile.
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1_500);
+        throw new Error("address refused");
       },
       checkDocument: () => {},
     });
@@ -142,6 +168,8 @@ async function measure(path: string, loadWaitMs: number, commands: string[] = []
     expect(Object.values(report.audits).flatMap((audit) => audit.errorMessage ?? []), `${path}: findings lost to an error`).toEqual([]);
     return report;
   } finally {
+    // The browser service does not stop the browser for us, so neither does this until anything still sent would have arrived.
+    await new Promise((resolve) => setTimeout(resolve, 2_500));
     connection.close();
     await browser.close();
   }
@@ -179,12 +207,42 @@ it("asks once about every address the page's parts came from, and sends nothing 
   reached.length = 0;
   expect((await measure("/outer", 3_000)).score).toBeGreaterThan(0);
   expect(reached.sort()).toEqual(["other.test 127.0.0.1", "site.test 127.0.0.1"]);
-  expect(asked.map((r) => r.url)).toContain("/inner-went-on");
+  const more = ["/page-went-on", "/worker-went-on"];
+  const moreAsked = () => asked.map((r) => r.url).filter((url) => more.includes(url)).sort();
+  expect(moreAsked()).toEqual(more);
 
   asked.length = 0;
-  await expect(measure("/outer", 3_000, [], "other.test")).rejects.toThrow("address refused");
+  await expect(measure("/outer", 3_000, { refusedHost: "other.test" })).rejects.toThrow("address refused");
   expect(asked.map((r) => r.url)).toContain("/inner");
-  expect(asked.map((r) => r.url)).not.toContain("/inner-went-on");
+  expect(moreAsked()).toEqual([]);
+}, 90_000);
+
+it("a page that sends the browser to a refused address ends the run, and that address is never asked", async () => {
+  asked.length = 0;
+  await expect(measure("/away", 3_000)).rejects.toThrow("refused");
+  expect(asked.map((r) => r.url)).toEqual(["/away"]);
+}, 90_000);
+
+it("what still waits for its yes when a run ends is not sent", async () => {
+  asked.length = 0;
+  const commands: string[] = [];
+  expect((await measure("/slow-answer", 2_500, { commands })).score).toBeGreaterThan(0);
+  expect(commands.filter((method) => method === "Fetch.failRequest").length, "each of them is called off").toBeGreaterThanOrEqual(WAITING);
+  expect(asked.filter((r) => r.host === "unanswered.test")).toEqual([]);
+
+  asked.length = 0;
+  await expect(measure("/slow-answer", 60_000, { allowedMs: MIN_RUN_MS + 500 })).rejects.toThrow(/timed out/);
+  expect(asked.map((r) => r.url)).toContain("/slow-answer");
+  expect(asked.filter((r) => r.host === "unanswered.test")).toEqual([]);
+}, 120_000);
+
+it("a page's service worker is not started, in the page or in a frame of another site", async () => {
+  asked.length = 0;
+  expect((await measure("/offline", 3_000)).score).toBeGreaterThan(0);
+  const urls = asked.map((r) => r.url);
+  expect(urls).toEqual(expect.arrayContaining(["/not-registered", "/frame-not-registered"]));
+  expect(urls).not.toContain("/registered");
+  expect(urls).not.toContain("/service.js");
 }, 90_000);
 
 it("says so when what a visitor sees first had not arrived as its wait ended", async () => {
@@ -201,7 +259,7 @@ it("a page only waiting for an ad or a tracking image is scored, with Lighthouse
 
 it("counts the elements a finding names without asking the browser about each: every question is a trip across the Atlantic", async () => {
   const commands: string[] = [];
-  const report = await measure("/moving", 3_000, commands);
+  const report = await measure("/moving", 3_000, { commands });
   expect(report.audits["non-composited-animations"]?.displayValue).toBe(`${MOVING} animated elements found`);
   expect(commands).toContain("Page.navigate");
   expect(commands.filter((method) => method === "DOM.resolveNode").length).toBeLessThan(5);

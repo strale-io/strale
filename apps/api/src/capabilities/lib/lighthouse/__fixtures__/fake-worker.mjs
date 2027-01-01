@@ -1,5 +1,7 @@
 // Stands in for worker.ts in engine.test.ts: no browser, no Lighthouse. The
 // path of the job's URL picks what this run does.
+import { writeFileSync } from "node:fs";
+
 const report = (job) => ({
   lighthouseVersion: "13.9.1",
   chromeVersion: "121",
@@ -10,6 +12,7 @@ const report = (job) => ({
   warnings: [JSON.stringify({ apiSetting: process.env.BROWSERLESS_API_KEY ?? null, args: process.execArgv, argv: process.argv.slice(2), strategy: job.strategy, loadWaitMs: job.loadWaitMs })],
   audits: {},
 });
+let note = null;
 const answers = new Map();
 let next = 1;
 const ask = (url, navigation) => new Promise((resolve) => {
@@ -19,6 +22,11 @@ const ask = (url, navigation) => new Promise((resolve) => {
 
 process.on("message", async (message) => {
   if (message.type === "answer") return answers.get(message.id)?.(message.allowed);
+  if (message.type === "stop") {
+    if (!note) return; // does not stop: it has to be killed
+    writeFileSync(note, "asked to stop");
+    return process.send({ type: "failed", stage: "run", message: "Target closed" }, () => process.exit(0));
+  }
   const job = message;
   const path = new URL(job.url).pathname;
   if (path === "/no-start") return; // never gets as far as asking for the page
@@ -34,6 +42,10 @@ process.on("message", async (message) => {
   if (path === "/crash") process.exit(7);
   if (path === "/connect") return process.send({ type: "failed", stage: "connect", message: "socket hang up ws://browser?token=secret-value&x=1" });
   if (path === "/run-error") return process.send({ type: "failed", stage: "run", message: "Protocol error" });
+  if (path === "/stop") {
+    note = new URL(job.url).searchParams.get("note");
+    return ask("http://10.0.0.1/", true);
+  }
   if (path === "/redirect") {
     await ask(job.url, true);
     await ask("http://10.0.0.1/", true);

@@ -7,6 +7,7 @@ import { buildBrowserlessSocketUrl } from "../lib/browserless-launch.js";
 import { currentCallCost, remainingCallMs } from "../lib/call-cost.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { DO_MAX_TIMEOUT_SECONDS, PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS, PAGE_SPEED_MIN_TIMEOUT_SECONDS, PAGE_SPEED_TIMEOUT_ADVICE } from "../lib/do/timeout.js";
+import { logWarn } from "../lib/log.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { assertRobotsAllowed } from "../lib/robots-txt.js";
 import { isBlockStatus, looksLikeJsChallenge, siteAccessRefusal } from "../lib/site-access.js";
@@ -226,7 +227,18 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
         assertTargetAllowed(address);
         await assertRobotsAllowed(address);
       },
-      checkReached: async (_url, address) => assertAllowedAddress(address),
+      checkReached: (_url, address) => {
+        try {
+          assertAllowedAddress(address);
+        } catch (err) {
+          // checkRequest has just allowed this host by our own DNS lookup. One
+          // of these is a name with two answers. Ordinary pages ending here
+          // would mean that the browser service reaches the web through an
+          // internal address, which this check cannot tell from the site's own.
+          logWarn("page-speed-address-mismatch", "the browser reported a restricted address for a host our own lookup allows", { family: address.includes(":") ? 6 : 4 });
+          throw err;
+        }
+      },
       checkDocument: (seen: DocumentSeen) => {
         if (isBlockStatus(seen.status)) throw siteAccessRefusal(seen.url, { kind: "http", status: seen.status });
         if (seen.challenge || looksLikeJsChallenge(seen.head)) throw siteAccessRefusal(seen.url, { kind: "challenge" });
