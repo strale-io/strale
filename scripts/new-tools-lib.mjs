@@ -298,7 +298,10 @@ export function checkTests({ slug, manifest }, ctx) {
   const out = [];
   const fail = (code, detail) => out.push([code, detail]);
   // A family's tools share one test file, which runs its cases on every settings file and its recorded answers.
-  const { family } = ctx.upstreams(slug);
+  // Only for a tool whose manifest says it is one: any other tool needs tests of its own.
+  const settled = ctx.upstreams(slug).family;
+  const family = settled && manifest.family === settled ? settled : undefined;
+  if (settled && !family) fail("NOT_THE_FAMILY_TOOL", `${settled} has a settings file for "${slug}", and the manifest does not name that family. One slug is one tool`);
   const file = family ? `apps/api/src/families/${family}/tools.test.ts` : `apps/api/src/capabilities/${slug}.test.ts`;
   const kind = manifest.data_access?.acquisition_method !== "computed" ? "fetching"
     : ctx.upstreams(slug).network ? "generated" : "computed";

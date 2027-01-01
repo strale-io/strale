@@ -2,17 +2,17 @@
 # Do not edit: change the settings file and build again.
 slug: eu-business-electricity-price
 family: eurostat
-engine: eurostat@1
-settings_fingerprint: eb41e699133291a6
+engine: eurostat@2
+settings_fingerprint: 36d45e130d3bbf41
 name: EU Business Electricity Price
 description: >-
-  What companies in a European country pay for electricity per kWh, by half-year and yearly use, before VAT. Official
-  Eurostat figures in euro.
+  Electricity prices for non-household consumers: excluding VAT and other recoverable taxes and levies. Half-yearly, EUR
+  per kWh, by country. Source: Eurostat.
 search_tags:
   - business electricity price
-  - industrial power price Europe
-  - electricity cost per kWh for companies
-  - energy cost by country
+  - industrial electricity prices Europe
+  - electricity price per kWh for companies
+  - non-household electricity price by country
 price_cents: 3
 external_cost_cents: 0
 is_free_tier: false
@@ -47,17 +47,21 @@ input_schema:
       description: >-
         Country code or English name, such as SE or Sweden. EU and EFTA countries and official candidates; EU for the EU
         average.
-    yearly_use:
+    energy_consumption:
       type: string
       enum:
-        - under_20_mwh
-        - 20_to_500_mwh
-        - 500_to_2000_mwh
-        - 2000_to_20000_mwh
-        - 20000_to_70000_mwh
-        - 70000_to_150000_mwh
-      default: 500_to_2000_mwh
-      description: How much electricity the company uses in a year. Larger users usually pay less per kWh.
+        - MWH_LT20
+        - MWH20-499
+        - MWH500-1999
+        - MWH2000-19999
+        - MWH20000-69999
+        - MWH70000-149999
+      default: MWH500-1999
+      description: >-
+        Energy consumption. MWH_LT20: Consumption less than 20 MWh - band IA. MWH20-499: Consumption from 20 MWh to 499
+        MWh - band IB. MWH500-1999: Consumption from 500 MWh to 1 999 MWh - band IC. MWH2000-19999: Consumption from 2
+        000 MWh to 19 999 MWh - band ID. MWH20000-69999: Consumption from 20 000 MWh to 69 999 MWh - band IE.
+        MWH70000-149999: Consumption from 70 000 MWh to 149 999 MWh - band IF.
     half_year:
       type: string
       pattern: ^\d{4}-S[12]$
@@ -68,14 +72,14 @@ output_schema:
     value:
       type: number
       description: >-
-        Average electricity price paid by non-household customers, without VAT and other recoverable taxes, in EUR per
-        kWh.
+        Electricity prices for non-household consumers - half-yearly data. Standard international energy product
+        classification (SIEC): Electricity. Taxes: Excluding VAT and other recoverable taxes and levies. In EUR per kWh.
     unit:
       type: string
       description: What value is measured in.
     measure:
       type: string
-      description: What the figure measures.
+      description: What the figure measures, in Eurostat's words.
     place:
       type: string
       description: Eurostat's code for the place.
@@ -85,9 +89,9 @@ output_schema:
     period:
       type: string
       description: The period the figure is for.
-    yearly_use:
+    energy_consumption:
       type: string
-      description: How much electricity the company uses in a year. Larger users usually pay less per kWh.
+      description: Eurostat's code for the energy consumption the figure is for.
     definition:
       type: object
       additionalProperties:
@@ -118,17 +122,23 @@ output_schema:
     licence_note:
       type: string
       description: Terms of reuse and attribution.
+    metadata_limitations:
+      type: string
+      description: Which rights statements were checked for this answer, and which were not.
     as_of:
       type: string
       description: When we read it.
   example:
     value: 0.1177
     unit: EUR per kWh
-    measure: Average electricity price paid by non-household customers, without VAT and other recoverable taxes
+    measure: >-
+      Electricity prices for non-household consumers - half-yearly data. Standard international energy product
+      classification (SIEC): Electricity. Taxes: Excluding VAT and other recoverable taxes and levies. Energy
+      consumption: Consumption from 500 MWh to 1 999 MWh - band IC
     place: SE
     place_name: Sweden
     period: 2026-S1
-    yearly_use: 500_to_2000_mwh
+    energy_consumption: MWH500-1999
     definition:
       siec: Electricity
       unit: Kilowatt-hour
@@ -145,6 +155,9 @@ output_schema:
     licence_note: >-
       Reused under Commission Decision 2011/833/EU; source: Eurostat. Strale reshapes the JSON-stat response into a flat
       list; Eurostat is not responsible for this rendering.
+    metadata_limitations: >-
+      Source declarations checked in the returned JSON-stat metadata; separately linked ESMS documents and catalogue
+      rights notices are not inspected.
     as_of: '2027-01-01T13:42:05.075Z'
 test_fixtures:
   known_answer:
@@ -168,13 +181,17 @@ test_fixtures:
           operator: equals
           value: 2026-S1
           reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Sweden
+          reliability: guaranteed
         - field: licence_note
           operator: not_null
           reliability: guaranteed
     - input:
         country: Germany
         half_year: 2025-S2
-        yearly_use: 20_to_500_mwh
+        energy_consumption: MWH20-499
       expected_fields:
         - field: value
           operator: gt
@@ -191,6 +208,10 @@ test_fixtures:
         - field: period
           operator: equals
           value: 2025-S2
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Germany
           reliability: guaranteed
         - field: licence_note
           operator: not_null
@@ -215,6 +236,122 @@ test_fixtures:
           operator: equals
           value: 2024-S2
           reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: European Union - 27 countries (from 2020)
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        country: SE
+        half_year: 2025-S2
+        energy_consumption: MWH_LT20
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 0.17613
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 0.21527
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: EUR per kWh
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: 2025-S2
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Sweden
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        country: SE
+        half_year: 2025-S2
+        energy_consumption: MWH2000-19999
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 0.07668
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 0.09372
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: EUR per kWh
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: 2025-S2
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Sweden
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        country: SE
+        half_year: 2025-S2
+        energy_consumption: MWH20000-69999
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 0.06498
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 0.07942
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: EUR per kWh
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: 2025-S2
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Sweden
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        country: SE
+        half_year: 2025-S2
+        energy_consumption: MWH70000-149999
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 0.06606
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 0.08074
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: EUR per kWh
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: 2025-S2
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Sweden
+          reliability: guaranteed
         - field: licence_note
           operator: not_null
           reliability: guaranteed
@@ -228,7 +365,7 @@ output_field_reliability:
   place: guaranteed
   place_name: guaranteed
   period: guaranteed
-  yearly_use: guaranteed
+  energy_consumption: guaranteed
   definition: guaranteed
   note: common
   dataset: guaranteed
@@ -237,6 +374,7 @@ output_field_reliability:
   source: guaranteed
   source_url: guaranteed
   licence_note: guaranteed
+  metadata_limitations: guaranteed
   as_of: guaranteed
 limitations:
   - title: Figures can be revised

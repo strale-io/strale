@@ -2,17 +2,17 @@
 # Do not edit: change the settings file and build again.
 slug: eu-hotel-occupancy
 family: eurostat
-engine: eurostat@1
-settings_fingerprint: a70a51e8242be0a4
+engine: eurostat@2
+settings_fingerprint: a1cca3936a752eab
 name: EU Hotel Room Occupancy
 description: >-
-  How full hotels are in a European country, by month: the share of bedrooms occupied. Official Eurostat figures, useful
-  for demand and seasonality.
+  Net occupancy rate of bed-places and bedrooms in hotels and similar accommodation: bedrooms. Monthly, percent, by
+  country. Source: Eurostat.
 search_tags:
   - hotel occupancy rate by country
   - hotel room occupancy Europe
-  - tourism demand by month
-  - hotel seasonality
+  - monthly hotel occupancy
+  - net occupancy rate of bedrooms
 price_cents: 3
 external_cost_cents: 0
 is_free_tier: false
@@ -56,13 +56,15 @@ output_schema:
   properties:
     value:
       type: number
-      description: Share of bedrooms in hotels and similar accommodation that were occupied, net occupancy rate, in percent.
+      description: >-
+        Net occupancy rate of bed-places and bedrooms in hotels and similar accommodation (NACE Rev. 2, I, 55.1) -
+        monthly data. Accommodation unit: Bedrooms. In percent.
     unit:
       type: string
       description: What value is measured in.
     measure:
       type: string
-      description: What the figure measures.
+      description: What the figure measures, in Eurostat's words.
     place:
       type: string
       description: Eurostat's code for the place.
@@ -102,13 +104,18 @@ output_schema:
     licence_note:
       type: string
       description: Terms of reuse and attribution.
+    metadata_limitations:
+      type: string
+      description: Which rights statements were checked for this answer, and which were not.
     as_of:
       type: string
       description: When we read it.
   example:
     value: 67
     unit: percent
-    measure: Share of bedrooms in hotels and similar accommodation that were occupied, net occupancy rate
+    measure: >-
+      Net occupancy rate of bed-places and bedrooms in hotels and similar accommodation (NACE Rev. 2, I, 55.1) - monthly
+      data. Accommodation unit: Bedrooms
     place: SE
     place_name: Sweden
     period: 2026-09
@@ -125,6 +132,9 @@ output_schema:
     licence_note: >-
       Reused under Commission Decision 2011/833/EU; source: Eurostat. Strale reshapes the JSON-stat response into a flat
       list; Eurostat is not responsible for this rendering.
+    metadata_limitations: >-
+      Source declarations checked in the returned JSON-stat metadata; separately linked ESMS documents and catalogue
+      rights notices are not inspected.
     as_of: '2027-01-01T13:53:21.031Z'
 test_fixtures:
   known_answer:
@@ -147,6 +157,10 @@ test_fixtures:
         - field: period
           operator: equals
           value: 2026-09
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Sweden
           reliability: guaranteed
         - field: licence_note
           operator: not_null
@@ -171,6 +185,10 @@ test_fixtures:
           operator: equals
           value: 2026-08
           reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Spain
+          reliability: guaranteed
         - field: licence_note
           operator: not_null
           reliability: guaranteed
@@ -194,6 +212,10 @@ test_fixtures:
           operator: equals
           value: 2026-08
           reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: France
+          reliability: guaranteed
         - field: licence_note
           operator: not_null
           reliability: guaranteed
@@ -215,6 +237,7 @@ output_field_reliability:
   source: guaranteed
   source_url: guaranteed
   licence_note: guaranteed
+  metadata_limitations: guaranteed
   as_of: guaranteed
 limitations:
   - title: Figures can be revised

@@ -41,6 +41,7 @@ export const EUROSTAT_ALLOWED_DATASETS: readonly string[] = Object.freeze([
   "ilc_li01",
   "ilc_li02",
   "ilc_li03",
+  "lc_lci_lev",
   "lfsi_emp_a",
   "lfsi_emp_q",
   "lfst_r_lfe2eftpt",

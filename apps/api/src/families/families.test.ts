@@ -25,8 +25,8 @@ describe("the shared fetch", () => {
 
   it("asks only the source's own address, without following a redirect", async () => {
     const request = vi.fn(async () => json({ ok: 1 }));
-    await fetcher(request)("nama_10_lp_ulc", [["geo", "SE&geo=US"]]);
-    expect(request).toHaveBeenCalledWith(`${source.base_url}nama_10_lp_ulc?geo=SE%26geo%3DUS`, expect.objectContaining({ maxRedirects: 0, timeoutMs: source.timeout_ms }));
+    await fetcher(request)("lc_lci_lev", [["geo", "SE&geo=US"]]);
+    expect(request).toHaveBeenCalledWith(`${source.base_url}lc_lci_lev?geo=SE%26geo%3DUS`, expect.objectContaining({ maxRedirects: 0, timeoutMs: source.timeout_ms }));
   });
 
   it.each(["../../../../secret", "https://example.com/x", "//example.com/x", "x?y=1", "x#y"])("cannot be steered elsewhere by the table name %s", (table) => {
@@ -70,9 +70,12 @@ describe("settings files", () => {
   it.each([
     ["two known answers", { known_answers: tool.known_answers.slice(0, 2) }, /at least three/],
     ["a price under the floor", { price_cents: 1 }, /price_cents/],
+    ["a slipped digit in the price", { price_cents: 300 }, /is a digit wrong/],
     ["an unknown key", { run: "code" }, /Unrecognized key/],
+    ["a description of its own", { description: "Today's live labour cost" }, /Unrecognized key/],
     ["a web address outside seen_at", { config: { dataset: "https://example.com" } }, /only seen_at/],
     ["a known answer without a unit", { known_answers: tool.known_answers.map((a) => ({ ...a, expect: { value: 1, period: "2025" } })) }, /unit/],
+    ["a known answer that leaves out Eurostat's remark", { known_answers: tool.known_answers.map(({ expect: { note: _, ...rest }, ...a }) => ({ ...a, expect: rest })) }, /note/],
   ])("may not have %s", (_, change, message) => {
     const read = ToolSchema.safeParse({ ...tool, ...change });
     expect(read.success).toBe(false);
@@ -97,7 +100,7 @@ describe("registering", () => {
     network.request.mockImplementation(async (url: string) => json(recording.answers[url].body));
     await withCallCost(async () => {
       const { output, provenance } = await getExecutor(SLUG)!({ country: "SE", year: 2025 });
-      expect(output).toMatchObject({ value: 34.5, unit: "EUR per hour" });
+      expect(output).toMatchObject({ value: 43.1, unit: "EUR per hour worked" });
       expect(provenance).toMatchObject({ acquisition_method: "direct_api" });
       expect(snapshotCallCost()).toMatchObject({ cost_breakdown: { known_cost_cents: 0, unknowns: [], vendors: [{ provider: `free_upstream:${SLUG}`, source: "Eurostat" }] } });
     });
@@ -107,7 +110,7 @@ describe("registering", () => {
 
   it.each([
     ["settings changed after the manifest was written", { settings_fingerprint: "0".repeat(16) }],
-    ["a manifest for another engine version", { engine: "eurostat@0" }],
+    ["a manifest for another engine version", { engine: "eurostat@1" }],
     ["a family without an engine", { family: "constructor" }],
   ])("refuses %s", (_, change) => {
     expect(() => registerFamilyTool(SLUG, { ...good(), ...change })).toThrow();
@@ -116,9 +119,16 @@ describe("registering", () => {
   it("refuses broken settings and registers nothing, while the next tool still registers", () => {
     cpSync(FAMILIES_DIR, dir, { recursive: true });
     const path = join(dir, "eurostat/tools/broken-tool.yaml");
+    cpSync(join(dir, `eurostat/recordings/${SLUG}.json`), join(dir, "eurostat/recordings/broken-tool.json"));
     writeFileSync(path, readFileSync(join(dir, `eurostat/tools/${SLUG}.yaml`), "utf8").replace(SLUG, "broken-tool").replace("price_cents: 3", "price_cents: 0"));
     expect(() => registerFamilyTool("broken-tool", good(), dir)).toThrow(/price_cents/);
     expect(getDirectExecutor("broken-tool")).toBeUndefined();
     expect(() => registerFamilyTool(SLUG, good(), dir)).not.toThrow();
+  });
+
+  it("refuses a recording that changed after the manifest was written, since the tool's own words come from it", () => {
+    const path = join(dir, `eurostat/recordings/${SLUG}.json`);
+    writeFileSync(path, readFileSync(path, "utf8").replaceAll('"Construction"', '"Building"'));
+    expect(() => registerFamilyTool(SLUG, good(), dir)).toThrow(/written from other settings/);
   });
 });

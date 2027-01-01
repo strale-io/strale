@@ -26,7 +26,7 @@ const PACKAGED = "packages/strale-capabilities/capabilities.json";
  * figure. Zero, another unit and most wrong codes still fail here.
  */
 function knownAnswer(answer: FamilyTool["settings"]["known_answers"][number]) {
-  const { value, unit, period } = answer.expect;
+  const { value, unit, period, place_name } = answer.expect;
   const room = Math.abs(value) / 10;
   const round = (n: number) => Number(n.toPrecision(6));
   return {
@@ -36,6 +36,7 @@ function knownAnswer(answer: FamilyTool["settings"]["known_answers"][number]) {
       { field: "value", operator: "lt", value: round(value + room), reliability: "guaranteed" },
       { field: "unit", operator: "equals", value: unit, reliability: "guaranteed" },
       { field: "period", operator: "equals", value: period, reliability: "guaranteed" },
+      { field: "place_name", operator: "equals", value: place_name, reliability: "guaranteed" },
       { field: "licence_note", operator: "not_null", reliability: "guaranteed" },
     ],
   };
@@ -44,7 +45,7 @@ function knownAnswer(answer: FamilyTool["settings"]["known_answers"][number]) {
 export async function buildManifest(tool: FamilyTool, recording: Recording): Promise<string> {
   const { settings, source, engine, config } = tool;
   const { limitations, external_cost_cents, ...shared } = source.manifest;
-  const output = engine.outputSchema(config) as { properties: Record<string, unknown> };
+  const output = engine.outputSchema(config, tool.facts) as { properties: Record<string, unknown> };
   const guaranteed = new Set(engine.guaranteed(config));
   // The example is the tool's own answer to its first known question.
   const example = (await familyExecutor(tool, replay(source, recording).fetch)(settings.known_answers[0].input)).output;
@@ -55,13 +56,13 @@ export async function buildManifest(tool: FamilyTool, recording: Recording): Pro
     engine: settings.engine,
     settings_fingerprint: tool.fingerprint,
     name: settings.name,
-    description: settings.description,
+    description: tool.wording.description,
     search_tags: settings.search_tags,
     price_cents: settings.price_cents,
     external_cost_cents,
     is_free_tier: false,
     ...shared,
-    input_schema: engine.inputSchema(config),
+    input_schema: engine.inputSchema(config, tool.facts),
     output_schema: { ...output, example },
     test_fixtures: {
       known_answer: settings.known_answers.map(knownAnswer),
@@ -107,9 +108,7 @@ export async function plan(root = ROOT, skip: ReadonlySet<string> = new Set()): 
       if (skip.has(slug)) continue;
       try {
         const tool = loadTool(family, slug, dir, source);
-        const recording = loadRecording(family, slug, dir);
-        if (!recording) throw new Error(`no recorded answers; run npm run families:gate -- --live --slug ${slug}`);
-        files.set(`manifests/${slug}.yaml`, await buildManifest(tool, recording));
+        files.set(`manifests/${slug}.yaml`, await buildManifest(tool, loadRecording(family, slug, dir)!));
         terms = listOnTerms(terms, source.terms_record, slug);
         if (!packaged.has(slug) && !listed.has(slug)) pending = `${pending.trimEnd()}\n  - slug: ${slug}\n    needs: [strale-capabilities]\n`;
       } catch (err) {

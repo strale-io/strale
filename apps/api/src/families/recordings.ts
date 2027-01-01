@@ -1,12 +1,11 @@
 /**
  * What a source answered once, live, for a tool's known answers. The build, the
  * gate and the tests replay it, so they need no network and always judge the
- * same answer. `npm run families:gate -- --live --slug <slug>` makes a new one.
+ * same answer. A running tool takes the source's own names from it. `npm run families:gate -- --live --slug <slug>` makes a new one.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { FAMILIES_DIR } from "./registry.js";
-import type { FamilySource } from "./settings.js";
+import { FAMILIES_DIR, type FamilySource } from "./settings.js";
 import { createSourceFetch, type SourceFetchDeps } from "./source-fetch.js";
 
 export interface Recording {

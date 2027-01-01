@@ -245,8 +245,9 @@ test("the same tools pass once they are right", async () => {
 const FAMILY = "apps/api/src/families";
 const ENGINE = `import { shared } from "../shared.js";\nasync function run(config, input, ctx) { return ctx.fetch(config.table, [["id", input.number]]); }\nexport const engine = { run };\n`;
 const familyTool = (files = {}, change = {}) => ({ executor: null, tests: null, ...change,
-  manifest: { upstream_note: "Asks only the fixed address in the family's source.yaml.", ...change.manifest },
+  manifest: { family: "demo", upstream_note: "Asks only the fixed address in the family's source.yaml.", ...change.manifest },
   files: Object.fromEntries(Object.entries({
+    [`${FAMILY}/registry.ts`]: "export const ENGINES = { demo: engine };\n",
     [`${FAMILY}/shared.ts`]: "export const shared = 1;\n",
     [`${FAMILY}/source-fetch.ts`]: "export const get = (source, table) => safeFetch(new URL(table, source.base_url));\n",
     [`${FAMILY}/demo/engine.ts`]: ENGINE,
@@ -270,6 +271,10 @@ const FAMILY_REFUSED = {
   "a case the family's tests leave out": [familyTool({ [`${FAMILY}/demo/tools.test.ts`]: `toolFiles("demo");\n${cases("success", "not-found")}` }), /TESTS TEST_CASES_MISSING: .*\[upstream-failure\]/],
   "family tests that do not run over every tool": [familyTool({ [`${FAMILY}/demo/tools.test.ts`]: cases("success", "not-found", "upstream-failure") }), /TESTS TEST_NOT_ABOUT_TOOL: /],
   "no recorded answers for the tool": [familyTool({ [`${FAMILY}/demo/recordings/${SLUG}.json`]: null }), /TESTS TEST_NOT_ABOUT_TOOL: /],
+  "a folder whose engine is not registered": [familyTool({ [`${FAMILY}/registry.ts`]: "export const ENGINES = {};\n" }), /TERMS NO_EXECUTOR: /],
+  "an ordinary tool without tests, beside settings no engine owns": [{ ...familyTool({ [`${FAMILY}/registry.ts`]: "export const ENGINES = { other: engine };\n" }, { manifest: { family: undefined } }), executor: EXECUTOR }, /TESTS NO_TEST_FILE: apps\/api\/src\/capabilities\/demo-registry-check\.test\.ts/],
+  "an ordinary tool without tests, beside a family's settings": [{ ...familyTool({}, { manifest: { family: undefined } }), executor: EXECUTOR }, /TESTS NO_TEST_FILE: apps\/api\/src\/capabilities\/demo-registry-check\.test\.ts/],
+  "a manifest that names another family": [familyTool({}, { manifest: { family: "other" } }), /TESTS NOT_THE_FAMILY_TOOL: /],
   "a price under the floor": [familyTool({}, { manifest: { price_cents: 1 } }), /PRICE BELOW_FLOOR: /],
 };
 test("a family tool that meets every condition passes", async () => {

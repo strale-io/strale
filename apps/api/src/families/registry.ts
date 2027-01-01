@@ -6,27 +6,36 @@
  * lists or prices anything: a tool is sold only through its manifest.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import yaml from "js-yaml";
 import { registerCapability, type CapabilityExecutor } from "../capabilities/index.js";
 import { registerFreeUpstream } from "../lib/free-upstreams.js";
 import { eurostatEngine } from "./eurostat/engine.js";
-import { fingerprint, problems, SourceSchema, ToolSchema, type FamilySource, type ToolSettings } from "./settings.js";
+import { loadRecording, type Recording } from "./recordings.js";
+import { FAMILIES_DIR, fingerprint, problems, SourceSchema, ToolSchema, type FamilySource, type ToolSettings } from "./settings.js";
 import { createSourceFetch } from "./source-fetch.js";
-import type { FamilyEngine, SourceFetch } from "./types.js";
+import type { FamilyEngine, SourceFetch, Wording } from "./types.js";
+
+export { FAMILIES_DIR };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each engine has its own settings type, checked by its own schema.
-export const ENGINES: Readonly<Record<string, FamilyEngine<any>>> = { eurostat: eurostatEngine };
+export const ENGINES: Readonly<Record<string, FamilyEngine<any, any>>> = { eurostat: eurostatEngine };
 
-/** Settings are read from the source tree, which the image carries, because the compiler copies no YAML. Works from src/ and dist/. */
-export const FAMILIES_DIR = resolve(import.meta.dirname, "..", "..", "src", "families");
-
-export interface FamilyTool {
+/** A settings file that is well formed. Enough to ask the source, not to answer a customer. */
+export interface ToolDraft {
   family: string;
-  engine: FamilyEngine<unknown>;
+  engine: FamilyEngine<unknown, unknown>;
   source: FamilySource;
   settings: ToolSettings;
   config: unknown;
+  /** The settings file, word for word. */
+  text: string;
+}
+/** The same, with what the source calls everything the settings chose. */
+export interface FamilyTool extends ToolDraft {
+  facts: unknown;
+  wording: Wording;
+  /** Of the settings and the recording together, since both decide what the tool says. */
   fingerprint: string;
 }
 
@@ -45,7 +54,7 @@ export function toolFiles(family: string, dir = FAMILIES_DIR): string[] {
 }
 
 /** Read and check one settings file. Throws with every problem in it. */
-export function parseTool(family: string, slug: string, text: string, source: FamilySource): FamilyTool {
+export function parseSettings(family: string, slug: string, text: string, source: FamilySource): ToolDraft {
   const engine = Object.hasOwn(ENGINES, family) ? ENGINES[family] : undefined;
   if (!engine) throw new Error(`no engine for family "${family}"`);
   const read = ToolSchema.safeParse(yaml.load(text));
@@ -55,15 +64,25 @@ export function parseTool(family: string, slug: string, text: string, source: Fa
   if (settings.engine !== `${engine.id}@${engine.version}`) throw new Error(`settings were proven on ${settings.engine}, and the engine is ${engine.id}@${engine.version}`);
   const config = engine.config.safeParse(settings.config);
   if (!config.success) throw new Error(`config ${problems(config.error)}`);
-  return { family, engine, source, settings, config: config.data, fingerprint: fingerprint(text) };
+  return { family, engine, source, settings, config: config.data, text };
 }
 
-export function loadTool(family: string, slug: string, dir = FAMILIES_DIR, source = loadSource(family, dir)): FamilyTool {
-  return parseTool(family, slug, readFileSync(join(dir, family, "tools", `${slug}.yaml`), "utf8"), source);
+/** Settings and what the source recorded for them make a tool. Throws when the recording does not name what the settings chose. */
+export function withRecording(draft: ToolDraft, recording: Recording | undefined): FamilyTool {
+  if (!recording) throw new Error(`no recorded answers; run npm run families:gate -- --live --slug ${draft.settings.slug}`);
+  const { engine, config, text } = draft;
+  const facts = engine.facts(config, Object.values(recording.answers));
+  return { ...draft, facts, wording: engine.wording(config, facts), fingerprint: fingerprint(text, JSON.stringify(recording)) };
 }
+
+export const loadDraft = (family: string, slug: string, dir = FAMILIES_DIR, source = loadSource(family, dir)): ToolDraft =>
+  parseSettings(family, slug, readFileSync(join(dir, family, "tools", `${slug}.yaml`), "utf8"), source);
+
+export const loadTool = (family: string, slug: string, dir = FAMILIES_DIR, source = loadSource(family, dir)): FamilyTool =>
+  withRecording(loadDraft(family, slug, dir, source), loadRecording(family, slug, dir));
 
 export const familyExecutor = (tool: FamilyTool, fetch: SourceFetch): CapabilityExecutor =>
-  (input) => tool.engine.run(tool.config, input, { fetch });
+  (input) => tool.engine.run(tool.config, tool.facts, input, { fetch });
 
 const fetches = new Map<string, SourceFetch>();
 /** One fetch per source, so all its tools share one rate limit and one breaker. */

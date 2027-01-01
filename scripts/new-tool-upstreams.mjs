@@ -145,6 +145,22 @@ function parse(root, path) {
   return info;
 }
 
+/** The families with an engine in registry.ts. A folder without one is never loaded, built or judged as a family, so it counts for nothing here. */
+function registeredEngines(root) {
+  const path = `${FAMILIES}/registry.ts`;
+  const names = new Set();
+  if (!existsSync(join(root, path))) return names;
+  const tree = ts.createSourceFile(path, readFileSync(join(root, path), "utf8"), ts.ScriptTarget.Latest, true);
+  const visit = node => {
+    if (ts.isVariableDeclaration(node) && node.name.getText(tree) === "ENGINES" && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
+      for (const p of node.initializer.properties) if (p.name) names.add(p.name.getText(tree).replace(/^['"]|['"]$/g, ""));
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(tree);
+  return names;
+}
+
 /** An index over one checkout: which file registers which slug, parsed lazily. */
 export function sourceIndex(root) {
   const cache = new Map();
@@ -156,7 +172,7 @@ export function sourceIndex(root) {
   // A family tool is a settings file. Its code is the family's engine and the shared fetch, and its
   // upstream is the address in the family's source.yaml: both are held to the terms like any executor.
   const families = new Map();
-  for (const family of existsSync(join(root, FAMILIES)) ? readdirSync(join(root, FAMILIES)) : []) {
+  for (const family of registeredEngines(root)) {
     const dir = `${FAMILIES}/${family}`;
     if (!existsSync(join(root, dir, "tools"))) continue;
     for (const file of readdirSync(join(root, dir, "tools")).filter(f => f.endsWith(".yaml"))) {

@@ -1,27 +1,22 @@
 slug: eu-hotel-occupancy
-engine: eurostat@1
+engine: eurostat@2
 name: EU Hotel Room Occupancy
-description: "How full hotels are in a European country, by month: the share of bedrooms occupied. Official Eurostat figures, useful for demand and seasonality."
-question: How full are hotels in this country in a given month?
+question: What share of hotel rooms in this country is occupied in a given month?
 price_cents: 3
-search_tags: [hotel occupancy rate by country, hotel room occupancy Europe, tourism demand by month, hotel seasonality]
+search_tags: [hotel occupancy rate by country, hotel room occupancy Europe, monthly hotel occupancy, net occupancy rate of bedrooms]
 config:
   dataset: tour_occ_mnor
-  measure: Share of bedrooms in hotels and similar accommodation that were occupied, net occupancy rate
-  unit: percent
   place: country
   period: month
-  fixed:
-    accomunit: {BEDRM: Bedrooms}
-    unit: {PC: Percentage}
+  fixed: {accomunit: BEDRM, unit: PC}
 known_answers:
   - input: {country: SE, month: 2026-09}
-    expect: {value: 67, unit: percent, period: 2026-09}
+    expect: {value: 67, unit: percent, period: 2026-09, place_name: Sweden, note: null}
     seen_at: &rows https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tour_occ_mnor/M.BEDRM.PC.ES+SE+FR+CY?format=SDMX-CSV&startPeriod=2026-05
   - input: {country: Spain, month: 2026-08}
-    expect: {value: 80.2, unit: percent, period: 2026-08}
+    expect: {value: 80.2, unit: percent, period: 2026-08, place_name: Spain, note: null}
     seen_at: *rows
   - input: {country: FR, month: 2026-08}
-    expect: {value: 67.8, unit: percent, period: 2026-08}
+    expect: {value: 67.8, unit: percent, period: 2026-08, place_name: France, note: null}
     seen_at: *rows
 not_found: {input: {country: SE, month: 1985-01}}

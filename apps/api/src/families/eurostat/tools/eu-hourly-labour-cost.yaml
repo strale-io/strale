@@ -1,27 +1,27 @@
 slug: eu-hourly-labour-cost
-engine: eurostat@1
+engine: eurostat@2
 name: EU Hourly Labour Cost
-description: "What an hour of work costs employers in a European country, in euro: wages plus employers' social contributions. Yearly Eurostat figures."
 question: What does an hour of work cost employers in this country?
 price_cents: 3
-search_tags: [labour cost per hour, hourly wage cost by country, cost of hiring in Europe, employee compensation per hour]
+search_tags: [labour cost per hour worked, hourly labour cost by country, employers cost of work in Europe, labour cost levels by economic activity]
 config:
-  dataset: nama_10_lp_ulc
-  measure: Compensation of employees per hour worked, meaning wages and salaries plus employers' social contributions
-  unit: EUR per hour
+  dataset: lc_lci_lev
   place: country
   period: year
-  fixed:
-    na_item: {D1_SAL_HW: Compensation of employees per hour worked}
-    unit: {EUR: Euro}
+  fixed: {unit: EUR, lcstruct: D1_D4_MD5}
+  choice:
+    name: economic_activity
+    dimension: nace_r2
+    default: B-S_X_O
+    options: [B-S_X_O, C, F]
 known_answers:
   - input: {country: SE, year: 2025}
-    expect: {value: 34.5, unit: EUR per hour, period: "2025"}
-    seen_at: &rows https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10_lp_ulc/A.EUR.D1_SAL_HW.SE+PL+LU+CH+EU27_2020?format=SDMX-CSV&startPeriod=2022
-  - input: {country: Poland, year: 2024}
-    expect: {value: 12.7, unit: EUR per hour, period: "2024"}
+    expect: {value: 43.1, unit: EUR per hour worked, period: "2025", place_name: Sweden, note: null}
+    seen_at: &rows https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/lc_lci_lev/A.EUR.D1_D4_MD5.B-S_X_O+C+F.SE+PL+LU?format=SDMX-CSV&startPeriod=2024
+  - input: {country: Poland, year: 2024, economic_activity: C}
+    expect: {value: 15.5, unit: EUR per hour worked, period: "2024", place_name: Poland, note: null}
     seen_at: *rows
-  - input: {country: CH, year: 2023}
-    expect: {value: 66.6, unit: EUR per hour, period: "2023"}
+  - input: {country: LU, year: 2025, economic_activity: F}
+    expect: {value: 37, unit: EUR per hour worked, period: "2025", place_name: Luxembourg, note: null}
     seen_at: *rows
-not_found: {input: {country: TR, year: 2024}}
+not_found: {input: {country: SE, year: 1990}}

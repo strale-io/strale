@@ -3,17 +3,20 @@ import { describe, expect, it } from "vitest";
 import { getRegisteredCount } from "../../capabilities/index.js";
 import { loadRecording } from "../recordings.js";
 import type { SourceFetch } from "../types.js";
-import { ConfigSchema, eurostatEngine } from "./engine.js";
+import { ConfigSchema, eurostatEngine, type Config } from "./engine.js";
+import { readFacts, wording, type Facts } from "./wording.js";
 
 const CONFIG = ConfigSchema.parse({
-  dataset: "nama_10_lp_ulc", measure: "Compensation of employees per hour worked", unit: "EUR per hour", place: "country", period: "year",
-  fixed: { na_item: { D1_SAL_HW: "Compensation of employees per hour worked" }, unit: { EUR: "Euro" } },
+  dataset: "lc_lci_lev", place: "country", period: "year", fixed: { unit: "EUR", lcstruct: "D1_D4_MD5" },
+  choice: { name: "economic_activity", dimension: "nace_r2", default: "B-S_X_O", options: ["B-S_X_O", "C", "F"] },
 });
+const RECORDED = Object.values(loadRecording("eurostat", "eu-hourly-labour-cost")!.answers);
+const FACTS = readFacts(CONFIG, RECORDED);
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- these tests bend a publisher's raw answer. */
-/** Sweden 2025, 34.5, as Eurostat answered it. */
+/** Sweden 2025, 43.1, as Eurostat answered it. */
 function answer(change: (body: any) => void = () => {}): any {
-  const recorded = Object.entries(loadRecording("eurostat", "eu-hourly-labour-cost")!.answers).find(([url]) => url.includes("geo=SE"))![1];
+  const recorded = Object.entries(loadRecording("eurostat", "eu-hourly-labour-cost")!.answers).find(([url]) => url.includes("geo=SE") && url.includes("=2025"))![1];
   const body = structuredClone(recorded.body) as any;
   change(body);
   return body;
@@ -21,14 +24,14 @@ function answer(change: (body: any) => void = () => {}): any {
 const asked: Array<[string, ReadonlyArray<readonly [string, string]>]> = [];
 const call = (body: unknown, input: Record<string, unknown> = { country: "SE", year: 2025 }, status = 200) => {
   const fetch: SourceFetch = async (table, filters) => { asked.push([table, filters]); return { status, body, url: "https://ec.europa.eu/x" }; };
-  return eurostatEngine.run(CONFIG, input, { fetch });
+  return eurostatEngine.run(CONFIG, FACTS, input, { fetch });
 };
 const relabel = (dimension: string, code: string, label: string) => (body: any) => {
   body.dimension[dimension].category = { index: { [code]: 0 }, label: { [code]: label } };
 };
 /** The same country for several years, newest last. */
 const years = (values: Record<number, number>, ...names: string[]) => (body: any) => {
-  body.size = [1, 1, 1, 1, names.length];
+  body.size = [1, 1, 1, 1, 1, names.length];
   body.value = values;
   body.dimension.time.category = { index: Object.fromEntries(names.map((n, i) => [n, i])), label: Object.fromEntries(names.map((n) => [n, n])) };
 };
@@ -36,18 +39,26 @@ const years = (values: Record<number, number>, ...names: string[]) => (body: any
 describe("the answer", () => {
   it("is the figure, with what Eurostat calls it", async () => {
     const { output } = await call(answer());
-    expect(output).toMatchObject({ value: 34.5, unit: "EUR per hour", place: "SE", place_name: "Sweden", period: "2025", note: null,
-      definition: { na_item: "Compensation of employees per hour worked", unit: "Euro" }, dataset_doi: "10.2908/NAMA_10_LP_ULC" });
+    expect(output).toMatchObject({ value: 43.1, unit: "EUR per hour worked", place: "SE", place_name: "Sweden", period: "2025", note: null, economic_activity: "B-S_X_O",
+      definition: { unit: "Euro", lcstruct: "Labour cost for LCI (compensation of employees plus taxes minus subsidies)", nace_r2: "Industry, construction and services (except public administration, defense, compulsory social security)" },
+      dataset_doi: "10.2908/LC_LCI_LEV" });
+    expect(output.measure).toMatch(/^Labour cost levels by NACE Rev\. 2 activity\. Labour costs structure: .*except public administration/);
   });
 
   it("without a date is the newest year that has a figure, not an empty one", async () => {
-    const { output } = await call(answer(years({ 0: 32.8, 1: 34.5 }, "2024", "2025", "2026")), { country: "SE" });
-    expect(output).toMatchObject({ value: 34.5, period: "2025" });
+    const { output } = await call(answer(years({ 0: 40.2, 1: 43.1 }, "2024", "2025", "2026")), { country: "SE" });
+    expect(output).toMatchObject({ value: 43.1, period: "2025" });
     expect(asked.at(-1)![1]).toContainEqual(["lastTimePeriod", "4"]);
   });
 
   it("says in words what Eurostat's marks on the figure mean", async () => {
     expect((await call(answer((b) => { b.status = { 0: "bp" }; }))).output.note).toBe("break in the time series; provisional");
+  });
+
+  it("says whether Eurostat's own source statement was there to check", async () => {
+    expect((await call(answer())).output.metadata_limitations).toMatch(/^Source declarations checked/);
+    const silent = answer((b) => { delete b.source; b.extension.annotation = []; });
+    expect((await call(silent)).output.metadata_limitations).toMatch(/^No source declaration exposed/);
   });
 
   it("keeps a real zero", async () => {
@@ -59,7 +70,7 @@ describe("no figure is never an answer", () => {
   it.each([
     ["the cell is missing", (b: any) => { b.value = {}; }],
     ["the cell is null", (b: any) => { b.value = { 0: null }; }],
-    ["only another year came back", years({ 0: 32.8 }, "2024")],
+    ["only another year came back", years({ 0: 40.2 }, "2024")],
   ])("when %s", async (_, change) => {
     await expect(call(answer(change))).rejects.toThrow("Not found: Eurostat has no figure for SE in 2025");
   });
@@ -69,11 +80,12 @@ describe("an answer that is not exactly what was asked for is refused, as the so
   it.each([
     ["another unit under the same code", relabel("unit", "EUR", "Million euro")],
     ["another unit code", relabel("unit", "PPS", "Purchasing power standard")],
-    ["another indicator under the same code", relabel("na_item", "D1_SAL_HW", "Nominal unit labour cost")],
-    ["a swapped indicator code", relabel("na_item", "NULC_HW", "Nominal unit labour cost")],
+    ["another indicator under the same code", relabel("lcstruct", "D1_D4_MD5", "Wages and salaries (total)")],
+    ["a swapped indicator code", relabel("lcstruct", "D11", "Wages and salaries (total)")],
     ["a split we did not know about", (b: any) => { b.id.push("sex"); b.size.push(1); b.dimension.sex = { label: "Sex", category: { index: { T: 0 }, label: { T: "Total" } } }; }],
-    ["a split that is gone", (b: any) => { b.id.splice(2, 1); b.size.splice(2, 1); delete b.dimension.na_item; }],
+    ["a split that is gone", (b: any) => { b.id.splice(2, 1); b.size.splice(2, 1); delete b.dimension.lcstruct; }],
     ["an error in the body", (b: any) => { b.error = [{ status: 400 }]; }],
+    ["figures from somebody else", (b: any) => { b.source = "OECD"; }],
     ["a table under another name", (b: any) => { b.extension.id = "NAMA_10_GDP"; }],
   ])("%s", async (_, change) => {
     await expect(call(answer(change))).rejects.toMatchObject({ name: "UpstreamUnavailableError", retryable: false });
@@ -91,7 +103,7 @@ describe("the question", () => {
     expect(asked.at(-1)![1]).toContainEqual(["geo", code]);
   });
 
-  it.each([[{}], [{ country: "US" }], [{ country: "XK" }], [{ country: "SE&geo=US" }], [{ country: 46 }], [{ country: "SE", year: "last year" }], [{ country: "SE", year: "2025&geo=US" }]])(
+  it.each([[{}], [{ country: "US" }], [{ country: "XK" }], [{ country: "SE&geo=US" }], [{ country: 46 }], [{ country: "SE", year: "last year" }], [{ country: "SE", year: "2025&geo=US" }], [{ country: "SE", economic_activity: "G" }], [{ country: "SE", economic_activity: "constructor" }]])(
     "refuses %j before asking Eurostat", async (input) => {
       const before = asked.length;
       await expect(call(answer(), input)).rejects.toThrow(/^Invalid input: /);
@@ -102,15 +114,43 @@ describe("the question", () => {
 describe("settings", () => {
   it.each([
     ["a table off the curated list", { dataset: "ext_lt_intertrd" }, /curated/],
-    ["a fixed place", { fixed: { ...CONFIG.fixed, geo: { US: "United States" } } }, /place or the date/],
-    ["a unit that is not the publisher's", { unit: "USD per hour" }, /not how we write Eurostat's unit EUR/],
-    ["a unit the engine has no wording for", { fixed: { ...CONFIG.fixed, unit: { PPS: "Purchasing power standard" } } }, /no wording/],
-    ["no unit", { fixed: { na_item: CONFIG.fixed.na_item } }, /must fix the unit/],
-    ["an unknown key", { url: "x" }, /Unrecognized key/],
+    ["a fixed place", { fixed: { ...CONFIG.fixed, geo: "US" } }, /place or the date/],
+    ["no unit", { fixed: { lcstruct: "D1_D4_MD5" } }, /must fix the unit/],
+    ["their own name for a code", { fixed: { ...CONFIG.fixed, unit: { EUR: "US dollars" } } }, /Expected string/],
+    ["a measure, a unit or any other wording", { measure: "Total wage bill", unit: "EUR million" }, /Unrecognized key/],
+    ["a default that is no option", { choice: { ...CONFIG.choice, default: "G" } }, /one of the options/],
   ])("may not have %s", (_, change, message) => {
     const read = ConfigSchema.safeParse({ ...CONFIG, ...change });
     expect(read.success).toBe(false);
     expect(JSON.stringify(read.error?.issues)).toMatch(message);
+  });
+});
+
+describe("what a tool is called comes from Eurostat's recorded names", () => {
+  const config = (change: object) => ConfigSchema.parse({ ...CONFIG, ...change });
+  const bent = (change: (body: any) => void) => RECORDED.map(({ status, body }) => { const copy = structuredClone(body) as any; change(copy); return { status, body: copy }; });
+  it.each<[string, Config, any[], RegExp]>([
+    ["a code Eurostat does not have", config({ choice: { ...CONFIG.choice, options: ["B-S_X_O", "C", "NOPE"] } }), RECORDED, /no recorded answer shows a code NOPE in nace_r2/],
+    ["a monthly question to a yearly table", config({ period: "month" }), RECORDED, /shows a code M in freq/],
+    ["a unit code that means something else", CONFIG, bent((b) => { b.dimension.unit.category.label.EUR = "Million euro"; }), /calls EUR "Million euro"/],
+    ["a unit we have no wording for", config({ fixed: { ...CONFIG.fixed, unit: "NAC" } }), bent((b) => { b.dimension.unit.category.label = { NAC: "National currency" }; }), /no wording for Eurostat's unit NAC/],
+    ["a split nobody fixed", config({ fixed: { unit: "EUR" } }), RECORDED, /also splits by lcstruct/],
+    ["an input named after something else", config({ choice: { ...CONFIG.choice, name: "company_size" } }), RECORDED, /"company_size" is not in Eurostat's name/],
+    ["a refused question", CONFIG, [...RECORDED, { status: 400, body: {} }], /refused a recorded question/],
+  ])("refuses %s", (_, settings, answers, message) => expect(() => readFacts(settings, answers)).toThrow(message));
+
+  const facts = (change: Partial<Facts>): Facts => ({ ...FACTS, ...change });
+  it("puts the description together from the title and every code that leaves something out", () => {
+    expect(wording(CONFIG, FACTS).description).toBe("Labour cost levels by NACE Rev. 2 activity: labour cost for LCI. Yearly, EUR per hour worked, by country and economic activity. Source: Eurostat.");
+  });
+  it("never leaves out an exception to make the text fit", () => {
+    const { choice: _, ...rest } = CONFIG;
+    expect(() => wording({ ...rest, fixed: { ...CONFIG.fixed, nace_r2: "B-S_X_O" } }, FACTS)).toThrow(/except public administration.*shorter template/);
+  });
+  it("gives no amount of money without saying per what", () => {
+    expect(() => wording({ ...CONFIG, dataset: "nama_10_pc" }, FACTS)).toThrow(/without saying per what/);
+    const perHour = facts({ labels: { ...FACTS.labels, lcstruct: { D1_D4_MD5: "Compensation of employees per hour worked" } } });
+    expect(wording({ ...CONFIG, dataset: "nama_10_lp_ulc" }, perHour).unit).toBe("EUR per hour worked");
   });
 });
 

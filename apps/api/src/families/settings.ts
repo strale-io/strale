@@ -1,7 +1,11 @@
 /** The two kinds of settings file: a source, and a tool. Both refuse keys they do not know. */
 import { createHash } from "node:crypto";
+import { resolve } from "node:path";
 import { z } from "zod";
 import { prohibitedHostsIn } from "../lib/vendor-terms.js";
+
+/** Settings and recordings are read from the source tree, which the image carries, because the compiler copies no YAML. Works from src/ and dist/. */
+export const FAMILIES_DIR = resolve(import.meta.dirname, "..", "..", "src", "families");
 
 const httpsUrl = z.string().regex(/^https:\/\/[^\s]+$/, "must be an https address");
 const scalar = z.union([z.string(), z.number(), z.boolean()]);
@@ -25,19 +29,28 @@ export type FamilySource = z.infer<typeof SourceSchema>;
 
 const Question = z.record(scalar).refine((q) => Object.keys(q).length > 0, "must ask something");
 
+/** Catches a slipped digit, such as 300 for 3. Not a pricing rule: a tool worth more raises it in a reviewed change. */
+const PRICE_TYPO_CENTS = 100;
+
+/**
+ * What a tool measures, in which unit, for whom and how often is not in here:
+ * the engine takes it from the source's own recorded names. `name`, `question`,
+ * `search_tags` and `limitations` are the only free text, and free-text.ts
+ * holds them to those names.
+ */
 export const ToolSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
-  /** The engine and the version these settings were proven on, such as eurostat@1. */
+  /** The engine and the version these settings were proven on, such as eurostat@2. */
   engine: z.string().regex(/^[a-z0-9-]+@[0-9]+$/),
   name: z.string().min(1).max(60),
-  description: z.string().min(50).max(160),
   question: z.string().min(10).max(160).endsWith("?"),
-  price_cents: z.number().int().min(2),
+  price_cents: z.number().int().min(2).max(PRICE_TYPO_CENTS, `is over ${PRICE_TYPO_CENTS}: is a digit wrong?`),
   search_tags: z.array(z.string().min(3)).min(3),
   config: z.record(z.unknown()),
   known_answers: z.array(z.object({
     input: Question,
-    expect: z.object({ value: z.number(), unit: z.string().min(1), period: z.string().min(4) }).strict(),
+    /** All of it read from the publisher, the remark on the figure included: null when there is none. */
+    expect: z.object({ value: z.number(), unit: z.string().min(1), period: z.string().min(4), place_name: z.string().min(1), note: z.string().min(1).nullable() }).strict(),
     seen_at: httpsUrl,
   }).strict()).min(3, "needs at least three known answers"),
   not_found: z.object({ input: Question }).strict(),
@@ -45,9 +58,9 @@ export const ToolSchema = z.object({
 }).strict().refine(({ known_answers: _, ...rest }) => !JSON.stringify(rest).includes("://"), "only seen_at may hold a web address");
 export type ToolSettings = z.infer<typeof ToolSchema>;
 
-/** Identifies the exact settings a manifest was written from. */
-export function fingerprint(text: string): string {
-  return createHash("sha256").update(text.replace(/\r\n/g, "\n")).digest("hex").slice(0, 16);
+/** Identifies exact texts: the settings and recording a manifest was written from, or what a second reader read. */
+export function fingerprint(...texts: string[]): string {
+  return createHash("sha256").update(JSON.stringify(texts.map((t) => t.replace(/\r\n/g, "\n")))).digest("hex").slice(0, 16);
 }
 
 /** What is wrong, in one line per problem. */

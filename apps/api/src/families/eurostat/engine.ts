@@ -2,11 +2,12 @@
  * Eurostat engine: one figure from one curated Eurostat table, for the place
  * and the date the caller asks about.
  *
- * The settings name the table, the codes that stay fixed and what Eurostat
- * calls each of them. An answer is given only when Eurostat returns exactly
- * that cell under exactly those names: a changed code, another unit, another
- * date or an empty cell is never passed off as the answer. Which tables and
- * places may be resold is decided where eurostat-data decides it.
+ * The settings name the table and the codes. What those codes mean is read from
+ * Eurostat's recorded answers (wording.ts), never from the settings. An answer
+ * is given only when Eurostat returns exactly that cell under exactly those
+ * names: a changed code, another unit, another date or an empty cell is never
+ * passed off as the answer. Which tables and places may be resold is decided
+ * where eurostat-data decides it.
  */
 import { z } from "zod";
 import type { CapabilityInput, CapabilityResult } from "../../capabilities/index.js";
@@ -16,52 +17,36 @@ import {
 } from "../../capabilities/lib/eurostat.js";
 import { EUROSTAT_ALLOWED_REGIONS } from "../../capabilities/lib/eurostat-regions.js";
 import { UpstreamUnavailableError } from "../../lib/upstream-result.js";
-import { BadInputError, NoFigureError, type FamilyEngine, type JsonSchema, type SourceAnswer } from "../types.js";
+import { BadInputError, NoFigureError, type FamilyEngine, type JsonSchema, type SourceAnswer, type SourceFetch } from "../types.js";
+import { chosenCodes, measureText, narrowedTo, PERIODS, plainTitle, readFacts, UNITS, unitText, wording, type Facts } from "./wording.js";
 
 const SOURCE = "Eurostat";
 
-/** One Eurostat code with Eurostat's own English name for it. */
-const Code = z.record(z.string().min(1)).refine((c) => Object.keys(c).length === 1, "must be one code and its name");
 /** Dimensions the tool's input decides, so settings may not. */
 const ASKED = ["geo", "time", "freq"];
-/** Dimensions that only change how the same figure is expressed. */
-const UNITS = ["unit", "currency"];
-/**
- * What our wording of the unit must say for each unit code, so a tool cannot
- * call a euro figure dollars, or a percentage a headcount, even when its known
- * answers repeat the mistake. A code that is not here is refused until it is added.
- */
-const UNIT_WORDS: Record<string, RegExp> = { PC: /^percent$/, EUR: /^EUR\b/, KWH: /\bper kWh$/ };
-
-const PERIODS = {
-  year: { pattern: "^\\d{4}$", example: 2024, freq: "A", schema: { type: "integer", minimum: 1960, maximum: 2100 }, text: "Year, such as 2024." },
-  half_year: { pattern: "^\\d{4}-S[12]$", example: "2026-S1", freq: "S", schema: { type: "string", pattern: "^\\d{4}-S[12]$" }, text: "Half-year, such as 2026-S1 for January to June 2026." },
-  month: { pattern: "^\\d{4}-(0[1-9]|1[0-2])$", example: "2026-08", freq: "M", schema: { type: "string", pattern: "^\\d{4}-(0[1-9]|1[0-2])$" }, text: "Month, such as 2026-08." },
-} as const;
+const Code = z.string().regex(/^[A-Za-z0-9_.-]+$/, "must be a Eurostat code");
 
 export const ConfigSchema = z.object({
   dataset: z.string().refine((d) => EUROSTAT_ALLOWED_DATASETS.includes(d), "is not on the curated Eurostat table list"),
-  measure: z.string().min(10).max(200),
-  unit: z.string().min(1).max(40),
   place: z.enum(["country", "region"]),
   period: z.enum(["year", "half_year", "month"]),
-  fixed: z.record(Code).refine((f) => !Object.keys(f).some((d) => ASKED.includes(d)), "may not fix the place or the date"),
+  /** dimension → the one code the tool keeps. */
+  fixed: z.record(Code).refine((f) => !Object.keys(f).some((d) => ASKED.includes(d)), "may not fix the place or the date")
+    .refine((f) => UNITS.some((d) => f[d]), "must fix the unit"),
+  /** One split the caller may choose, by Eurostat's own codes. */
   choice: z.object({
     name: z.string().regex(/^[a-z][a-z_]{2,30}$/),
     dimension: z.string().refine((d) => !ASKED.includes(d) && !UNITS.includes(d), "may not be the place, the date or the unit"),
-    description: z.string().min(10),
-    default: z.string(),
-    options: z.record(Code),
-  }).strict().refine((c) => c.default in c.options, "default must be one of the options").optional(),
-}).strict().superRefine((c, ctx) => {
-  const codes = UNITS.flatMap((d) => Object.keys(c.fixed[d] ?? {}));
-  if (!codes.length) ctx.addIssue({ code: "custom", path: ["fixed"], message: "must fix the unit" });
-  for (const code of codes) {
-    if (!UNIT_WORDS[code]) ctx.addIssue({ code: "custom", path: ["unit"], message: `the engine has no wording for Eurostat's unit ${code} yet` });
-    else if (!UNIT_WORDS[code].test(c.unit)) ctx.addIssue({ code: "custom", path: ["unit"], message: `"${c.unit}" is not how we write Eurostat's unit ${code}` });
-  }
-}).refine((c) => !c.choice || !(c.choice.dimension in c.fixed), "choice and fixed name the same dimension");
-type Config = z.infer<typeof ConfigSchema>;
+    default: Code,
+    options: z.array(Code).min(2).refine((o) => new Set(o).size === o.length, "names a code twice"),
+  }).strict().refine((c) => c.options.includes(c.default), "default must be one of the options").optional(),
+}).strict().refine((c) => !c.choice || !(c.choice.dimension in c.fixed), "choice and fixed name the same dimension");
+export type Config = z.infer<typeof ConfigSchema>;
+
+/** Condition (a) of the terms record, in the words eurostat-data uses: which rights statements were looked at. */
+const rightsChecked = (sourceFound: boolean) => (sourceFound
+  ? "Source declarations checked in the returned JSON-stat metadata; separately linked ESMS documents and catalogue rights notices are not inspected."
+  : "No source declaration exposed in the returned JSON-stat metadata. Third-party restrictions may be unexposed; separately linked ESMS documents and catalogue rights notices are not inspected. Explicit dataset-prefix and trade-theme refusals still apply.");
 
 /** Eurostat marks a figure with single letters. */
 const FLAGS: Record<string, string> = {
@@ -70,8 +55,6 @@ const FLAGS: Record<string, string> = {
 };
 const note = (flags: unknown): string | null =>
   typeof flags === "string" && flags ? [...flags].map((f) => FLAGS[f] ?? `Eurostat flag ${f}`).join("; ") : null;
-
-const only = (code: Record<string, string>): [string, string] => Object.entries(code)[0];
 
 /** SE, Sweden or sweden; GR and EL for Greece; EU for the 27 members. */
 function countryCode(raw: string): string | undefined {
@@ -106,28 +89,31 @@ function readPeriod(config: Config, input: CapabilityInput): string | undefined 
   return value;
 }
 
-function readChoice(config: Config, input: CapabilityInput): { picked: string; code: Record<string, string> } | undefined {
-  if (!config.choice) return undefined;
-  const { name, options } = config.choice;
+/** Every dimension with the one code this question is about. */
+function readCodes(config: Config, input: CapabilityInput): Array<[string, string]> {
+  const codes = Object.entries(config.fixed);
+  if (!config.choice) return codes;
+  const { name, dimension, options } = config.choice;
   const picked = input[name] ?? config.choice.default;
-  if (typeof picked !== "string" || !Object.hasOwn(options, picked)) throw new BadInputError(`'${name}' must be one of: ${Object.keys(options).join(", ")}.`);
-  return { picked, code: options[picked] };
+  if (typeof picked !== "string" || !options.includes(picked)) throw new BadInputError(`'${name}' must be one of: ${options.join(", ")}.`);
+  return [...codes, [dimension, picked]];
 }
 
 /** Eurostat answered, but not with something we can stand behind. A retry would not help. */
 const unusable = (detail: string, cause?: unknown) => new UpstreamUnavailableError(SOURCE, detail, { code: "answer_not_usable", retryable: false, cause });
 
-/** The one cell we asked for, or a throw. `codes` maps each dimension to the code and name it must have. */
-function readCell(config: Config, answer: SourceAnswer, place: string, asked: string | undefined, codes: Map<string, [string, string]>) {
+/** The one cell we asked for, or a throw. */
+function readCell(config: Config, facts: Facts, answer: SourceAnswer, place: string, asked: string | undefined, codes: Map<string, string>) {
   const body = answer.body as Record<string, unknown> | null;
   const where = asked ? `in ${asked}` : "in its latest periods";
-  const nothing = () => new NoFigureError(`Eurostat has no figure for ${place} ${where} (${config.measure}).`);
+  const nothing = () => new NoFigureError(`Eurostat has no figure for ${place} ${where} (${plainTitle(facts.title)}).`);
   if (!body || typeof body !== "object" || Array.isArray(body)) throw unusable("its answer was not a table.");
   if (answer.status !== 200 || body.error) throw unusable(`it refused the question (HTTP ${answer.status}).`);
   if ((body.extension as { id?: unknown } | undefined)?.id !== config.dataset.toUpperCase()) throw unusable("it answered from another table.");
   let flat: ReturnType<typeof flattenEurostat>;
+  let sourceFound: boolean;
   try {
-    checkEurostatMetadata(body, config.dataset);
+    sourceFound = checkEurostatMetadata(body, config.dataset);
     flat = flattenEurostat(body as unknown as JsonStat);
   } catch (err) {
     throw unusable("its answer was not in a form we can use.", err);
@@ -136,7 +122,7 @@ function readCell(config: Config, answer: SourceAnswer, place: string, asked: st
     if (ASKED.includes(id)) continue;
     const expected = codes.get(id);
     if (!expected) throw unusable(`the table now also splits by '${id}'.`);
-    if (categories.some((c) => c.code !== expected[0] || c.label !== expected[1])) throw unusable(`the table's '${id}' codes have changed.`);
+    if (categories.some((c) => c.code !== expected || c.label !== facts.labels[id][expected])) throw unusable(`the table's '${id}' codes have changed.`);
   }
   if ([...codes.keys()].some((id) => !flat.dimensions.some((d) => d.id === id))) throw unusable("the table no longer has every split we ask for.");
 
@@ -147,10 +133,10 @@ function readCell(config: Config, answer: SourceAnswer, place: string, asked: st
   const { period, value, status } = figures[0];
   if (!new RegExp(PERIODS[config.period].pattern).test(String(period))) throw unusable("the table's dates have another form.");
   const placeName = flat.dimensions.find((d) => d.id === "geo")?.categories.find((c) => c.code === place)?.label ?? place;
-  return { value: value as number, period: String(period), note: note(status), placeName, updated: typeof body.updated === "string" ? body.updated : null };
+  return { value: value as number, period: String(period), note: note(status), placeName, sourceFound, updated: typeof body.updated === "string" ? body.updated : null };
 }
 
-function inputSchema(config: Config): JsonSchema {
+function inputSchema(config: Config, facts: Facts): JsonSchema {
   const { schema, text } = PERIODS[config.period];
   const { choice } = config;
   return {
@@ -160,25 +146,29 @@ function inputSchema(config: Config): JsonSchema {
       [config.place]: config.place === "country"
         ? { type: "string", description: "Country code or English name, such as SE or Sweden. EU and EFTA countries and official candidates; EU for the EU average." }
         : { type: "string", description: "NUTS 1 or NUTS 2 region code, such as SE11 for Stockholm or ITC4 for Lombardy." },
-      ...(choice ? { [choice.name]: { type: "string", enum: Object.keys(choice.options), default: choice.default, description: choice.description } } : {}),
+      ...(choice ? { [choice.name]: { type: "string", enum: choice.options, default: choice.default, description: choiceText(choice, facts) } } : {}),
       [config.period]: { ...schema, description: `${text} Leave out for the latest figure.` },
     },
   };
 }
 
+/** Eurostat's name for the split, and for each code in it. */
+const choiceText = ({ dimension, options }: NonNullable<Config["choice"]>, facts: Facts) =>
+  `${facts.dimensions[dimension]}. ${options.map((code) => `${code}: ${facts.labels[dimension][code]}`).join(". ")}.`;
+
 const text = (description: string): JsonSchema => ({ type: "string", description });
 
-function outputSchema(config: Config): JsonSchema {
+function outputSchema(config: Config, facts: Facts): JsonSchema {
   return {
     type: "object",
     properties: {
-      value: { type: "number", description: `${config.measure}, in ${config.unit}.` },
+      value: { type: "number", description: `${measureText(config, facts)}. In ${unitText(config, facts)}.` },
       unit: text("What value is measured in."),
-      measure: text("What the figure measures."),
+      measure: text("What the figure measures, in Eurostat's words."),
       place: text("Eurostat's code for the place."),
       place_name: text("Eurostat's name for the place."),
       period: text("The period the figure is for."),
-      ...(config.choice ? { [config.choice.name]: text(config.choice.description) } : {}),
+      ...(config.choice ? { [config.choice.name]: text(`Eurostat's code for the ${facts.dimensions[config.choice.dimension].toLowerCase()} the figure is for.`) } : {}),
       definition: { type: "object", additionalProperties: { type: "string" }, description: "Eurostat's own name for each split behind the figure." },
       note: { type: ["string", "null"], description: "Eurostat's remark on this figure, such as provisional; null when there is none." },
       dataset: text("Eurostat's table code."),
@@ -187,52 +177,65 @@ function outputSchema(config: Config): JsonSchema {
       source: text("Who publishes the figure."),
       source_url: text("The address the figure was read from."),
       licence_note: text("Terms of reuse and attribution."),
+      metadata_limitations: text("Which rights statements were checked for this answer, and which were not."),
       as_of: text("When we read it."),
     },
   };
 }
 
-async function run(config: Config, input: CapabilityInput, ctx: Parameters<FamilyEngine<Config>["run"]>[2]): Promise<CapabilityResult> {
+function ask(config: Config, input: CapabilityInput) {
   const place = readPlace(config, input);
   const asked = readPeriod(config, input);
-  const choice = readChoice(config, input);
-  const codes = new Map(Object.entries(config.fixed).map(([d, c]) => [d, only(c)]));
-  if (choice) codes.set(config.choice!.dimension, only(choice.code));
-
-  const answer = await ctx.fetch(config.dataset, [
-    ["lang", "EN"], ["freq", PERIODS[config.period].freq], ["geo", place],
-    ...[...codes].map(([d, [code]]) => [d, code] as const),
+  const codes = readCodes(config, input);
+  const filters: Array<readonly [string, string]> = [
+    ["lang", "EN"], ["freq", PERIODS[config.period].freq], ["geo", place], ...codes,
     // Without a date, the last four periods: the newest one is often still empty for some places.
     ...(asked ? [["sinceTimePeriod", asked], ["untilTimePeriod", asked]] as const : [["lastTimePeriod", "4"]] as const),
-  ]);
-  const cell = readCell(config, answer, place, asked, codes);
+  ];
+  return { table: config.dataset, filters, place, asked, codes };
+}
+
+async function run(config: Config, facts: Facts, input: CapabilityInput, ctx: { fetch: SourceFetch }): Promise<CapabilityResult> {
+  const { table, filters, place, asked, codes } = ask(config, input);
+  const answer = await ctx.fetch(table, filters);
+  const cell = readCell(config, facts, answer, place, asked, new Map(codes));
   const as_of = new Date().toISOString();
   return {
     output: {
-      value: cell.value, unit: config.unit, measure: config.measure, place, place_name: cell.placeName, period: cell.period,
-      ...(choice ? { [config.choice!.name]: choice.picked } : {}),
-      definition: Object.fromEntries([...codes].map(([d, [, label]]) => [d, label])),
+      value: cell.value, unit: unitText(config, facts), measure: measureText(config, facts, codes), place, place_name: cell.placeName, period: cell.period,
+      ...(config.choice ? { [config.choice.name]: new Map(codes).get(config.choice.dimension) } : {}),
+      definition: Object.fromEntries(codes.map(([d, code]) => [d, facts.labels[d][code]])),
       note: cell.note, dataset: config.dataset, dataset_doi: `10.2908/${config.dataset.toUpperCase()}`, updated: cell.updated,
-      source: SOURCE, source_url: answer.url, licence_note: EUROSTAT_LICENCE_NOTE, as_of,
+      source: SOURCE, source_url: answer.url, licence_note: EUROSTAT_LICENCE_NOTE, metadata_limitations: rightsChecked(cell.sourceFound), as_of,
     },
     provenance: { source: SOURCE, fetched_at: as_of, upstream_vendor: SOURCE, acquisition_method: "direct_api", source_url: answer.url },
   };
 }
 
-export const eurostatEngine: FamilyEngine<Config> = {
+/** Every combination of the values, so a choice covers a tool that fixes one of its options. */
+const combinations = (head: string, parts: string[][]): string[] =>
+  parts.reduce((all, values) => all.flatMap((start) => values.map((v) => `${start} | ${v}`)), [head]);
+
+export const eurostatEngine: FamilyEngine<Config, Facts> = {
   id: "eurostat",
-  version: 1,
+  version: 2,
   config: ConfigSchema,
-  measures: (config) => {
-    const codes = Object.entries(config.fixed).filter(([d]) => !UNITS.includes(d)).map(([d, c]) => [d, [only(c)[0]]] as [string, string[]]);
-    if (config.choice) codes.push([config.choice.dimension, Object.values(config.choice.options).map((o) => only(o)[0])]);
-    // Every combination of codes the tool can answer for, so a choice covers a tool that fixes one of its options.
-    return codes.sort(([a], [b]) => a.localeCompare(b)).reduce<string[]>(
-      (all, [d, values]) => all.flatMap((head) => values.map((v) => `${head} ${d}=${v}`)), [config.dataset]);
+  ask,
+  facts: readFacts,
+  wording,
+  measures: (config, facts) => {
+    const codes = chosenCodes(config).filter(([d]) => !UNITS.includes(d)).sort(([a], [b]) => a.localeCompare(b));
+    // Eurostat often has the same figures in a second table, split by size or region: same subject, same narrowing, same tool.
+    const subject = plainTitle(facts.title).toLowerCase().replace(/ by .*$/, "");
+    const choices = config.choice ? [config.choice.options.map((code) => facts.labels[config.choice!.dimension][code].toLowerCase())] : [];
+    return [
+      ...combinations(config.dataset, codes.map(([d, values]) => values.map((v) => `${d}=${v}`))),
+      ...combinations(subject, [...narrowedTo(config, facts).map((l) => [l.toLowerCase()]).sort(), ...choices]),
+    ];
   },
   inputSchema,
   outputSchema,
   guaranteed: (config) => ["value", "unit", "measure", "place", "place_name", "period", ...(config.choice ? [config.choice.name] : []),
-    "definition", "dataset", "dataset_doi", "source", "source_url", "licence_note", "as_of"],
+    "definition", "dataset", "dataset_doi", "source", "source_url", "licence_note", "metadata_limitations", "as_of"],
   run,
 };
