@@ -386,7 +386,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "a36118359079da1a97de735fe99b032631160796111dcae50049e5c56a6561b5",
+      "sha256": "74815a1a10fb5bb40376bbc264ca3ead34e2301769593c61c5c76c74e962dd72",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/skills/onboard-capability/SKILL.md",
@@ -552,6 +552,7 @@
         "apps/api/src/startup-migrations/blocks/0142-canadian-paid-call-suites.ts",
         "apps/api/src/startup-migrations/blocks/0146-polish-company-data-algorithmic.ts",
         "apps/api/src/startup-migrations/blocks/0197-pause-swedish-bundles.ts",
+        "apps/api/src/startup-migrations/blocks/0216-reprice-nine-tools.ts",
         "apps/api/test/guard-production-write-access.test.ts",
         "apps/api/vitest.config.ts",
         "config/claude-routines.yaml",

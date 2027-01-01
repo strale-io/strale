@@ -321,6 +321,12 @@ export const TOOL_TITLES: Record<string, SearchTitle | null> = {
   "wallet-balance-lookup": ["Wallet Balance API", "ETH and recent ERC-20 tokens"],
   "wallet-transactions-lookup": ["Wallet Transactions API", "recent ETH transfers"],
   "xrp-address-validate": ["XRP Address Validation API", "classic and X-address"],
+
+  // Statistics on a shared engine, which keep their plain names until someone writes a title.
+  "eu-business-electricity-price": null,
+  "eu-hotel-occupancy": null,
+  "eu-hourly-labour-cost": null,
+  "eu-regional-unemployment-rate": null,
 };
 
 /**

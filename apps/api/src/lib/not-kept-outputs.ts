@@ -6,7 +6,9 @@
  * or a served call leaves a copy in `test_results`. Posts written by people on
  * open networks may not be kept like that. Their text, the author's name and
  * the handle go to the caller and nowhere else, so a post that its author
- * deletes cannot come out of our records afterwards.
+ * deletes cannot come out of our records afterwards. The memory of the process
+ * counts too: hosted-lost-answers.ts keeps the record of an answer that nobody
+ * received, not the answer.
  *
  * The rule: the caller receives the REAL answer; everything that is written
  * down is `outputForPersistence(slug, output)`. For a tool listed here that is
@@ -49,7 +51,7 @@ export const NOT_KEPT_OUTPUTS: ReadonlyMap<string, NotKeptOutput> = new Map([
 
 export const ANSWER_NOT_KEPT_NOTE =
   "The answer was sent once, with the original call, and is not kept, because it holds posts written by other people. " +
-  "This is the record of that call. To read the posts again, make a new call with a new Idempotency-Key or a new payment, at the normal price.";
+  "If it did not reach you, it cannot be sent again. This is the record of that call. To read the posts, make a new call with a new Idempotency-Key or a new payment, at the normal price.";
 
 export function answerIsNotKept(slug: string | null | undefined): boolean {
   return !!slug && NOT_KEPT_OUTPUTS.has(slug);

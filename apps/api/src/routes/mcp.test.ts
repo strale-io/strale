@@ -13,6 +13,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("strale-mcp/tools", () => ({
+  operatorMaxPrice: vi.fn(),
   fetchCapabilities: vi.fn().mockResolvedValue([]),
   fetchSolutions: vi.fn().mockResolvedValue([]),
   registerStraleTools: vi.fn(),

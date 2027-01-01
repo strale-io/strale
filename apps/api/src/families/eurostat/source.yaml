@@ -1,0 +1,47 @@
+# The one source every Eurostat family tool reads. Shared limits: all its tools draw on the same budget.
+id: eurostat
+name: Eurostat
+base_url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/
+hosts: [ec.europa.eu]
+# Places on the same site where a person can read a figure without the address our tools call.
+seen_at_prefixes:
+  - https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/
+  - https://ec.europa.eu/eurostat/databrowser/
+# The vendor in apps/api/src/lib/vendor-terms.data.json whose record permits resale.
+terms_record: Eurostat
+timeout_ms: 20000
+max_bytes: 1000000
+# Our own limit, across all running copies. Eurostat publishes no number for this API.
+rate_limit: {window_seconds: 10, max: 20}
+# After this many failures in a row, stop asking for a while.
+breaker: {failures: 5, pause_seconds: 60}
+# What every tool of this source says about itself in its manifest.
+manifest:
+  category: finance
+  cost_class: free_unlimited
+  quota_window: none
+  external_cost_cents: 0
+  avg_latency_ms: 600
+  upstream_note: >-
+    Every request is one GET to Eurostat's statistics API on ec.europa.eu, built from the fixed
+    address in apps/api/src/families/eurostat/source.yaml, a table code on the curated list and
+    encoded filters. Redirects are refused. No caller-supplied text becomes part of the address
+    except a country or region code from a fixed list and a checked date.
+  data_source: Eurostat dissemination statistics API (JSON-stat 2.0)
+  data_source_type: api
+  transparency_tag: algorithmic
+  freshness_category: live-fetch
+  maintenance_class: free-stable-api
+  gdpr_art_22_classification: data_lookup
+  processes_personal_data: false
+  geography: europe
+  data_access: {lane: preferred, acquisition_method: direct_api, upstream_vendor: Eurostat}
+  limitations:
+    - title: Figures can be revised
+      text: Eurostat revises its statistics. `updated` is when the table last changed, `as_of` is when we read it, and `note` carries Eurostat's own remark on a figure, such as provisional or estimated.
+      category: accuracy
+      severity: info
+    - title: Places covered
+      text: EU and EFTA countries and official candidate countries, as far as the table has them. A place or date without a figure is reported as not found and is not charged.
+      category: coverage
+      severity: info

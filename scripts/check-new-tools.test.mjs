@@ -240,6 +240,55 @@ test("the same tools pass once they are right", async () => {
   }
 });
 
+// ── a tool that is settings on a shared engine (apps/api/src/families) ──────
+
+const FAMILY = "apps/api/src/families";
+const ENGINE = `import { shared } from "../shared.js";\nasync function run(config, input, ctx) { return ctx.fetch(config.table, [["id", input.number]]); }\nexport const engine = { run };\n`;
+const familyTool = (files = {}, change = {}) => ({ executor: null, tests: null, ...change,
+  manifest: { family: "demo", upstream_note: "Asks only the fixed address in the family's source.yaml.", ...change.manifest },
+  files: Object.fromEntries(Object.entries({
+    [`${FAMILY}/registry.ts`]: "export const ENGINES = { demo: engine };\n",
+    [`${FAMILY}/shared.ts`]: "export const shared = 1;\n",
+    [`${FAMILY}/source-fetch.ts`]: "export const get = (source, table) => safeFetch(new URL(table, source.base_url));\n",
+    [`${FAMILY}/demo/engine.ts`]: ENGINE,
+    [`${FAMILY}/demo/source.yaml`]: "base_url: https://register.example-gov.net/v1/\n",
+    [`${FAMILY}/demo/tools/${SLUG}.yaml`]: `slug: ${SLUG}\n`,
+    [`${FAMILY}/demo/recordings/${SLUG}.json`]: "{}",
+    [`${FAMILY}/demo/tools.test.ts`]: `const files = toolFiles("demo");\n${cases("success", "not-found", "upstream-failure")}`,
+    ...files,
+  }).filter(([, text]) => text !== null)) });
+const FAMILY_REFUSED = {
+  "no settings file": [familyTool({ [`${FAMILY}/demo/tools/${SLUG}.yaml`]: null }), /TERMS NO_EXECUTOR: /],
+  "a source without a terms record": [familyTool({ [`${FAMILY}/demo/source.yaml`]: "base_url: https://api.unrecorded.net/\n" }), /TERMS NO_TERMS_RECORD: api\.unrecorded\.net \(in apps\/api\/src\/families\/demo\/source\.yaml\)/],
+  "a source on a path its record does not cover": [familyTool({}, { records: [{ ...TERMS, url_prefixes: ["https://register.example-gov.net/open/"] }] }), /TERMS NO_TERMS_RECORD: https:\/\/register\.example-gov\.net\/v1\/ /],
+  "a source without the deciding sentence": [familyTool({}, { terms: { deciding_quote: undefined } }), /TERMS NO_DECIDING_QUOTE: /],
+  "a source whose resale is not settled": [familyTool({}, { terms: { resale: "unverified" } }), /TERMS RESALE_NOT_PERMITTED: /],
+  "a tool its source's record does not list": [familyTool({}, { terms: { capabilities: ["old-tool"] } }), /TERMS NOT_ON_TERMS_RECORD: /],
+  "another host inside the engine": [familyTool({ [`${FAMILY}/demo/engine.ts`]: `${ENGINE}fetch("https://api.unrecorded.net/v1");` }), /TERMS NO_TERMS_RECORD: api\.unrecorded\.net \(in apps\/api\/src\/families\/demo\/engine\.ts\)/],
+  "another host in a file the engine imports": [familyTool({ [`${FAMILY}/shared.ts`]: `export const shared = fetch("https://api.unrecorded.net/v1");` }), /TERMS NO_TERMS_RECORD: api\.unrecorded\.net /],
+  "no note on where the request goes": [familyTool({}, { manifest: { upstream_note: undefined } }), /TERMS NO_UPSTREAM_NOTE: /],
+  "no test file for the family": [familyTool({ [`${FAMILY}/demo/tools.test.ts`]: null }), /TESTS NO_TEST_FILE: /],
+  "a case the family's tests leave out": [familyTool({ [`${FAMILY}/demo/tools.test.ts`]: `toolFiles("demo");\n${cases("success", "not-found")}` }), /TESTS TEST_CASES_MISSING: .*\[upstream-failure\]/],
+  "family tests that do not run over every tool": [familyTool({ [`${FAMILY}/demo/tools.test.ts`]: cases("success", "not-found", "upstream-failure") }), /TESTS TEST_NOT_ABOUT_TOOL: /],
+  "no recorded answers for the tool": [familyTool({ [`${FAMILY}/demo/recordings/${SLUG}.json`]: null }), /TESTS TEST_NOT_ABOUT_TOOL: /],
+  "a folder whose engine is not registered": [familyTool({ [`${FAMILY}/registry.ts`]: "export const ENGINES = {};\n" }), /TERMS NO_EXECUTOR: /],
+  "an ordinary tool without tests, beside settings no engine owns": [{ ...familyTool({ [`${FAMILY}/registry.ts`]: "export const ENGINES = { other: engine };\n" }, { manifest: { family: undefined } }), executor: EXECUTOR }, /TESTS NO_TEST_FILE: apps\/api\/src\/capabilities\/demo-registry-check\.test\.ts/],
+  "an ordinary tool without tests, beside a family's settings": [{ ...familyTool({}, { manifest: { family: undefined } }), executor: EXECUTOR }, /TESTS NO_TEST_FILE: apps\/api\/src\/capabilities\/demo-registry-check\.test\.ts/],
+  "a manifest that names another family": [familyTool({}, { manifest: { family: "other" } }), /TESTS NOT_THE_FAMILY_TOOL: /],
+  "a price under the floor": [familyTool({}, { manifest: { price_cents: 1 } }), /PRICE BELOW_FLOOR: /],
+};
+test("a family tool that meets every condition passes", async () => {
+  const { ok, lines } = await check(familyTool());
+  assert.ok(ok, lines.join("\n"));
+});
+for (const [what, [change, line]] of Object.entries(FAMILY_REFUSED)) {
+  test(`refused, family tool: ${what}`, async () => {
+    const { ok, lines } = await check(change);
+    assert.equal(ok, false);
+    assert.ok(lines.some(l => line.test(l)), lines.join("\n"));
+  });
+}
+
 test("a tool with personal data, or a screening output, is marked as needing Petter's yes", async () => {
   const marks = async manifest => (await check({ manifest })).lines.filter(l => l.startsWith("  needs Petter's yes: "));
   assert.deepEqual(await marks({ processes_personal_data: false, gdpr_art_22_classification: "data_lookup" }), []);

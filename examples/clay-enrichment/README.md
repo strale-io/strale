@@ -1,13 +1,17 @@
-# Strale in Clay: registry status and VAT checks per row
+# Strale in Clay: a VAT check per row
 
-Two Clay HTTP API enrichment columns that call Strale with your own API key.
-Each row of your table gets the company's official registry status, and the
-name and address its VAT registration carries, with the source and the time
-it was checked.
+A Clay HTTP API enrichment column that calls Strale with your own API key.
+Each row of your table gets the name and address its VAT registration
+carries, with the source and the time it was checked.
+
+A second column, for the company's official registry status, is described below
+but does not work at the moment: its tool, `company-status-check`, is not on
+sale. Until the tool is back in the [list of tools](https://strale.io/tools),
+that column returns an error and does not charge you.
 
 | Column recipe | Strale tool | Price per row | Your table needs |
 |---|---|---|---|
-| Company registry status | `company-status-check` | €0.08 | a country code and the company's registry number |
+| Company registry status (not available now) | `company-status-check` | €0.08 | a country code and the company's registry number |
 | VAT check | `vat-validate` | €0.02 | a VAT number with its country prefix |
 
 Prices are the tools' list prices on the day this template was published; each
@@ -27,7 +31,7 @@ The exact configuration of both columns is in [`recipes.json`](recipes.json).
    such as `00445790` (UK) lose their leading zeros as numbers, and the
    registry then cannot find the company.
 
-## Column 1: Company registry status
+## Column 1: Company registry status (not available now)
 
 1. In your table, click **Add column** → **Add enrichment** → search for
    **HTTP API**.

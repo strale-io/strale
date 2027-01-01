@@ -215,6 +215,16 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "youtube-summarize": "YouTube public page",
 };
 
+/**
+ * Family tools (src/families) whose source.yaml says a call costs us nothing.
+ * The same rule as above, decided once per source; free-upstreams.test.ts
+ * holds every family engine to the same checks as a listed slug.
+ */
+const familyUpstreams = new Map<string, string>();
+export function registerFreeUpstream(slug: string, source: string): void {
+  familyUpstreams.set(slug, source);
+}
+
 export function freeUpstreamSource(slug: string): string | undefined {
-  return Object.prototype.hasOwnProperty.call(FREE_UPSTREAMS, slug) ? FREE_UPSTREAMS[slug] : undefined;
+  return Object.prototype.hasOwnProperty.call(FREE_UPSTREAMS, slug) ? FREE_UPSTREAMS[slug] : familyUpstreams.get(slug);
 }
