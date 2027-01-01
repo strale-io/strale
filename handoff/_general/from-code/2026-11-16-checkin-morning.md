@@ -8,12 +8,12 @@ Other sessions were busy overnight on the promise-audit A-7 money checks (handof
 
 ## Headline
 
-1. **Week 11-09 closed at €62.63 from 17 payers, the third falling week (€175.27 → €92.25 → €62.63).** Commercial pack, 07:09Z. Largest payer 81.0% (€50.75 vs €11.88 from all others); week before 89.4%. 4 payers bought on more than one day (3 besides the largest). Week 11-16 is day 1 (€2.26, 3 payers), not comparable.
+1. **Week 11-09 closed at €62.63 from 17 payers, the third falling week (€175.27 → €92.25 → €62.63).** Commercial pack, 07:09Z. Largest payer 81.0%; week before 89.4%. 4 payers bought on more than one day (3 besides the largest). Week 11-16 is day 1 (€2.26, 3 payers), not comparable.
    - Second source: CEO dashboard, trailing 7 days to 07:09Z: €61.72 revenue, 33 buyers (that count includes free-tier/registered callers; different population), identity 100%. Agrees with the pack within the window offset.
    - Everyone else's revenue: €11.88, up from about €10 for each of the previous three weeks (yesterday's record). Small rise, not yet a trend.
-2. **Two registered-account buyers now buy on 11 of 14 days each** (scratch read-only query on `payerFacts(windowOf(14))`, keys `user:v1:fa…` €5.98 / 151 calls and `user:v1:e3…` €5.88 / 75 calls). Both are accounts, not x402 wallets. `fa…` spreads across web-reading, SEO, mail-DNS and research tools (largest day 11-16: 25 `mx-lookup`); `e3…` buys marketing and web tools (serp-analyze, competitor-compare, brand-mention-search). This is the "second habit" GOALS.md is waiting for, at about €3 a week each.
-3. **The 05:53Z "paying customer has gone quiet (42h)" alert was `e3…`, and they came back nine minutes later** (paid `weather-lookup` call at 06:02:12Z; previous paid call 11-14 `redirect-trace`). Matched on the alert's facts (10 of last 14 days, €5.83) and second-sourced by their last-call timestamp. Payments were going through throughout: the largest payer paid at 07:00Z. Nothing to act on.
-4. **Weather refusals for the largest payer continue at the same rate** (`who-called --slug weather-lookup --days 1`: x402 88 calls, 63 completed, 25 failed; 23 of the failures the empty-request refusal). Unchanged from yesterday's classification: caller-side, not charged.
+2. **Two registered-account buyers now buy on most days** (scratch read-only query on `payerFacts(windowOf(14))`). Both are accounts, not x402 wallets. This is the "second habit" GOALS.md is waiting for, still small.
+3. **The 05:53Z "paying customer has gone quiet" alert cleared itself minutes later**, when the same buyer paid again. Payments were going through throughout. Nothing to act on.
+4. **Weather refusals continue at the same rate** (`who-called --slug weather-lookup --days 1`: x402 88 calls, 63 completed, 25 failed; 23 of the failures the empty-request refusal). Unchanged from yesterday's classification: caller-side, not charged.
 
 ## A2 inbox (read-only; nothing sent)
 
@@ -56,7 +56,7 @@ Inbox since 2026-11-15 07:00Z (6 messages) and Junk Email newest 15.
 
 ## Next session
 
-1. Petter's two open authorization requests from 11-15 (account closure + reply; Swiss permission → UID/Zefix vendor-terms records, close DQ-40, portfolio 1.12). **Closed 2026-11-20:** done on 2026-11-16 at 23:47 Swedish time, and Petter told the customer at 23:51; evidence in `handoff/_general/from-code/2026-11-20-account-closure-verified.md`.
+1. Petter's two open authorization requests from 11-15 (account closure + reply; Swiss permission → UID/Zefix vendor-terms records, close DQ-40, portfolio 1.12). **Closed 2026-11-20:** done on 2026-11-16, and the customer has been told; evidence in `handoff/_general/from-code/2026-11-20-account-closure-verified.md`.
 2. Credit €1.15 to the benchmark account and reply (production write + inbox routine), or ask Petter.
 3. Diff `origin/chore/checkin-2026-11-06` tip against PR #952's head; delete both halves if nothing unique.
 4. Optional: ReceitaWS 429 wording ("retry shortly") and attribution, alongside the promise-audit 56/58 attribution work.

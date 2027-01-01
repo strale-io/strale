@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { parsePlanOffers, PLAN_LEVELS } from "./config.js";
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const world = vi.hoisted(() => ({ alerts: [] as Array<{ subject: string; body: string }>, logged: [] as string[] }));
+vi.mock("../alert-once.js", () => ({ alertOnce: async (_key: string, _ms: number, alert: { subject: string; body: string }) => { world.alerts.push(alert); return true; } }));
+vi.mock("../log.js", () => ({ log: {}, logError: (label: string) => { world.logged.push(label); } }));
+
+import { parsePlanOffers, PLAN_LEVELS, reportPlanPriceProblem } from "./config.js";
 import { dealFromPrice } from "./stripe-objects.js";
 
 const one = (entry: unknown, key = "level-1") => parsePlanOffers(JSON.stringify({ [key]: entry }));
@@ -44,6 +50,28 @@ describe("STRALE_PLAN_PRICES", () => {
       expect(plan.limits.maxSites).toBeGreaterThan(below.limits.maxSites);
       expect(plan.limits.minCheckMinutes).toBeLessThanOrEqual(below.limits.minCheckMinutes);
     });
+  });
+});
+
+describe("at start", () => {
+  afterEach(() => { vi.unstubAllEnvs(); world.alerts.length = 0; world.logged.length = 0; });
+
+  it("logs and alerts when the prices cannot be read", async () => {
+    vi.stubEnv("STRALE_PLAN_PRICES", '{"level-1": {"name": "A", "monthly_cents": 9, "credit_cents": 0}}');
+    await reportPlanPriceProblem();
+    expect(world.logged).toEqual(["plan-prices-unreadable"]);
+    expect(world.alerts).toHaveLength(1);
+    expect(world.alerts[0]!.body).toContain("'level-1' needs monthly_cents from 100 to 100000");
+  });
+
+  it.each([undefined, "", JSON.stringify({ "level-1": { name: "A", monthly_cents: 1000, credit_cents: 0 } })])("says nothing with %s", async (raw) => {
+    vi.stubEnv("STRALE_PLAN_PRICES", raw);
+    await reportPlanPriceProblem();
+    expect([world.logged, world.alerts]).toEqual([[], []]);
+  });
+
+  it("runs when the API starts", () => {
+    expect(readFileSync(new URL("../../index.ts", import.meta.url), "utf8")).toMatch(/await reportPlanPriceProblem\(\)|void reportPlanPriceProblem\(\)/);
   });
 });
 

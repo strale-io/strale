@@ -7,9 +7,9 @@
  * once. On top of that, for a plan:
  *
  *  - a full refund or a dispute ends the month it paid for, at once;
- *  - a dispute also cancels the subscription, so the card is not charged again;
- *  - a full refund of the latest month lets the subscription end with its
- *    period, instead of charging again next month.
+ *  - a dispute, or a full refund of the latest month, also cancels the
+ *    subscription at once, so that the card is not charged again and the
+ *    customer can buy a plan again the same day.
  *
  * A part refund takes back its share of the credit and leaves the month alone.
  */
@@ -38,7 +38,7 @@ export interface PlanTakeBack {
   /** Owed but already spent. */
   shortfallCents: number;
   monthEnded: boolean;
-  subscription: "cancelled now" | "ends with its period" | "left as it is";
+  subscription: "cancelled now" | "left as it is";
   alreadyHandled: boolean;
   autoTopUpPaused: boolean;
 }
@@ -125,15 +125,17 @@ export async function takeBackPlanPayment(db: any, stripe: Stripe, reversal: Pay
 
 async function stopSubscription(db: any, stripe: Stripe, kind: PaymentReversal["kind"], invoice: InvoiceRow): Promise<PlanTakeBack["subscription"]> {
   const id = invoice.stripeSubscriptionId;
-  if (!stillRuns(await stripe.subscriptions.retrieve(id))) return "left as it is";
-  if (kind === "dispute") {
-    await stripe.subscriptions.cancel(id, { prorate: false, invoice_now: false });
-    return "cancelled now";
+  const running = await stripe.subscriptions.retrieve(id);
+  if (!stillRuns(running)) return "left as it is";
+  if (kind === "refund") {
+    // A newer month may be paid while its own event is still on its way.
+    const newest = idOf(running.latest_invoice);
+    if (newest && newest !== invoice.stripeInvoiceId) await recordPaidInvoice(db, stripe, newest);
+    const [latest] = await db.select({ id: planInvoices.stripeInvoiceId }).from(planInvoices)
+      .where(eq(planInvoices.stripeSubscriptionId, id)).orderBy(desc(planInvoices.periodEnd)).limit(1);
+    // An older month given back says nothing about the one running now.
+    if (latest?.id !== invoice.stripeInvoiceId) return "left as it is";
   }
-  const [latest] = await db.select({ id: planInvoices.stripeInvoiceId }).from(planInvoices)
-    .where(eq(planInvoices.stripeSubscriptionId, id)).orderBy(desc(planInvoices.periodEnd)).limit(1);
-  // An older month given back says nothing about the one running now.
-  if (latest?.id !== invoice.stripeInvoiceId) return "left as it is";
-  await stripe.subscriptions.update(id, { cancel_at_period_end: true });
-  return "ends with its period";
+  await stripe.subscriptions.cancel(id, { prorate: false, invoice_now: false });
+  return "cancelled now";
 }

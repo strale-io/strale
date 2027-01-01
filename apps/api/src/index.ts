@@ -328,6 +328,10 @@ async function main() {
   const { startAutoTopUp } = await import("./jobs/auto-topup.js");
   startAutoTopUp();
 
+  // Monthly plans: a price list that cannot be read takes every plan off sale.
+  const { reportPlanPriceProblem } = await import("./lib/plans/config.js");
+  void reportPlanPriceProblem();
+
   // Paid recurring monitors (DEC-20261220-B layer 2) and the websites on
   // monthly plans: registers a 60s job on the coordinator only when
   // STRALE_MONITORS_ENABLED or STRALE_PLANS_ENABLED is "true" or

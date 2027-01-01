@@ -12,7 +12,8 @@ Rules worth knowing:
   ordinary wallet credit, ledger type `plan_credit`.
 - Events are hints. Each one reads the object from Stripe and writes that.
 - A missed payment keeps the plan for three days, then it pauses and comes back when a payment goes through.
-- A full refund or a dispute ends the month at once and takes its credit back, up to the balance.
+- A full refund or a dispute ends the month at once and takes its credit back, up to the balance. A dispute, or
+  a full refund of the latest month, also cancels the subscription at once; the customer can then buy again.
 - A plan changed in the portal is charged, and counts, from the next month.
 - The webhook does not ask the switch. To stop selling, empty `STRALE_PLAN_PRICES`; switching
   `STRALE_PLANS_ENABLED` off also closes the page where a customer cancels.

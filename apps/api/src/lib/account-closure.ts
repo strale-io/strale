@@ -465,6 +465,8 @@ export interface ClosureOutcome {
   legalHoldSkipped: number;
   /** The `onlyWhenHeld` tables this account had rows in. */
   held?: string[];
+  /** The Stripe customers its monthly plans were paid with, to delete at Stripe after commit. */
+  planCustomerIds?: string[];
 }
 
 export async function applyClosurePlan(
@@ -558,7 +560,18 @@ export async function applyClosurePlan(
     UNION ALL SELECT 'care_sites' WHERE EXISTS (SELECT 1 FROM care_sites WHERE user_id = ${params.userId}::uuid)
     UNION ALL SELECT 'care_alerts' WHERE EXISTS (SELECT 1 FROM care_alerts WHERE user_id = ${params.userId}::uuid)
   `)) as unknown as Array<{ name: string }>;
-  await tx.execute(sql`DELETE FROM plan_customers WHERE user_id = ${params.userId}::uuid`);
+  // Deleted here and not read earlier: a checkout that was adding a customer
+  // held the users row, so the update at the top waited for it to commit.
+  const planCustomerRows = (await tx.execute(sql`
+    DELETE FROM plan_customers WHERE user_id = ${params.userId}::uuid RETURNING stripe_customer_id
+  `)) as unknown as Array<{ stripe_customer_id: string }>;
+  // With the customer row gone, Stripe's own "subscription ended" finds no
+  // account, so the record that stays gets its end now.
+  await tx.execute(sql`
+    UPDATE plan_subscriptions
+       SET status = 'canceled', ended_at = ${params.anonymisedAt.toISOString()}::timestamptz, updated_at = now()
+     WHERE user_id = ${params.userId}::uuid AND ended_at IS NULL
+  `);
   // The websites it looked after; care_days and care_alerts go with them (ON DELETE CASCADE).
   await tx.execute(sql`DELETE FROM care_sites WHERE user_id = ${params.userId}::uuid`);
   // Paid monitors: stop every one, so none is claimed or billed again (the
@@ -629,6 +642,7 @@ export async function applyClosurePlan(
     contentRedacted: (cleared as { count?: number }).count ?? 0,
     legalHoldSkipped: readCount(held),
     held: planRows.map((r) => r.name),
+    planCustomerIds: planCustomerRows.map((r) => r.stripe_customer_id),
   };
 }
 

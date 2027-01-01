@@ -307,6 +307,12 @@ number.
 running and every euro of the rise came from the same buyer" is a business read.
 "€56.89, +45%" is not. The brief carries the former; the record may carry both.
 
+**Records and briefs are public, so they never say which buyer.** Write "the
+largest buyer" or "one registered account", with weekly totals and shares. Leave
+out payer keys, wallet and email addresses, and what one buyer bought, paid or
+when; `payerFacts` has that when it is needed. `npm run notes:check` catches the
+identifiers, not the rest.
+
 ---
 
 ## Part 3 — the CEO morning brief

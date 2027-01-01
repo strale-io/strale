@@ -15,7 +15,7 @@
 
 import { and, eq, isNull } from "drizzle-orm";
 import type { getDb } from "../db/index.js";
-import { autoTopupSettings, planCustomers, users } from "../db/schema.js";
+import { autoTopupSettings, users } from "../db/schema.js";
 import * as walletService from "./wallet-service.js";
 import { logError } from "./log.js";
 import { getStripe } from "./stripe.js";
@@ -90,7 +90,6 @@ export async function closeAccount(
   // commit, since Stripe is not part of this transaction and a Stripe failure
   // must not block erasure.
   let autoTopUp: typeof autoTopupSettings.$inferSelect | undefined;
-  let planCustomerId: string | undefined;
 
   await db.transaction(async (tx) => {
     // Forfeit whatever remains — refund-on-delete is out of scope (it would
@@ -135,13 +134,6 @@ export async function closeAccount(
       .where(eq(autoTopupSettings.userId, userId))
       .for("update");
 
-    const [plan] = await tx
-      .select({ customerId: planCustomers.stripeCustomerId })
-      .from(planCustomers)
-      .where(eq(planCustomers.userId, userId))
-      .for("update");
-    planCustomerId = plan?.customerId;
-
     // WP11: every clearing step, including the users row itself, is declared
     // once in `lib/account-closure.ts` — which also builds the summary
     // returned below. They were two hand-maintained artifacts and drifted
@@ -166,7 +158,7 @@ export async function closeAccount(
       logError("closure-auto-topup-customer-delete-failed", err, { user_id: userId });
     }
   }
-  if (planCustomerId) {
+  for (const planCustomerId of outcome?.planCustomerIds ?? []) {
     // Deleting the customer cancels its subscription at once. If that fails the
     // card of a closed account would be charged every month: page a person.
     try {

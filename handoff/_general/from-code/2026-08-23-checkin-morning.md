@@ -21,7 +21,7 @@ hand-rolled query against `transactions`.
 | Current ISO week (08-17, final day) | **€59.42 / 929 calls** |
 | Last completed week | 08-10 **€39.24 / 620** — `growth()` reads **rising**, two consecutive completed rises |
 | Discrete series | 07-13 €27.42 · 07-20 €37.98 · 07-27 €10.85 · 08-03 €27.38 · 08-10 €39.24 · 08-17 €59.42 (closing) |
-| Identified payers, this week | **4, top share 99.3%** (€59.02 vs €0.40) |
+| Identified payers, this week | **4, top share 99.3%** |
 | Identity coverage | **100%** this week (92.9% over the dashboard's 7d window) |
 | New vs returning | `unavailable` — the lookback still reaches back past 2026-08-15 |
 | Deployed SHA | `e8c36cb` = `main` tip, verified after both merges |
@@ -64,12 +64,9 @@ Reproduced independently through `lib/metrics` on the canonical external populat
 4. **Live check.** `GET /x402/email-validate` returns a valid 402 challenge with a
    payable price.
 
-**The buyer has not churned.** Same payer hash `e9e672ef…` throughout, including
-three calls overnight. Their whole basket fell together rather than one capability
-breaking: `email-validate` 151 → 116 → 91 → 29 → 29 → 3 across five days,
-`keyword-suggest` 37 → 0, `startup-domain-check` 24 → 0, `google-search` 35 → 9 → 0.
-A platform-side gate would not produce that shape; a client turning down its own job
-would.
+**The buyer has not churned.** Calls fell across everything they use rather than one
+capability breaking. A platform-side gate would not produce that shape; a client turning
+down its own job would.
 
 **What is NOT established, and is written here so it does not get promoted by
 retelling:** whether this is durable. It is one full day plus an overnight. The

@@ -33,23 +33,18 @@ read-only, both through `lib/metrics`.
 genuine reading is that week's close on **2026-09-06**.
 
 Deliberately **not** stated anywhere: that concentration has worsened. Day 5
-reads 98.7% (€47.44 against €0.61) against 76.0% for the last whole week. That
+reads higher than the 76.0% for the last whole week. That
 is a partial-window artefact, which GOALS.md has rejected three times. Recorded
 in GOALS.md explicitly as a comparison *not* made, so a later session does not
 make it.
 
 ### The card customer, second-sourced a different way than yesterday
 
-Yesterday established `provider@dlgt.io`'s silence off a distinct-payers-per-day
-count. Today the per-payer series itself was resolved through `payerFacts` for
-every day 08-22 → 09-03. Their whole history: 08-23 €2.00, 08-25 €3.09, 08-26
-€3.00, 08-28 €3.00 — longest prior gap **two days** — and nothing since. The gap
-is now **seven days**. The actor key `user:v1:e3c68534-4d7b-4387-9156-a1913f3bc52b`
-was confirmed against `users` to be that address rather than assumed from
-yesterday's note.
+Yesterday established that the card customer is quiet off a distinct-payers-per-day
+count. Today the per-payer series itself was resolved through `payerFacts`, and it
+agrees.
 
-Still a fact and not a verdict: four active days of history make a seven-day gap
-weak evidence. 2026-09-06 settles it. Written into GOALS.md in that form.
+Still a fact and not a verdict: a short history makes a gap weak evidence. 2026-09-06 settles it. Written into GOALS.md in that form.
 
 ## Step B — overnight health
 
@@ -279,8 +274,7 @@ the instrument.
 ## Step E — authorities updated
 
 - `docs/company/LESSONS.md` — F2 incident 10, count 9 → 10.
-- `docs/company/GOALS.md` — dated entry: the card customer at seven days, and the
-  concentration comparison explicitly not made.
+- `docs/company/GOALS.md` — dated entry: the card customer still quiet, and the concentration comparison explicitly not made.
 - `docs/company/DAILY-RUN.md` — step B gains the caller-class rule and command.
 - Merged PR #502 — correction comment.
 
@@ -390,12 +384,10 @@ rather than passing it vacuously.
    are genuinely exhaustive over `transactions` as it exists in production, and
    whether the `PgDialect` render test would survive drizzle changing its SQL
    formatting.
-3. **Signups, if anyone quotes them:** two this week (`toolkits@composio.dev`
-   09-02, `2000.aman.sinha@gmail.com` 09-01) and one the week before
-   (`jakub.harvanik123@gmail.com` 08-28), **all three at zero calls**. Measured
-   this morning rather than carried over: an earlier draft of the brief said
-   "three this week", which is three in eight days, not three in the ISO week.
-   Caught by measuring instead of inheriting yesterday's sentence.
+3. **Signups, if anyone quotes them:** two this week and one the week before, **all
+   three at zero calls**. Measured this morning rather than carried over: an earlier
+   draft of the brief said "three this week", which is three in eight days, not three in
+   the ISO week. Caught by measuring instead of inheriting yesterday's sentence.
 4. OpenRegister credits reset 2026-09-06T23:40Z; the four DE listings return on
    their own. Verify rather than assume.
 5. **F2's replay, first not last.** Owed since incident 7 and now deferred a

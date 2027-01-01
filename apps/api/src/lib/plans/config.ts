@@ -12,7 +12,9 @@
  * are written on the Stripe Price (lib/plans/stripe-objects.ts) and read back
  * from it on every invoice, so changing this variable only changes new sales.
  */
+import { alertOnce } from "../alert-once.js";
 import { launchAccountIds, launchMode, type LaunchMode } from "../launch-switch.js";
+import { logError } from "../log.js";
 
 export const plansSwitch = (): string | undefined => process.env.STRALE_PLANS_ENABLED;
 
@@ -102,4 +104,16 @@ export function parsePlanOffers(raw: string | undefined): { offers: PlanOffer[];
 /** The plans on sale now, cheapest level first. Empty unless prices are configured. */
 export function planOffers(): PlanOffer[] {
   return parsePlanOffers(process.env.STRALE_PLAN_PRICES).offers;
+}
+
+/** At start: prices nobody can read sell nothing, and a customer only sees an empty list. */
+export async function reportPlanPriceProblem(): Promise<void> {
+  const { problem } = parsePlanOffers(process.env.STRALE_PLAN_PRICES);
+  if (!problem) return;
+  logError("plan-prices-unreadable", new Error(`STRALE_PLAN_PRICES: ${problem}`));
+  await alertOnce("plan-prices-unreadable", 24 * 60 * 60 * 1000, {
+    subject: "No monthly plan is on sale: the price list cannot be read",
+    severity: "warning",
+    body: `STRALE_PLAN_PRICES: ${problem}.\n\nOne wrong entry takes every plan off sale. Correct the variable in Railway; the next start reads it again.`,
+  }).catch((err) => logError("plan-prices-alert-failed", err));
 }

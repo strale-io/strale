@@ -148,6 +148,7 @@ export class FakeStripe {
       lines: { data: [{ id: this.id("il"), amount: price.unit_amount, proration: false, price: structuredClone(price), period: { start, end: start + MONTH } }] },
     };
     this.store.invoices.set(id, made);
+    sub.latest_invoice = id;
     return made;
   }
 

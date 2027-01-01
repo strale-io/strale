@@ -44,7 +44,7 @@ trunk's two ignored `.env` files copied in.
 
 Week 10-19 unchanged from yesterday's record (7 payers, 79.8%, €0
 unattributed, 4 on >1 day, 7 paying days). New/returning and first-purchase:
-`unavailable`. Quiet list 12 (largest €6.66 at 26 d). Second source: identical
+`unavailable`. Quiet list 12. Second source: identical
 to yesterday's independently computed 7261 c for the same closed week; the
 in-progress week is not used for any claim. `ceo-dashboard.ts` not re-run: no
 closed-week change to carry. GOALS.md not updated (no new evidence).

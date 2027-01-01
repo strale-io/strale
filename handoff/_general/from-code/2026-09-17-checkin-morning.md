@@ -48,20 +48,12 @@ days. `unverified:` why — the task definition lives outside version control
    agents. Same shape as `youtube-summarize`'s standing quarantine ("YouTube
    strips caption data from datacenter IPs (Railway US East)"). No customer has
    called it in 14 days. Ordinary engineering, needs the live environment.
-4. **The one buyer has demand we are failing, in German company data.** 218
-   paying calls in 30 days, 45 completed — every one of them the largest payer,
-   and **21 of them today**, of which 9 completed and 12 were refusals on
-   ambiguous German company names. Nobody was charged for a failure.
-5. **The account buyer the last brief called two weeks silent came back** — on
-   14, 15 and 16 September, after a 17-day gap, with a 25-call sweep across 24
-   different capabilities. Two broad surveys of the catalogue three weeks
-   apart, with one €1.00 product bought on four separate days in between. The
-   most second-payer-shaped evidence in the data. The only thing they asked
-   for and did not get: US price comparison, tried twice, which we cover for
-   the Nordics only.
+4. **There is demand we are failing, in German company data.** 218 paying calls in 30 days, 45 completed. The latest failures are refusals on ambiguous German company names. Nobody was charged for a failure.
+5. **The account buyer the last brief called silent came back**, with a broad sweep
+   across the catalogue. Broad surveys some weeks apart look like an evaluation. One gap
+   shows up in refused calls: US price comparison, which we cover for the Nordics only.
 6. Revenue: last completed week **€51.97**, the week before **€58.77** —
-   `growth()` reads **falling**, second week running. Largest payer **93.5%**
-   of the *x402* side; the account buyer above sits outside that measure.
+   `growth()` reads **falling**, second week running. Largest payer **93.5%** of the *x402* side.
 
 ---
 
@@ -81,52 +73,22 @@ batch worktree at `origin/main` tip (`9a8c6f0b`, clean).
 
 `growth()`: **falling**, and now two completed transitions in that direction
 (08-24 → 08-31 → 09-07). Last completed week: **14 payers**, top share
-**93.5%** (€48.57 against €3.40 from everyone else), 100% attributed, **4**
+**93.5%**, 100% attributed, **4**
 bought on more than one day, someone paid on all 7 days. New-vs-returning
 still `unavailable` and not guessed. Dashboard: revenue €54.05 rolling 7d,
 buyers 34 (lower bound), identity 100%, spend €2.14.
 
 Week in progress (day 4 of 7, **no conclusion drawn**): 8 payers, largest
-share 86.9% (€32.04 against €4.82).
+share 86.9%.
 
-Quiet list: **6** previously-paying buyers silent, the largest €6.64 at 11d.
+Quiet list: **6** previously-paying buyers silent.
 Floor, not ceiling — the lookback is pinned to 2026-08-15, the amounts are
 spend since then rather than lifetime, and the cut-off is pinned to x402
 wallet identity, so an **account** buyer is invisible to it either way.
 
-**The account buyer the last brief worried about came back, and that is the
-most interesting number this week.** The 2026-09-12 brief recorded "the
-customer who pays by card has now been silent for two weeks, against a
-previous longest gap of two days". They are not silent: they bought on
-**2026-09-14 and 2026-09-15**, after last buying on 2026-08-28 — a 17-day gap,
-then a return. Their two visits have the same shape and it is not repeat
-buying of one thing:
+**The account buyer the last brief worried about came back.** The return is a broad survey of the catalogue, not repeat buying of one thing. This is what an evaluation looks like.
 
-| day | calls | distinct capabilities | € |
-|---|---|---|---|
-| 2026-08-23 | 2 | 1 (`competitor-compare`) | 2.00 |
-| 2026-08-25 | 14 | **12** — sanctions, PEP, adverse media, UBO, LEI, insolvency, disqualified directors, UK/US company data, VAT, stock | 3.09 |
-| 2026-08-26 | 3 | 1 (`competitor-compare`) | 3.00 |
-| 2026-08-28 | 3 | 1 (`competitor-compare`) | 3.00 |
-| 2026-09-14 | 1 | 1 (`competitor-compare`) | 1.00 |
-| 2026-09-15 | 25 | **24** — trademarks, containers, CSV/SQL/markdown utilities, DNS/MX, weather, VASP, GitHub, crypto sentiment, company data | 2.89 |
-| 2026-09-16 | 2 | 1 (`price-compare`, **both refused**) | 0.00 |
-
-€14.98 over 35 days, and the return runs **three** consecutive days, not two.
-
-**The one thing they asked for and could not get is specific and worth
-naming.** Both 2026-09-16 calls are `price-compare` for `"us"`, refused with
-"Price comparison currently covers Nordic countries only (SE/NO/DK/FI) via
-PriceRunner. \"us\" is not supported — no licensed price source exists". They
-tried twice, three minutes apart. Not charged. That is a named coverage gap
-hit by the only buyer currently evaluating the catalogue — a better demand
-signal than anything in the aggregate numbers, and unlike the German
-name-matching gap it needs a licensed source rather than a code change. Two broad surveys of the catalogue three weeks apart —
-compliance-flavoured in August, general-purpose in September — with one
-product, `competitor-compare` at €1.00, bought on **four separate days** in
-between. This is what an evaluation looks like, and `competitor-compare` is
-the only thing anyone other than the largest payer has bought repeatedly at a
-non-trivial price.
+**One gap is specific and worth naming.** `price-compare` for `"us"` is refused with "Price comparison currently covers Nordic countries only (SE/NO/DK/FI) via PriceRunner. \"us\" is not supported — no licensed price source exists". Not charged. Unlike the German name-matching gap it needs a licensed source rather than a code change.
 
 **Caveat found while checking it:** three accounts in the same 35-day window
 (`test2@`, `test3@` at `strale.internal`, `test@example.com`) look like our
@@ -136,8 +98,7 @@ excludes only `system@strale.internal`, so a longer window would pick them up.
 Recorded, not fixed.
 
 **Second source — per-payer, last completed week, through `payerFacts`** (a
-module call, not a hand-rolled query): 14 payers, €0 unattributed, top
-`x402:v1:e9e672ef…` at €48.57. Consistent with the pack.
+module call, not a hand-rolled query): 14 payers, €0 unattributed, consistent with the pack.
 
 **Repeat buying outside the largest payer improved: 3 came back on a later
 day, against 2 last week.** That is the only number moving in the right
@@ -398,20 +359,16 @@ Works from residential IPs."
 customer has seen this. It is still a listed capability that would fail for
 one. Ordinary engineering, needs the live environment; next session.
 
-### D4. The commercial finding: our one buyer, and German company data
+### D4. The commercial finding: German company data
 
 `who-called --slug german-company-data --days 30`: **221 calls, 218 of them
-x402-paid, 45 completed.** Every paid call is `x402:v1:e9e672ef…` — the same
-wallet that is 93.5% of revenue. By day: **195 on 2026-08-24**, one on 09-10,
-one on 09-14, **21 on 2026-09-17**, of which 9 completed.
+x402-paid, 45 completed.** Most of them fall on 2026-08-24, with a smaller batch on 2026-09-17.
 
 Failures split by cause, and the split is the finding. Of 173 across the
 month, **127 are `OpenRegister returned HTTP 402: Payment Required`** — the
 free allowance exhausted mid-list on 08-24, already recorded as F2 incident
 11, and **historical**: zero 402s since. Today's 12 are all name-resolution
-refusals — "GAD GmbH" (5 equal matches), "LSP GmbH" (3), "ibea GmbH",
-"admatec GmbH", "EAAT GmbH Chemnitz", "Active Group GmbH" — each tried exactly
-twice, which reads as one retry rather than six intentions.
+refusals of short or ambiguous names, each tried twice, which reads as one retry.
 
 **Nobody was charged for a failure.** Two sources: the gateway settles only
 after a result (`x402-gateway-v2.ts:1741`, "No settlement on failure
@@ -424,7 +381,7 @@ is whether a flat refusal is the right *product* answer when the candidate
 list has already been computed and put into the error prose. Returning it as
 data would let the agent disambiguate instead of retrying the same string.
 Recorded in GOALS.md "what we currently know"; not built, and not proposed as
-a decision, because one buyer's afternoon is not yet a product brief.
+a decision, because one afternoon is not yet a product brief.
 
 ## E. Authorities updated
 
