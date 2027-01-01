@@ -10,10 +10,10 @@ Proactivity level 5. Deployed and verified: `171c2bf`.
 
 ## Headline
 
-**A customer paid us by card for the first time in 120 days, and they are
-buying the compliance wedge rather than the growth cluster.** That contradicts a
-claim GOALS.md has carried since 2026-08-16 and is the most commercially
-significant fact this run produced.
+**A customer paid us by card for the first time in 120 days, and they tried the
+compliance wedge as well as the growth cluster.** That contradicts a claim GOALS.md has
+carried since 2026-08-16 and is the most commercially significant fact this run
+produced.
 
 Second: **the 2026-08-22 revenue collapse was one day, not a trend.** The week
 it belongs to closed as the highest in the series.
@@ -91,50 +91,30 @@ reaches back past 2026-08-15, when payer identity began recording.
 
 ## The new customer — the finding of the day
 
-Account `e3c68534-4d7b-4387-9156-a1913f3bc52b`, domain `dlgt.io`.
-
-```
-2026-08-23 21:12:21Z  registered
-2026-08-23 21:14:44Z  first purchase — competitor-compare, €1.00  (trial credit)
-2026-08-23 21:18:34Z  competitor-compare, €1.00                   (trial credit exhausted)
-2026-08-24 23:58:39Z  top_up €10.00 — Stripe session id present
-2026-08-25 00:00:10Z  buying resumes, 10 seconds after the top-up clears
-2026-08-25 02:01-02:12Z  stock-quote, pep-check, lei-lookup, insolvency-check,
-                         uk-company-data, uk-disqualified-director-check,
-                         us-company-data, vat-validate
-```
-
-16 paid calls, €5.09 spent, €6.91 balance remaining, **zero failed calls**, two
-distinct active days. User agents: `Python-urllib/3.12` (10), `python-httpx`
-(4), `curl/8.5.0` (2) — an agent integration, not a person clicking.
+One outside account registered, used its trial credit, topped up by card and kept
+buying. No call failed.
 
 **Second-sourced four ways, because this is the number everything else hangs on:**
 
-1. The wallet ledger shows the full sequence — trial grant, two trial
-   purchases, the €10.00 `top_up` **carrying a Stripe session id**, then
-   purchases against real balance. Not trial credit.
-2. **It is the only Stripe top-up in the last 120 days.** Every euro of revenue
+1. The wallet ledger shows a card top-up followed by purchases against real balance. Not trial credit.
+2. **It is the only card top-up in the last 120 days.** Every euro of revenue
    before it arrived over x402.
-3. `dlgt.io` is outside `INTERNAL_EMAIL_SUFFIXES`, so the canonical
-   `externalCustomers()` filter counts them external by the same rule every
-   revenue figure in this file uses. Exactly one account exists on that domain.
+3. The account is outside `INTERNAL_EMAIL_SUFFIXES`, so the canonical
+   `externalCustomers()` filter counts it external by the same rule every
+   revenue figure in this file uses.
 4. Zero failures, so there is no "they tried and it broke" reading to prefer.
 
 **What it contradicts.** GOALS.md has said since 2026-08-16 that *all revenue is
 one cluster — SEO and growth research*, and that *x402 buyers buy utility
-primitives, not the KYB wedge*. The seven capabilities called in a five-second
-burst on 08-25 are a KYB screening workflow. DQ-9 — Petter's 2026-08-16 refusal
+primitives, not the KYB wedge*. Some of the new customer's calls are a KYB screening workflow. DQ-9 — Petter's 2026-08-16 refusal
 to re-point the company at growth and away from compliance — now has its first
 supporting evidence rather than only the argument. GOALS.md updated.
 
-**What is NOT established.** That this is durable. It is two days and €10. The
-honest next measurement is a second top-up. Recorded as such, not as a trend.
+**What is NOT established.** That this is durable. The honest next measurement is a second top-up. Recorded as such, not as a trend.
 
 **Customer-data boundary observed.** The identity surfaced as a side effect of
 metric hygiene — checking the payer was not one of our own test accounts. Per
-CHARTER § "What we may do with customer data" it is reported here and dropped:
-no outreach was performed, the domain does not appear in the CEO brief, and it
-has not been added to any prospect list. Whether we contact them at all is on
+CHARTER § "What we may do with customer data" it was dropped: no outreach was performed, and it has not been added to any prospect list. Whether we contact them at all is on
 the brief as a founder decision, because the charter's rule 1 (no outreach
 derived from transaction evidence) and rules 3–4 (a registration is a
 relationship) point in different directions here, and rule 6 makes resolving

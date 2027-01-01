@@ -640,7 +640,7 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
       logWarn("risk-narrative-cut-off", "LLM answer did not fit its budget", { max_tokens: maxTokens, model: r.model, bundled });
       if (bundled) return algorithmicFallback(checkResults, context, "llm_output_cut_off");
       throw inputRefusal(
-        `'check_results' holds more findings than one answer has room for. Send fewer results in one call.`,
+        `'check_results' must be smaller: it holds more findings than one answer has room for. Send fewer results in one call.`,
         "check_results",
         "Send 'check_results' in smaller sets, one set per call, or leave out results you do not need assessed.",
       );

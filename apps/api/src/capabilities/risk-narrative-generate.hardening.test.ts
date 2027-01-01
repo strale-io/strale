@@ -13,7 +13,8 @@ vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create: mess
 
 import { getDirectExecutor } from "./index.js";
 import "./risk-narrative-generate.js";
-import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { CapabilityRefusalError, isRefusalMessage } from "../lib/capability-refusal.js";
+import { isUserInputError } from "../lib/circuit-breaker.js";
 import { runAsBundleStep } from "../lib/bundle-step.js";
 
 const checks = {
@@ -100,6 +101,8 @@ describe("risk-narrative-generate hardening", () => {
     messagesCreate.mockResolvedValue({ stop_reason: "max_tokens", model: "resolved-model", content: [{ type: "text", text: '{"risk_level": "hi' }] });
     await expect(run()).rejects.toBeInstanceOf(CapabilityRefusalError);
     await expect(run()).rejects.toThrow("Send fewer results in one call");
+    // Also told apart from our own faults by its message alone, which is all some callers keep.
+    await run().catch((e: Error) => { expect(isRefusalMessage(e.message)).toBe(true); expect(isUserInputError(e.message)).toBe(true); });
     // A bundle keeps its other results, and says the narrative is not the model's.
     const { provenance, output } = await runAsBundleStep(() => run());
     expect(provenance).toMatchObject({ source: "algorithmic-fallback", fallback_reason: "llm_output_cut_off" });

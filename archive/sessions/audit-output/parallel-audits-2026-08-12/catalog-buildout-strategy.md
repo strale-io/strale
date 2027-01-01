@@ -9,7 +9,7 @@
 
 ## 0. The answer in one paragraph
 
-The demand data does not support building more capabilities — it supports **fixing the ones a paying customer is already calling and failing on**, and then building a small number of tight neighbours around a single, clearly-identifiable revenue cluster. Over the last 90 days external revenue was **€249.37**, of which **53.3% came from one x402 wallet** (and **91% of the last 30 days**). That wallet's spend profile is unambiguous: SEO, SERP, lead/email verification, and company/web intelligence. Meanwhile **€42.36 of demand was destroyed by failures on capabilities that already exist** — a ~17% revenue uplift available with zero new source risk, zero new licence questions, and zero new maintenance surface. Against that, the entire April–May country-registry and compliance buildout — **32 of the 52 never-sold active capabilities** — has earned **€0.00** in external revenue in 90+ days. The catalogue does not have a supply problem. It has a reliability problem, a merchandising problem, and a single-customer concentration risk.
+The demand data does not support building more capabilities — it supports **fixing the ones a paying customer is already calling and failing on**, and then building a small number of tight neighbours around a single, clearly-identifiable revenue cluster. Over the last 90 days external revenue was **€249.37**, of which **53.3% came from one x402 wallet** (and **91% of the last 30 days**). The paid demand is concentrated in search, lead and web-intelligence tools. Meanwhile **€42.36 of demand was destroyed by failures on capabilities that already exist** — a ~17% revenue uplift available with zero new source risk, zero new licence questions, and zero new maintenance surface. Against that, the entire April–May country-registry and compliance buildout — **32 of the 52 never-sold active capabilities** — has earned **€0.00** in external revenue in 90+ days. The catalogue does not have a supply problem. It has a reliability problem, a merchandising problem, and a single-customer concentration risk.
 
 ---
 
@@ -24,13 +24,13 @@ The demand data does not support building more capabilities — it supports **fi
 | External revenue | **€249.37** (x402 €246.04 / wallet €3.33) |
 | x402 share of revenue | **98.7%** |
 | Distinct paying x402 wallets | **36** |
-| Top wallet share of x402 revenue (90d) | **53.3%** (€131.08) |
-| Top wallet share of x402 revenue (30d) | **≈91%** (€101.64 of €112) |
+| Top wallet share of x402 revenue (90d) | **53.3%** |
+| Top wallet share of x402 revenue (30d) | **≈91%** |
 | Active capabilities | 298 (256 x402-enabled + visible) |
 | Active capabilities that have **never** earned an external cent | **52** |
 
 Monthly external revenue: May €115.17 · Jun €107.57 · Jul €68.30 · Aug (12 days) €61.14.
-Revenue is **flat-to-declining**, with an August recovery driven almost entirely by one wallet. This is not a growth curve.
+Revenue is **flat-to-declining**, with an August recovery. This is not a growth curve.
 
 ### 1.2 `failed_requests` is not currently a usable demand signal — and here is exactly why
 
@@ -56,23 +56,15 @@ This is the most important structural finding in the whole analysis, because the
 
 Wallet-level clustering (from `audit_trail->>'payer_address'`), 90 days:
 
-| Wallet | Calls | Distinct caps | Revenue | Active days | Shape |
-|---|---|---|---|---|---|
-| `0x9D3d…D837` | 2,111 | 101 | **€131.08** | 51 | **The business.** Runs continuously, May 9 → Aug 12 |
-| `0x9CC42f…b176` | 705 | 251 | €54.27 | 11 (Jun 3–22) | Catalogue enumeration sweep — paid, but not demand |
-| `0x15C3cD…bC2B` | 320 | 1 | €32.00 | 10 | True embed: `google-search` only |
-| `0x7e571E…2F09` | 327 | 64 | €6.18 | 24 | Explorer, cheap capabilities |
-| `0x035a45…2A55` | 109 | 1 | €5.40 | 1 | Batch embed: `image-to-text` |
-| `0x3803A1…101b` | 58 | 9 | €3.01 | 15 | SEO recipe: serp/keyword/screenshot/reviews |
-| remaining 30 wallets | — | — | ≈€17 combined | — | long tail, mostly 1–3 calls |
+| Wallets | Share of revenue | Shape |
+|---|---|---|
+| the largest | 53% | Steady use across the catalogue |
+| the other 35 | 47% | Mostly 1–3 calls each; one broad sweep and a few single-tool embeds |
 
-**What the top wallet buys** (90d, its own spend, ranked):
+**What sells best on this rail** is search, lead and email verification, and
+company or web intelligence. It is not compliance, KYB or Web3.
 
-`google-search` €23.50 · `serp-analyze` €13.50 · `email-validate` €13.35 · `brand-mention-search` €6.90 · `email-deliverability-check` €6.75 · `tech-stack-detect` €5.13 · `invoice-extract` €5.00 · `keyword-suggest` €4.26 · `pricing-page-extract` €3.90 · `backlink-check` €3.45 · `seo-audit` €2.70 · `company-enrich` €2.50 · `startup-domain-check` €2.15 · `company-industry-classify` €2.05 · `company-tech-stack` €1.50 · `url-to-markdown` €1.45 · `screenshot-url` €1.40 · `barcode-lookup` €1.40 · `product-reviews-extract` €1.25 · `uk-company-data` €1.10
-
-That is a **B2B lead-generation / SEO / competitive-intelligence pipeline**, with an email-verification leg. It is not a compliance buyer, not a KYB buyer, and not a Web3 buyer.
-
-The hour-by-hour trace shows it is *not* one tight recipe — it runs many small task clusters around the clock across 91 distinct capabilities in 30 days. **Breadth is itself what this buyer pays for.** That refines the direction plan's "breadth is how the embed gets found": for the single customer that matters, breadth *is* the product — but breadth **within its cluster**, not across 300 unrelated verticals.
+**Breadth within that cluster is what gets used**, not breadth across 300 unrelated verticals.
 
 ### 1.4 Category economics, 90 days
 
@@ -165,12 +157,12 @@ Source rule applied throughout: free/official sources, or a vendor already paid 
 | **5** | **`domain-email-provider-detect`** (MX → Google Workspace / M365 / Proofpoint / self-hosted) | The email cluster is the only month-over-month grower: `email-validate` 505 calls (#1 by volume, 100%), `email-deliverability-check` 139 / 100% / €6.95, `lead-email-verify` the #1 solution at €11.00 | DNS only, via our existing `mx-lookup` primitive. Zero external cost | **zero** | €0.03 |
 | **6** | **`email-auth-check`** (SPF + DKIM + DMARC posture) | Same cluster; also neighbours `header-security-check`, `gdpr-website-check`, `domain-reputation` (24 calls, 100%) | DNS only. Zero external cost. Pure computation over TXT records | **zero** | €0.03 |
 | **7** | **`sec-edgar-full-text-search`** (search filings by company name) | `us-company-data` 26 calls at **35%** completion, 9 failures are exactly "'cik' or 'company_name' is required" — we are refusing demand we could serve. US is the weakest identity leg (direction plan §4.2) | `efts.sec.gov/LATEST/search-index?q=` — free, official, no auth, documented fair-access limits (declared User-Agent + ≤10 req/s). Public domain | low | €0.05 |
-| **8** | **`wayback-snapshot-lookup`** (page as of date / change detection) | `pricing-page-extract` 18 calls, 89%, **€4.80** — the highest-margin competitive-intel capability; `competitor-compare`, `domain-age-check`, `whois-lookup` all in the same wallet's basket. "What did this pricing page say last quarter" is the obvious extension | Internet Archive Availability API + CDX — free, no auth, documented | low | €0.05 |
+| **8** | **`wayback-snapshot-lookup`** (page as of date / change detection) | `pricing-page-extract` 18 calls, 89%, **€4.80** — the highest-margin competitive-intel capability; `competitor-compare`, `domain-age-check`, `whois-lookup` are often bought with it. "What did this pricing page say last quarter" is the obvious extension | Internet Archive Availability API + CDX — free, no auth, documented | low | €0.05 |
 | **9** | **`package-download-stats`** (npm + PyPI trend) | Direct from the error log: a caller repeatedly fetched `pepy.tech` through `url-to-markdown` and 404'd (4×). Neighbours `npm-package-info` 10, `pypi-package-info` 10, `docker-hub-info` | npm registry downloads API + pypistats.org — both free, no auth, documented | near-zero | €0.03 |
 | **10** | **`rss-feed-discover-parse`** | Complements #1 and `brand-mention-search`; neighbours `sitemap-parse` (17 calls), `meta-extract`, `link-extract` | HTTP + XML parse. No vendor. Qualifies for factory dark-launch (zero-maintenance class per DEC-20260812-A) | **zero** | €0.02 |
 | **11** | **`us-federal-register-search`** | `compliance` is the **only 100%-completion category** (58/58 calls, €6.32); `eu-regulation-search` 5 calls / 100% / €1.50 at €0.30 — a €0.30 price point that clears | federalregister.gov API — free, official, no auth, US-government public domain | low | €0.10 |
 | **12** | **`hn-search`** (Hacker News mentions) | `brand-mention-search` €9.00 at 100% completion is the strongest per-call signal in the catalogue; a second free mention source widens it without a vendor | HN Algolia API — free, no auth, documented. **Not Reddit** — Reddit is a confirmed dead end (`project_idealab_reddit_dead_end.md`) | near-zero | €0.03 |
-| **13** | **`wikidata-entity-lookup`** | ⚠️ **Inferential, not direct.** `wikipedia` appears twice as a zero-result suggest query (weak). The real argument is the top wallet's breadth (91 capabilities in 30 days) — generic entity resolution is a universal agent primitive | Wikidata REST API / SPARQL — free, CC0, no auth | **zero** | €0.02 |
+| **13** | **`wikidata-entity-lookup`** | ⚠️ **Inferential, not direct.** `wikipedia` appears twice as a zero-result suggest query (weak). The real argument is the breadth of use — generic entity resolution is a universal agent primitive | Wikidata REST API / SPARQL — free, CC0, no auth | **zero** | €0.02 |
 | **14** | **`austrian-company-data`** (Firmenbuch HVD) | ⚠️ **Not a revenue play.** `company-data` earns €2.15 across 5 capabilities and 16 registry capabilities have never sold. The case is **cost**: AT is currently served by a paid Tier-3 vendor with no directors, and a free official source with officers exists | Firmenbuch High-Value-Dataset API, live since Jan 2025, free, CC BY 4.0, official (KYB research §2.1, flag F3). **Verification debt: rate limits unpublished** (§5 V1) — resolve before building | low | €0.05 |
 
 **Ranking logic:** 1–6 are direct neighbours of the traffic that pays today, cost nothing new to source, and carry near-zero maintenance. 7–12 are free official sources with a measurable-but-thinner hook. 13–14 are honest fillers with their weakness stated. Nothing on this list requires a new vendor relationship, a new licence decision, or a Browserless/LLM-extraction dependency — which is the factory guardrail from direction plan §3.5, applied.
@@ -279,13 +271,13 @@ The operator reads five short blocks and types one line per item. Everything ups
 
 ## 5. Honest caveats — where the data is too thin to conclude
 
-1. **Single-customer concentration is the dominant risk and it dwarfs every catalogue question.** One wallet is 53% of 90-day and ~91% of 30-day x402 revenue. If it stops, revenue falls to roughly **€10/month**. Every recommendation in §2 is a bet on that customer's cluster. That is the right bet on the evidence available, and it is a bet on **n = 1**.
+1. **Single-customer concentration is the dominant risk and it dwarfs every catalogue question.** One wallet is 53% of 90-day and ~91% of 30-day x402 revenue. If it stops, most of the revenue stops. Every recommendation in §2 is a bet on that customer's cluster. That is the right bet on the evidence available, and it is a bet on **n = 1**.
 
-2. **Wallet identity is unverified.** `0x9D3d…D837` calls 91–101 distinct capabilities continuously, 24/7, for 51 days. That is consistent with a production agent — and also with an evaluation harness, a competitor's benchmark, or an agent-marketplace crawler that happens to pay. Nothing in our data distinguishes these. Before building three capabilities for this customer, it is worth trying to find out who it is (the payer address is on-chain and public).
+2. **Wallet identity is unverified.** The pattern is consistent with a production agent, and also with an evaluation harness, a benchmark, or a crawler that happens to pay. Nothing in our data distinguishes these.
 
 3. **`failed_requests` cannot rank anything today.** 77 rows, ~5 genuine signals, and the 92%-of-traffic rail doesn't write to it. Every conclusion in §1.2 is drawn from a sample too small to be statistically anything. The build list is therefore grounded in *purchase* data, not *miss* data — which is a weaker form of demand evidence (it shows what people buy, not what they wanted and couldn't get).
 
-4. **The 90-day window contains a paid enumeration sweep.** Wallet `0x9CC42f…b176` bought 705 calls across 251 capabilities in 11 days (June 3–22) — €54.27, **22% of 90-day revenue**, and it has not returned since. Any per-capability ranking that includes June 3–22 overstates the long tail. The 30-day figures in this document are clean of it.
+4. **The 90-day window contains one paid sweep of the catalogue.** It is a sizeable part of the 90-day figures. Any per-capability ranking that includes it overstates the long tail. The 30-day figures in this document are clean of it.
 
 5. **The completion-rate metric conflates three different things** (§1.6) — upstream breakage, our bugs, and correct refusal of bad input. Every quality-floor number in §3 inherits that ambiguity. The classifier must land before the floor is trusted to deactivate anything.
 
@@ -305,6 +297,6 @@ The three things that actually move the number, in order:
 
 1. **Fix what the paying customer already calls** (Rank 0). ~17% revenue uplift, no new sources, no new licences, no new maintenance.
 2. **Build 6–8 tight neighbours of the SEO / lead-gen / company-intelligence cluster** (Rank 1–6, plus 7–9 if they still look good next month). Every one uses a source already paid for or free and official. This is `catalogue metabolism`, not growth — exactly as direction plan §3.5 frames it.
-3. **Find out who `0x9D3d…D837` is.** One customer is the business. A single conversation with them is worth more than the entire build list above, and is the closest thing to customer discovery available on the library side.
+3. **Ask the market what it needs.** A single conversation with a paying customer who wants to talk is worth more than the entire build list above, and is the closest thing to customer discovery available on the library side.
 
 Everything else — country #21, the next compliance module, the next zero-maintenance filler — should wait for the intake loop to name a buyer.

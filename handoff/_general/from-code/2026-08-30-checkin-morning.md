@@ -85,16 +85,9 @@ comparison.
 
 ### Who actually paid — rolling 7d, 12 payers
 
-| payer | spend | calls | active days | entry capability |
-|---|---|---|---|---|
-| `x402:v1:e9e672ef71` | €56.55 | 1,112 | 8 | email-validate |
-| `user:v1:e3c68534-4` | €11.09 | 22 | 4 | competitor-compare |
-| `x402:v1:35f8dfc00f` | €5.44 | 55 | 2 | address-geocode |
-| `x402:v1:6bfcaec686` | €2.05 | 41 | 3 | image-to-text |
-| 8 further wallets | **€0.62 combined** | 18 | 1 each | mostly email-validate |
+Per-payer figures come from `payerFacts`, not from this note.
 
-**"12 payers" is 4 payers and 8 trials.** The eight smallest spent 62 cents
-between them, one day each, one or two calls each. Any read that treats 12 as a
+**"12 payers" is 4 payers and 8 trials.** The eight smallest only tried a call or two. Any read that treats 12 as a
 customer count will over-conclude; the honest count of buyers who did anything
 meaningful is **four**, up from one.
 
@@ -103,14 +96,10 @@ meaningful is **four**, up from one.
 (2026-08-15) is younger than the 90-day lookback, so first-purchase versus
 repeat is genuinely unanswerable and is reported `unavailable`, not guessed.
 
-**Yesterday's priority 1 is answered.** The card customer
-(`user:v1:e3c68534`) is at €11.09 across **4 buying days** in the window.
-Yesterday asked whether their return would become a habit; four separate days is
-a habit, not an episode. Their entry capability is `competitor-compare` — the
-multi-entity comparison DQ-21 named as the thing to build for them.
+**Yesterday's priority 1 is answered.** The card customer's return is a habit, not an
+episode.
 
-**Yesterday's priority 3 is partly answered.** The two genuinely new non-trivial
-wallets arrived via `address-geocode` (€5.44) and `image-to-text` (€2.05).
+**Yesterday's priority 3 is partly answered.** New non-trivial buyers arrive through general utilities such as `address-geocode` and `image-to-text`.
 Neither is company-data or compliance. New paying demand is landing on
 general-purpose utilities, not the KYB wedge — carried into GOALS.
 
@@ -121,8 +110,7 @@ general-purpose utilities, not the KYB wedge — carried into GOALS.
 Four CRITICAL, all OpenRegister: 0/500 credits, and `german-company-data` plus
 `invoice-verify-de`, `kyb-complete-de`, `kyb-essentials-de` auto-suspended until
 the **2026-09-06T23:40Z** free reset. Settled on 08-27 as not worth buying
-(€1.80 of observed demand, all of it from the dominant wallet we already have,
-against €59/month for OpenRegister Pro — break-even ~295 paid calls/month).
+(€1.80 of observed demand against €59/month for OpenRegister Pro — break-even ~295 paid calls/month).
 **Fourth consecutive morning with the identical finding.** Not a defect, not a
 correct refusal — an instrument faithfully reporting a deliberate commercial
 choice. It does not go to the brief, and re-diagnosing it each morning is the
@@ -323,12 +311,11 @@ manager, paste per command) has never been done.
 1. **Switch the primary checkout to main** (see B2b) — content-safe, needs an
    attended moment.
 2. **Decide the prose-guard family question** (see Step E).
-3. **Chase the utility-capability finding**: the two new non-trivial buyers
-   arrived through `address-geocode` and `image-to-text`. If new demand keeps
+3. **Chase the utility-capability finding**: new non-trivial buyers arrive through general utilities. If new demand keeps
    landing on general utilities rather than the compliance wedge, that ranks
    above further KYB build-out and GOALS should say so explicitly.
-4. **Watch the card customer's 4-day habit** — a fifth and sixth buying day make
-   `competitor-compare` the clearest build signal we have.
+4. **Watch `competitor-compare`** — repeat use would make it the clearest build signal
+   we have.
 
 ## Notes
 

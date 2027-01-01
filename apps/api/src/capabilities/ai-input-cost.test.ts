@@ -3,9 +3,9 @@
  * adds up what that request would cost us. It must stay under 70% of the price in
  * the manifest. The inputs a tool reads are taken from its source and its schema,
  * so a new tool or a new field without a limit fails here. Each is sent as text, as
- * a list and as an object, with the long text in every key the tool could read, as
- * thousands of short entries, and with and without the other inputs. No request
- * leaves the process: the AI client and every fetch are replaced.
+ * a list and as an object, with the long text in every key the tool could read, as white space,
+ * as thousands of short entries, and with and without the other inputs. No request
+ * leaves the process: the AI client, every fetch and the domain lookups are replaced.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -25,6 +25,7 @@ vi.mock("../lib/anthropic-client.js", () => ({
 }));
 vi.mock("../lib/safe-fetch.js", async (actual) => ({ ...(await actual<object>()), safeFetch: async () => page() }));
 vi.mock("./lib/browserless-extract.js", async (actual) => ({ ...(await actual<object>()), fetchRenderedHtml: async () => page().text() }));
+vi.mock("./lib/tech-dns.js", async (actual) => ({ ...(await actual<object>()), lookupTechDns: async () => ({ a: [], mx: [], txt: ["v=spf1 include:example.com ".repeat(40)], cname: [], ns: [], status: {}, overall: "ok", failures: [] }) }));
 
 import { getDirectExecutor } from "./index.js";
 import { COST_USD_PER_EUR, estimateTokens, MAX_COST_SHARE } from "./lib/ai-budget.js";
@@ -97,8 +98,15 @@ function dollars(sent: Array<Record<string, any>>): number {
   }, 0);
 }
 
-/** A token for every character, and 1.5 for every character. */
-const FILLERS = { symbols: "#", chinese: "漢" };
+/**
+ * A token for every character, 1.5 for every character, and white space in front of
+ * one visible character: a tool that trims an input to measure it can still send it whole.
+ */
+const padded = (space: string) => (n: number) => space.repeat(Math.max(0, n - 1)) + "x";
+const FILLERS: Record<string, (n: number) => string> = {
+  symbols: (n) => "#".repeat(n), chinese: (n) => "漢".repeat(n),
+  newlines: padded("\n"), tabs: padded("\t"), "em spaces": padded("\u2003"),
+};
 const LONGEST = 130_000;
 
 type Shape = (n: number) => unknown;
@@ -133,7 +141,7 @@ function sameInput(slug: string, a: string, b: string): boolean {
 }
 
 /** The longest value of each field that still reaches the AI, and the cost with all of them sent together. */
-async function worstCase(slug: string, filler: string) {
+async function worstCase(slug: string, fill: (n: number) => string) {
   const m = manifest(slug);
   const base = m.test_fixtures?.known_answer?.input ?? m.test_fixtures?.health_check_input ?? {};
   const schema = m.input_schema?.properties ?? {};
@@ -150,7 +158,7 @@ async function worstCase(slug: string, filler: string) {
     const rest = Object.fromEntries(Object.entries(base).filter(([k]) => !sameInput(slug, k, field)));
     const others = [rest, ...Object.keys(rest).map((gone) => Object.fromEntries(Object.entries(rest).filter(([k]) => k !== gone)))];
     let best: { value: unknown; cost: number; n: number; gone: string[] } | null = null;
-    for (const shape of shapes(schema[field]?.type, base[field], [...keys, ...Object.keys(schema[field]?.items?.properties ?? {})], (n) => filler.repeat(n))) for (const other of others) {
+    for (const shape of shapes(schema[field]?.type, base[field], [...keys, ...Object.keys(schema[field]?.items?.properties ?? {})], fill)) for (const other of others) {
       const costAt = async (n: number) => dollars((await attempt(slug, { ...other, [field]: shape(n) })).sent);
       let high = LONGEST, low = high, c = await costAt(low);
       while (!c && low > 50) { high = low; low = Math.floor(low / 4); c = await costAt(low); }
@@ -209,6 +217,16 @@ describe("an input over its limit", () => {
     expect((await attempt("regex-generate", { description: "digits", test_strings: ["x".repeat(6_000)] })).message).toContain("5000 characters or less as JSON");
     expect((await attempt("fake-data-generate", { schema: { a: "name" }, count: "9".repeat(50_000) })).message).toContain("'count' must be 20 characters");
   });
+
+  it("counts the white space around it", async () => {
+    const taken = ["\n", "\t", " ", "\u2003"].flatMap((space) => OVER.filter(([slug]) => slug in INPUT_LIMITS).map(([slug, field]) => ({ slug, field, value: space.repeat(140_000) + "x" })));
+    const reached: string[] = [];
+    for (const { slug, field, value } of taken) {
+      const { sent, message } = await attempt(slug, { [field]: value });
+      if (sent.length || !message.startsWith(`'${field}' must be `)) reached.push(`${slug} ${field}`);
+    }
+    expect([...new Set(reached)]).toEqual([]);
+  }, 120_000);
 
   it("is refused under every name an input has, whatever the others hold", async () => {
     for (const first of [false, 0, " ", "the total"]) {

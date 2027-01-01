@@ -95,9 +95,9 @@ export const INPUT_LIMITS: Readonly<Record<string, Readonly<Record<string, numbe
   "webhook-test-payload": { service: 100, "event_type|event": OPTION },
 };
 
-/** Length of an input as it reaches the prompt: text without the spaces around it, anything else as JSON. */
+/** Length of an input as it was sent: text with the white space around it, which many tools pass on, anything else as JSON. */
 function lengthOf(value: unknown): number {
-  if (typeof value === "string") return value.trim().length;
+  if (typeof value === "string") return value.length;
   return value === undefined ? 0 : (JSON.stringify(value) ?? "").length;
 }
 
