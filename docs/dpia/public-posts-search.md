@@ -99,12 +99,16 @@ nothing. On those conditions the interest outweighs the intrusion.
 
 ## 5. Residual risk and decision
 
-The risk left is a person looked up as a topic under a name the check does not
-know (section 4 lists which). A second risk is a post that tells something about
-somebody else's opinions, health or faith: that person has not made it public, the
-tool cannot recognise such a post, and the legal ground for passing it on is not settled. The tool's public limitations say so and say that this use is not allowed. Whether
-all this is acceptable, and the personal-data label itself, is Petter's decision
-(DQ-61). The tool stays hidden until then.
+Two risks are left. The tool's public limitations name both.
+
+1. A person is looked up as a topic under a name the check does not know
+   (section 4 lists which). The limitations say that this use is not allowed.
+2. A post tells something about somebody else's opinions, health or faith. That
+   person has not made it public, the tool cannot recognise such a post, and the
+   legal ground for passing it on is not settled.
+
+Whether this is acceptable, and the personal-data label itself, is Petter's
+decision (DQ-61). The tool stays hidden until then.
 
 ## 6. Consultation
 
