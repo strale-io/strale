@@ -7,6 +7,9 @@ import { serve } from "@hono/node-server";
 import { autoRegisterCapabilities } from "./capabilities/auto-register.js";
 import { getRegisteredCount } from "./capabilities/index.js";
 
+// Only the early floor, before any database work: registration broke outright.
+// What should be loaded is compared with the database further down
+// (lib/startup-tool-check.ts). scripts/ci/boot-probe.mjs reads this constant.
 const MIN_EXPECTED_EXECUTORS = 200;
 
 async function main() {
@@ -220,6 +223,12 @@ async function main() {
     { startedAt: dbRetryStartedAt },
   );
 
+  // Are the tools that are on sale loaded? After the migrations, which may
+  // switch tools off. Refuses only a new build that lost many of them: it never
+  // listens, so the healthcheck fails and the previous deployment keeps serving.
+  const { runStartupToolCheck, reportAndRecordToolCheck } = await import("./lib/startup-tool-check.js");
+  const toolCheck = await runStartupToolCheck({ startedAt: dbRetryStartedAt });
+
   // Import app after executors are registered
   const { app, warmCatalog } = await import("./app.js");
   const { warmMcpCatalog } = await import("./routes/mcp.js");
@@ -387,6 +396,9 @@ async function main() {
   let sqsHeartbeat: { stop: () => Promise<void> } | undefined;
   const server = serve({ fetch: app.fetch, port }, (info) => {
     console.log(`Strale API running on http://localhost:${info.port}`);
+
+    // Alerts on missing tools and stores this start as good. Never throws.
+    void reportAndRecordToolCheck(toolCheck);
 
     // In-process, after listen. Text sync can fail without taking boot down.
     void import("./lib/manifest-text-sync.js").then(({ applyManifestText }) => applyManifestText()).catch(async () => {
