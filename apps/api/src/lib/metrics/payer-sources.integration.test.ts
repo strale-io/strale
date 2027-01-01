@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { useTestDatabase } from "../../test-support/integration-db.js";
-const suite = useTestDatabase() ? describe : describe.skip;
+const DATABASE_URL_TEST = useTestDatabase();
+const suite = DATABASE_URL_TEST ? describe : describe.skip;
 const { getDb, closeDbPool, withDatabase } = await import("../../db/index.js");
 const { collectPayerSources } = await import("./payer-sources.js");
 const { discreteWeeks } = await import("./commercial.js");
