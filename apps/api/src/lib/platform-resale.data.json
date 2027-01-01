@@ -274,6 +274,7 @@
     "social-profile-check": "checking",
     "solana-address-validate": "no_source",
     "spanish-company-data": "open_terms",
+    "speech-to-text": "caller_source",
     "sql-explain": "no_source",
     "sql-generate": "no_source",
     "sql-optimize": "no_source",

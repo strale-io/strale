@@ -1119,6 +1119,27 @@
   set_in:
     - .env
   example_value: "6"
+- name: SPEECH_SERVICE_SECRET
+  purpose: Shared secret between the API and the speech service (apps/speech), at least 32 characters, sent as a bearer token on the private network.
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  cost_note: Needed on both services once the speech service runs. Without it speech-to-text answers that its service is not running, and charges nothing. Never log it.
+
+- name: SPEECH_SERVICE_URL
+  purpose: Private-network address of the speech service (apps/speech) that speech-to-text sends files to.
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  example_value: http://speech.railway.internal:8090
+  cost_note: The service itself is a running cost that the founder decides. Unset means the tool is unavailable, uncharged.
+
 - name: STARTUP_DB_RETRY_BUDGET_MS
   purpose: Time budget for retrying the initial DB connection at boot before giving up.
   provider: internal

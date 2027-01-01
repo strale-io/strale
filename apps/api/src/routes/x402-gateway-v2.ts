@@ -87,6 +87,7 @@ import { recordX402Miss } from "../lib/x402-demand.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { createHash } from "node:crypto";
 import { inputForPersistence } from "../lib/never-persist-inputs.js";
+import { ownModelDescription } from "../lib/audit-helpers.js";
 import { outputForPersistence } from "../lib/not-kept-outputs.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
 
@@ -920,11 +921,11 @@ function buildX402AuditTrail(args: {
   const { cap, inputs, output, latencyMs, priceUsd, settlementId, payerAddress, error, transactionId } = args;
   const marker = cap.transparencyTag === "algorithmic" ? "algorithmic" :
                  cap.transparencyTag === "mixed" ? "hybrid" : "ai_generated";
-  const aiInvolvement = marker === "algorithmic"
+  const aiInvolvement = ownModelDescription(cap.slug) ?? (marker === "algorithmic"
     ? "None — fully algorithmic (no LLM calls)"
     : marker === "hybrid"
       ? "Mixed — LLM-assisted with algorithmic validation"
-      : "Fully AI — LLM generates or transforms output";
+      : "Fully AI — LLM generates or transforms output");
   // Hash of the PERSISTENCE form: a never-persisted field (lib/never-persist-inputs.ts)
   // is masked first, because an unsalted hash of a weak password is crackable.
   const inputHash = `sha256:${createHash("sha256").update(JSON.stringify(inputForPersistence(cap.slug, inputs))).digest("hex")}`;

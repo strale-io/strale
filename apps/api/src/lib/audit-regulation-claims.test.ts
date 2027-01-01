@@ -138,11 +138,11 @@ describe("audit record regulatory statements (P-035)", () => {
 });
 
 describe("x402 audit record statements (P-035)", () => {
-  function x402(tag: string) {
+  function x402(tag: string, slug = "test-capability") {
     return buildX402({
       transactionId: "tx-9",
       cap: {
-        slug: "test-capability",
+        slug,
         transparencyTag: tag,
         capabilityType: "stable_api",
         dataSource: "Test source",
@@ -159,6 +159,12 @@ describe("x402 audit record statements (P-035)", () => {
       payerAddress: "0xpayer",
     }) as Record<string, unknown> & { compliance: Record<string, unknown> };
   }
+
+  it("names an LLM only for a tool that uses one", () => {
+    const said = (slug?: string) => (x402("ai_generated", slug).compliance as { ai_involvement: string }).ai_involvement;
+    expect(said()).toBe("Fully AI — LLM generates or transforms output");
+    expect(said("speech-to-text")).toBe("Speech recognition model run by Strale; no LLM and no outside AI provider involved");
+  });
 
   it("algorithmic x402 calls make no EU AI Act statement", () => {
     expect(x402("algorithmic").compliance.regulations_addressed).not.toHaveProperty("eu_ai_act");

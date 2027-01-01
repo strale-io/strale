@@ -165,6 +165,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "broken-link-check": "the caller's URL and the addresses it links to",
   "cookie-scan": "the caller's URL",
   "document-ocr": "the caller's document, OCR run locally",
+  "speech-to-text": "the caller's file, read by Strale's own speech service",
   "domain-contact-extract": "the caller's domain",
   "domain-reputation": "the caller's domain",
   "email-pattern-discover": "the caller's domain",

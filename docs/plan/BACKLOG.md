@@ -18,7 +18,7 @@ Tools already researched, in rough order. Each needs the four conditions of DEC-
 - A source for stock prices whose terms allow resale. Two tools were switched off on 21 December for lack of one.
 - Rebuild us-sec-filings-extended on the SEC's own free EDGAR data, then relist it (switched off 21 December, #1217).
 - Rebuild eu-trademark-search on EUIPO's official Trademark Search API, then relist it (switched off 6 November, #959). It needs the free EUIPO developer account the founder approved that day (DQ-42).
-- Audio transcription: approved 2026-12-21, self-hosted, not started.
+- Audio transcription: approved 2026-12-21. `speech-to-text` and its own service (`apps/speech`) are built and not on sale. Waits for the founder on the running cost, the launch and the personal-data label.
 - Website bundles such as a site audit (DEC-20261220-B layer 3). The first, website-launch-check, is built.
 - Bank-account name check for the UK: works, but the supplier wants a fixed monthly fee, so it is a founder decision.
 
