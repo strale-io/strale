@@ -9,6 +9,7 @@ import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js"
 import { targetUnavailable } from "../lib/upstream-result.js";
 import { isFeed, readFeedText, rootName } from "./lib/feed-text.js";
 import { decodePage } from "./lib/page-charset.js";
+import { linkBase, outputBudget } from "./lib/absolute-link.js";
 import { CLOSED_REFERENCE, decode, plainText, readPageText } from "./lib/page-text.js";
 import { readPdfText } from "./lib/pdf-text.js";
 import { blockContent, htmlLang, metaDescriptionContent, removeBlocks, replaceTags } from "./lib/strip-tags.js";
@@ -72,7 +73,7 @@ function startOf(value: unknown): number {
 }
 
 /** One call's part of a page's text, and where the next one begins. */
-function partOf(text: string, start: number) {
+function partOf(text: string, start: number, isCut: boolean) {
   if (start > 0 && start >= text.length) {
     throw inputRefusal(
       `'start' is past the end: the text of this page has ${text.length} characters.`,
@@ -83,8 +84,8 @@ function partOf(text: string, start: number) {
   let end = Math.min(start + MAX_TEXT_CHARS, text.length);
   // Never between the two halves of one character.
   if (end < text.length && /[\uD800-\uDBFF]/.test(text[end - 1]!)) end--;
-  const truncated = end < text.length;
-  return { text: storable(text.slice(start, end)), truncated, total_characters: text.length, next_start: truncated ? end : null };
+  const hasMore = end < text.length;
+  return { text: storable(text.slice(start, end)), truncated: hasMore || isCut, total_characters: text.length, next_start: hasMore ? end : null };
 }
 
 /**
@@ -191,12 +192,12 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
   // A call without a format returns what it always has, an empty text included.
   if (content.text === "" && format !== "text") {
     throw inputRefusal(
-      "'url' must be a page with text; this page has none as the server sends it.",
+      "'url' must be a page with text; this page has none as the server sends it, or only a title or a part for browsers without JavaScript.",
       "url",
-      "Send 'url' as a page that holds its text without JavaScript, or use url-to-markdown, which runs the page's scripts.",
+      "Send 'url' as a page that holds its text without JavaScript, or use url-to-markdown, which runs the page's scripts. To read the part for browsers without JavaScript, leave 'format' out.",
     );
   }
-  const part = partOf(content.text, start);
+  const part = partOf(content.text, start, content.isCut ?? false);
 
   return {
     output: {
@@ -231,8 +232,8 @@ function pageOf(body: Buffer, contentType: string): string {
 /** How much of a Markdown text is words: the addresses of its links are not. */
 const wordChars = (text: string) => text.replace(/\]\([^)\s]*|<https?:[^>\s]*/g, "").length;
 
-/** The page in the format asked for, and the format it came out in. */
-function contentOf(body: string, contentType: string, format: Format, address: string): { text: string; format: Format } {
+/** The page in the format asked for, the format it came out in, and whether its end was left out for its length. */
+function contentOf(body: string, contentType: string, format: Format, address: string): { text: string; format: Format; isCut?: boolean } {
   if (format === "text") return { text: wholeText(body), format };
   // A body that is not a web page is its own main content, as it stands.
   if (!isMarkup(contentType, body)) return { text: plainText(body).text, format };
@@ -243,16 +244,17 @@ function contentOf(body: string, contentType: string, format: Format, address: s
       "Send 'format' as text, or leave it out, to get all the text of this page.",
     );
   }
-  const markdownFrom = format === "markdown" ? address : undefined;
+  const base = linkBase(address);
+  const budget = outputBudget();
   const root = rootName(body);
   const isXml = root !== "html" && ((/xml/i.test(contentType) && !/html/i.test(contentType)) || /^\s*<\?xml/i.test(body));
-  const main = isFeed(root) ? readFeedText(body, address, format === "markdown") ?? ""
-    : isXml ? "" : readPageText(body, { whole: true, ...(markdownFrom === undefined ? {} : { markdownFrom }) }).text;
-  // A title and a note to turn JavaScript on are not the text of a page.
+  const main = isFeed(root) ? readFeedText(body, base, budget, format === "markdown") ?? ""
+    : isXml ? "" : readPageText(body, { whole: true, budget, ...(format === "markdown" ? { markdownFrom: base } : {}) }).text;
+  // A title, and what a browser without JavaScript shows, are not the text of a page.
   if (main === "" && !isXml && wholeText(removeBlocks(removeBlocks(body, "title"), "noscript")) === "") return { text: "", format };
   const whole = wholeText(body);
-  const isLost = main === "" || (!isFeed(root) && wordChars(main) < whole.length * MIN_MAIN_SHARE);
-  return isLost ? { text: whole, format: "text" } : { text: main, format };
+  const isLost = main === "" || (!isFeed(root) && !budget.cut && wordChars(main) < whole.length * MIN_MAIN_SHARE);
+  return isLost ? { text: whole, format: "text" } : { text: main, format, isCut: budget.cut };
 }
 
 /** The text layer of a PDF, with how much of the document it covers. */

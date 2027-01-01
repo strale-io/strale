@@ -12,6 +12,7 @@
  */
 import { parseFragment, type DefaultTreeAdapterMap } from "parse5";
 import { shortReferences } from "./character-reference.js";
+import { absoluteLink, baseFrom, linkBase, NO_BASE, type LinkBase, type OutputBudget } from "./absolute-link.js";
 
 export interface PageText {
   title: string | null;
@@ -186,7 +187,9 @@ export interface ReadOptions {
   /** Read the whole page, whatever it says about itself: the caller named this page. */
   whole?: boolean;
   /** Write headings, lists, links, code and table rows as Markdown. Links are made absolute against this address. */
-  markdownFrom?: string;
+  markdownFrom?: string | LinkBase;
+  /** How much may be written. What does not fit is left out, and the budget says so. */
+  budget?: OutputBudget;
   /** This is a piece of a document, such as a feed's entry, and not a page: no part of it is taken for a menu or for the page's main content. */
   piece?: boolean;
 }
@@ -196,6 +199,7 @@ const HEADING = /^h[1-6]$/;
 const SPACED = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "blockquote", "table", "ul", "ol", "dl", "figure"]);
 /** Elements before which an open table row ends. */
 const ROW_ENDS = new Set(["tr", "thead", "tbody", "tfoot"]);
+const CELLS = new Set(["td", "th"]);
 /** A reference with its semicolon. Without one, "&copy=" in an address or a line of code is not a reference. */
 export const CLOSED_REFERENCE = /&(?:#(?:x[\da-f]+|\d+)|[a-z][a-z\d]{1,30});/gi;
 
@@ -212,11 +216,12 @@ interface Table {
   row: Row | null;
 }
 interface Row { at: number; before: string | undefined; layout: boolean; cells: { at: number; across: number; down: number }[]; drops: number }
-interface Link { at: number; target: string; drops: number }
+interface Link { at: number; href: string; drops: number }
 interface Item { at: number; from: number; to: number; drops: number }
 
 /** An open element whose text goes when it closes, and how things stood when it opened: that is how they stand again afterwards. */
 interface Drop {
+  name: string;
   at: number;
   /** Counts the page's drops. */
   number: number;
@@ -240,12 +245,11 @@ interface Drop {
 const ANCHOR_SIGN = /^[¶#§]$/;
 
 /** A link target for Markdown, written as HTML because the finished text is decoded once more: "" for one within the page, null for one that leads nowhere. */
-function linkTarget(href: string | undefined, base: string): string | null {
-  const target = href ? decode(href, CLOSED_REFERENCE).trim() : "";
+function linkTarget(href: string, base: LinkBase): string | null {
+  const target = decode(href, CLOSED_REFERENCE).trim();
   if (target.startsWith("#")) return "";
   if (target === "" || target.length >= MAX_VALUE_CHARS) return null;
-  const url = URL.parse(target, base);
-  return url && /^(?:https?|mailto):$/.test(url.protocol) ? url.href.replaceAll("(", "%28").replaceAll(")", "%29").replaceAll("&", "&amp;") : null;
+  return absoluteLink(target, base)?.replaceAll("(", "%28").replaceAll(")", "%29").replaceAll("&", "&amp;") ?? null;
 }
 
 export function readPageText(html: string, options: ReadOptions = {}): PageText {
@@ -272,11 +276,20 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
   let markAt = -2;
   let inLink = false;
   /** Markdown only: what relative links are read against. */
-  let address = options.markdownFrom ?? "";
+  let base = typeof options.markdownFrom === "string" ? linkBase(options.markdownFrom) : options.markdownFrom ?? NO_BASE;
   let based = false;
-  const push = (text: string) => { pieces.push(text); linked.push(inLink); };
+  const { budget } = options;
+  /** May this much more be written? Once something did not fit, nothing that follows is: the text ends there. The page is still read on, so that hidden parts close. */
+  const fits = (length: number) => {
+    if (!budget) return true;
+    if (budget.cut || length > budget.left) { budget.cut = true; return false; }
+    budget.left -= length;
+    return true;
+  };
+  const push = (text: string) => { if (fits(text.length)) { pieces.push(text); linked.push(inLink); } };
   const tables: Table[] = [];
   const cutTo = (length: number) => {
+    if (budget) for (let i = length; i < pieces.length; i++) budget.left += pieces[i]!.length;
     if (length < pieces.length) pieces.length = linked.length = length;
     while (tables.length > 0 && tables[tables.length - 1]!.at > pieces.length) tables.pop();
     const table = tables[tables.length - 1];
@@ -315,14 +328,18 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
   };
   const closeLink = () => {
     if (!link || link.at > pieces.length || isUnsettled(link)) { link = null; return; }
-    const { at, target } = link;
+    const { at, href } = link;
     link = null;
+    if (budget?.cut) return;
     const all = pieces.slice(at).join("");
     const before = all.slice(0, all.length - all.trimStart().length);
     const after = all.slice(all.trimEnd().length);
     const mark = /^#{1,6} /.exec(all.trim())?.[0] ?? "";
     const text = all.trim().slice(mark.length);
     if (text === "") return;
+    // Only now: a link that shows nothing costs nothing.
+    const target = linkTarget(href, base);
+    if (target === null) return;
     const row = tables[tables.length - 1]?.row;
     const holdsRow = !!row && row.at > at;
     if (target === "") {
@@ -330,9 +347,11 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
       return;
     }
     if (holdsRow || text.includes("\n")) { newLine(); push(`<${target}>`); newLine(); return; }
+    if (!fits(target.length + 4)) return;
     const inHeading = headingAt > at;
     cutTo(at);
     for (const piece of [before, mark, `[${text}](${target})`, after]) if (piece) { pieces.push(piece); linked.push(true); }
+    if (budget) budget.left -= all.length;
     if (inHeading) headingAt = at + (before ? 1 : 0);
   };
   /**
@@ -364,7 +383,7 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     const row = table?.row;
     if (!table || !row) return;
     table.row = null;
-    if (isUnsettled(row)) return;
+    if (isUnsettled(row) || budget?.cut) return;
     table.covered = [...table.covered];
     if (link && link.at >= row.at) closeLink();
     let layout = row.layout || headingAt >= row.at || mainFrom >= row.at;
@@ -401,26 +420,27 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     cutTo(row.at);
     if (row.before !== undefined) pieces[row.at - 1] = row.before;
     if (columns.every(column => column === "")) return;
-    pieces.push(`|${columns.map(column => (column ? ` ${column} |` : " |")).join("")}`);
+    const line = `|${columns.map(column => (column ? ` ${column} |` : " |")).join("")}`;
+    pieces.push(line);
     linked.push(linkChars > chars / 2);
+    if (budget) budget.left -= line.length;
   };
   /** The Markdown that stands for this tag. True when the tag also decided its own line. */
   const writeMark = (tag: Tag, closing: boolean): boolean => {
     const { name } = tag;
     if (name === "base") {
       // Links are read from the page's first <base>, as a browser does.
-      const href = based ? undefined : tag.attrs.get("href");
+      const href = based || options.piece ? undefined : tag.attrs.get("href");
       if (href !== undefined) {
         based = true;
-        const target = linkTarget(href, address);
-        if (target) address = target.replaceAll("&amp;", "&");
+        base = href.length >= MAX_VALUE_CHARS ? NO_BASE : baseFrom(decode(href, CLOSED_REFERENCE).trim(), base);
       }
       return true;
     }
     if (name === "a") {
       closeLink();
-      const target = closing || pre > 0 ? null : linkTarget(tag.attrs.get("href"), address);
-      if (target !== null) link = { at: pieces.length, target, drops: dropCount };
+      const href = closing || pre > 0 ? undefined : tag.attrs.get("href");
+      if (href !== undefined) link = { at: pieces.length, href, drops: dropCount };
       return false;
     }
     if (name === "code" && pre === 0) { push("`"); return false; }
@@ -480,11 +500,11 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     if (drop) drops.push(drop);
   };
   /** How things stand now, for an element to drop. */
-  const newDrop = (): Drop => {
+  const newDrop = (name: string): Drop => {
     const table = tables[tables.length - 1];
     const row = table?.row ?? null;
     return {
-      at: pieces.length, number: ++dropCount, over: false, pre, fenced, mark: markAt, lists: lists.length, link, item,
+      name, at: pieces.length, number: ++dropCount, over: false, pre, fenced, mark: markAt, lists: lists.length, link, item,
       tables: tables.length, table, covered: table?.covered ?? [], row, cells: row?.cells.length ?? 0, layout: row?.layout ?? false,
     };
   };
@@ -546,17 +566,22 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
     if (tag.end === -1) break;
     pos = tag.end;
 
+    // A cell or a row may leave out its end tag. A hidden one then ends where the next begins.
+    const last = markdown ? drops[drops.length - 1] : undefined;
+    if (last && tables.length > 0 && last.tables === tables.length && ((closing && tag.name === "table") || ROW_ENDS.has(tag.name) || (!closing && CELLS.has(tag.name)))) {
+      if (CELLS.has(last.name) || (last.name === "tr" && !CELLS.has(tag.name) && !(closing && tag.name === "tr"))) leave(last.name);
+    }
     const { attrs } = tag;
     const isHidden = !closing && !DROPPED.has(tag.name) && !NEVER_HIDDEN.has(tag.name) && !RAW_TEXT.has(tag.name)
       && ((attrs.has("hidden") && attrs.get("hidden") !== "until-found")
         || (CONTAINERS.has(tag.name) && DROPPED_ROLE.test(attrs.get("role")?.trim() ?? ""))
         || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attrs.get("style") ?? ""));
     // Before the element's own mark is written, which goes with it.
-    let drop = isHidden ? newDrop() : null;
+    let drop = isHidden ? newDrop(tag.name) : null;
     if (tag.name === "pre") pre = closing ? Math.max(0, pre - 1) : pre + 1;
     if (DROPPED.has(tag.name)) {
       if (closing) leave(tag.name);
-      else if (!tag.selfClosing || (tag.name !== "svg" && tag.name !== "math")) enter(tag.name, newDrop());
+      else if (!tag.selfClosing || (tag.name !== "svg" && tag.name !== "math")) enter(tag.name, newDrop(tag.name));
       continue;
     }
     if (tag.name === "a") inLink = !closing;
@@ -577,7 +602,7 @@ export function readPageText(html: string, options: ReadOptions = {}): PageText 
           const table = tables[tables.length - 1];
           // A cell that is not shown has no column, and a row that is not shown is no row. The row before it has ended.
           if (tag.name === "td" || tag.name === "th") table?.row?.cells.pop();
-          else if (table && ROW_ENDS.has(tag.name)) { table.row = null; drop = newDrop(); }
+          else if (table && ROW_ENDS.has(tag.name)) { table.row = null; drop = newDrop(tag.name); }
           drop.at = markdown ? Math.min(drop.at, pieces.length) : pieces.length;
         }
         enter(tag.name, drop);

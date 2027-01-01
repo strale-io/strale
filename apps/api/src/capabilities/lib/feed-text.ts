@@ -9,6 +9,7 @@
  */
 import { tagEnd } from "../../lib/company-enrich/structured-metadata.js";
 import { openTags } from "./html-tags.js";
+import { absoluteLink, type LinkBase, type OutputBudget } from "./absolute-link.js";
 import { readPageText } from "./page-text.js";
 
 /** Far enough to pass an XML declaration, a style sheet and a comment or two. */
@@ -44,9 +45,9 @@ const openTag = (tag: string) => openTags({ html: `<${tag}>`, lower: `<${tag.toL
 /** A longer tag is read up to its first ">". */
 const TAG_LENGTH_LIMIT = 2_000;
 
-/** The feed's title and entries, or null when it holds neither. `address` is where it came from: links are made absolute against it. */
-export function readFeedText(xml: string, address: string, markdown = false): string | null {
-  const options = { whole: true, piece: true, ...(markdown ? { markdownFrom: address } : {}) };
+/** The feed's title and entries, or null when it holds neither. Links are made absolute against `base`. Entries that do not fit in the budget are left out. */
+export function readFeedText(xml: string, base: LinkBase, budget: OutputBudget, markdown = false): string | null {
+  const options = { whole: true, piece: true, budget, ...(markdown ? { markdownFrom: base } : {}) };
   const parts: string[] = [];
   let entry: Partial<Record<Field, string>> = {};
   let heading = "h1";
@@ -54,7 +55,8 @@ export function readFeedText(xml: string, address: string, markdown = false): st
     if (Object.keys(entry).length === 0) { heading = "h2"; return; }
     const title = entry.title?.trim() ?? "";
     const target = entry.link?.trim() ?? "";
-    const link = escapeHtml(target === "" || URL.canParse(target) ? target : URL.parse(target, address)?.href ?? target);
+    // One that cannot be made absolute stays as the feed has it.
+    const link = escapeHtml(target === "" || URL.canParse(target) ? target : absoluteLink(target, base) ?? target);
     const named = title || link;
     let html = named && `<${heading}>${markdown && link ? `<a href="${link}">${named}</a>` : named}</${heading}>`;
     if (!markdown && title && link) html += `<p>${link}</p>`;
@@ -62,7 +64,7 @@ export function readFeedText(xml: string, address: string, markdown = false): st
     const { summary = "", content = "" } = entry;
     html += `<div>${content.length > summary.length ? content : summary}`;
     const { text } = readPageText(html, options);
-    if (text) parts.push(text);
+    if (text) { parts.push(text); budget.left -= 2; }
     heading = "h2";
     entry = {};
   };
@@ -90,7 +92,7 @@ export function readFeedText(xml: string, address: string, markdown = false): st
   };
 
   let pos = 0;
-  while ((pos = xml.indexOf("<", pos)) !== -1) {
+  while (!budget.cut && (pos = xml.indexOf("<", pos)) !== -1) {
     const [open, close] = xml.startsWith("<!--", pos) ? ["<!--", "-->"] : xml.startsWith("<![CDATA[", pos) ? ["<![CDATA[", "]]>"] : ["<", ">"];
     let end = xml.indexOf(close, pos + open.length);
     if (end === -1) break;

@@ -73,6 +73,28 @@ describe("url-to-text formats", () => {
     }
   });
 
+  it("names the part for browsers without JavaScript when that is all a page has, and gives it without a format", async () => {
+    serve("<title>App</title><noscript><article><h1>Head</h1><p>The whole article.</p></article></noscript>");
+    await expect(read({ format: "markdown" })).rejects.toThrow(/or only a title or a part for browsers without JavaScript/);
+    expect((await read()).text).toContain("The whole article.");
+  });
+
+  it("ends a hidden cell or row without an end tag where the next one begins", async () => {
+    serve("<p>Prices</p><table><tr><td>a<td hidden>secret<td>b<tr hidden><td>no<td>no<tr><td>c<td>d</table><p>After</p>");
+    const { text } = await read({ format: "markdown" });
+    expect(text).not.toMatch(/secret|no/);
+    expect(text).toContain("| a | b |");
+    expect(text).toContain("| c | d |");
+    expect(text).toContain("After");
+  });
+
+  it("reads links against the address and the first <base>, and leaves out a script's", async () => {
+    serve('<p><a href="?q=1">q</a> <a href="//o.example/x">o</a> <a href="java\nscript:go()">s</a> <a href="b c">b</a> <a href="mailto:a@b.example">m</a></p>');
+    expect((await read({ format: "markdown" })).text).toBe("[q](https://example.com/a/b?q=1) [o](https://o.example/x) s [b](https://example.com/a/b%20c) [m](mailto:a@b.example)");
+    serve('<base href="/r/?z=1"><base href="/no/"><p><a href="x">x</a> <a href="/y">y</a></p>');
+    expect((await read({ format: "markdown" })).text).toBe("[x](https://example.com/r/x) [y](https://example.com/y)");
+  });
+
   it("reads the entries of a feed", async () => {
     serve(`<?xml version="1.0"?><!-- <html> --><rss version="2.0"><channel><title>News &amp;amp; more</title><link>https://example.com/</link><image><title>Logo</title></image>
       <item><title>Feed Rates cut</title><link>https://example.com/1?a=1&amp;b=2</link><pubDate>Fri, 01 Jan 2027</pubDate><description>&lt;p&gt;Body &lt;a href="/x"&gt;one&lt;/a&gt;&lt;script&gt;</description></item>

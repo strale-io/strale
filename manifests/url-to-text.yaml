@@ -156,8 +156,8 @@ limitations:
     text: >-
       The page is read as the server sends it. Text that a script adds afterwards is missing, and a
       page built entirely by JavaScript gives little or no text. With main_text or
-      markdown, a page without any text is refused and not charged. So is one with only a title and
-      a note to turn JavaScript on.
+      markdown, a page without any text is refused and not charged. So is one whose only text is
+      its title or a part for browsers without JavaScript; without a format, that text is returned.
     category: coverage
     severity: info
     workaround: Use url-to-markdown, which renders such pages in a browser
@@ -172,7 +172,9 @@ limitations:
       Pages with more than 16 MiB of HTML are refused with a caller_input error naming the input
       field. The call is not charged, and the page is not retried through another fetch or rendering
       route. The formats main_text and markdown read pages of up to 4 MiB; a larger one is refused,
-      uncharged, and can be read without a format.
+      uncharged, and can be read without a format. Where links with long addresses would make the
+      text longer than about 8 million characters, it ends there: truncated is true and next_start is null.
+      A link with a very long address can come without it.
     category: coverage
     severity: info
   - title: Only the text layer of a PDF is read
