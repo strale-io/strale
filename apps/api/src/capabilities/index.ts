@@ -160,6 +160,11 @@ export function getDirectExecutor(slug: string): CapabilityExecutor | undefined 
   return executors.get(slug);
 }
 
+/** Can this tool run here, through its own executor or a fallback chain? */
+export function hasExecutor(slug: string): boolean {
+  return executors.has(slug) || getChain(slug) !== undefined;
+}
+
 /** Number of directly registered executors. Used by the startup health gate. */
 export function getRegisteredCount(): number {
   return executors.size;

@@ -186,6 +186,7 @@ import { runMigration0206_hongKongRowForOnboarding } from "../startup-migrations
 import { runMigration0209_fdaSafetySearchPersonalData } from "../startup-migrations/blocks/0209-fda-safety-search-personal-data.js";
 import { runMigration0210_personalDataLabels } from "../startup-migrations/blocks/0210-personal-data-labels.js";
 import { runMigration0212_listUsOpenFdaTools } from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
+import { runMigration0216_startupToolCounts } from "../startup-migrations/blocks/0216-startup-tool-counts.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -329,6 +330,7 @@ export * from "../startup-migrations/blocks/0206-hong-kong-row-for-onboarding.js
 export * from "../startup-migrations/blocks/0209-fda-safety-search-personal-data.js";
 export * from "../startup-migrations/blocks/0210-personal-data-labels.js";
 export * from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
+export * from "../startup-migrations/blocks/0216-startup-tool-counts.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -475,6 +477,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0209_fdaSafetySearchPersonalData,
   runMigration0210_personalDataLabels,
   runMigration0212_listUsOpenFdaTools,
+  runMigration0216_startupToolCounts,
 ];
 
 /**

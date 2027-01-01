@@ -1942,6 +1942,14 @@
         "startup_migration_ledger.rows_affected"
       ],
       "sha256": "8084429d4bbc2e68909b834d4ce64f215a92fc5420ab7f8b17031d9fcfe8efe3"
+    },
+    {
+      "id": "M152",
+      "function": "runMigration0216_startupToolCounts",
+      "title": "Startup Tool Counts",
+      "added": "2027-01-01",
+      "columns_written": [],
+      "sha256": "691abd33fdf5c07f98f09233ed4ce2e1c84d22410d89941d0b17308b35d525de"
     }
   ],
   "known_overlaps": [
