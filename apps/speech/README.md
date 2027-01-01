@@ -28,7 +28,7 @@ Only these. A file of another kind is refused (`format`), a byte without a place
 
 What is then decoded must be as long as the packets say. After that one rule holds for every kind (`unheard` in `transcribe.py`): each second from 0 to the
 end the file gives must have sound. What is missing before the first sound, in every gap however short, in every silence of 0.7 seconds or more without any
-noise at all, and after the last sound is added up. Above 0.7 seconds the caller is told how many seconds and where. The reason is not known, so the note does not give one.
+noise at all, and after the last sound is added up. Above 0.7 seconds the caller is told how many seconds and where. (Gaps under 0.1 seconds count in the sum, but can be placed up to about a second late: ffmpeg fills them when they add up.) The reason is not known, so the note does not give one.
 A file that stops in the middle of a part, does not say how long it should be, or has a clock that does not begin at 0 (a saved live stream) gets a note of its own.
 
 What no check here can see:
