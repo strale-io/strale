@@ -2996,7 +2996,7 @@ vendors:
       - state: evaluating
         date: 2027-01-01
         decision: unknown
-        reason: "Free page view and Wikipedia APIs for topic-interest, no key. The tool is not onboarded; this becomes active once it is."
+        reason: "Free page view and Wikipedia APIs for topic-interest, and the Commons API for free-image-search, no key. Neither tool is onboarded; this becomes active once one is."
     reevaluation_triggers: []
     verification:
       terms:
@@ -3016,7 +3016,7 @@ vendors:
         verified_by: build-agent
         evidence: apps/api/src/lib/vendor-terms.data.json
         outcome: permitted
-        note: "Page view data is CC0. Of Wikipedia only article titles and addresses are returned."
+        note: "Page view data is CC0. Of Wikipedia only article titles and addresses are returned. This does not cover Wikimedia Commons: whether links to its pictures may be sold waits for the founder (DEC-20261023-A), and its terms record says unverified."
     authorization:
       status: unknown
   - id: contracts-finder
