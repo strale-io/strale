@@ -62,7 +62,6 @@ export const VOCABULARY: Record<string, string[]> = {
   "screenshot": ["screenshot url"],
   "serp-analyze": ["SERP analysis", "SEO", "keyword research"],
   "serp-related-questions": ["people also ask", "SEO", "keyword research"],
-  "keyword-suggest": ["keyword ideas", "SEO", "keyword research"],
   "keyword-rank-check": ["rank tracking", "SEO", "search position"],
   "keyword-rank-batch": ["rank tracking", "SEO", "search position"],
   "seo-audit": ["SEO", "website audit"],

@@ -122,6 +122,12 @@ export interface MetStep {
   humidityPercent: number | null;
   windSpeedMs: number | null;
   windDirectionDeg: number | null;
+  /** At sea level. */
+  pressureHpa: number | null;
+  cloudCoverPercent: number | null;
+  dewPointC: number | null;
+  /** Under a clear sky: clouds lower the real one. Left out of the later, 6-hourly steps. */
+  uvIndexClearSky: number | null;
   next1h: MetPeriod | null;
   next6h: MetPeriod | null;
 }
@@ -159,6 +165,10 @@ export function parseSteps(body: unknown): MetStep[] {
       humidityPercent: num(details.relative_humidity),
       windSpeedMs: num(details.wind_speed),
       windDirectionDeg: num(details.wind_from_direction),
+      pressureHpa: num(details.air_pressure_at_sea_level),
+      cloudCoverPercent: num(details.cloud_area_fraction),
+      dewPointC: num(details.dew_point_temperature),
+      uvIndexClearSky: num(details.ultraviolet_index_clear_sky),
       next1h: parsePeriod(data.next_1_hours),
       next6h: parsePeriod(data.next_6_hours),
     });
@@ -338,6 +348,10 @@ export interface CurrentWeather {
   wind_speed_kmh: number | null;
   wind_direction_deg: number | null;
   condition: string;
+  pressure_hpa: number | null;
+  cloud_cover_percent: number | null;
+  dew_point_c: number | null;
+  uv_index_clear_sky: number | null;
 }
 
 /** The step that holds `now`. A forecast that no longer reaches it is a failed upstream. */
@@ -359,6 +373,59 @@ export function currentWeather(steps: MetStep[], now: number): CurrentWeather {
     wind_speed_kmh: step.windSpeedMs === null ? null : round1(toKmh(step.windSpeedMs)),
     wind_direction_deg: step.windDirectionDeg,
     condition: conditionText(step.next1h?.symbol ?? step.next6h?.symbol ?? null),
+    pressure_hpa: round1OrNull(step.pressureHpa),
+    cloud_cover_percent: round1OrNull(step.cloudCoverPercent),
+    dew_point_c: round1OrNull(step.dewPointC),
+    uv_index_clear_sky: round1OrNull(step.uvIndexClearSky),
+  };
+}
+
+// ── The next hours ───────────────────────────────────────────────────────────
+
+/** MET gives hourly values for about 2.5 days, so two days are always within them. */
+export const MAX_FORECAST_HOURS = 48;
+
+export interface ForecastHour {
+  /** Start of the hour on the place's own clock, ISO 8601 with its UTC offset. */
+  time: string;
+  temperature_c: number | null;
+  feels_like_c: number | null;
+  precipitation_mm: number | null;
+  humidity_percent: number | null;
+  wind_speed_kmh: number | null;
+  wind_direction_deg: number | null;
+  condition: string;
+}
+
+/** The hour that holds `now` and the ones after it, at most `count`. Only hours the source describes one by one; a 6-hour value is never spread over hours. */
+export function hourlyForecast(steps: MetStep[], timeZone: string, now: number, count: number): ForecastHour[] {
+  const localTime = localTimeFormatter(timeZone);
+  return steps
+    .filter((step) => step.next1h !== null && step.time + HOUR_MS > now && step.time < now + count * HOUR_MS)
+    .slice(0, count)
+    .map((step) => ({
+      time: localTime(step.time),
+      temperature_c: round1OrNull(step.temperatureC),
+      feels_like_c: feelsLikeC(step.temperatureC, step.humidityPercent, step.windSpeedMs),
+      precipitation_mm: step.next1h!.precipitationMm,
+      humidity_percent: step.humidityPercent,
+      wind_speed_kmh: step.windSpeedMs === null ? null : round1(toKmh(step.windSpeedMs)),
+      wind_direction_deg: step.windDirectionDeg,
+      condition: conditionText(step.next1h!.symbol),
+    }));
+}
+
+/** Formats an instant as the zone's wall clock with its offset: 2026-07-01T08:00:00+02:00. */
+function localTimeFormatter(timeZone: string): (ms: number) => string {
+  const format = new Intl.DateTimeFormat("en-CA", {
+    timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+  return (ms) => {
+    const p = Object.fromEntries(format.formatToParts(ms).map((part) => [part.type, part.value]));
+    const clock = `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`;
+    const offset = Math.round((Date.parse(`${clock}Z`) - ms) / 60_000);
+    const two = (n: number) => String(n).padStart(2, "0");
+    return `${clock}${offset < 0 ? "-" : "+"}${two(Math.floor(Math.abs(offset) / 60))}:${two(Math.abs(offset) % 60)}`;
   };
 }
 
