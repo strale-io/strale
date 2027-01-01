@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "bf657dd0281d07b148439e717ce0f9e2c60fd46a78f5a1160cdbeafee8f11e1a",
+      "sha256": "8fdb3aad8d0ebcf6fd91e581dfe9d0f71ce49b71a68771cd58aff04a340a47b7",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -230,7 +230,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "bc71e928762cd660c048da50a9b2b07739a4e3918d91aa1289abbfbb714ecd0a",
+      "sha256": "fbf91f883528867f2300ace4d1771eabe359534691ae6ff30ccc6e8ac42bdf90",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -259,11 +259,9 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "c7f241af27240fcb6efc977291a672e7f27307121bd87604eb7097290b9ef27b",
+      "sha256": "f2bcf9e272bed19e8aed44179106f7b2927d5d37d4de39d9925141d23039e7ad",
       "detected_references": [
-        ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
-        ".claude/skills/onboard-capability/SKILL.md",
         ".github/workflows/ci.yml",
         ".github/workflows/m3-digest-shadow.yml",
         ".gitignore",
@@ -387,8 +385,10 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "1e544aeed5f14cde3d0adb5e1ef2f5cbeefc4978457fc1c6f7ec5b4ed3459394",
+      "sha256": "c4978c67dfe0d8d1137855f90fecd81ee10af04ee105a422596c7efa9dda7e52",
       "detected_references": [
+        ".agents/skills/onboard-capability/SKILL.md",
+        ".claude/skills/onboard-capability/SKILL.md",
         "AGENTS.md",
         "REVIEW.md",
         "apps/api/scripts/attribution-rollup.ts",

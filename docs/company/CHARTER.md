@@ -112,7 +112,7 @@ one of these, and reporting it instead, is the failure — not the caution.
    - *Narrowed 2027-01-01 by DEC-20270101-A, number 5:* correcting a mistake, adding a
      limit or making a promise smaller is ours, after a 72-hour notice to Petter with the
      old and new text on privacy, security, method and compliance pages. A stronger
-     promise stays Petter's. The text below is the older rule.
+     promise stays Petter's. The next paragraph still binds for new or stronger claims.
    - **Regulator-readable claims stay Petter's, in both directions.** The
      reservation four paragraphs up — "anything a regulator would read as a
      claim about the product" — is not weakened by this item, and where the two
@@ -347,7 +347,7 @@ never on *whether someone presses the button*. Therefore:
    the served artifact, in the same session. A merge without its verification
    is unfinished work, not shipped work.
 
-**Founder-gated** (unchanged): spend above caps, vendor/license commitments,
+**Founder-gated** (except what DEC-20270101-A covers): spend above caps, vendor/license commitments,
 pricing changes, deactivating revenue earners, DEC-20260428-B-grade builds, new
 external claims, anything outward-facing (publishing packages, directory
 submissions, vendor contact, social), legal/grey-zone judgment. Lawful-only is
@@ -363,7 +363,8 @@ reversibility, which was the earlier draft's conceptual error:
   stream routes around it. Pricing, vendor contact, external claims, published
   packages, new capabilities outside the standing approval of DEC-20261223-A,
   legal/PII classification all live here. *Since 2027-01-01 (DEC-20270101-A) what the
-  nine standing permissions cover no longer does.*
+  nine standing permissions cover is no longer added here. An item already in the queue
+  that day stays until Petter answers it.*
 - **`preauthorized_notice`** — already inside acts-alone authority; queued only
   so Petter can object first. Executes after the stated window (default 48h)
   unless he says otherwise. A notice under DEC-20270101-A runs for 72 hours.

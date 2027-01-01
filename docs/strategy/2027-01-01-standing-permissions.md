@@ -8,8 +8,9 @@ about 17:40 Stockholm time:
 > I say yes to all nine.
 
 The same message had comments on other subjects. None of them changed the nine.
-The sections below are the page's own wording. They hold until Petter withdraws
-them. What the page does not name follows the older rules.
+The sections down to "What stays Petter's" are the page's own wording, with two
+differences: "you" is written as "Petter", and number 7 leaves out its figures because
+this repository is public. They hold until Petter withdraws them. What the page does not name follows the older rules.
 
 ## The nine
 
@@ -37,9 +38,10 @@ them. What the page does not name follows the older rules.
 6. **Set prices.** €0.02 to €1.00 a call for existing tools. Bundles, reports and
    files up to €49. Monthly plans from €9 to €499. Always above our cost. Increases
    are announced on the pricing page 14 days ahead, and never apply to past calls.
-7. **Reward partners and people who bring buyers.** Up to 20% of what the buyer
-   uses, for up to 12 months, as long as we keep at least half the price after our
-   own costs. No exclusive deals and nothing to sign. Petter sends the mail.
+7. **Reward partners and people who bring buyers.** A share of what the buyer
+   uses, for a limited time, within the limits on the page Petter approved and only
+   while we keep the margin it sets. A session that does not have those limits asks
+   Petter first. No exclusive deals and nothing to sign. Petter sends the mail.
 8. **Update our published packages.** New versions of packages we already publish,
    after two reviews and an install test. Where a platform asks Petter to approve
    the release, that tap is still Petter's.
@@ -74,29 +76,46 @@ them. What the page does not name follows the older rules.
 
 This section is the session's reading, not Petter's words.
 
-- **A notice** ("72 hours to object") is a message to Petter in chat with the old
-  and new text or the source's terms, and the time it ends in Stockholm time.
-  Write it in the pull request too. The clock starts when the message is sent, and
-  an objection stops the change. No other silence counts as a yes.
-- **Risky changes go one at a time.** The page says review today is done by the
-  same company's model that built the change, and that it misses things. So a
-  tier 2 change that touches money, privacy or security goes live alone and is
-  checked in production before the next one.
+- **A notice** ("72 hours to object") is a message to Petter in chat and a
+  `preauthorized_notice` entry in `docs/company/DECISION-QUEUE.md`. Both hold the old
+  and new text, or the source's terms, or the platform and what we will post there, and
+  the time it ends in Stockholm time. The clock starts when both exist. An objection
+  or a question that is still open stops it. No other silence counts as a yes.
+- **Risky changes go one at a time.** Review today uses one company's model. So a
+  change that touches money, privacy or security goes live alone and is checked in
+  production before the next one.
+- **The safe page reader** is `apps/api/src/capabilities/lib/web-provider.ts` and
+  `apps/api/src/lib/safe-fetch.ts`. A tool that connects to a host the customer names in
+  another way is not covered by number 2.
 - **Every day** Petter gets a short list of what went live.
 - **Look again on 1 April 2027.**
 
+## Asked separately
+
+The page listed these as questions of their own, so this yes does not cover them:
+speech to text, prepaid balances for wallets, a larger AI budget, database
+recovery, a lawyer, and new text for the Terms and the Privacy page.
+
 ## What it replaces
 
-- `docs/company/CHARTER.md`: the list "What still needs Petter", the rule that
-  compliance texts are Petter's "in both directions", and the decision queue's
-  `approval_required` class, in so far as the nine cover the item.
-- `docs/strategy/2026-12-23-new-tools-standing-approval.md`: known personal-data
-  labels, and tools that read a page the customer names, no longer wait for a yes
-  one by one. Free tools still do.
-- `docs/strategy/2026-12-19-growth-decisions.md`, "Not doing": content marketing is
-  allowed under number 4.
-- The older price rule: bundles above €1.00 and monthly plans are allowed under
-  number 6.
+Only where one of the nine covers the exact act, it replaces:
 
-DEC-20261023-A (data access), DEC-20261221-A (mail is drafted, never sent) and
-DEC-20260428-B stay as they are.
+- in `docs/company/CHARTER.md`, that part of the list "What still needs Petter" and
+  of the rule that compliance texts are Petter's "in both directions";
+- in `docs/strategy/2026-12-23-new-tools-standing-approval.md`, the yes one by one for
+  known personal-data labels and for tools that read a page the customer names. Free
+  tools still need it, and the other conditions for a new tool still hold;
+- in `docs/strategy/2026-12-19-growth-decisions.md`, "Not doing": content marketing;
+- the older price rule: bundles above €1.00 and monthly plans.
+
+Everything else in those texts still binds. An item that was already in
+`docs/company/DECISION-QUEUE.md` on 1 January 2027 stays there until Petter answers it.
+
+DEC-20261023-A (data access) stays, with one limited exception: a public source that
+is not about people, and whose terms say nothing, may be used after a 72-hour notice.
+Its "never" lane is unchanged, and a page that a search picked still needs its own yes
+(DEC-20261230-A).
+
+Unchanged: DEC-20261221-A (mail is drafted, never sent); DEC-20260428-B; DEC-20261027-B,
+with its 90 days without OEM or partner agreements; the limits on selling to
+compliance teams; and Petter's approval of each `production-onboarding` run.

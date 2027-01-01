@@ -22,8 +22,8 @@ Adopted under DEC-20261024-A (way-of-working review
   merge. Use two lenses: correctness and safety, plus the surface's own
   checklist below. Gate, hook, CI and doctrine edits are tier 2 even when they
   are only markdown.
-  A tier 2 change that touches money, privacy or security goes live on its own and
-  is checked in production before the next such change is merged (DEC-20270101-A).
+  Any change that touches money, privacy or security is tier 2, goes live on its own
+  and is checked in production before the next such change is merged (DEC-20270101-A).
 - **Tier 1** (any other code, config or script change): one independent
   review before merge.
 - **Tier 0** (docs only, with no gate, doctrine, public claim or published
@@ -31,7 +31,10 @@ Adopted under DEC-20261024-A (way-of-working review
 - **Rounds.** At most two review rounds. After the second, the author fixes
   what remains and says so in the PR; the review does not loop. On tier 2, a
   high-severity fix made after round 2 gets one confirmation read from the
-  reviewer, or goes to Petter as an open item. Record the
+  reviewer, or goes to Petter as an open item. A change merged under
+  DEC-20270101-A is the exact version a reviewer approved: any later fix that is
+  more than wording in an internal note gets a short confirmation read. Merging
+  main in without a conflict does not count as a fix. Record the
   outcome in the PR body as `GO at <sha>, rounds: <n>`, with the open findings
   and what was done about each.
 
@@ -93,7 +96,8 @@ Each line names its rule. The full text is the file with that heading in
       `/onboard-capability` skill runs these steps. For a new tool, also look for
       the requests `new-tools:check` cannot see (the list in that skill), and
       judge its `upstream_note` and any new `NOT_REQUESTED` line. A tool that
-      fetches a page or host the caller names needs Petter's yes.
+      reads a page the caller names uses the shared safe page reader; one that
+      reaches a host the caller names needs Petter's yes.
 - [ ] **Test cost principles** ("Test Infrastructure Cost Principles" A/B/C).
       Health probes on paid APIs send no auth (`skipAuth: true`). A paid call
       rejects empty or sub-2-character input before calling. Piggyback suites
@@ -147,8 +151,9 @@ Each line names its rule. The full text is the file with that heading in
       `check-no-committed-secrets` and `check-pii` are a floor, not proof.
 - [ ] **Authority.** The change takes no action the charter reserves for
       Petter (`docs/company/CHARTER.md`): spend beyond the envelope, anything
-      legally binding, one-way public acts, pricing outside the band, or
-      regulator-facing claims. Production writes go through
+      legally binding, one-way public acts, new or stronger claims, or anything else
+      that `docs/strategy/2027-01-01-standing-permissions.md` keeps for Petter or does
+      not cover. Production writes go through
       `production-authority.ts`.
 
 ## Tier-2 surfaces and what to check on each
@@ -160,8 +165,8 @@ Each line names its rule. The full text is the file with that heading in
 | **Auth and API keys** | `lib/auth.ts`, `lib/admin-auth.ts`, `routes/auth.ts`, `lib/key-recovery.ts`, `lib/audit-token.ts` | Keys stay hashed and are looked up by prefix (DEC-20). Every new route has the right middleware. No key, token or `process.env` value in a log. Timing-safe comparisons. |
 | **Migrations on live data** | `lib/startup-migrations.ts`, `startup-migrations/blocks/` and the ledger, `src/db/schema.ts`, `lib/data-retention.ts` | Ledger entry and no edited blocks. A boot-time rewrite is idempotent. Bulk work is bounded per tick (DEC-20260504-B). Remember that `scheduled_testing_eligible` is rewritten from `external_cost_cents` on every boot. |
 | **Screening outputs** | `capabilities/sanctions-check.ts`, `pep-check.ts`, `adverse-media-check.ts`, `risk-narrative-generate.ts`, UBO lookups, `routes/dispute.ts`, `routes/audit.ts` | DEC-20260428-B engineering bar: source list per response, match explainability, confidence buckets, the dispute path, GDPR Art. 22 classification in the manifest. An AI synthesis cites a source for every flag, uses "screening checks found" framing and never asserts a fact that is not in its input. A vendor change uses the `vendor-switch` skill. |
-| **Public claims** | `README.md`, `packages/*/README.md`, manifest `description`, `lib/platform-facts.ts`, methodology and trust routes, `docs/company/claims.yaml` | Every claim is `allowed` in `claims.yaml` and `npm run claims:check` passes. A stronger claim needs Petter (DEC-20260822-A; narrowing an inaccurate one does not). Voice follows `docs/company/VOICE.md`. Consider whether the frontend `llms.txt` needs the same change. |
-| **Published packages** | `packages/**`, `server.json`, `smithery.yaml`, `glama.json`, `context7.json`, `.github/workflows/release-npm.yml`, `.github/workflows/release-pypi.yml`, `apps/api/scripts/pypi-release.py` | DEC-20260422-A in full. The release follows `docs/release/npm-publishing.md` (npm) or `docs/release/pypi-publishing.md` (PyPI), including the post-publish smoke test against production and the per-package contract it lists. |
+| **Public claims** | `README.md`, `packages/*/README.md`, manifest `description`, `lib/platform-facts.ts`, methodology and trust routes, `docs/company/claims.yaml` | Every claim is `allowed` in `claims.yaml` and `npm run claims:check` passes. A stronger claim needs Petter (DEC-20260822-A; narrowing an inaccurate one does not, but on privacy, security, method and compliance pages it needs a 72-hour notice, DEC-20270101-A). Voice follows `docs/company/VOICE.md`. Consider whether the frontend `llms.txt` needs the same change. |
+| **Published packages** | `packages/**`, `server.json`, `smithery.yaml`, `glama.json`, `context7.json`, `.github/workflows/release-npm.yml`, `.github/workflows/release-pypi.yml`, `apps/api/scripts/pypi-release.py` | DEC-20260422-A in full. Two reviews and an install test before each new version (DEC-20270101-A). The release follows `docs/release/npm-publishing.md` (npm) or `docs/release/pypi-publishing.md` (PyPI), including the post-publish smoke test against production and the per-package contract it lists. |
 | **Gates, hooks, CI, doctrine** | `.github/workflows/`, `.githooks/`, `scripts/handoff/`, `.claude/settings.json`, `CLAUDE.md`, `AGENTS.md`, `docs/governance/protocols/`, decision records | Every check that ran before still runs, unless the PR says which one was retired and under what decision. A changed gate is proven with a planted failure. No ⚠ rule (review §3) is removed without its protection moving somewhere stronger. |
 
 ## Skip
