@@ -41,58 +41,48 @@ cp .env.example .env
 ```bash
 npm start
 # or with your own target:
-npx tsx src/agent.ts "Spotify AB" 556703-7485 SE556703748501
+npx tsx src/agent.ts "Nokia Oyj" 0112038-9 FI01120389
 ```
 
-## Expected output (abridged)
+## What it prints
+
+One line per tool call, then the agent's summary, then one audit record per
+transaction (abridged, `...` marks values that differ per call):
 
 ```
-[tool call] mcp__strale__company_registry_check {"org_number":"556703-7485"}
-[tool call] mcp__strale__vat_validate {"vat_number":"SE556703748501"}
-[tool call] mcp__strale__sanctions_pep_check {"name":"Spotify AB"}
+[tool call] mcp__strale__company_registry_check {"business_id":"0112038-9"}
+[tool call] mcp__strale__vat_validate {"vat_number":"FI01120389"}
+[tool call] mcp__strale__sanctions_pep_check {"name":"Nokia Oyj"}
 
 === SUMMARY ===
-**Compliance check — Spotify AB (556703-7485)**
-
-✅ Registry: Active Aktiebolag, registered 2006-05-10, ...
-✅ VAT: SE556703748501 valid via VIES, matches registered name/address.
-✅ PEP screening: No matches across 230+ consolidated PEP sources.
-
-**Overall: No red flags.**
+...
 
 === AUDIT TRAIL (3 transactions) ===
 [
   {
-    "transaction_id": "576bc59a-...",
-    "capability": "swedish-company-data",
-    "data_source": "Bolagsverket Värdefulla datamängder API ...",
-    "data_classification": "public_company_data",
-    "data_jurisdiction": "US",
-    "processing_location": "us-east4-eqdc4a",
+    "transaction_id": "...",
+    "capability": "finnish-company-data",
+    "data_source": "...",
     "input_hash": "sha256:...",
-    "shareable_url": "https://strale.io/audit/576bc59a-...?token=...",
-    "regulations_addressed": { "gdpr": { "article_30": "...", "article_15": "...", "article_17": "..." } }
+    "shareable_url": "https://strale.io/audit/...",
+    ...
   },
   ...
 ]
 ```
 
-Cost: about 27 cents of Strale wallet balance (5c + 2c + 20c, depending on
-live pricing) plus a small Anthropic charge for the agent turn.
+You pay Strale for the three calls from your wallet, at the prices on
+[strale.io/tools](https://strale.io/tools), and Anthropic for the agent turn.
 
-## A version gap worth knowing about
+## Which version of straleio you need
 
-`straleio@0.1.2` (the version currently published to npm as of 2026-08) hands
-back the raw `/v1/do` wire response — `{ result: {...}, meta: {...} }` — even
-though its bundled `.d.ts` types advertise a flat `DoResponse` shape
-(`transaction_id`, `output`, ... at the top level). The flattening ships in
-the SDK's next release. `src/agent.ts`'s `unwrapOutput()` helper reads either
-shape defensively so this example keeps working across both — `meta.audit`
-is unaffected either way, since it sits at the top level in both shapes.
+`straleio` 0.1.3 or later; the example installs 0.1.4. From 0.1.3 on, `strale.do()`
+puts `output` and `transaction_id` at the top level of its answer, with the audit
+record under `meta.audit`. Up to 0.1.2 they sat one level down, in `result`.
 
 ## Verified
 
-Ran end-to-end on 2026-08-13 against production `https://api.strale.io`
-with a real (test) Strale API key and a real `claude-sonnet-5` call —
-`npx tsc --noEmit` clean and a live run produced 3 real transactions with
-full audit records, exactly as shown above.
+Ran end-to-end on 2026-08-13 against production `https://api.strale.io`. That run
+looked up a Swedish company; the Swedish registry tool is not available now, so
+the example uses the Finnish one. The Finnish version is type-checked
+(`npx tsc --noEmit`) but has not been run end-to-end yet.

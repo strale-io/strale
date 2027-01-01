@@ -56,7 +56,7 @@ result = crew.kickoff()
 
 Each Strale capability becomes a CrewAI `BaseTool` with:
 
-- **name** — capability slug (e.g. `vat-validate`, `swedish-company-data`)
+- **name** — capability slug (e.g. `vat-validate`, `uk-company-data`)
 - **description** — what it does + price in EUR
 - **args_schema** — Pydantic model generated from the capability's input schema
 - **_run()** — calls the Strale API

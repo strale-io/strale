@@ -13,8 +13,8 @@ Two ways to connect:
 
 Both expose the same tools — `strale_search`, `strale_execute`,
 `strale_balance`, and more, covering the full capability catalog via a
-small set of meta-tools (registering 250+ capabilities as individual MCP
-tools would exceed limits in several clients, so Strale exposes search +
+small set of meta-tools (registering every capability as its own MCP tool
+would exceed limits in several clients, so Strale exposes search +
 execute-by-slug instead).
 
 ## Prerequisites

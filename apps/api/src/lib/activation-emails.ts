@@ -168,7 +168,7 @@ export async function sendActivationSuccessEmail(email: string, capabilitySlug: 
     "url-to-markdown": ["web-extract", "meta-extract", "screenshot-url"],
     "json-repair": ["json-schema-validate", "xml-to-json", "csv-to-json"],
   };
-  const related = suggestions[capabilitySlug] ?? ["sanctions-check", "swedish-company-data", "beneficial-ownership-lookup"];
+  const related = suggestions[capabilitySlug] ?? ["sanctions-check", "uk-company-data", "beneficial-ownership-lookup"];
 
   const text = `Hey,
 
