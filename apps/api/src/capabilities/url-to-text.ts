@@ -188,7 +188,8 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
   const language = htmlLang(html)?.trim() ?? null;
 
   const content = contentOf(html, contentType, format, response.url || fullUrl);
-  if (content.text === "") {
+  // A call without a format returns what it always has, an empty text included.
+  if (content.text === "" && format !== "text") {
     throw inputRefusal(
       "'url' must be a page with text; this page has none as the server sends it.",
       "url",

@@ -155,8 +155,8 @@ limitations:
   - title: JavaScript is not run
     text: >-
       The page is read as the server sends it. Text that a script adds afterwards is missing, and a
-      page built entirely by JavaScript gives little or no text. A page without any text is refused and
-      not charged.
+      page built entirely by JavaScript gives little or no text. With main_text or
+      markdown, a page without any text is refused and not charged.
     category: coverage
     severity: info
     workaround: Use url-to-markdown, which renders such pages in a browser

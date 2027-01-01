@@ -7,6 +7,7 @@
  * It reads hostile input on the API's own thread, so it goes through the feed
  * once, and an entry that leaves a tag open cannot swallow the next one.
  */
+import { openTags } from "./html-tags.js";
 import { readPageText } from "./page-text.js";
 
 /** Far enough to pass an XML declaration, a style sheet and a comment or two. */
@@ -35,6 +36,9 @@ const NOT_READ = new Set(["image", "textinput", "source", "author"]);
 const XML_REFERENCES: Readonly<Record<string, string>> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&apos;": "'", "&#38;": "&", "&#60;": "<", "&#62;": ">" };
 const unescapeXml = (text: string) => text.replace(/&(?:amp|lt|gt|quot|apos|#38|#60|#62);/g, reference => XML_REFERENCES[reference]!);
 const escapeHtml = (text: string) => text.replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+
+/** One opening tag, given without its brackets. Undefined when a quote in it is left open. */
+const openTag = (tag: string) => openTags({ html: `<${tag}>`, lower: `<${tag.toLowerCase()}>` }, "*")[0];
 
 /** The feed's title and entries, or null when it holds neither. */
 export function readFeedText(xml: string, markdownFrom?: string): string | null {
@@ -94,15 +98,18 @@ export function readFeedText(xml: string, markdownFrom?: string): string | null 
     const field = Object.hasOwn(FIELDS, name) ? FIELDS[name] : undefined;
     if (tag.startsWith("/") || (!field && !NOT_READ.has(name))) continue;
     if (field === "link") {
-      const href = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(tag);
-      if (href && !/\srel\s*=\s*["'](?!alternate["'])/.test(tag)) entry.link ??= unescapeXml(href[1] ?? href[2]!);
-      if (href) continue;
+      const link = openTag(tag);
+      const href = link?.attr("href");
+      if (href !== undefined) {
+        if (!entry.link && (link!.attr("rel") ?? "alternate") === "alternate") entry.link = href;
+        continue;
+      }
     }
     if (tag.endsWith("/")) continue;
     const content = contentOf(written, pos);
     if (!content) continue;
     pos = content.end;
-    if (field === "title" && !/\stype\s*=\s*["']x?html["']/.test(tag)) content.html = escapeHtml(content.html);
+    if (field === "title" && !["html", "xhtml"].includes(openTag(tag)?.attr("type") ?? "")) content.html = escapeHtml(content.html);
     if (field && content.html.trim()) entry[field] ??= content.html;
   }
   write();

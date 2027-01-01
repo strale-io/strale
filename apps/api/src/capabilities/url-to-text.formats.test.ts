@@ -65,7 +65,7 @@ describe("url-to-text formats", () => {
     expect(await read({ format })).toMatchObject({ text: "A page", format });
   });
 
-  it.each(["text", "main_text", "markdown"])("refuses a page without text, uncharged, as %s", async (format) => {
+  it.each(["main_text", "markdown"])("refuses a page without text, uncharged, as %s", async (format) => {
     for (const [body, type] of [["<div id=root></div><script>go()</script>", "text/html"], [" \n", "text/plain"], ["", ""]]) {
       serve(body, type);
       await expect(read({ format })).rejects.toThrow(/has none as the server sends it/);
@@ -104,7 +104,7 @@ describe("url-to-text formats", () => {
     await read({ format: "markdown" }).catch(() => undefined);
     serve(unit.repeat(256 * 1024));
     await read({ format: "markdown" });
-    expect((process.cpuUsage().user - started) / 1e6).toBeLessThan(4);
+    expect((process.cpuUsage().user - started) / 1e6).toBeLessThan(3);
   }, 60_000);
 
   it.each([{ format: "pdf" }, { format: 1 }, { start: -1 }, { start: 1.5 }, { start: "x" }])("refuses %j before it reads the page", async (input) => {
