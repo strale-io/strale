@@ -26,9 +26,11 @@ input_schema:
   properties:
     company_number:
       type: string
+      maxLength: 1000
       description: UK Companies House number (8 characters, including any letter prefix); company names are also accepted for compatibility
     company_name:
       type: string
+      maxLength: 1000
       description: Registered company name
 output_schema:
   type: object

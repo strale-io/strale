@@ -5,7 +5,7 @@
   "description": "M3 batch 3 (T6). Shadow register, not authoritative. See docs/operations/distribution-registry.md and this file's own authority_active field. The Notion Distribution Registry stays the authority until the founder-gated M4 cutover.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "authority_active", "surfaces"],
+  "required": ["schema_version", "authority_active", "refused_sites", "surfaces"],
   "properties": {
     "schema_version": {
       "const": 1
@@ -13,6 +13,11 @@
     "authority_active": {
       "const": false,
       "description": "Always false in this batch and until the founder-gated M4 cutover. The Notion Distribution Registry stays the authority until then."
+    },
+    "refused_sites": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9.-]+(/[^\\s]*)?$" },
+      "description": "Sites that have refused automatic reading: a host, with an optional path start. The weekly listings check never asks them."
     },
     "surfaces": {
       "type": "array",
@@ -27,7 +32,7 @@
     "surface": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "surface", "kind", "target", "status", "status_date", "evidence"],
+      "required": ["id", "surface", "kind", "target", "status", "status_date", "evidence", "watch"],
       "properties": {
         "id": {
           "type": "string",
@@ -64,7 +69,37 @@
         "notes": {
           "type": "string",
           "minLength": 1
-        }
+        },
+        "watch": { "$ref": "#/$defs/watch" }
+      }
+    },
+    "watch": {
+      "type": "object",
+      "description": "How the weekly listings check looks after this place. Which fields a row needs depends on `read`; npm run distribution:check says which one is missing.",
+      "additionalProperties": false,
+      "required": ["read"],
+      "properties": {
+        "read": {
+          "type": "string",
+          "enum": ["page", "list", "text", "search", "articles", "npm", "pypi", "mcp-registry", "catalogue", "person", "none"],
+          "description": "How it is read. person: only somebody signed in can. none: nothing is shown there; allowed only for a place that is not live."
+        },
+        "address": { "type": "string", "pattern": "^https://[^\\s]+$", "description": "The public page or interface that is read." },
+        "why": { "type": "string", "minLength": 1, "description": "Why it is not read automatically." },
+        "shows": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["counts", "sentences", "prices", "tool_names", "version", "own_text", "links"] },
+          "description": "The facts this place shows, so the facts to compare."
+        },
+        "own_text": { "type": "string", "minLength": 1, "description": "The file here that holds the text we own for this place." },
+        "version_file": { "type": "string", "minLength": 1, "description": "The file here that holds the version it should show." },
+        "complete": { "type": "boolean", "description": "It lists every tool we sell, so a missing one is a fault." },
+        "ignore": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Words that mark a line as the site's own, not about us." },
+        "excused_by": { "type": "string", "minLength": 1, "description": "An article that contains this note counts as corrected." },
+        "fix": { "type": "string", "enum": ["pull-request", "package-release", "platform-sync", "person"], "description": "How a wrong text gets corrected." },
+        "how": { "type": "string", "minLength": 1, "description": "Where that is done: the repository, the package, or the page to sign in to." }
       }
     }
   }

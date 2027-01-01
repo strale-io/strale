@@ -18,6 +18,7 @@ input_schema:
       type: string
     dialect:
       type: string
+      maxLength: 200
     table_schema:
       type: string
 output_schema:

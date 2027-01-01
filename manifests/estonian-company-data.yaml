@@ -20,21 +20,26 @@ input_schema:
   properties:
     registry_code:
       type: string
+      maxLength: 1000
       description: Estonian registry code, 8 digits (e.g. 10238429)
     company_name:
       type: string
+      maxLength: 1000
       description: >-
         Company name. Resolved against the Business Register and accepted only on a
         confident name match — an ambiguous name is refused rather than resolved to
         the wrong legal entity.
     name:
       type: string
+      maxLength: 1000
       description: Alias for company_name
     query:
       type: string
+      maxLength: 1000
       description: Free-text alias — registry code or company name
     task:
       type: string
+      maxLength: 1000
       description: Free-text alias — registry code or company name
   # anyOf makes "at least one identifying field" visible to callers and lets
   # the route reject {} before billing, instead of billing-then-erroring.

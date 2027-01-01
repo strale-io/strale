@@ -4,7 +4,9 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { readArray } from "../lib/capability-input.js";
-import { wholeJson } from "./lib/whole-text.js";
+import { wholeJson, wholeText } from "./lib/whole-text.js";
+
+export const FAKE_DATA_MAX_FIELDS_CHARS = 8_000;
 
 registerCapability("fake-data-generate", async (input: CapabilityInput) => {
   const schema = input.schema;
@@ -19,7 +21,7 @@ registerCapability("fake-data-generate", async (input: CapabilityInput) => {
 
   const schemaDesc = schema
     ? `JSON Schema:\n${wholeJson(schema, 3000, "schema")}`
-    : `Fields:\n${fields.map((f) => `- ${f.name}: ${f.type}${f.constraints ? ` (${f.constraints})` : ""}`).join("\n")}`;
+    : `Fields:\n${wholeText(fields.map((f) => `- ${f.name}: ${f.type}${f.constraints ? ` (${f.constraints})` : ""}`).join("\n"), FAKE_DATA_MAX_FIELDS_CHARS, "fields", "the list")}`;
 
   const client = createAnthropicClient({ apiKey });
   const output = await extractJsonWithLlm({

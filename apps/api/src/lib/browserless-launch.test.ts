@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BROWSERLESS_LAUNCH_ARGS,
-  LAUNCH_QUERY_PARAM,
+  PAGE_LOADING_RULES,
   buildBrowserlessRequestUrl,
   buildBrowserlessSocketUrl,
   stripToken,
@@ -25,41 +25,32 @@ describe("BROWSERLESS_LAUNCH_ARGS", () => {
   });
 });
 
-describe("LAUNCH_QUERY_PARAM", () => {
-  it("is a base64-encoded JSON object with an `args` array equal to BROWSERLESS_LAUNCH_ARGS", () => {
-    expect(LAUNCH_QUERY_PARAM.startsWith("launch=")).toBe(true);
-    const base64 = LAUNCH_QUERY_PARAM.slice("launch=".length);
-    const decoded = Buffer.from(base64, "base64").toString("utf-8");
-    const parsed = JSON.parse(decoded);
-    expect(parsed).toEqual({ args: [...BROWSERLESS_LAUNCH_ARGS] });
-  });
+/** Every flag a session starts with, in order. */
+const LAUNCH_ARGS = [...BROWSERLESS_LAUNCH_ARGS, ...PAGE_LOADING_RULES];
 
-  it("does not contain raw special characters that would need URL-encoding (the whole point of base64)", () => {
-    expect(LAUNCH_QUERY_PARAM).not.toMatch(/[{}",\[\]]/);
-  });
-});
+/** Browserless v1 reads flags as `--flag=value` parameters, v2 reads the launch JSON. */
+function expectEveryFlag(address: string): void {
+  const query = new URL(address).searchParams;
+  expect(JSON.parse(Buffer.from(query.get("launch")!, "base64").toString())).toEqual({ args: LAUNCH_ARGS });
+  for (const flag of LAUNCH_ARGS) {
+    const at = flag.indexOf("=");
+    expect(query.get(at < 0 ? flag : flag.slice(0, at)), flag).toBe(at < 0 ? "" : flag.slice(at + 1));
+  }
+  // The service reads the address as one HTTP request line, 16 KB at most.
+  expect(address.length).toBeLessThan(14_000);
+}
 
 describe("buildBrowserlessRequestUrl", () => {
-  it("composes baseUrl + path + token + launch query in the canonical order", () => {
-    const url = buildBrowserlessRequestUrl(
-      "http://chromium.railway.internal:8080",
-      "/content",
-      "strale-browser-2026",
-    );
-    expect(url).toBe(
-      "http://chromium.railway.internal:8080/content?token=strale-browser-2026&" +
-        LAUNCH_QUERY_PARAM,
-    );
+  it("is baseUrl + path + token with every launch flag", () => {
+    const url = buildBrowserlessRequestUrl("http://chromium.railway.internal:8080", "/content", "strale-browser-2026");
+    expect(url).toMatch(/^http:\/\/chromium\.railway\.internal:8080\/content\?token=strale-browser-2026&headless=new&launch=/);
+    expectEveryFlag(url);
   });
 
   it("URL-encodes tokens with reserved characters", () => {
-    const url = buildBrowserlessRequestUrl(
-      "https://example.com",
-      "/content",
-      "tok+with/special=chars",
-    );
-    expect(url).toContain("token=tok%2Bwith%2Fspecial%3Dchars");
-    expect(url).toContain(LAUNCH_QUERY_PARAM);
+    const url = buildBrowserlessRequestUrl("https://example.com", "/content", "tok+with/special=chars");
+    expect(url).toContain("token=tok%2Bwith%2Fspecial%3Dchars&");
+    expectEveryFlag(url);
   });
 });
 
@@ -89,7 +80,7 @@ describe("stripToken", () => {
     expect(stripped).not.toContain("tok+with");
     expect(stripped).toContain("token=<redacted>");
     // Launch payload must survive intact — it's the entire point of logging.
-    expect(stripped).toContain(LAUNCH_QUERY_PARAM);
+    expect(stripped).toBe(url.replace("tok%2Bwith%2Fspecial%3Dchars", "<redacted>"));
   });
 
   it("is a no-op on URLs with no token query param", () => {
@@ -114,11 +105,7 @@ describe("buildBrowserlessSocketUrl", () => {
     expect(url.pathname).toBe("/");
     expect(url.searchParams.get("token")).toBe("tok+en");
     expect(url.searchParams.get("timeout")).toBe("48001");
-    const rules = url.searchParams.get("--host-resolver-rules")!;
-    // Browserless v1 reads flags as parameters, v2 reads the launch JSON.
-    for (const flag of BROWSERLESS_LAUNCH_ARGS) expect(url.searchParams.has(flag), flag).toBe(true);
-    expect(JSON.parse(Buffer.from(url.searchParams.get("launch")!, "base64").toString()).args)
-      .toEqual([...BROWSERLESS_LAUNCH_ARGS, `--host-resolver-rules=${rules}`]);
+    expectEveryFlag(url.href);
   });
 
   it("keeps the browser from private addresses, and only from those", () => {
@@ -131,15 +118,13 @@ describe("buildBrowserlessSocketUrl", () => {
     // Chrome tries the host alone and then with its port, whose last digit once refused real names.
     const kept = (host: string) => patterns.some((pattern) => [host, `${host}:80`, `${host}:443`, `${host}:8081`].some((name) => pattern.test(name)));
     for (const host of [
-      "localhost", "chromium.railway.internal", "0.0.0.0", "10.0.0.1", "10.255.255.255", "100.64.0.1", "100.127.9.9", "127.0.0.1",
+      "localhost", "localhost.", "chromium.railway.internal", "chromium.railway.internal.", "0.0.0.0", "10.0.0.1", "10.255.255.255", "100.64.0.1", "100.127.9.9", "127.0.0.1",
       "169.254.169.254", "172.16.0.1", "172.31.255.1", "192.168.1.1", "::1", "fd12::1",
     ]) expect(kept(host), host).toBe(true);
     for (const host of [
       "example.com", "10.example.com", "10.cdn.www.example.com", "127.a.b.example.com", "0.pool.a.example.com", "10.cdn.x.io", "127.a.b.co", "internal.example.com",
       "100.63.1.1", "100.128.1.1", "11.0.0.1", "172.15.0.1", "172.32.0.1", "192.167.1.1", "8.8.8.8",
     ]) expect(kept(host), host).toBe(false);
-    // The service reads the address as one HTTP request line, 16 KB at most.
-    expect(socket.length).toBeLessThan(12_000);
   });
 
   it("goes over ws:// on the private network, and stripToken hides its token", () => {

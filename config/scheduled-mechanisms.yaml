@@ -37,6 +37,19 @@
 # credential to read it (config/env-manifest.yaml).
 schema_version: 1
 mechanisms:
+  - id: weekly-listings
+    workflow: .github/workflows/weekly-listings.yml
+    trigger: schedule
+    step:
+      match: id
+      value: listings
+    runs: scripts/listings/check.mjs
+    secrets: {}
+    purpose: >
+      Reads every public place that says something about Strale, as listed in
+      docs/operations/distribution-registry.yaml, and compares it with the
+      live facts. The next step writes the result to one issue.
+
   - id: weekly-drift-manifest-drift
     workflow: .github/workflows/weekly-drift.yml
     trigger: schedule

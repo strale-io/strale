@@ -845,6 +845,8 @@ jobs:
       # the future) the same way the other cheap-extras registers are.
       - run: npm run distribution:check
       - run: npm run distribution:test
+      # Weekly listings check (weekly-listings.yml): saved example pages only, no network.
+      - run: npm run listings:test
       # Clay HTTP template (distribution D9): recipes match the tools'
       # documented inputs and outputs, and the sample table maps.
       - run: npm run clay:test

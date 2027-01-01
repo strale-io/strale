@@ -16,12 +16,20 @@ input_schema:
   properties:
     tone:
       type: string
+      maxLength: 200
+      description: Tone of the email. Up to 200 characters.
     intent:
       type: string
+      maxLength: 200
+      description: What the email should achieve. Up to 200 characters.
     context:
       type: string
+      maxLength: 6000
+      description: What the email is about and what it should say. Up to 6,000 characters.
     recipient_context:
       type: string
+      maxLength: 2000
+      description: Who the email is for. Up to 2,000 characters.
 output_schema:
   type: object
   example:

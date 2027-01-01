@@ -14,6 +14,8 @@ input_schema:
   properties:
     query:
       type: string
+      maxLength: 1000
+      description: Up to 1,000 characters.
     max_results:
       type: integer
 output_schema:
