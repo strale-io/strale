@@ -61,6 +61,7 @@ import {
 } from "../lib/site-access.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
+import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 import "./tech-stack-detect.js";
@@ -187,16 +188,16 @@ describe("url-to-markdown", () => {
     expect(classifyTransactionFailure(err.message)).toBe("target_blocked");
   });
 
-  it("a page that did not open is explained in whole sentences, however long its host name", async () => {
+  it.each([9, 253])("explains a page that did not open in whole sentences, with a host name of %i characters", async (length) => {
     const { netErrorMessage } = await vi.importActual<typeof import("./lib/web-provider.js")>("./lib/web-provider.js");
-    const host = `${"a".repeat(59)}.${"b".repeat(63)}.${"c".repeat(63)}.${"d".repeat(60)}.test`;
-    expect(host).toHaveLength(253);
-    const sentence = netErrorMessage("net::ERR_PROXY_CONNECTION_FAILED", ` (${host})`)!;
-    expect(sentence).toMatch(/is one we do not open\. .*retrying will not help\.$/);
+    const host = "abcdefghi.".repeat(25).slice(0, length - 5).replace(/\.$/, "x") + ".test";
+    expect(host).toHaveLength(length);
     pageResponse = () => html("<html><body>shell</body></html>"); // thin → escalate
-    fetchRenderedHtml.mockRejectedValue(new Error(sentence));
+    fetchRenderedHtml.mockRejectedValue(new Error(netErrorMessage("net::ERR_PROXY_CONNECTION_FAILED", ` (${host})`)!));
     const err = (await run("url-to-markdown", { url: `https://${host}/` })) as Error;
-    expect(err.message).toBe(`Could not extract content from this page (${host}). ${sentence}`);
+    const shown = sanitizeFailureReason(err.message, { input: { url: `https://${host}/` }, inputSchema: { type: "object", properties: { url: { type: "string" } } } });
+    expect(shown).toBe(`Could not extract content from this page (${host}). The page did not open: its address, or one it redirects to, ` +
+      "does not resolve or is one we do not open. This is a permanent failure — retrying will not help.");
   });
 
   it("sends the Strale user agent", async () => {

@@ -234,9 +234,10 @@ function mapBrowserlessError(msg: string, url?: string): Error {
       "Check that the URL is correct and the site is publicly accessible.",
     );
   }
-  // Room for the longest of our own sentences about the longest host name (253).
+  // The host once: a caller sees 500 characters (sanitizeFailureReason), and a
+  // long host twice would push the end of the sentence out.
   return new Error(
-    `Could not extract content from this page${domainNote}. ${msg.slice(0, 500)}`,
+    `Could not extract content from this page${domainNote}. ${msg.replaceAll(domainNote, "").slice(0, 200)}`,
   );
 }
 
