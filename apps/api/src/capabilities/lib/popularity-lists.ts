@@ -307,9 +307,6 @@ export async function popularityLists(): Promise<{ chrome: HeldList; majestic: H
   return { chrome: c, majestic: m };
 }
 
-/** Chrome's list alone, for a tool that does not use the other one. */
-export const chromeList = (): Promise<HeldList> => chrome.get();
-
 /** Tests only. */
 export function forgetListsForTests(): void {
   chrome.forget();

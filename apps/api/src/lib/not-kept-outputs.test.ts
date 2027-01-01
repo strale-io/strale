@@ -32,7 +32,7 @@ describe("outputForPersistence", () => {
   it("keeps no text, handle or link of the public posts", () => {
     const left_out = { not_allowed_by_author: 1, marked_sensitive: 0, not_public_or_unusable: 0 };
     const output = {
-      network: "mastodon", topic: "t", hashtag: "t", account: null, summary: "s", returned: 1,
+      network: "mastodon", topic: "t", hashtag: "t", summary: "s", returned: 1,
       posts: [{ text: "the words", author_handle: "@writer@social.example", url: "https://social.example/@writer/1" }],
       left_out, fetched_at: "2027-01-01T12:00:00.000Z",
     };

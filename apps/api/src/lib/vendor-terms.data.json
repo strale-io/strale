@@ -1684,7 +1684,6 @@
       "https://raw.githubusercontent.com/zakird/crux-top-lists/"
     ],
     "capabilities": [
-      "public-posts-search",
       "website-popularity"
     ],
     "resale": "permitted",
@@ -1697,8 +1696,7 @@
       "Google itself gives out the popularity rank only through BigQuery, and its guide says \"a credit card must be provided for the Google Cloud project\". The file read is therefore a copy kept by someone else, whose README calls it \"a cached CSV version of the Chrome top sites, queried from the public CrUX data in Google BigQuery\". The repository has no licence file of its own; the licence relied on is Google's, which allows copies and changes with credit.",
       "Credit required: name the Chrome UX Report and Google, link the report and CC BY 4.0 and say what was changed. It is in the answer's sources with the address of the copy, and the change is that addresses are grouped by website.",
       "Google describes the rank as \"a relative measure of site popularity within the CrUX dataset, measured by the total number of navigations on the origin\", in steps. The tool gives the steps and no visitor numbers.",
-      "One file a month, asked for at most once a day by each running server. If the copy stops, the answer stops once its newest month is more than four months old.",
-      "public-posts-search reads the list only to decide whether an account's website is among the 10,000 most visited. Nothing from the list is in its answer."
+      "One file a month, asked for at most once a day by each running server. If the copy stops, the answer stops once its newest month is more than four months old."
     ],
     "decision_ref": "DEC-20261023-A; DEC-20261223-A"
   },
@@ -1708,7 +1706,6 @@
       "downloads.majestic.com"
     ],
     "capabilities": [
-      "public-posts-search",
       "website-popularity"
     ],
     "resale": "permitted",
@@ -1720,8 +1717,7 @@
     "findings": [
       "Credit required: name Majestic, link CC BY 3.0 and say what was changed. It is in the answer's sources, and the change is that the bands were added and that a name listed with and without www. gets the better of its two ranks.",
       "Domains are ranked by the number of subnets that link to them, so it measures links and not visits. The answer says so.",
-      "The file is renewed daily and read about once a week by each running server. The tool uses this file only, and no other Majestic product or API.",
-      "public-posts-search is listed because it imports the code that reads both lists. It uses Chrome's list and never asks for this one."
+      "The file is renewed daily and read about once a week by each running server. The tool uses this file only, and no other Majestic product or API."
     ],
     "decision_ref": "DEC-20261023-A; DEC-20261223-A"
   },
@@ -1765,27 +1761,6 @@
       "The documentation lists the hashtag timeline as public, with a token needed only where 'the instance has disabled public preview', and allows 300 calls in 5 minutes. The code keeps to 20 a minute for each running server.",
       "The terms say they 'do not apply to anyone who is not a registered user of the Service' and 'Whoever owns the Content retains ownership.' They say nothing about passing posts on in a paid API, so resale is recorded as unverified.",
       "The timeline also carries posts written on other servers. Their own terms were not read. Only posts of authors whose account setting 'indexable' is on are returned."
-    ],
-    "decision_ref": "DEC-20270101-D; docs/company/DECISION-QUEUE.md DQ-61 (open)"
-  },
-  {
-    "vendor": "Bluesky public API",
-    "hosts": [
-      "public.api.bsky.app"
-    ],
-    "capabilities": [
-      "public-posts-search"
-    ],
-    "resale": "unverified",
-    "terms_url": "https://bsky.social/about/support/tos",
-    "accessed": "2027-01-01",
-    "how_read": "Read robots.txt of public.api.bsky.app and the API directory, rate-limit and developer guideline pages of docs.bsky.app. The Terms of Service of 14 August 2025 were searched for content, automated use and resale, not read word for word.",
-    "deciding_quote": "Crawling the public parts of the API is allowed.",
-    "findings": [
-      "The quote is from robots.txt of the host we call, which adds that HTTP 429 is used for rate limiting and that 'Up to a handful concurrent requests should be ok.' The documentation says many endpoints 'are public, and do not require authentication' and names this host for them.",
-      "Word search answered 403 without an account on 2027-01-01, so it is not used. Only an account's own posts are read.",
-      "The developer guidelines ask that services can delete content on request. Strale keeps no posts.",
-      "The terms say 'You retain ownership of your Content'. Nothing found settles passing posts on in a paid API, so resale is recorded as unverified."
     ],
     "decision_ref": "DEC-20270101-D; docs/company/DECISION-QUEUE.md DQ-61 (open)"
   },

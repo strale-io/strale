@@ -36,7 +36,6 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | banfico | Banfico | rejected | 2026-09-11 | unknown | unknown |
 | better-stack | Better Stack | active | 2026-09-10 | unknown | unknown |
 | bitwarden | Bitwarden | active | 2026-10-31 | unknown | unknown |
-| bluesky-public-api | Bluesky public API | evaluating | 2027-01-01 | unknown | unknown |
 | bodacc | BODACC | active | 2026-09-11 | unknown | unknown |
 | bolagsverket | Bolagsverket | active | 2026-09-10 | unknown | unknown |
 | bottomline | Bottomline | rejected | 2026-09-11 | unknown | unknown |

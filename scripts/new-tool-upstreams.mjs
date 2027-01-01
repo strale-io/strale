@@ -67,7 +67,6 @@ export const NOT_REQUESTED = {
   "https://data.gov.hk/en-data/dataset/": "names the dataset the data is from; requests go to data.cr.gov.hk",
   "https://www.openstreetmap.org/copyright": "attribution OpenStreetMap requires",
   "https://console.anthropic.com/settings/billing": "tells the operator where to add credit, in lib/anthropic-client.ts",
-  "https://bsky.app/profile/": "links to the original post on Bluesky's website; requests go to public.api.bsky.app",
   "https://serper.dev/": "where the price of a search was read, in lib/call-cost.ts; requests go to google.serper.dev",
 };
 const NETWORK_MODULES = /^(?:node:)?(?:dns|dns\/promises|net|tls|http|https|http2|dgram)$|^(?:undici|ws|whoiser|axios|got|node-fetch)$/;

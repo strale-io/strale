@@ -46,7 +46,7 @@ export interface NotKeptOutput {
 /** A Map, not a plain object: the slug can come from the caller (see never-persist-inputs.ts). */
 export const NOT_KEPT_OUTPUTS: ReadonlyMap<string, NotKeptOutput> = new Map([
   ["hacker-news-search", { items: "results", keep: ["type", "sort", "total_results"] }],
-  ["public-posts-search", { items: "posts", keep: ["network", "hashtag", "account", "left_out", "fetched_at"] }],
+  ["public-posts-search", { items: "posts", keep: ["network", "hashtag", "left_out", "fetched_at"] }],
 ]);
 
 export const ANSWER_NOT_KEPT_NOTE =
