@@ -14,6 +14,7 @@ interface Field { type: string | string[]; title?: string; description?: string;
 
 const file = (name: string, path: string) => readFileSync(join(APIFY_ROOT, "tools", name, path), "utf8");
 const json = (name: string, path: string) => JSON.parse(file(name, path));
+const steps = readFileSync(join(APIFY_ROOT, "PUBLISHING.md"), "utf8");
 const out = mkdtempSync(join(tmpdir(), "apify-"));
 afterAll(() => rmSync(out, { recursive: true, force: true }));
 
@@ -35,6 +36,14 @@ describe.each(toolNames())("%s", (name) => {
     expect(listing.seoDescription.length, "seoDescription").toBeGreaterThanOrEqual(145);
     expect(listing.seoDescription.length, "seoDescription").toBeLessThanOrEqual(155);
     expect(readme.split(/\s+/).length, "README words").toBeGreaterThan(300);
+  });
+
+  it("has its texts in the steps for publishing, as they are in its files", () => {
+    const part = steps.split(/^### /m).find((text) => text.startsWith("Tool ") && text.split("\n")[0]!.endsWith(`: ${name}`)) ?? "";
+    for (const text of [
+      `| \`${name}\` |`, `#main:apify/tools/${name}\``, `\`${listing.defaultRunTimeoutSecs}\` seconds`,
+      `| ${listing.seoTitle} |`, `| ${listing.seoDescription} |`, `| ${listing.categories.join(", ")} |`,
+    ]) expect(part).toContain(text);
   });
 
   it("promotes nothing outside the store and names no price", () => {

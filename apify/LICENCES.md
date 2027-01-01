@@ -1,6 +1,6 @@
 # Licences
 
-What the tools are made of, and why each part may be used in a paid tool whose source is not shown.
+What the tools are made of, and why each part may be used in a paid tool.
 
 `npm run licences` lists every npm package with its licence and fails on one that is not on its list. A test runs the same check.
 

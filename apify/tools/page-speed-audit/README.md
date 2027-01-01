@@ -69,7 +69,7 @@ The first row, with the longer descriptions left out:
 
 ## How much does it cost to test page speed in bulk?
 
-You pay for each page that gets a score. **Pages without a score are not charged.** The **Pricing** tab shows the current price. If you give a run a spending limit, it stops there and lists the pages it did not start.
+You pay for each page that gets a score. **Pages without a score are not charged.** The **Pricing** tab shows the current price. If you give a run a spending limit, it stops there.
 
 ## FAQ
 

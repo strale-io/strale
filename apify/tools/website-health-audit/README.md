@@ -73,7 +73,7 @@ The overall score is the average of the search, accessibility and security heade
 
 ## How much does it cost to audit a page?
 
-You pay for each page that was checked and has a score. **Pages that fail are not charged.** The **Pricing** tab shows the current price. If you give a run a spending limit, it stops there and lists the pages it did not start.
+You pay for each page that was checked and has a score. **Pages that fail are not charged.** The **Pricing** tab shows the current price. If you give a run a spending limit, it stops there.
 
 ## FAQ
 

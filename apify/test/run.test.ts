@@ -30,12 +30,13 @@ describe("a run", () => {
     expect(rows).toHaveLength(1);
   });
 
-  it("never checks more than the spending limit pays for, and names what it did not start", async () => {
+  it("never checks more than the spending limit pays for, and names what it did not start in one go", async () => {
     const check = vi.fn(async () => { await sleep(5); return {}; });
-    const { rows, paid, summary } = await run(tool(check), { urls: sites(12) }, { affordable: 3 });
+    const { rows, paid, writes, summary } = await run(tool(check), { urls: sites(12) }, { affordable: 3 });
     expect(check).toHaveBeenCalledTimes(3);
     expect(paid).toHaveLength(3);
     expect(rows.filter((row) => row.error_code === "not_started")).toHaveLength(9);
+    expect(writes).toBe(4);
     expect(summary.message).toContain("The run reached its spending limit.");
   });
 

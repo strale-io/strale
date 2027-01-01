@@ -49,7 +49,33 @@ function chromePath(): string {
 
 interface Chrome { endpoint: string; stop(): Promise<void> }
 
+/** Whether Chrome's sandbox works on this machine; null until the first start has shown it. */
+let sandboxed: boolean | null = null;
+
+/**
+ * The API's flags switch Chrome's sandbox off, because its browser service
+ * needs that. Here the page's processes share a container with the run, so the
+ * sandbox stays on wherever the machine allows it. Many containers do not, and
+ * then Chrome ends while starting. Only the first start decides, before any
+ * page is open: no page can bring about a start without the sandbox.
+ */
 async function startChrome(flags: string[]): Promise<Chrome> {
+  const safer = flags.filter((flag) => flag !== "--no-sandbox");
+  if (sandboxed === null) {
+    try {
+      const chrome = await launch(safer);
+      sandboxed = true;
+      return chrome;
+    } catch {
+      // degraded-ok: started without the sandbox below, as the API does.
+      sandboxed = false;
+      console.error("Chrome's own sandbox cannot be used on this machine, so Chrome runs without it.");
+    }
+  }
+  return launch(sandboxed ? safer : flags);
+}
+
+async function launch(flags: string[]): Promise<Chrome> {
   const profile = await mkdtemp(join(tmpdir(), "chrome-"));
   const child = spawn(chromePath(), [
     ...flags,

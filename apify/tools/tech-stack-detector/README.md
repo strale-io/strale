@@ -60,7 +60,7 @@ The first row in full, with three of the nine technologies:
 
 ## How much does it cost to check a website's tech stack?
 
-You pay for each address that was checked and has a result. **Addresses that fail are not charged.** The **Pricing** tab shows the current price. If you give a run a spending limit, it stops there and lists the addresses it did not start.
+You pay for each address that was checked and has a result. **Addresses that fail are not charged.** The **Pricing** tab shows the current price. If you give a run a spending limit, it stops there.
 
 ## FAQ
 

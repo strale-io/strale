@@ -1,5 +1,5 @@
-/** Reads the certificate a site presents, over a connection of its own. */
-import { connectTlsVetted } from "../../apps/api/src/lib/vetted-connect.js";
+/** Connects to a site, and reads the certificate it presents, over a connection of its own. */
+import { connectTcpVetted, connectTlsVetted } from "../../apps/api/src/lib/vetted-connect.js";
 import { socketHost } from "../../apps/api/src/lib/target-input.js";
 import { validateHost } from "../../apps/api/src/lib/url-validator.js";
 import { Failure } from "./failures.js";
@@ -19,6 +19,12 @@ export interface Certificate {
 const TIMEOUT_MS = 10_000;
 const DAY_MS = 86_400_000;
 const first = (value: string | string[] | undefined): string | null => (Array.isArray(value) ? value[0] : value) ?? null;
+
+/** Connects and hangs up. Fails with the reason when nobody answers there. */
+export async function openConnection(hostname: string, port: number): Promise<void> {
+  await validateHost(hostname);
+  (await connectTcpVetted({ host: socketHost(hostname), port, timeoutMs: TIMEOUT_MS })).destroy();
+}
 
 export async function readCertificate(hostname: string, port = 443): Promise<Certificate> {
   await validateHost(hostname);

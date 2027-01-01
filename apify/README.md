@@ -27,7 +27,7 @@ These come with the shared code and `core/`. `npm test` checks them for every to
 - It says who it is, reads robots.txt before it reads a page, and stops at a login, a block or a bot check.
 - At most two addresses of one site are visited at the same time. Each page has a limit on time and size.
 - Only an address with a result is paid for. Every other one gets a row that says why.
-- A store text never mentions or links to our own site or products (Apify's rule), and never names a price. Prices are set in Apify.
+- A store text never mentions or links to our own site or products (Apify's rule). The one exception is the name `StraleBot`, without a link: site owners need it for their robots.txt. A store text never names a price either; prices are set in Apify.
 - Every package and every list of data allows commercial use: [LICENCES.md](LICENCES.md).
 
 ## Work on a tool
@@ -46,11 +46,11 @@ npm run licences
 ## Add a tool
 
 1. **Choose the check.** Take a file from `apps/api/src/capabilities/` that reads public pages and calls no paid service. Look up its source in `AGENTS.md`, rule 6.
-2. **Copy the folder** of the tool most like it, for example `tools/tech-stack-detector`, and rename it. The folder's name is the Actor's name.
+2. **Copy the folder** of the tool most like it, for example `tools/tech-stack-detector`, and rename it. The folder's name is also the name to give the Actor in Apify's console; Apify does not take it from `actor.json` when it builds from Git.
 3. **Write `tool.ts`.** Import the check, call `runCapability("<its name>", { … })` and return the row. Return only what a reader of the table needs, and no text that speaks of our API. For a page that cannot be checked, throw a `Failure`.
 4. **Build it:** `npm run build -- <tool>`. If it stops on a part of the API, add a small stand-in to `core/swaps/` and name it in `scripts/swaps.mjs`. If it asks for an npm package, add that to `package.json` at the version the API uses, and check its licence.
 5. **Describe it** in `.actor/`: `input_schema.json` (every required field with a working `prefill`), `dataset_schema.json` (every column, with `null` where a value can be missing; Apify refuses a row that does not fit) and `actor.json` (title, description, memory). A tool that needs Chrome uses `Dockerfile.chrome`.
 6. **Run it** with `npm run local`: a page that works, one that does not exist and one with odd content. Note its memory and time.
-7. **Write `README.md` and `listing.json`.** Use a real row from your own run as the example. Say what the tool cannot do. Use your own words, and no other company's name as if it were involved.
+7. **Write `README.md` and `listing.json`.** Use a real row from your own run as the example. Say what the tool cannot do. Use your own words, and no other company's name as if it were involved. Add the tool to the list at the end of `PUBLISHING.md`.
 8. **Add it to the tests** in `test/tools.test.ts`; the store texts and forms are tested without that.
 9. **Publish it** by [PUBLISHING.md](PUBLISHING.md).

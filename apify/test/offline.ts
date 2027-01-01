@@ -36,8 +36,12 @@ const { failure, names } = vi.hoisted(() => {
 vi.mock("dns/promises", names);
 vi.mock("node:dns/promises", names);
 
-// The certificate check opens a connection of its own.
+// These open connections of their own.
 vi.mock("../core/certificate.js", () => ({
+  openConnection: async (host: string, port: number) => {
+    if (!addressesOf(host)) throw failure("ENOTFOUND");
+    if (port === 81) throw failure("ECONNREFUSED");
+  },
   readCertificate: async (host: string) => {
     if (!addressesOf(host)) throw failure("ENOTFOUND");
     const problem = host === "expired.example" ? "CERT_HAS_EXPIRED" : null;

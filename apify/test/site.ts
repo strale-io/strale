@@ -48,6 +48,7 @@ export const answer: typeof fetch = async (input, init) => {
   requests.push({ url: url.href, method: init?.method ?? "GET", userAgent: headers.get("user-agent") ?? "" });
   if (!addressesOf(url.hostname)) throw new TypeError("fetch failed", { cause: Object.assign(new Error("ENOTFOUND"), { code: "ENOTFOUND", hostname: url.hostname }) });
   if (url.hostname === "expired.example") throw new TypeError("fetch failed", { cause: Object.assign(new Error("expired"), { code: "CERT_HAS_EXPIRED" }) });
+  if (url.port === "81") throw new TypeError("fetch failed", { cause: Object.assign(new Error("refused"), { code: "ECONNREFUSED" }) });
   const response = page(url);
   // A response made here has no address of its own.
   Object.defineProperty(response, "url", { value: url.href });

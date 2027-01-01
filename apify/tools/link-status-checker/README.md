@@ -84,7 +84,7 @@ The first row in full:
 
 ## How much does it cost to check links in bulk?
 
-You pay for each address on your list that was checked and has a verdict, and a broken link is a verdict too. The links found on a page cost nothing extra. **Addresses that could not be checked are not charged**, for example when the host name does not exist or the site did not answer. The **Pricing** tab shows the current price. If you give a run a spending limit, it stops there and lists the addresses it did not start.
+You pay for each address on your list that was checked and has a verdict, and a broken link is a verdict too. The links found on a page cost nothing extra. **Addresses that could not be checked are not charged**, for example when the host name does not exist or the site did not answer. The **Pricing** tab shows the current price. If you give a run a spending limit, it stops there.
 
 ## FAQ
 

@@ -58,7 +58,7 @@ The first row in full:
 
 ## How much does it cost to convert a page to Markdown?
 
-You pay for each page that was converted. **Pages that fail or hold no readable text are not charged.** The **Pricing** tab shows the current price. If you give a run a spending limit, it stops there and lists the pages it did not start.
+You pay for each page that was converted. **Pages that fail or hold no readable text are not charged.** The **Pricing** tab shows the current price. If you give a run a spending limit, it stops there.
 
 ## FAQ
 

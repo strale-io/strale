@@ -3,7 +3,7 @@
  * row for each. An address is charged only when its row holds a result.
  */
 import { readAddresses, type Address } from "./addresses.js";
-import { readCertificate } from "./certificate.js";
+import { openConnection, readCertificate } from "./certificate.js";
 import { byCode, Failure, toFailure, type FailureCode } from "./failures.js";
 import type { Row, Tool } from "./tool.js";
 
@@ -12,8 +12,8 @@ export interface Platform {
   input(): Promise<Row>;
   /** Addresses (as typed) that already have a row, when the run was moved to another machine halfway. */
   finished(): Promise<Set<string>>;
-  /** Writes one row, and charges for it when `paid`. */
-  write(row: Row, paid: boolean): Promise<void>;
+  /** Writes the rows in one request, and charges for each when `paid`. */
+  write(rows: Row[], paid: boolean): Promise<void>;
   /** How many more addresses the person's spending limit allows; Infinity without one. */
   affordable(): number;
   /** When the run is stopped from outside (epoch ms), or null. */
@@ -77,11 +77,11 @@ export async function runTool<Options>(tool: Tool<Options>, platform: Platform):
     } catch (err) {
       const failure = await explain(toFailure(err), address.url);
       if (failure.code === "check_failed") console.error(`A check did not finish: ${describe(err)}`);
-      await platform.write({ ...failedRow(address, failure), ...times() }, false);
+      await platform.write([{ ...failedRow(address, failure), ...times() }], false);
       count.failed++;
       return;
     }
-    await platform.write({ input_url: address.input, status: "ok", ...result, ...times() }, true);
+    await platform.write([{ input_url: address.input, status: "ok", ...result, ...times() }], true);
     count.ok++;
   };
 
@@ -121,9 +121,11 @@ export async function runTool<Options>(tool: Tool<Options>, platform: Platform):
   if (broken) throw (broken as { err: unknown }).err;
 
   const why = WHY_STOPPED[outOfTime ? "run_time" : "spending_limit"];
-  for (const address of waiting) {
-    await platform.write({ ...failedRow(address, new Failure("not_started", why)), checked_at: null, duration_ms: null }, false);
-    count.notStarted++;
+  if (waiting.length > 0) {
+    // In one request: Apify ends a run that has used up its limit, and soon.
+    const notStarted = new Failure("not_started", why);
+    await platform.write(waiting.map((address) => ({ ...failedRow(address, notStarted), checked_at: null, duration_ms: null })), false);
+    count.notStarted = waiting.length;
   }
 
   if (total === 0) return { total, ...count, message: "Every address already had its row." };
@@ -137,13 +139,17 @@ const siteOf = ({ url }: Address): string => (url ? new URL(url).host : "");
 
 /**
  * robots.txt is the first thing asked of a site, so a site nobody can connect
- * to fails there. A look at its certificate says what is really wrong; no page
- * is asked for.
+ * to fails there. Connecting once more, and a look at the certificate on
+ * https, says what is really wrong; no page is asked for.
  */
 async function explain(failure: Failure, url: string | null): Promise<Failure> {
-  if (failure.code !== "robots_txt_unreadable" || !url?.startsWith("https:")) return failure;
-  const { hostname, port } = new URL(url);
+  if (failure.code !== "robots_txt_unreadable" || !url) return failure;
+  const { protocol, hostname, port } = new URL(url);
   try {
+    if (protocol === "http:") {
+      await openConnection(hostname, Number(port || 80));
+      return failure;
+    }
     const { problem } = await readCertificate(hostname, Number(port || 443));
     return (problem && byCode(problem)) || failure;
   } catch (err) {

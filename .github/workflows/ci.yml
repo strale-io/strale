@@ -1070,6 +1070,8 @@ jobs:
   # apps/api/src. So it is also checked when one of those changes: a new import
   # there could pull the database into a tool, and the build stops on that.
   # Vitest and TypeScript come from the root install. Nothing is published.
+  # Like `packages` and `web`, it reports by itself and is not part of `check`:
+  # a red result here does not stop a merge.
   apify:
     needs: classify
     if: needs.classify.outputs.docs_only == 'false' && needs.classify.outputs.tested_in_queue != 'true'

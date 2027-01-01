@@ -34,9 +34,9 @@ const apify: Platform = {
       if (items.length < PAGE) return done;
     }
   },
-  async write(row, paid) {
-    if (paid) await Actor.pushData(row, PAID_EVENT);
-    else await Actor.pushData(row);
+  async write(rows, paid) {
+    if (paid) await Actor.pushData(rows, PAID_EVENT);
+    else await Actor.pushData(rows);
   },
   affordable: () => Actor.getChargingManager().calculateMaxEventChargeCountWithinLimit(PAID_EVENT),
   endsAt: () => {

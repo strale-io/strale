@@ -94,6 +94,16 @@ describe.each(named([tech, markdown, health]))("%s", (name, tool) => {
   });
 });
 
+describe.each(named([tech, markdown]))("%s", (_name, tool) => {
+  it("says that nobody answers, not that robots.txt could not be read", async () => {
+    const { rows } = await run(tool, { urls: ["http://shop.example:81/", "https://expired.example/"] });
+    expect(byAddress(rows)).toMatchObject({
+      "http://shop.example:81/": { error_code: "no_connection" },
+      "https://expired.example/": { error_code: "certificate_error" },
+    });
+  });
+});
+
 describe("link-status-checker", () => {
   it("shows the redirects and the broken links of a page", async () => {
     const { rows } = await run(links, { urls: ["/", "/old", "/missing", "/login", "/social", "/loop", "/inside"].map((path) => `https://shop.example${path}`) });
