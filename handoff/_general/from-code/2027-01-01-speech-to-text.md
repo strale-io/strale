@@ -19,5 +19,5 @@ Intent: build `speech-to-text`, approved in principle on 21 December: an audio o
 ## Left, in this order
 
 1. The founder: the running service and its cost, launching a tool that fetches a caller's file, the personal-data label, the price.
-2. Create the Railway service from `apps/speech` (same region as the API, at least 4 GB memory, no public address), set the secret on both services.
+2. Create the Railway service from `apps/speech` (same region as the API, at least 6 GB memory, no public address), set the secret on both services.
 3. Onboard it hidden (after the yes, add it to `APPROVED_CALLER_PAGE_TOOLS` with its date), and time a full 15-minute file in English and Swedish on Railway before it goes on sale.

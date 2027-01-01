@@ -3,7 +3,7 @@
 Run as a child process, once per file: python transcribe.py <file> <json options>.
 It prints one JSON object. A child per file means a job can be stopped at its
 deadline, a crash in a decoder cannot take the service down, and the models'
-memory (1.5 to 3.1 GB) is given back as soon as the file is done.
+memory (1.5 to 4 GB) is given back as soon as the file is done.
 
 The steps: a walk through the file's bytes shows whether anything is missing
 (whole.py), ffmpeg decodes it to 16 kHz mono and is held to what the walk found,
@@ -72,10 +72,10 @@ LEAD_FRAMES = 12
 
 # How sure the language check must be of a language that is not read, before it
 # overrules the one the caller named. Measured on FLEURS, 18 clips of about ten
-# seconds per language: one of 396 in the 25 languages would be refused wrongly,
-# and none of 132 files of three clips. In Norwegian 16 of 18 and 5 of 6 are
+# seconds per language: one of 450 in the 25 languages would be refused wrongly,
+# and none of 150 files of three clips. In Norwegian 16 of 18 and 5 of 6 are
 # refused, the others get a note.
-SURE = 0.6
+SURE = 0.5
 # Heard for each other by the check. Maltese is always heard as Arabic.
 ALIKE = {"hr": {"bs", "sr"}, "mt": {"ar"}}
 # The check hears Latin in unclear speech. Nobody speaks it.
@@ -367,7 +367,9 @@ def spoken_language(audio, pieces):
     """
     from faster_whisper import WhisperModel
 
-    m = WhisperModel(f"{MODELS}/language", device="cpu", compute_type="int8", cpu_threads=1, num_workers=3,
+    # Not int8: how sure it is then depends on the processor. One Norwegian clip gave 0.52 to 0.64, and
+    # was refused on some machines and read on others.
+    m = WhisperModel(f"{MODELS}/language", device="cpu", compute_type="float32", cpu_threads=1, num_workers=3,
                      local_files_only=True)
     longest = sorted(pieces, key=lambda p: p[0] - p[1])[:3]
     with ThreadPoolExecutor(min(3, THREADS)) as pool:

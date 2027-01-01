@@ -13,6 +13,7 @@ import pwd
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -81,10 +82,10 @@ class Language(unittest.TestCase):
 
     def test_a_named_language_does_not_open_the_door_to_others(self):
         self.assertEqual(self.refused("en", "no", 0.9), {"code": "unsupported_language", "heard": "no", "asked": "en"})
-        self.assertEqual(self.refused("sv", "no", 0.6)["heard"], "no")
+        self.assertEqual(self.refused("sv", "no", 0.5)["heard"], "no")
 
     def test_a_mismatch_that_may_be_the_checks_own_is_a_note(self):
-        self.assertEqual(transcribe.check_language("sv", "no", 0.55), ("sv", True))
+        self.assertEqual(transcribe.check_language("sv", "no", 0.45), ("sv", True))
         self.assertEqual(transcribe.check_language("en", "de", 0.99), ("en", True))
         self.assertEqual(transcribe.check_language("en", "en", 0.3), ("en", False))
 
@@ -325,6 +326,20 @@ class Reading(unittest.TestCase):
             self.assertEqual(self.refusal(FIXTURES / "norwegian.ogg", language=asked),
                              {"code": "unsupported_language", "heard": "no", "asked": asked})
 
+    def test_the_check_is_as_sure_on_every_processor(self):
+        # One that differs refuses a file on one machine and sells it on the next.
+        audio = transcribe._tool(["ffmpeg", "-nostdin", "-v", "error", "-i", str(FIXTURES / "norwegian.ogg"), "-ac", "1",
+                                  "-ar", "16000", "-f", "f32le", "-"], stdout=subprocess.PIPE, check=True).stdout
+        code = ("import sys, numpy as np, transcribe as t; a = np.frombuffer(sys.stdin.buffer.read(), np.float32);"
+                "print(*t.spoken_language(a, [(0, len(a))]))")
+        found = []
+        for kind in ({"CT2_FORCE_CPU_ISA": "GENERIC"}, {}):  # {}: the best this machine has.
+            heard, sure = subprocess.run([sys.executable, "-c", code], input=audio, stdout=subprocess.PIPE, check=True,
+                                         cwd=pathlib.Path(__file__).parent, env={"SPEECH_MODELS": transcribe.MODELS, **kind}).stdout.split()
+            self.assertEqual(heard, b"no")
+            found.append(float(sure))
+        self.assertAlmostEqual(*found, delta=0.001)
+
     def test_a_wrongly_named_language_is_said(self):
         got = transcribe.transcribe(str(FIXTURES / "english.ogg"), language="de")
         self.assertEqual((got["language"], got["heard_language"], got["notes"]), ("de", "en", ["other_language"]))
@@ -480,7 +495,12 @@ class Reading(unittest.TestCase):
         got = transcribe.transcribe(str(cut), language="en")
         self.assertEqual(got["notes"], ["sound_missing"])
         self.assertAlmostEqual(got["missing_seconds"], 21.6, delta=0.3)
-        muted = self.made("-i", long, "-af", "volume=0:enable='between(t,10,20)'", name="muted.wav")
+        # Muted to the sample: ffmpeg's volume filter mutes whole blocks, of another length in each version.
+        data = bytearray(long.read_bytes())
+        sound, per_s = data.index(b"data") + 8, int.from_bytes(data[28:32], "little")
+        data[sound + 10 * per_s : sound + 20 * per_s] = bytes(10 * per_s)
+        muted = long.with_name("muted.wav")
+        muted.write_bytes(data)
         got = transcribe.transcribe(str(muted), language="en")
         self.assertEqual((got["notes"], got["silent"], got["missing_seconds"]), (["silent_parts"], [[10, 20]], None))
 
