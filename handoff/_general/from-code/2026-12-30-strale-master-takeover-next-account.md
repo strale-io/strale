@@ -2,6 +2,16 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 1 January 01:10
+
+- Free calls: live. At 01:02 an account call to `iban-validate` cost nothing and the count went from 300 to
+  299. Resets 1 February 01:00 Stockholm time.
+- **PR 1314 (EUR 0.25 to 0.60) is NOT live.** The app's permission check refused the merge at 01:03; it
+  waits for Petter's OK. Head b1e8130d, GO recorded, checks green, no conflict. Live price is still EUR 0.25,
+  while the pricing page announces EUR 0.60: customers pay less, never more. After the merge: read the live
+  price and all seven bundle sums, run `web-daily-rebuild`, check both pages, tell Petter and the wow-core master.
+- The daily AI limit was never raised. It is EUR 5 and nothing has to be put back.
+
 ## Status 31 December 22:15
 
 - Petter, about 20:05: "Raise it until 01:00" (daily AI spending limit, EUR 5 to EUR 25). NOT done: the
