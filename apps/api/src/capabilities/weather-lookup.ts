@@ -512,7 +512,7 @@ function forecastHours(value: unknown): number {
     throw inputRefusal(
       `'hours' must be a whole number from 0 to ${MAX_FORECAST_HOURS}.`,
       "hours",
-      `Send 'hours' as a whole number from 0 to ${MAX_FORECAST_HOURS}, or leave it out for ${DEFAULT_FORECAST_HOURS}.`,
+      "Send 'hours' as a whole number from 0 to 48, or leave it out for 24.",
     );
   }
   return hours;

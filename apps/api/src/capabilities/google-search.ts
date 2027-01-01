@@ -29,7 +29,7 @@ function timeFilter(value: unknown): string | undefined {
   const filter = typeof value === "string" && Object.hasOwn(TIME_RANGES, value.trim().toLowerCase()) ? TIME_RANGES[value.trim().toLowerCase()] : undefined;
   if (filter) return filter;
   const names = Object.keys(TIME_RANGES).join(", ");
-  throw inputRefusal(`'time_range' must be one of: ${names}.`, "time_range", `Send 'time_range' as one of ${names}, or leave it out to search all time.`);
+  throw inputRefusal(`'time_range' must be one of: ${names}.`, "time_range", "Send 'time_range' as hour, day, week, month or year, or leave it out to search all time.");
 }
 
 /** The website to search within, as Google's site: filter takes it. A full address counts as its host. */

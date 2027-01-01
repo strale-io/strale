@@ -68,7 +68,7 @@ function partOf(text: string, start: number) {
     throw inputRefusal(
       `'start' is past the end: the text of this page has ${text.length} characters.`,
       "start",
-      `Send 'start' as a number below ${text.length}, or leave it out to read from the beginning.`,
+      "Send 'start' as a lower number, such as the next_start of the answer before, or leave it out to read from the beginning.",
     );
   }
   let end = Math.min(start + MAX_TEXT_CHARS, text.length);
@@ -144,7 +144,7 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
       throw inputRefusal(
         "'start' works for web pages and text documents; this URL returns a PDF, of which the first 50,000 characters are read.",
         "start",
-        "Leave 'start' out for a PDF, or use document-ocr to read up to 50 pages.",
+        "Send 'start' as 0 or leave it out for a PDF. To read up to 50 pages of one, use document-ocr.",
       );
     }
     return pdfResult(body, fullUrl);

@@ -34,12 +34,12 @@ output_schema:
   type: object
   example:
     url: https://example.com
-    text: This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.
+    text: "Example Domain \nThis domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes."
     title: Example Domain
     language: null
     meta_description: null
     truncated: false
-    total_characters: 156
+    total_characters: 172
     next_start: null
   properties:
     text:
