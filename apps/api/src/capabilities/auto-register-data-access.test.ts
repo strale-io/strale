@@ -25,7 +25,7 @@ describe("auto-register loads manifest data_access", () => {
   });
 
   it("registers official-source and computed declarations", () => {
-    expect(getDataAccess("uk-company-data")).toEqual({ lane: "preferred", acquisition_method: "direct_api" });
+    expect(getDataAccess("uk-company-data")).toEqual({ lane: "preferred", acquisition_method: "direct_api", upstream_vendor: "Companies House (UK)" });
     expect(getDataAccess("json-repair")).toEqual({ lane: "not_applicable", acquisition_method: "computed" });
   });
 

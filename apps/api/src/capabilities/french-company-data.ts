@@ -81,13 +81,30 @@ function shapeCompany(c: any): Record<string, unknown> {
   };
 }
 
+/**
+ * Credit for the two registers behind the API: Insee's Sirene and INPI's RNE. Both licences ask for
+ * the source and the date it was last updated. A company can also object to marketing use of its
+ * data (Code de commerce, R.123-320); the answer passes that on.
+ */
+export function frenchCredit(c: any): Record<string, string> {
+  const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? `, updated ${v.slice(0, 10)}` : "");
+  return {
+    attribution: `Insee, base Sirene${day(c?.date_mise_a_jour_insee)}; INPI, Registre national des entreprises${day(c?.date_mise_a_jour_rne)}.`,
+    license: "Licence Ouverte 2.0 (Sirene); INPI RNE reuse licence",
+    license_url: "https://github.com/etalab/licence-ouverte/blob/master/LO.md",
+    ...(c?.opposition_diffusion_commerciale === true
+      ? { source_note: "This company has objected to the use of its register data for marketing (Code de commerce, R.123-320)." }
+      : {}),
+  };
+}
+
 /** Identifier path — SIREN/SIRET is an exact key, so the single hit is authoritative. Unchanged behaviour. */
-async function lookupBySiren(siren: string): Promise<Record<string, unknown>> {
+async function lookupBySiren(siren: string): Promise<any> {
   const results = await fetchResults(siren, 1);
   if (results.length === 0) {
     throw new Error(`No French company found matching "${siren}".`);
   }
-  return shapeCompany(results[0]);
+  return results[0];
 }
 
 export interface FrNameResolution {
@@ -131,13 +148,13 @@ export function pickByName(query: string, results: any[]): FrNameResolution {
   return { company: resolved.candidate, matchConfidence: resolved.matchConfidence };
 }
 
-async function lookupByName(query: string): Promise<{ output: Record<string, unknown>; matchConfidence: "exact" | "high" }> {
+async function lookupByName(query: string): Promise<{ output: Record<string, unknown>; credit: Record<string, string>; matchConfidence: "exact" | "high" }> {
   const results = await fetchResults(query, 25);
   if (results.length === 0) {
     throw new Error(`No French company found matching "${query}".`);
   }
   const resolved = pickByName(query, results);
-  return { output: shapeCompany(resolved.company), matchConfidence: resolved.matchConfidence };
+  return { output: shapeCompany(resolved.company), credit: frenchCredit(resolved.company), matchConfidence: resolved.matchConfidence };
 }
 
 registerCapability("french-company-data", async (input: CapabilityInput) => {
@@ -149,12 +166,16 @@ registerCapability("french-company-data", async (input: CapabilityInput) => {
   const trimmed = raw.trim();
   const siren = findSiren(trimmed);
   let output: Record<string, unknown>;
+  let credit: Record<string, string>;
   if (siren) {
-    output = await lookupBySiren(siren);
+    const found = await lookupBySiren(siren);
+    output = shapeCompany(found);
+    credit = frenchCredit(found);
   } else {
     const query = await extractCompanyName(trimmed, "French");
     const resolved = await lookupByName(query);
     output = resolved.output;
+    credit = resolved.credit;
     output.match_confidence = resolved.matchConfidence;
   }
 
@@ -184,6 +205,7 @@ registerCapability("french-company-data", async (input: CapabilityInput) => {
     provenance: {
       source: "recherche-entreprises.api.gouv.fr",
       fetched_at: new Date().toISOString(),
+      ...credit,
     },
   };
 });

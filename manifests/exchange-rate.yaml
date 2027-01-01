@@ -101,4 +101,4 @@ data_access:
   acquisition_method: vendor_api
   upstream_vendor: Frankfurter
   checks: recorded
-  checks_note: "Frankfurter vendor terms at frankfurter.dev/license/ read 2026-11-08; blended endpoint only."
+  checks_note: "Frankfurter vendor terms at frankfurter.dev/license/ read 2026-11-08; blended endpoint only. ECB disclaimer and copyright page read 2027-01-01."

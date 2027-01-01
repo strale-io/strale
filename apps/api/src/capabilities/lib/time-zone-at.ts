@@ -26,6 +26,11 @@ setCache({
   },
 });
 
+/** Where the boundaries come from, and the credit their licence (ODbL) asks for with every answer that used them. */
+export const TIME_ZONE_BOUNDARIES_URL = "https://github.com/evansiroky/timezone-boundary-builder/";
+export const TIME_ZONE_ATTRIBUTION =
+  "Time zone boundaries © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)";
+
 export function timeZoneTilesForTest(): string[] {
   return [...tiles.keys()];
 }
