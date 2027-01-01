@@ -35,7 +35,7 @@ if (root) {
   function render(audit: AuditRecord, transactionStatus: string | null) {
     const isCapability = audit.type === "capability";
     const entityLabel = isCapability ? "Capability" : "Solution";
-    const aiStepCount = audit.steps.filter((s) => s.transparency === "llm_assisted").length;
+    const aiStepCount = audit.steps.filter((s) => s.transparency !== "algorithmic").length;
     const algorithmicCount = audit.steps.length - aiStepCount;
     document.title = `Compliance Record — ${audit.transaction_id} | Strale`;
 
@@ -75,7 +75,7 @@ if (root) {
       fill("step_capability", step.capability);
       fill("step_source", step.data_source);
       const badge = root!.querySelector<HTMLElement>('[data-f="step_badge"]')!;
-      const llm = step.transparency === "llm_assisted";
+      const llm = step.transparency !== "algorithmic";
       badge.className = `tag ${llm ? "badge-warning" : "badge-success"}`;
       badge.textContent = llm ? "AI" : "Deterministic";
       fill("step_classification", step.classification);
@@ -106,7 +106,7 @@ if (root) {
             src.textContent = step.data_source;
           }
           cell(tr, "classification").textContent = step.classification;
-          if (step.transparency === "llm_assisted") cell(tr, "ai").append(tag("AI", "badge-warning"));
+          if (step.transparency !== "algorithmic") cell(tr, "ai").append(tag("AI", "badge-warning"));
           else cell(tr, "ai").append(icon("#i-minus", "icon icon-sm muted"));
           cell(tr, "latency").textContent = latency(step);
           // Branches on the real field: a failed schema shows a cross, not a tick (cert-audit RED-3).
@@ -135,7 +135,7 @@ if (root) {
         ...audit.steps.map((step) => {
           const li = (tpl.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
           cell(li, "n").textContent = pad(step.step);
-          const llm = step.transparency === "llm_assisted";
+          const llm = step.transparency !== "algorithmic";
           li.querySelector("svg")!.setAttribute("class", `icon icon-sm ${llm ? "warn" : "ok"}`);
           cell(li, "capability").textContent = step.capability;
           cell(li, "desc").textContent = ` — ${step.transparency_description}`;

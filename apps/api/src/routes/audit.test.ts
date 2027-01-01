@@ -139,10 +139,13 @@ describe("what the record says about AI", () => {
   });
 
   it("names Strale's own speech model, and never calls it an LLM's output", async () => {
-    const { aiInvolvementLabel, stepClassification, transparencyDescription } = await import("./audit.js");
+    const { aiInvolvementLabel, stepClassification, stepTransparency, transparencyDescription } = await import("./audit.js");
     const own = "Speech recognition model run by Strale; no LLM and no outside AI provider involved";
     expect(transparencyDescription("speech-to-text", "ai_generated")).toBe(own);
     expect(stepClassification({ slug: "speech-to-text", type: "computed" })).toBe("AI model run by Strale");
+    expect(stepTransparency({ slug: "speech-to-text", transparency: "ai_generated" })).toBe("ai_model");
+    expect(["algorithmic", "ai_generated", "mixed"].map((transparency) => stepTransparency({ slug: "summarize", transparency })))
+      .toEqual(["algorithmic", "llm_assisted", "llm_assisted"]);
     expect(["ai", "scrape", "computed", "api"].map((type) => stepClassification({ slug: "summarize", type })))
       .toEqual(["AI-assisted extraction", "Web source", "Deterministic computation", "Public API"]);
     expect(aiInvolvementLabel(profile({ entity_slug: "speech-to-text", data_sources: [{ slug: "speech-to-text" }] }))).toBe(own);

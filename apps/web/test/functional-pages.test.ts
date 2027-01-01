@@ -277,6 +277,7 @@ test("audit page shows EU AI Act rows only for records where AI ran", () => {
   assert.deepEqual(aiAct, ["EU AI Act Article 12", "EU AI Act Article 13", "EU AI Act Article 50"]);
   assert.equal(recordUsesAi({ steps: [{ transparency: "algorithmic" }] } as never), false);
   assert.equal(recordUsesAi({ steps: [{ transparency: "algorithmic" }, { transparency: "llm_assisted" }] } as never), true);
+  assert.equal(recordUsesAi({ steps: [{ transparency: "ai_model" }] } as never), true);
   const page = readFileSync(resolve(repo, "apps/web/src/pages/audit.astro"), "utf8");
   assert.match(page, /data-ai-act=\{isAiActRow\(r\.regulation\)/);
   const script = readFileSync(resolve(repo, "apps/web/src/scripts/audit.ts"), "utf8");

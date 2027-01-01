@@ -33,16 +33,17 @@ const READING = {
 let server: Server;
 let asked: { path: string; auth?: string; body: Buffer }[] = [];
 let free = true;
-let hangUp = false;
+let hangUp: false | "at once" | "with the whole file" = false;
 let reply: { status: number; body: unknown } = { status: 200, body: READING };
 
 beforeAll(async () => {
   server = createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on("error", () => undefined);
-    if (hangUp && req.url !== "/ready") return void req.once("data", () => req.socket.resetAndDestroy());
+    if (hangUp === "at once" && req.url !== "/ready") return void req.once("data", () => req.socket.resetAndDestroy());
     req.on("data", (c: Buffer) => chunks.push(c));
     req.on("end", () => {
+      if (hangUp && req.url !== "/ready") return void req.socket.resetAndDestroy();
       asked.push({ path: req.url!, auth: req.headers.authorization, body: Buffer.concat(chunks) });
       const r = req.url === "/ready" ? { status: 200, body: { free } } : reply;
       res.writeHead(r.status, { "content-type": "application/json" }).end(JSON.stringify(r.body));
@@ -145,6 +146,8 @@ describe("speech-to-text", () => {
       ["no_speech", { checked_seconds: 900, next_start_seconds: 1800 }, /no speech was found in this part of it\. The file goes on: send 'start_seconds' 1800 for the next part\.$/],
       ["not_understood", {}, /could not be made out/],
       ["not_understood", { next_start_seconds: 900.5 }, /send 'start_seconds' 900\.5/],
+      ["not_whole", {}, /from beginning to end; this one is damaged, or is made of several files .* check that it plays to the end\.$/],
+      ["not_whole", { next_start_seconds: 900 }, /this part of this one is damaged.*send 'start_seconds' 900/],
       ["unreadable", {}, /damaged or of another kind/],
       ["too_large", {}, /100 MB or less/],
     ] as const) {
@@ -179,9 +182,13 @@ describe("speech-to-text", () => {
     free = true;
     reply = { status: 429, body: { error: { code: "busy" } } };
     expect(await counted({ url: LINK })).toEqual([expect.stringMatching(/busy with other files/), false]);
-    hangUp = true;
-    safeFetch.mockImplementation(async () => new Response(Buffer.alloc(3_000_000)));
+    hangUp = "at once";
+    safeFetch.mockImplementation(async () => new Response(Buffer.alloc(8_000_000)));
     expect(await counted({ url: LINK })).toEqual([expect.stringMatching(/busy with other files/), false]);
+    // A service that breaks down over a file it has in full is not busy, and has to be found out.
+    hangUp = "with the whole file";
+    expect(await counted({ url: LINK })).toEqual([expect.stringMatching(/it stopped before the file was read. Nothing was charged/), true]);
+    expect(await counted({ audio_base64: SOUND.toString("base64") })).toEqual([expect.stringMatching(/it stopped before the file was read/), true]);
     hangUp = false;
     reply = { status: 504, body: { error: { code: "slow_link" } } };
     expect(await counted({ url: LINK })).toEqual([expect.stringMatching(/the file arrived so slowly/), false]);

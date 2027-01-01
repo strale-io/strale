@@ -12,6 +12,8 @@ Intent: build `speech-to-text`, approved in principle on 21 December: an audio o
 - A link is stored without its query part, which in a signed link is the key to the file. The text is stored for 90 days like any output.
 - One file at a time per account (counted in the API process), so slow links from one caller cannot fill the service. "Busy" never counts against the tool.
 - The language is checked also when the caller names one; `transcribe.py` and the research note hold the measured thresholds.
+- What was read is always compared with the sound the file holds by its packets, and a file that is not read whole is refused free (`not_whole`). Recordings joined end to end are read as one where ffmpeg can (Ogg, WebM of two, MP3, AAC, broadcast files) and refused where it reads only the first (MP4, WAV and others). The check cannot see a piece cut out cleanly before the file was sent, or damage in broadcast files (MPEG-TS), which looks like a pause.
+- A broken connection is "busy" only while the file is still being sent. After that it counts against the tool, so a service that runs out of memory on every file is found out.
 - **The promotion job cannot list it by itself.** It has no vendor-terms record and is not in `APPROVED_CALLER_PAGE_TOOLS` (`apps/api/src/lib/vendor-terms.ts`), so `evaluatePromotion` holds it, tests green or not. The founder's yes is what adds it there; do not add it before.
 
 ## Left, in this order

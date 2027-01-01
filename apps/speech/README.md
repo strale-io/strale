@@ -8,6 +8,7 @@ service is a monthly cost, which the founder decides.
 - `server.py`: takes the file, one at a time, and deletes it when the answer is sent. One more file may wait and six may be on their way in; the next is told "busy". As root it starts only when the user `speech` exists, and reads files as that user.
 - `transcribe.py`: reads one file in a process of its own, which ends with the file and gives its memory back. Idle, the service holds about 20 MB.
   Times follow the file's own clock: where the file holds no sound there is silence. The language is always checked, also when the caller names one.
+  It lists the file's packets to know how much sound the file holds and compares that with the sound it read. When they differ by more than about a second, it refuses the file (`not_whole`): ffmpeg passes over damaged places, and the later ones of several recordings in one file, without a word.
 - `fetch_models.py`, `models.json`: the models, pinned by commit and sha256, fetched when the image is built. Nothing is fetched at run time.
 
 It writes no sound and no text to its logs, only sizes, times and outcomes. The API keeps the text and the address, without its query part, for 90 days as it does for every call.

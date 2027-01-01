@@ -65,7 +65,7 @@ output_schema:
       description: How much of the part read holds speech.
     total_seconds:
       type: number
-      description: Length of the whole file, or null when the file does not say.
+      description: Length of the whole file, measured from the sound in it.
     next_start_seconds:
       type: number
       description: Where the next call should start, or null when the file is finished.
@@ -127,7 +127,7 @@ output_field_reliability:
   start_seconds: guaranteed
   end_seconds: guaranteed
   speech_seconds: guaranteed
-  total_seconds: common
+  total_seconds: guaranteed
   next_start_seconds: common
   complete: guaranteed
   notes: guaranteed
@@ -141,6 +141,11 @@ limitations:
     category: scope
     severity: info
     workaround: Send start_seconds 0, then next_start_seconds from each answer until complete is true.
+  - title: Damaged files and files joined together
+    text: The sound that was read is compared with the sound the file holds. When more than a moment of it is missing, the call is refused and not charged. This happens with damaged files and with some files made by putting several recordings after each other. Others of that kind, such as joined MP3 or Ogg files, are read as one. A file from which a piece was removed before it was sent can look whole, and then nothing says so.
+    category: accuracy
+    severity: info
+    workaround: Open the file in an audio program, save it as one new file, for example as MP3, and send that.
   - title: One language per file, 25 languages
     text: The file is read in one language. A recording that switches language is read as the main one, and the other parts come out badly. The language is checked also when you name one. A recording that clearly sounds like a language outside the 25, such as Norwegian, is refused and not charged. Close relatives of the 25 can slip through and come out badly. When the recording may be in another language than the one you named, it is read as you asked and a note says so. Maltese is read only when you name it.
     category: coverage

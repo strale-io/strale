@@ -135,6 +135,9 @@ function refusalFor(r: Refusal, field: string): Error {
       return unusable(field, `clear enough to read; the words could not be made out well enough to give you a text.${skip}`, "as a clearer recording, or with 'language' if you know it.");
     case "too_large":
       return unusable(field, `${MAX_MEDIA_FILE_BYTES / 1024 / 1024} MB or less.`, "with only the sound, for example as MP3 or M4A.");
+    case "not_whole":
+      // Several recordings in one file, or a damaged one: text with a hole in it would look like all of it.
+      return unusable(field, `a file that can be read from beginning to end; ${skip ? "this part of " : ""}this one is damaged, or is made of several files in a way that hides some of them, and sound would be missing from the text. Save it again as one new file, for example as MP3, and check that it plays to the end.${skip}`, "as one new file that plays to the end.");
     case "unreadable":
       return unusable(field, "an audio or video file that can be opened; this one is damaged or of another kind.", "as MP3, M4A, WAV, FLAC, OGG, WebM, MP4, MOV or another common format.");
     case "busy":

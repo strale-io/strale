@@ -100,6 +100,44 @@ class Tools(unittest.TestCase):
         self.assertEqual(transcribe._tool(["sh", "-c", "exit 3"]).returncode, 3)
 
 
+class Measure(unittest.TestCase):
+    """How much sound a file holds, worked out from the times of its packets."""
+
+    def held(self, at, lasts):
+        return transcribe.Held(np.array(at, float), np.array(lasts, float))
+
+    def test_a_gap_is_not_sound(self):
+        h = self.held([0, 1, 5], [1, 1, 1])
+        self.assertEqual((h.total, h.sound, h.between(1.5, 5.5), h.recordings), (6, 3, 1, 1))
+        self.assertEqual(h.marks(1.98, 4).tolist(), [True, True, False, False])
+
+    def test_a_clock_that_starts_again_is_another_recording(self):
+        h = self.held([0, 1, 2, 0, 1], [1] * 5)
+        self.assertEqual((h.total, h.sound, h.recordings), (5, 5, 2))
+        h = self.held([10, 11, 2, 3, 0], [1] * 5)
+        self.assertEqual((h.at.tolist(), h.total, h.recordings), ([10, 11, 12, 13, 14], 15, 3))
+
+    def test_packets_without_times_or_lengths(self):
+        none = float("nan")
+        h = self.held([0, none, none, 10, none], [1, 1, none, 1, 1])
+        self.assertEqual((h.at.tolist(), h.sound), ([0, 1, 2, 10, 11], 5))
+
+    def test_lengths_rounded_to_milliseconds_leave_no_holes(self):
+        h = self.held([0, 0.0213, 0.0427], [0.021] * 3)
+        self.assertAlmostEqual(h.sound, h.total, places=6)
+
+    def test_bytes_no_packet_has(self):
+        with tempfile.NamedTemporaryFile(dir=WORK) as f:
+            f.write(b"x" * 100_000)
+            f.flush()
+            whole = [(i, 1000) for i in range(0, 100_000, 1000)]
+            lost = lambda places, kind="ogg": transcribe.passed_over(f.name, kind, places, 100)
+            self.assertFalse(lost(whole))
+            self.assertTrue(lost(whole[:40] + whole[45:]))
+            self.assertTrue(lost(whole[:90]))
+            self.assertFalse(lost(whole[:40] + whole[45:], "mov"))
+
+
 class Start(unittest.TestCase):
     """What the service needs before it takes a file."""
 
@@ -362,12 +400,15 @@ class Reading(unittest.TestCase):
             "-map", 0, "-map", 1, "-c:v", "mpeg2video" if name.endswith("mpg") else "mpeg4",
             "-c:a", "mp2" if name.endswith("mpg") else "aac", name=name)
 
+    def sound(self, path, start, seconds):
+        _, clock, kind, track = transcribe.probe(str(path))
+        return transcribe.read_sound(str(path), start, seconds, kind, transcribe.held(str(path), clock, kind, track))
+
     def found_at(self, path, start=0, after=0):
         """Where in the file the clip is heard, by its sound: after `after` seconds of the part from `start`."""
-        stated, late = transcribe.probe(str(path))
-        audio, clean = transcribe.decode(str(path), start, 120, late)
-        self.assertTrue(clean)
-        clip, _ = transcribe.decode(str(FIXTURES / "english.ogg"), 0, 10)
+        audio, damaged = self.sound(path, start, 120)
+        self.assertFalse(damaged)
+        clip, _ = self.sound(FIXTURES / "english.ogg", 0, 10)
         part = audio[int(after * transcribe.RATE):]
         size = len(part) + len(clip)
         match = np.fft.irfft(np.fft.rfft(part, size) * np.conj(np.fft.rfft(clip, size)), size)[: len(part)]
@@ -420,11 +461,11 @@ class Reading(unittest.TestCase):
     def test_a_reader_that_stops_halfway_is_said_or_fails(self):
         real = transcribe._tool
 
-        def ends_with(code):
+        def ends_with(code, part=1):
             def tool(args, **kw):
                 done = real(args, **kw)
                 if args[0] == "ffmpeg":
-                    done.returncode = code
+                    done.returncode, done.stdout = code, done.stdout[: int(len(done.stdout) * part) // 4 * 4]
                 return done
             return tool
 
@@ -432,6 +473,9 @@ class Reading(unittest.TestCase):
             transcribe._tool = ends_with(69)
             got = transcribe.transcribe(str(FIXTURES / "english.ogg"), language="en")
             self.assertEqual(got["notes"], ["partly_unreadable"])
+            # Without a word about it, which ffmpeg does too.
+            transcribe._tool = ends_with(0, 0.5)
+            self.assertEqual(self.refusal(FIXTURES / "english.ogg"), {"code": "not_whole"})
         finally:
             transcribe._tool = real
         was, transcribe._limits = transcribe._limits, lambda: signal.setitimer(signal.ITIMER_REAL, 0.001)
@@ -439,6 +483,92 @@ class Reading(unittest.TestCase):
             self.assertEqual(self.refusal(FIXTURES / "english.ogg")["code"], "failed")
         finally:
             transcribe._limits = was
+
+    # Ways of writing the same sound: what the file is called, and how ffmpeg is told to make it.
+    KINDS = {
+        "opus.ogg": ["-c:a", "libopus"], "vorbis.ogg": ["-c:a", "libvorbis", "-ar", 48000],
+        "opus.webm": ["-c:a", "libopus"], "vorbis.webm": ["-c:a", "libvorbis", "-ar", 48000],
+        "a.mka": ["-c:a", "flac"], "a.flac": [], "a.mp3": [], "bare.mp3": ["-write_xing", 0, "-id3v2_version", 0],
+        "a.aac": [], "a.ac3": [], "a.ts": ["-c:a", "aac"], "a.mpg": ["-c:a", "mp2", "-ar", 48000],
+        "live.mp4": ["-c:a", "aac", "-movflags", "frag_keyframe+empty_moov"],
+        "a.m4a": [], "a.wav": [], "a.w64": [], "a.aiff": [], "a.caf": [], "a.wma": [],
+    }
+    # Of these ffmpeg reads the first recording and passes over the others, or loses a part of it.
+    NOT_JOINED = {"a.flac", "live.mp4", "a.m4a", "a.wav", "a.w64", "a.aiff", "a.caf", "a.wma"}
+
+    def clips(self, kind, n):
+        """The English clip n times, as one healthy file."""
+        size = int(self.CLIP_S * transcribe.RATE)
+        again = f"aresample={transcribe.RATE},apad=whole_len={size},atrim=end_sample={size},aloop={n - 1}:{size}"
+        return self.made("-i", FIXTURES / "english.ogg", "-af", again, *self.KINDS[kind], name=kind)
+
+    def joined(self, *paths):
+        path = paths[0].with_name("joined-" + paths[0].name)
+        path.write_bytes(b"".join(p.read_bytes() for p in paths))
+        return path
+
+    def test_recordings_put_after_each_other_are_read_whole_or_refused(self):
+        for kind in self.KINDS:
+            with self.subTest(kind=kind):
+                short, long = self.clips(kind, 2), self.clips(kind, 5)
+                # A healthy file is never refused, and gives all its sound from any place.
+                for start in (0, 7.5):
+                    self.assertAlmostEqual(len(self.sound(long, start, 60)[0]) / transcribe.RATE, 21.6 - start, delta=0.5)
+                for parts in ((short, long), (long, short)):
+                    both = self.joined(*parts)
+                    if kind in self.NOT_JOINED:
+                        self.assertEqual(self.refusal(both), {"code": "not_whole"})
+                        continue
+                    refused = self.refusal(both, max_seconds=15)
+                    self.assertEqual(refused["code"], "too_long")
+                    self.assertAlmostEqual(refused["total_seconds"], 30.2, delta=0.4)
+                    for start in (5, 20.5):
+                        self.assertAlmostEqual(
+                            len(self.sound(both, start, 60)[0]) / transcribe.RATE, 30.2 - start, delta=0.4)
+                    self.assertAlmostEqual(self.found_at(both, 20.5, 4)[0], 6 * self.CLIP_S, delta=0.3)
+
+    def test_every_recording_of_a_joined_file_is_in_the_text(self):
+        for kind in ("opus.ogg", "vorbis.webm"):
+            with self.subTest(kind=kind):
+                got = transcribe.transcribe(str(self.joined(self.clips(kind, 1), self.clips(kind, 2))), language="en")
+                text = " ".join(s["text"] for s in got["segments"]).lower()
+                self.assertEqual((text.count("dinosaurs"), got["next_start_seconds"], got["notes"]), (3, None, []))
+                self.assertAlmostEqual(got["total_seconds"], 13, delta=0.3)
+
+    def test_recordings_that_cannot_be_read_together_are_refused(self):
+        clip = {kind: self.clips(kind, 2) for kind in ("opus.ogg", "vorbis.ogg", "opus.webm", "vorbis.webm")}
+        clip["rate.webm"] = self.made("-i", clip["vorbis.ogg"], "-c:a", "libvorbis", "-ar", 44100, name="rate.webm")
+        for parts in (["opus.ogg"] * 2, ["vorbis.webm", "rate.webm"], ["opus.webm"] * 3, ["opus.ogg", "vorbis.ogg"], ["vorbis.ogg", "opus.ogg"], ["opus.webm", "vorbis.webm"]):
+            with self.subTest(parts=parts):
+                self.assertEqual(self.refusal(self.joined(*(clip[p] for p in parts))), {"code": "not_whole"})
+
+    def test_a_jump_that_lands_elsewhere_is_made_good(self):
+        # ffmpeg writes these with a false number of bytes per second, and then jumps by it.
+        path = self.made("-i", FIXTURES / "english.ogg", "-af", "adelay=30000", "-ac", 2, "-ar", 8000, "-c:a", "adpcm_ms", name="a.wav")
+        self.assertAlmostEqual(self.found_at(path, 20.5)[0], 30, delta=0.15)
+
+    def test_joined_mp3_files_with_pictures_are_read_whole(self):
+        art = self.made("-f", "lavfi", "-i", "testsrc=s=900x900", "-frames:v", 1, name="art.png")
+        one = self.made("-i", FIXTURES / "english.ogg", "-i", art, "-map", 0, "-map", 1, "-c:v", "copy",
+                        "-disposition:v", "attached_pic", "-write_id3v1", 1, "-metadata", "title=x", name="a.mp3")
+        self.assertAlmostEqual(len(self.sound(self.joined(one, one, one), 0, 60)[0]) / transcribe.RATE, 13, delta=0.3)
+
+    def test_a_damaged_middle_is_refused(self):
+        for kind in ("opus.ogg", "opus.webm", "a.mka", "a.flac", "a.mp3", "a.aac", "a.m4a"):
+            with self.subTest(kind=kind):
+                path = self.clips(kind, 5)
+                data = path.read_bytes()
+                a, b = len(data) * 2 // 5, len(data) * 3 // 5
+                path.write_bytes(data[:a] + bytes(b - a) + data[b:])
+                self.assertEqual(self.refusal(path), {"code": "not_whole"})
+
+    def test_the_length_given_is_never_under_what_was_read(self):
+        # ffprobe guesses the length of raw AAC from its first seconds, here far too low.
+        loud = self.made("-f", "lavfi", "-i", "anoisesrc=r=48000:d=10", "-b:a", "256k", name="loud.aac")
+        quiet = self.made("-i", FIXTURES / "english.ogg", "-af", "apad=whole_dur=30", "-ar", 48000, name="quiet.aac")
+        got = transcribe.transcribe(str(self.joined(loud, quiet)), start=8, max_seconds=15, language="en")
+        self.assertAlmostEqual(got["total_seconds"], 40, delta=0.3)
+        self.assertGreater(got["total_seconds"], got["next_start_seconds"])
 
     def test_a_cut_off_file_says_so(self):
         whole = self.made("-stream_loop", 9, "-i", FIXTURES / "english.ogg")

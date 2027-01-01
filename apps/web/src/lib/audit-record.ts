@@ -14,7 +14,7 @@ export interface AuditStep {
   data_source: string;
   data_source_url?: string;
   classification: string;
-  transparency: "algorithmic" | "llm_assisted";
+  transparency: "algorithmic" | "llm_assisted" | "ai_model";
   transparency_description: string;
   latency_ms?: number;
   status?: "completed" | "failed" | "skipped" | "unavailable";
@@ -81,7 +81,7 @@ export const isAiActRow = (regulation: string): boolean => regulation.startsWith
 
 /** Whether a record had any AI step, so the page may show its EU AI Act rows. */
 export const recordUsesAi = (audit: Pick<AuditRecord, "steps">): boolean =>
-  audit.steps.some((s) => s.transparency === "llm_assisted");
+  audit.steps.some((s) => s.transparency !== "algorithmic");
 
 export interface AuditLocation {
   id: string | null;

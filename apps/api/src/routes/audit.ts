@@ -60,7 +60,7 @@ interface AuditStep {
   data_source: string;
   data_source_url?: string;
   classification: string;
-  transparency: "algorithmic" | "llm_assisted";
+  transparency: "algorithmic" | "llm_assisted" | "ai_model";
   transparency_description: string;
   // CCO #2: latency_ms is OPTIONAL. Prior code computed
   // floor(totalLatency / total_steps) and presented it as measurement;
@@ -194,6 +194,11 @@ export function transparencyDescription(slug: string, t: "algorithmic" | "ai_gen
   if (t === "ai_generated") return "LLM generates or transforms the output";
   if (t === "mixed") return "LLM-assisted with algorithmic validation";
   return "Deterministic computation; no AI involved";
+}
+
+export function stepTransparency(src: { slug: string; transparency: string }): AuditStep["transparency"] {
+  if (src.transparency === "algorithmic") return "algorithmic";
+  return ownModelDescription(src.slug) ? "ai_model" : "llm_assisted";
 }
 
 export function stepClassification(src: { slug: string; type: string }): string {
@@ -352,7 +357,7 @@ function composeAuditRecord(args: {
       capability: src.name,
       data_source: src.source_name ?? "Live data source",
       classification: stepClassification(src),
-      transparency: src.transparency === "algorithmic" ? "algorithmic" : "llm_assisted",
+      transparency: stepTransparency(src),
       transparency_description: transparencyDescription(src.slug, src.transparency),
       schema_valid:
         status === "completed" && src.schema_validated && (!isBundle || stepStatus === "completed"),
