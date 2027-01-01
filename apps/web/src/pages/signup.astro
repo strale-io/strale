@@ -113,7 +113,7 @@ const response = JSON.stringify({ user_id: "…", email: "you@example.com", api_
 
           <div class="stack after" data-signup-general-steps>
             <h3 class="t-subhead">Try a tool next</h3>
-            <p class="t-compact">You pay from your balance, and only when a call succeeds. Links open in a new tab, so your key stays here.</p>
+            <p class="t-compact">You pay from your balance, and only when a call succeeds. These links open in a new tab, so your key stays here.</p>
             <ul class="next-tools plain-list" role="list">
               {next.map((tool) => <li><a class="link" href={`/tools/${tool.slug}#call-title`} target="_blank" rel="noopener">{tool.name}</a> <span class="muted num">{formatEur(tool.price_cents)}</span></li>)}
             </ul>

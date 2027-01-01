@@ -25,6 +25,8 @@ export const PACKAGES = {
 export interface Snippet { label: string; lang: "shell" | "json" | "plain"; code: string }
 
 const indent = (text: string, by: string) => text.replace(/\n/g, `\n${by}`);
+/** One shell argument, whatever it holds: inside single quotes only the single quote itself is special. */
+const shellArg = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 /** A Python literal for JSON-shaped data (strings keep their JSON escaping, which Python accepts). */
 export function pyValue(v: unknown, depth = 0): string {
   const pad = "    ".repeat(depth + 1), end = "    ".repeat(depth);
@@ -95,7 +97,7 @@ export function firstCallWithKeySnippets(opts: { slug: string; inputs: Record<st
         `curl -X POST ${API_BASE}/v1/do \\`,
         `  -H "Authorization: Bearer ${key}" \\`,
         `  -H "Content-Type: application/json" \\`,
-        `  -d '${JSON.stringify(body)}'`,
+        `  -d ${shellArg(JSON.stringify(body))}`,
       ].join("\n"),
     },
     {
@@ -111,7 +113,7 @@ export function firstCallWithKeySnippets(opts: { slug: string; inputs: Record<st
     {
       label: "Claude Code",
       lang: "shell",
-      code: `claude mcp add --transport http strale ${API_BASE}/mcp --header "Authorization: Bearer ${key}"\nclaude "${ask}"`,
+      code: `claude mcp add --transport http strale ${API_BASE}/mcp --header "Authorization: Bearer ${key}"\nclaude ${shellArg(ask)}`,
     },
     {
       label: "MCP",

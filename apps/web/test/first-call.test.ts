@@ -2,6 +2,7 @@
 // which tools it suggests next.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { firstCallOutcome, KEY_PLACEHOLDER } from "../src/lib/first-call.ts";
 import { firstCallWithKeySnippets } from "../src/lib/snippets.ts";
 import { NEXT_TOOL_LINES, nextTools } from "../src/content/next-tools.ts";
@@ -20,8 +21,9 @@ test("every other answer is a plain failure that says nothing was charged", () =
   const cases: [number | null, object | null, RegExp][] = [
     [null, null, /No answer came back/],
     [401, { error_code: "unauthorized" }, /did not accept the key/],
-    [402, { error_code: "budget_exceeded" }, /free calls for this month are used up/],
-    [400, { error_code: "budget_exceeded" }, /free calls for this month are used up/],
+    [402, { error_code: "budget_exceeded", details: { actual_price_cents: 5, free_calls: { monthly_limit: 300, used: 300, remaining: 0 } } }, /free calls for this month are used up/],
+    // Without free_calls the tool is no longer free: the allowance has nothing to do with it.
+    [402, { error_code: "budget_exceeded", details: { actual_price_cents: 5, max_price_cents: 1 } }, /not available right now/],
     [429, { error_code: "rate_limited" }, /Too many calls/],
     [404, { error_code: "no_matching_capability" }, /not available right now/],
     [503, { error_code: "capability_unavailable" }, /not available right now/],
@@ -48,6 +50,15 @@ test("each call to copy carries the key once, in the header or the client, and n
   // zsh treats a pasted # line as a command.
   for (const { code } of snippets.filter((s) => s.lang === "shell")) assert.doesNotMatch(code, /^\s*#/m);
   JSON.parse(snippets.at(-1)!.code);
+});
+
+test("inputs reach the tool as they are when the copied shell lines are run", () => {
+  const inputs = { text: `it's "$HOME" and \`id\` \\ !` };
+  const [curl, , , claude] = firstCallWithKeySnippets({ slug: "translate", inputs, maxPriceCents: 1, key: "k" });
+  // Stand-ins for the two programs, so a real shell does the reading.
+  const lastArgument = (code: string) => execFileSync("bash", ["-c", `show() { printf %s "\${!#}"; }; curl() { show "$@"; }; claude() { [ "$1" = mcp ] || show "$@"; }; ${code}`], { encoding: "utf8" });
+  assert.deepEqual(JSON.parse(lastArgument(curl!.code)).inputs, inputs);
+  assert.equal(lastArgument(claude!.code), `Use Strale to run translate with text ${inputs.text}`);
 });
 
 test("the next tools are the first one on sale in each line, and a line with none is left out", () => {

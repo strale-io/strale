@@ -9,6 +9,7 @@ export const FIRST_CALL_CAP_CENTS = 1;
 
 export interface DoAnswer {
   error_code?: string;
+  details?: { free_calls?: unknown };
   result?: { status?: string; price_cents?: number; wallet_balance_cents?: number; output?: unknown };
 }
 export interface FirstCallOutcome { ok: boolean; message: string; output?: unknown }
@@ -24,8 +25,10 @@ export function firstCallOutcome(status: number | null, body: DoAnswer | null, s
     return { ok: true, message: `It worked.${cost}${balance}`, output: result.output };
   }
   if (status === 401) return fail(`Strale did not accept the key. Nothing was charged. Email ${support} and we will sort it out.`);
-  if (body?.error_code === "budget_exceeded") return fail("Your free calls for this month are used up. Nothing was charged.");
+  // The API adds free_calls to this refusal only for a free tool. Without it, the tool now has a price.
+  const overCap = body?.error_code === "budget_exceeded";
+  if (overCap && body.details?.free_calls) return fail("Your free calls for this month are used up. Nothing was charged.");
   if (status === 429) return fail("Too many calls at once. Nothing was charged. Wait a few seconds, then run it again.");
-  if (status === 404 || body?.error_code === "capability_unavailable") return fail("This tool is not available right now. Nothing was charged. Try one of the tools below.");
+  if (overCap || status === 404 || body?.error_code === "capability_unavailable") return fail("This tool is not available right now. Nothing was charged. Try one of the tools below.");
   return fail(`The call did not work this time. Nothing was charged. Run it again, or email ${support} if it keeps failing.`);
 }
