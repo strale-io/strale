@@ -6,7 +6,7 @@ Intent: let several tools share one reviewed engine, each tool being a settings 
 
 1. Write `apps/api/src/families/eurostat/tools/<slug>.yaml`. Copy a neighbour. It holds the publisher's codes, a short name, the question, search tags and known answers. The known answers must be read from the publisher, at the address in `seen_at`, and there must be one for every option of a choice.
 2. `npm run families:gate -- --live --slug <slug>` asks the publisher what is not recorded yet, slowly, keeps its answers, and prints the tool's card.
-3. Someone who did not write the settings compares the card with the publisher's own pages and opens the `seen_at` addresses. If it is right they run `npm run families:gate -- --slug <slug> --read-by "<who>" --says "<what the figure is, in their own words>"`. That keeps the reading in `eurostat/readings/<slug>.yaml`.
+3. Someone who did not write the settings compares the card with the publisher's own pages and opens the `seen_at` addresses. If it is right they run `npm run families:gate -- --slug <slug> --read-by "<agent or session, with its id>" --says "<what the figure is, in their own words>"`. That keeps the reading in `eurostat/readings/<slug>.yaml`.
 4. `npm run families:gate -- --batch` writes the manifest, the line in the terms record and the line in the pending releases.
 5. Add the slug to `apps/web/src/content/search-titles.ts`, with a title or `null` for its plain name. The website's tests ask for it.
 6. `npm run families:check` is what CI runs.
@@ -17,7 +17,9 @@ Never edit a generated manifest: change the settings and run `npm run families:b
 
 The description, unit, period and definition are put together from the names in the publisher's recorded answers. A settings file cannot state them. Its name, question, search tags and limitations are checked against those names: nothing live or current, no other period, unit, group of people or tax treatment.
 
-A choice is always named in the description, with what a caller gets without choosing. That may be left out only when Eurostat's title already says the figures are split that way. A split in the title that the tool does not offer is replaced by what the tool covers, such as "all education levels". When the text does not fit in 160 characters the tool is refused, never shortened by leaving one of these out. `PLAINER` in `eurostat/wording.ts` holds the few shorter phrases we use for Eurostat's own.
+A limitation often needs more than the names say. It may then quote the table's explanatory page in `source_says`, word for word. The page must be saved as `capabilities/__fixtures__/eurostat/<table>_esms.htm`. The gate looks each quote up in it, and lets that one limitation use the quoted words and numbers. The card shows the quotes under our sentence. Customers see only our sentence.
+
+A choice is always named in the description, with what a caller gets without choosing. Only a default that is everything goes unsaid. A split in the title that the tool does not offer is replaced by what the tool covers, such as "all education levels". When the text does not fit in 160 characters the tool is refused, never shortened by leaving one of these out. `PLAINER` in `eurostat/wording.ts` holds the few shorter phrases we use for Eurostat's own.
 
 Eurostat's names for hourly labour cost say only "Euro". "Per hour worked" is on the table's explanatory page, which is saved in `capabilities/__fixtures__/eurostat/`. The engine keeps a short list of such tables, and refuses an amount of money without a "per what".
 
@@ -28,9 +30,10 @@ Code compares words. It cannot tell:
 - whether a question made of allowed words means what the table means. Words the check does not know are let through in a question;
 - whether a figure is real, if the same invented figure is in both the settings and the recording;
 - whether two tables with different titles measure the same thing;
-- whether the person who did the reading is someone else. The review of the pull request must check that.
+- whether a limitation turns its quote around, such as "does cover" for "does not cover";
+- whether the reader is someone else. The reading names the session or agent that did it, so the review of the pull request can check that, and must.
 
-Any change to the settings, the recording or the wording voids the reading.
+Any change to the settings, the recording or the card, the price included, voids the reading.
 
 ## Known limits
 

@@ -69,7 +69,7 @@ export async function buildManifest(tool: FamilyTool, recording: Recording): Pro
       health_check_input: settings.known_answers[0].input,
     },
     output_field_reliability: Object.fromEntries(Object.keys(output.properties).map((f) => [f, guaranteed.has(f) ? "guaranteed" : "common"])),
-    limitations: [...limitations, ...(settings.limitations ?? [])],
+    limitations: [...limitations, ...(settings.limitations ?? []).map(({ source_says: _, ...shown }) => shown)],
   };
   return `# Written by npm run families:build from apps/api/src/families/${tool.family}/tools/${settings.slug}.yaml.\n# Do not edit: change the settings file and build again.\n${yaml.dump(manifest, { lineWidth: 120, noRefs: true })}`;
 }

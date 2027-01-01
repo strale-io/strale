@@ -3,11 +3,11 @@
 slug: eu-hourly-labour-cost
 family: eurostat
 engine: eurostat@2
-settings_fingerprint: 9e91b059e0847b3a
+settings_fingerprint: ec0edb474dc9cd44
 name: EU Hourly Labour Cost
 description: >-
-  Labour cost levels by NACE Rev. 2 activity: labour cost for LCI. Yearly, EUR per hour worked, by country and economic
-  activity. Source: Eurostat.
+  Labour costs. Yearly, EUR per hour worked, by country and activity (default industry, construction and services except
+  public administration). Source: Eurostat.
 search_tags:
   - labour cost per hour worked
   - hourly labour cost by country
@@ -275,3 +275,9 @@ limitations:
       figure is reported as not found and is not charged.
     category: coverage
     severity: info
+  - title: Does not cover small businesses
+    text: >-
+      The labour cost levels are based on a four-yearly survey of enterprises or local units with 10 or more employees,
+      and an extrapolation based on the quarterly Labour Cost Index.
+    category: coverage
+    severity: warning

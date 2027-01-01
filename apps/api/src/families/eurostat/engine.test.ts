@@ -141,7 +141,7 @@ describe("what a tool is called comes from Eurostat's recorded names", () => {
 
   const facts = (change: Partial<Facts>): Facts => ({ ...FACTS, ...change });
   it("puts the description together from the title and every code that leaves something out", () => {
-    expect(wording(CONFIG, FACTS).description).toBe("Labour cost levels by NACE Rev. 2 activity: labour cost for LCI. Yearly, EUR per hour worked, by country and economic activity. Source: Eurostat.");
+    expect(wording(CONFIG, FACTS).description).toBe("Labour costs. Yearly, EUR per hour worked, by country and activity (default industry, construction and services except public administration). Source: Eurostat.");
   });
   describe("a choice that narrows the figure", () => {
     // Bands by use, as on the electricity price table: the title does not say that they exist.
@@ -165,15 +165,18 @@ describe("what a tool is called comes from Eurostat's recorded names", () => {
     const { choice: _, ...rest } = CONFIG;
     const settings = { ...rest, place: "region" as const, fixed: { ...CONFIG.fixed, isced11: "TOTAL" } };
     const title = "Labour cost by educational attainment level and NUTS 2 region";
-    expect(wording(settings, schooled(title, "All ISCED 2011 levels")).description).toMatch(/^Labour cost by NUTS 2 region: labour cost for LCI.*, all education levels\. /);
-    expect(wording(settings, schooled(title, "Total")).description).toMatch(/^Labour cost by NUTS 2 region: .*, every educational attainment level\. /);
+    expect(wording(settings, schooled(title, "All ISCED 2011 levels")).description).toMatch(/^Labour cost by NUTS 2 region: all education levels\. /);
+    expect(wording(settings, schooled(title, "Total")).description).toMatch(/^Labour cost by NUTS 2 region: every educational attainment level\. /);
     expect(wording({ ...settings, place: "country" }, schooled(title, "Total")).description).toMatch(/^Labour cost: /);
     expect(() => wording(settings, schooled("Labour cost by size of enterprise and NUTS 2 region", "Total"))).toThrow(/split by size of enterprise, and the settings neither offer nor fix that/);
   });
 
   it("never leaves out an exception to make the text fit", () => {
     const { choice: _, ...rest } = CONFIG;
-    expect(() => wording({ ...rest, fixed: { ...CONFIG.fixed, nace_r2: "B-S_X_O" } }, FACTS)).toThrow(/except public administration.*shorter template/);
+    const fixed = { ...rest, fixed: { ...CONFIG.fixed, nace_r2: "B-S_X_O" } };
+    expect(wording(fixed, FACTS).description).toMatch(/^Labour costs: industry, construction and services except public administration\. /);
+    const unlisted = "Industry and services (except public administration, defense, compulsory social security and the activities of households)";
+    expect(() => wording(fixed, facts({ labels: { ...FACTS.labels, nace_r2: { "B-S_X_O": unlisted } } }))).toThrow(/except public administration, defense.*shorter template/);
   });
   it("gives no amount of money without saying per what", () => {
     expect(() => wording({ ...CONFIG, dataset: "nama_10_pc" }, FACTS)).toThrow(/without saying per what/);

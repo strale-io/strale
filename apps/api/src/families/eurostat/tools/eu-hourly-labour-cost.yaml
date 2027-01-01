@@ -14,6 +14,15 @@ config:
     dimension: nace_r2
     default: B-S_X_O
     options: [B-S_X_O, C, F]
+limitations:
+  - title: Does not cover small businesses
+    text: The labour cost levels are based on a four-yearly survey of enterprises or local units with 10 or more employees, and an extrapolation based on the quarterly Labour Cost Index.
+    category: coverage
+    severity: warning
+    source_says:
+      - The labour cost levels are based on the latest Labour Cost Survey (currently 2016) and an extrapolation based on the quarterly Labour Cost Index (LCI).
+      - The Labour Cost Survey is a four-yearly survey that collects levels of labour costs at a very detailed level.
+      - The statistical unit can be the enterprise or the local unit, with 10 or more employees. Although the labour cost indices cover all units in the NACE sections considered, the basis from the labour cost survey does not cover small businesses.
 known_answers:
   - input: {country: SE, year: 2025}
     expect: {value: 43.1, unit: EUR per hour worked, period: "2025", place_name: Sweden, note: null}

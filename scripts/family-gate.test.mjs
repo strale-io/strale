@@ -20,7 +20,7 @@ const tools = toolFiles("eurostat").map(file => loadTool("eurostat", file.replac
 const manifests = loadManifests(REPO).map(m => m.manifest);
 const context = await loadContext(REPO);
 /** A reader who believes everything, so that what is left is what the code finds by itself. */
-const believes = tool => ({ fingerprint: cardFingerprint(tool), read_by: "test reader", read_at: "2027-01-01", says: "A reading made up for this test, long enough to count as one." });
+const believes = tool => ({ fingerprint: cardFingerprint(tool), read_by: "agent testreader", read_at: "2027-01-01", says: "A reading made up for this test, long enough to count as one." });
 
 /** The real tool, its settings written out the way the changed ones are, so that only a change can void its reading. */
 const written = () => withRecording(parseSettings("eurostat", SLUG, stringify(settings()), source), loadRecording("eurostat", SLUG));
@@ -79,6 +79,11 @@ const PLANTS = {
   "percentage points for percent": [{ change: every("unit", "percentage points") }, /WRONG_ANSWER: .*expected unit "percentage points"/],
   "their own name for a code": [{ change: s => { s.config.fixed.age = { "Y15-74": "From 20 to 64 years" }; } }, /SETTINGS: .*age/],
   "one sex and one age named, on a figure for everyone": [{ change: s => { s.name = "EU Youth Joblessness of Women"; } }, /FREE_TEXT: name says "women"[\s\S]*name says "youth"/],
+  "a limitation that quotes what the explanatory page does not say": [{ of: LABOUR, change: s => { s.limitations[0].source_says[2] = "The survey covers small businesses with 10 or more employees."; } }, /FREE_TEXT: limitation .* quotes "The survey covers small businesses.*the table's saved explanatory page does not say that/],
+  "a limitation with no quote behind it": [{ of: LABOUR, change: s => { delete s.limitations[0].source_says; } }, /FREE_TEXT: limitation .*says "small"[\s\S]*says "10"/],
+  "a limitation that says more than it quotes": [{ of: LABOUR, change: s => { s.limitations[0].text += " It covers 250 women in Norway."; } }, /FREE_TEXT: limitation .*says "women"[\s\S]*says "250"[\s\S]*"norway".* nor in what it quotes/],
+  "a quote where no explanatory page is saved": [{ change: s => { s.limitations = settings(LABOUR).limitations; } }, /FREE_TEXT: limitation .*no explanatory page is saved for this table/],
+  "a name that borrows a limitation's quote": [{ of: LABOUR, change: s => { s.name = "EU Small Business Labour Cost"; } }, /FREE_TEXT: name says "small"/],
   "a narrower age in a limitation": [{ change: s => { s.limitations = [{ title: "Who is counted", text: "People aged 15 to 24 in the region.", category: "coverage", severity: "info" }]; } }, /FREE_TEXT: limitation .*says "24"/],
 };
 for (const [name, [options, reason]] of Object.entries(PLANTS)) test(`turns down ${name}`, async () => assert.match(await refusal(options), reason));
@@ -93,7 +98,7 @@ test("a figure invented in both the settings and the recording gets past the cod
 test("needs a second reader's reading of exactly this card", async () => {
   assert.deepEqual(await findings({ reading: () => undefined }), ["NOT_READ"]);
   assert.deepEqual(await findings({ reading: tool => ({ ...believes(tool), says: "fine" }) }), ["READING_INCOMPLETE"]);
-  assert.deepEqual(await findings({ reading: tool => ({ ...believes(tool), read_by: "" }) }), ["READING_INCOMPLETE"]);
+  for (const read_by of [undefined, "", "independent second reader, 1 January 2027"]) assert.deepEqual(await findings({ reading: tool => ({ ...believes(tool), read_by }) }), ["READING_INCOMPLETE"]);
   const earlier = believes(written());
   assert.deepEqual(await findings({ reading: () => earlier }), []);
   assert.deepEqual(await findings({ change: s => { s.question = "What is the yearly unemployment rate in this European region?"; }, reading: () => earlier }), ["READING_OUTDATED"]);
@@ -102,13 +107,13 @@ test("needs a second reader's reading of exactly this card", async () => {
 test("no description hides a split of the figure, or offers one the tool does not have", () => {
   const described = slug => tools.find(t => t.settings.slug === slug).wording.description;
   assert.match(described(ELECTRICITY), /by country and annual use \(default 500-1999 MWh\)/);
-  assert.match(described(LABOUR), /by country and economic activity/);
+  assert.match(described(LABOUR), /by country and activity \(default industry, construction and services except public administration\)/);
   assert.match(described(SLUG), /^Unemployment rates by NUTS 2 region: all education levels, from 15 to 74 years\./);
 });
 
 test("the card puts our words beside the publisher's", () => {
   const text = card(tools.find(t => t.settings.slug === SLUG));
-  for (const part of ["EU Regional Unemployment Rate", "one figure per year", "Unemployment rates by", "From 15 to 74 years", "9.1 percent, 2025, Stockholm, no remark", "https://ec.europa.eu/eurostat/api/"]) assert.ok(text.includes(part), `${part}\n${text}`);
+  for (const part of ["EU Regional Unemployment Rate", "one figure per year", "€0.03 per call", "Unemployment rates by", "From 15 to 74 years", "9.1 percent, 2025, Stockholm, no remark", "https://ec.europa.eu/eurostat/api/"]) assert.ok(text.includes(part), `${part}\n${text}`);
 });
 
 test("wrong unit", async () => {
@@ -216,7 +221,7 @@ test("a batch writes the tools that pass and leaves the others out, each with it
   eurostat.capabilities = ["eurostat-data"];
   writeFileSync(termsPath, `${JSON.stringify(terms, null, 2)}\n`);
   // Someone reads the others first. The one with a wrong figure cannot be read: its card is about to change.
-  const says = ["--read-by", "test reader", "--says", "A reading made up for this test, long enough to count as one."];
+  const says = ["--read-by", "agent testreader", "--says", "A reading made up for this test, long enough to count as one."];
   for (const slug of [ELECTRICITY, HOTEL, LABOUR, SLUG]) await run(root, ["--slug", slug, ...says]);
   assert.equal(existsSync(join(dir, `readings/${HOTEL}.yaml`)), true);
   const { ok, lines, passed } = await run(root, ["--batch"]);

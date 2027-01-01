@@ -4,6 +4,7 @@
  *
  * It works on words, so it can refuse a wrong one but cannot tell whether a
  * sentence of allowed words is true. That is what the second reader is for.
+ * "Does cover" passes where the source says "does not cover".
  */
 import type { ToolSettings } from "./settings.js";
 import type { Wording } from "./types.js";
@@ -43,18 +44,26 @@ export const stem = (word: string): string => word.toLowerCase().replace(/ies$/,
 /** Words and numbers; "non-household" and "half-year" stay whole, and "1 999" is one number. */
 const wordsOf = (text: string): string[] => (text.toLowerCase().replace(/%/g, " percent ").replace(/€/g, " euro ")
   .replace(/\b(non|half)-(?=[a-z])/g, "$1").replace(/(\d) (?=\d{3}\b)/g, "$1").match(/[a-z]+|\d+/g) ?? []).map(stem);
+/** The words of a saved web page, for finding a quoted sentence in it. */
+const plainText = (html: string): string => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ")
+  .replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 const claimsIn = (words: string[], claims: Record<string, string[]>) => Object.entries(claims).flatMap(([claim, said]) => words.filter((w) => said.includes(w)).map((word) => ({ claim, word })));
 
-/** One line for each thing the free text says that the source does not. */
-export function freeTextProblems(settings: Pick<ToolSettings, "name" | "question" | "search_tags" | "limitations">, source: Wording): string[] {
+/**
+ * One line for each thing the free text says that the source does not.
+ * `page` is the table's saved explanatory page, the only place a limitation may quote.
+ */
+export function freeTextProblems(settings: Pick<ToolSettings, "name" | "question" | "search_tags" | "limitations">, source: Wording, page?: string): string[] {
   const names = [source.title, ...source.labels, source.unit].join(" . ");
-  const sourceWords = wordsOf(names);
-  const supported = new Set(claimsIn(sourceWords, CLAIMS).map((c) => c.claim));
   const inTitle = new Set(wordsOf(source.title));
   const perOf = (text: string) => [...text.toLowerCase().matchAll(/\b(?:per|an|each|every) (kwh|mwh|gwh|hour|day|week|month|quarter|year|person|head|capita|employee|worker|room|night|tonne|litre|kilogram)\b/g)].map((m) => m[1]);
   const perUnit = new Set(perOf(names));
   const out: string[] = [];
-  const check = (where: string, text: string) => {
+  /** `quoted` is what the explanatory page adds to the source's names, for this one text. `alone`: read without the question beside it. */
+  const check = (where: string, text: string, { quoted = "", alone = true } = {}) => {
+    const sourceWords = wordsOf(`${names} . ${quoted}`);
+    const supported = new Set(claimsIn(sourceWords, CLAIMS).map((c) => c.claim));
+    const periods = new Set([source.period, ...claimsIn(wordsOf(quoted), PERIODS).map((c) => c.claim)]);
     const words = wordsOf(text);
     const fail = (word: string, why: string) => out.push(`${where} says "${word}", ${why}`);
     const forbidden = FORBIDDEN.exec(text);
@@ -65,21 +74,24 @@ export function freeTextProblems(settings: Pick<ToolSettings, "name" | "question
       if (/^\d/.test(word) && !sourceWords.includes(word)) fail(word, "a number the source's names do not have");
     }
     // "15 to 74 years" is an age, not how often there is a figure.
-    for (const { claim, word } of claimsIn(wordsOf(text.replace(/\d+ years?\b/gi, "")), PERIODS)) if (claim !== source.period) fail(word, `and there is one figure per ${source.period}`);
+    for (const { claim, word } of claimsIn(wordsOf(text.replace(/\d+ years?\b/gi, "")), PERIODS)) if (!periods.has(claim)) fail(word, `and there is one figure per ${source.period}`);
     // "Kilowatt-hour" is in the names of an electricity price, and that does not make the price hourly.
     if (words.includes("hourly") && !perUnit.has("hour")) fail("hourly", `and the unit is ${source.unit}`);
     for (const per of perOf(text)) if (per !== source.period && !perUnit.has(per)) fail(`per ${per}`, `and the unit is ${source.unit}`);
+    if (!alone) return;
+    const known = new Set([...sourceWords, ...wordsOf(settings.question), ...[...supported].flatMap((c) => CLAIMS[c]), ...[...periods].flatMap((p) => PERIODS[p] ?? [])]);
+    const strange = words.filter((w) => !known.has(w) && !PLAIN.has(w));
+    if (strange.length) out.push(`${where}: "${strange.join('", "')}" is neither in the source's names nor in the question${quoted && ", nor in what it quotes"}`);
   };
   check("name", settings.name);
-  check("question", settings.question);
+  check("question", settings.question, { alone: false });
   for (const tag of settings.search_tags) check(`search tag "${tag}"`, tag);
-  for (const { title, text } of settings.limitations ?? []) check(`limitation "${title}"`, `${title}. ${text}`);
-
-  // A name or a tag is read without the question beside it, so each of its words must come from the source or the question.
-  const known = new Set([...sourceWords, ...wordsOf(settings.question), ...Object.keys(CLAIMS).filter((c) => supported.has(c)).flatMap((c) => CLAIMS[c]), ...(PERIODS[source.period] ?? [])]);
-  for (const [where, text] of [["name", settings.name], ...settings.search_tags.map((t) => [`search tag "${t}"`, t])]) {
-    const strange = wordsOf(text).filter((w) => !known.has(w) && !PLAIN.has(w));
-    if (strange.length) out.push(`${where}: "${strange.join('", "')}" is neither in the source's names nor in the question`);
+  const saved = page && plainText(page);
+  for (const { title, text, source_says = [] } of settings.limitations ?? []) {
+    const where = `limitation "${title}"`;
+    const real = source_says.filter((quote) => saved?.includes(quote));
+    for (const quote of source_says) if (!real.includes(quote)) out.push(`${where} quotes "${quote}", and ${saved ? "the table's saved explanatory page does not say that" : "no explanatory page is saved for this table"}`);
+    check(where, `${title}. ${text}`, { quoted: real.join(" . ") });
   }
   return [...new Set(out)];
 }

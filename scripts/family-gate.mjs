@@ -6,7 +6,7 @@
  *   npm run families:gate -- --slug <slug>         one tool
  *   npm run families:gate -- --live [--slug ...]   ask the publisher what is not recorded yet, and keep what it answers
  *   npm run families:gate -- --batch               write the manifests of the tools that pass, leave the rest out
- *   npm run families:gate -- --slug <slug> --read-by "<who>" --says "<what the figure is, in the reader's own words>"
+ *   npm run families:gate -- --slug <slug> --read-by "agent <id>" --says "<what the figure is, in the reader's own words>"
  *                                                  keep a second reader's reading of the tool's card
  *
  * Judges each tool on its own and lists everything wrong with it, so one bad
@@ -139,8 +139,9 @@ export function card({ settings, source, wording }) {
     `    question:    ${settings.question}`,
     `    description: ${wording.description}`,
     `    unit:        ${wording.unit}, one figure per ${wording.period}`,
+    `    price:       €${(settings.price_cents / 100).toFixed(2)} per call`,
     `    search tags: ${settings.search_tags.join("; ")}`,
-    ...(settings.limitations ?? []).map(l => `    limitation:  ${l.title}. ${l.text}`),
+    ...(settings.limitations ?? []).flatMap(l => [`    limitation:  ${l.title}. ${l.text}`, ...(l.source_says ?? []).map(quote => `      ${source.name}'s explanatory page: "${quote}"`)]),
     `  ${source.name} says`,
     `    title:       ${wording.title}`,
     ...wording.labels.map(label => `    ${label}`),
@@ -160,16 +161,23 @@ export function loadReading(dir, family, slug) {
 
 /** Has someone else compared this exact card with the publisher? */
 export function checkReading(tool, reading) {
-  const how = `Someone who did not write the settings compares the card below with the publisher's pages, then runs npm run families:gate -- --slug ${tool.settings.slug} --read-by "<who>" --says "<what the figure is, in their own words>"`;
+  const how = `Someone who did not write the settings compares the card below with the publisher's pages, then runs npm run families:gate -- --slug ${tool.settings.slug} --read-by "<agent or session, with its id>" --says "<what the figure is, in their own words>"`;
   if (!reading) return [["NOT_READ", `no second reader has compared it with the publisher. ${how}`]];
   if (reading.fingerprint !== cardFingerprint(tool)) return [["READING_OUTDATED", `its settings, recorded answers or wording changed after the reading of ${reading.read_at}. ${how}`]];
-  if (String(reading.read_by ?? "").trim().length < 3 || String(reading.says ?? "").trim().length < 40) return [["READING_INCOMPLETE", "the reading must name the reader and say, in at least 40 characters, what the figure is"]];
+  if (!/\b(?:session|agent)[ _-]\w{8,}/i.test(reading.read_by ?? "")) return [["READING_INCOMPLETE", `the reading must name the session or agent that did it, such as "agent a1b2c3d4e5", so that the reviewer can look it up. It says "${reading.read_by ?? ""}"`]];
+  if (String(reading.says ?? "").trim().length < 40) return [["READING_INCOMPLETE", "the reading must say, in at least 40 characters, what the figure is"]];
   return [];
+}
+
+/** The explanatory page saved for the tool's table, if there is one. */
+function explanatoryPage({ family, config }) {
+  const path = join(dirname(fileURLToPath(import.meta.url)), `../apps/api/src/capabilities/__fixtures__/${family}/${config.dataset}_esms.htm`);
+  return existsSync(path) ? readFileSync(path, "utf8") : undefined;
 }
 
 /** Every finding for one tool, as [code, detail]. */
 export async function checkFamilyTool(tool, { recording, reading, tools, manifests, context }) {
-  const out = [...freeTextProblems(tool.settings, tool.wording).map(detail => ["FREE_TEXT", detail]), ...await checkAnswers(tool, recording),
+  const out = [...freeTextProblems(tool.settings, tool.wording, explanatoryPage(tool)).map(detail => ["FREE_TEXT", detail]), ...await checkAnswers(tool, recording),
     ...checkDuplicates(tool, tools, manifests), ...checkReading(tool, reading)];
   if (out.some(([code]) => code === "NO_RECORDING" || code === "WRONG_ANSWER")) return out;
   const slug = tool.settings.slug;

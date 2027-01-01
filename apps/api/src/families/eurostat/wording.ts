@@ -42,6 +42,10 @@ const PLAINER: Record<string, string> = {
   "excluding VAT and other recoverable taxes and levies": "excl. VAT and recoverable taxes",
   "annual energy consumption": "annual use",
   "all ISCED 2011 levels": "all education levels",
+  "Labour cost levels": "Labour costs",
+  "labour cost for LCI (compensation of employees plus taxes minus subsidies)": "labour cost",
+  "economic activity": "activity",
+  "industry, construction and services (except public administration, defense, compulsory social security)": "industry, construction and services except public administration",
 };
 const plainer = (text: string) => PLAINER[text] ?? text;
 
@@ -162,23 +166,23 @@ function sameSplit(split: string, dimension: string): boolean {
 }
 
 /**
- * The title's "by …", sorted into what the caller can choose, which stays, and
- * what the settings fixed, which goes. A fixed split has to be stated instead.
+ * The title without the splits that are stated elsewhere: what the caller can
+ * choose is named after the unit, and what the settings fixed is named as what
+ * the figure covers.
  */
-function titleSplits(config: Config, facts: Facts): { title: string; fixed: Map<string, string>; choice: boolean } {
+function titleSplits(config: Config, facts: Facts): { title: string; fixed: Map<string, string> } {
   const [, subject, list] = /^(.*?) by (.*)$/.exec(plainTitle(facts.title)) ?? [undefined, plainTitle(facts.title), ""];
   const fixed = new Map<string, string>();
-  let choice = false;
   const kept = list.split(/, | and /).filter((split) => {
     if (!split) return false;
     if (/^(?:NUTS \d )?(?:regions?|countr(?:y|ies))$/i.test(split)) return /region/i.test(split) === (config.place === "region");
-    if (config.choice && sameSplit(split, facts.dimensions[config.choice.dimension])) return (choice = true);
+    if (config.choice && sameSplit(split, facts.dimensions[config.choice.dimension])) return false;
     const dimension = Object.keys(config.fixed).find((d) => !UNITS.includes(d) && sameSplit(split, facts.dimensions[d]));
     if (!dimension) throw new Error(`Eurostat's title says the table is split by ${split}, and the settings neither offer nor fix that`);
     fixed.set(dimension, split);
     return false;
   });
-  return { title: [subject, kept.join(" and ")].filter(Boolean).join(" by "), fixed, choice };
+  return { title: [subject, kept.join(" and ")].filter(Boolean).join(" by "), fixed };
 }
 
 export function wording(config: Config, facts: Facts): Wording {
@@ -191,19 +195,17 @@ export function wording(config: Config, facts: Facts): Wording {
     if (leavesOut.has(label)) return [inSentence(label)];
     // Everyone or everything, which needs saying only when the title speaks of the parts.
     return splits.fixed.has(d) ? [/^total$/i.test(label) ? `every ${splits.fixed.get(d)}` : inSentence(label)] : [];
-  }).map(plainer);
+  }).map(plainer).filter((label) => !facts.title.toLowerCase().startsWith(label.toLowerCase()));
   const compose = (labels: string[], choice: string) => `${plainer(splits.title)}${labels.length ? `: ${labels.join(", ")}` : ""}. ${adverb}, ${unit}, by ${config.place}${choice}. Source: Eurostat.`;
   // When all of it does not fit, an explanation in brackets goes, never one that says what is left out; the full names are in the output.
   const short = narrowed.map((label) => label.replace(/\s*\((?!except|excl|without|not )[^()]*\)/gi, ""));
-  let choices = [""];
+  let choice = "";
   if (config.choice) {
+    // The choice is always named, and so is what a caller gets without choosing, unless that is everything.
     const usual = facts.labels[config.choice.dimension][config.choice.default];
-    const named = ` and ${plainer(choiceName(config.choice, facts))}`;
-    // The choice is always named. What a caller gets without choosing is left to the input's description only when it
-    // is everything, or when the title itself already says the figures are split this way.
-    choices = [...(WHOLE.test(usual) ? [] : [`${named} (default ${rangeText(usual)})`]), ...(WHOLE.test(usual) || splits.choice ? [named] : [])];
+    choice = ` and ${plainer(choiceName(config.choice, facts))}${WHOLE.test(usual) ? "" : ` (default ${plainer(rangeText(usual))})`}`;
   }
-  const all = choices.flatMap((choice) => [compose(narrowed, choice), compose(short, choice)]);
+  const all = [compose(narrowed, choice), compose(short, choice)];
   const description = all.find((text) => text.length <= 160);
   if (!description) throw new Error(`Eurostat's names make a description of ${all.at(-1)!.length} characters, and 160 fit: "${all.at(-1)}". The engine needs a shorter template before this table can be sold`);
   return {

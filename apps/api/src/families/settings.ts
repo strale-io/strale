@@ -36,7 +36,8 @@ const PRICE_TYPO_CENTS = 100;
  * What a tool measures, in which unit, for whom and how often is not in here:
  * the engine takes it from the source's own recorded names. `name`, `question`,
  * `search_tags` and `limitations` are the only free text, and free-text.ts
- * holds them to those names.
+ * holds them to those names. A limitation may say more when it quotes the
+ * table's saved explanatory page in `source_says`, word for word.
  */
 export const ToolSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
@@ -54,7 +55,7 @@ export const ToolSchema = z.object({
     seen_at: httpsUrl,
   }).strict()).min(3, "needs at least three known answers"),
   not_found: z.object({ input: Question }).strict(),
-  limitations: z.array(z.object({ title: z.string(), text: z.string(), category: z.string(), severity: z.string() }).strict()).optional(),
+  limitations: z.array(z.object({ title: z.string(), text: z.string(), category: z.string(), severity: z.string(), source_says: z.array(z.string().min(20)).min(1).optional() }).strict()).optional(),
 }).strict().refine(({ known_answers: _, ...rest }) => !JSON.stringify(rest).includes("://"), "only seen_at may hold a web address");
 export type ToolSettings = z.infer<typeof ToolSchema>;
 
