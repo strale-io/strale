@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { MAX_SCRAPED_CONTACT_BYTES, readTextTruncated } from "../lib/resource-limits.js";
 import { checkMx, ROLE_PREFIXES } from "./email-validate.js";
 import { straleCapabilityUserAgent } from "../lib/user-agent.js";
@@ -285,9 +285,11 @@ registerCapability("email-finder", async (input: CapabilityInput) => {
     fetchCount++;
     if (resp.ok) {
       homepageHtml = await readTextTruncated(resp, MAX_SCRAPED_CONTACT_BYTES);
+    } else {
+      await discardBody(resp, "email-finder: homepage non-2xx");
     }
   } catch {
-    // Homepage fetch failed — proceed with generic-pattern candidates only.
+    // degraded-ok: the answer says so: provenance.source is "email-finder:dns" without "+http", and every candidate is a low-confidence guess with its basis stated.
   }
 
   let contactHtml = "";
@@ -316,9 +318,11 @@ registerCapability("email-finder", async (input: CapabilityInput) => {
         fetchCount++;
         if (resp.ok) {
           contactHtml = await readTextTruncated(resp, MAX_SCRAPED_CONTACT_BYTES);
+        } else {
+          await discardBody(resp, "email-finder: contact page non-2xx");
         }
       } catch {
-        // Contact-page fetch is best-effort.
+        // degraded-ok: the homepage was read; each candidate states what it rests on, and the contact page can only add evidence.
       }
     }
   }

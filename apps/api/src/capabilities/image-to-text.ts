@@ -4,7 +4,7 @@ import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { extractJsonObject } from "./lib/llm-json.js";
 import type Anthropic from "@anthropic-ai/sdk";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import {
   MAX_DECODED_IMAGE_BYTES,
   checkedBase64,
@@ -152,6 +152,7 @@ registerCapability("image-to-text", async (input: CapabilityInput) => {
       signal: AbortSignal.timeout(15_000),
     });
     if (!resp.ok) {
+      await discardBody(resp, "image-to-text: non-2xx");
       // The site refusing automated access is its rule, not a bad address.
       assertNotBlockStatus(imageUrl!, resp.status);
       throw new Error(

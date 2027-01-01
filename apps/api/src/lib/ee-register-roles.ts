@@ -55,6 +55,7 @@ const OTHER_ROLES: Record<string, string> = {
   MDKPI: "may receive procedural documents, no more",
   ORP: "keeper of the register of shares (osad)",
   ARP: "keeper of the share register (aktsiaraamat)",
+  DOKH: "dokumentide hoidja: keeper of the company's documents",
   UOSAN: "limited partner: no right to represent, ÄS § 131 (1)",
   KOAS: "higher authority of an institution: supervises it; the institution's own representative is ASES",
   FV: "fund manager: represents a fund only as far as the management contract gives it, IFS § 20 (2), which the file does not show",

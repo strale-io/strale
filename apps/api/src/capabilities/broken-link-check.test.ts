@@ -176,7 +176,12 @@ describe("[success] what is broken", () => {
     const spy = vi.spyOn(LinkProber.prototype, "check").mockImplementation(function (this: LinkProber, url: string) {
       return url.endsWith("/gone") ? Promise.resolve({ status: 404 } as never) : judge.call(this, url);
     });
-    try { await expect(check(["/fine", "/gone"])).rejects.toThrow("the counts do not add up"); } finally { spy.mockRestore(); }
+    try {
+      const error = await check(["/fine", "/gone"]).then(() => null, (e: Error) => e.message);
+      expect(error).toContain("the counts do not add up");
+      // Our own bug, so the failure reports count it as ours, not as an unknown cause.
+      expect(classifyTransactionFailure(error)).toBe("internal");
+    } finally { spy.mockRestore(); }
   });
 
   it("a host name that does not exist, asked twice", async () => {

@@ -67,7 +67,7 @@ describe("legal_representatives", () => {
   });
 
   it("leaves out people in other roles", async () => {
-    const others = ["KISIK", "ORP", "ARP", "UOSAN", "KOAS", "MDKPI", "FV", "AJUTPH", "JPNKR", "YHL", "YHLLV", "RKL"];
+    const others = ["KISIK", "ORP", "ARP", "UOSAN", "KOAS", "MDKPI", "FV", "AJUTPH", "JPNKR", "YHL", "YHLLV", "RKL", "DOKH"];
     state.rows = [row("JUHL", "Director"), ...others.map((code) => row(code, code))];
     const out = await run();
     expect(out.legal_representatives.map((r) => r.name)).toEqual(["Example Director"]);

@@ -47,6 +47,7 @@ vi.mock("@anthropic-ai/sdk", () => ({
 
 vi.mock("../lib/safe-fetch.js", () => ({
   safeFetch: (...args: unknown[]) => safeFetchMock(...args),
+  discardBody: async () => {},
 }));
 
 import { getDirectExecutor } from "./index.js";

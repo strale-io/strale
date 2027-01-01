@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import yaml from "js-yaml";
 import { getDirectExecutor } from "./index.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
+import { inputsMatchSchema } from "../lib/input-validation.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { LEGAL_FORMS } from "./lib/openfda-phrase.js";
 import { formatFdaDate, buildSearch, matchedIn, readSearch } from "./fda-safety-search.js";
@@ -434,6 +437,25 @@ describe("fda-safety-search", () => {
         "that use another name. matched_in shows where the words are; firm_only: true counts only reports whose firm name has these words.",
     );
     expect(String(fetchMock.mock.calls[0][0])).toContain("&sort=report_date:desc&limit=1");
+  });
+
+  it("[success] lowers a limit above 50 to 50, and the schema and the answer say so", async () => {
+    const recalls = (n: number) => Array.from({ length: n }, (_, i) => ({ recall_number: `D-${i}`, recalling_firm: "Aspirin Co" }));
+    fetchMock.mockImplementation(async () => ok({ meta: { results: { total: 81 } }, results: recalls(50) }));
+    for (const limit of [50, 51, "500"]) {
+      const { output } = await exec({ query: "aspirin", limit });
+      expect(output.returned).toBe(50);
+      expect(output.summary).toMatch(/^81 FDA drug enforcement reports match \(showing the newest 50, the most one call returns\)\. /);
+    }
+    for (const [url] of fetchMock.mock.calls) expect(String(url)).toMatch(/&limit=50$/);
+    // Nothing is left out when all of them fit.
+    fetchMock.mockImplementation(async () => ok({ meta: { results: { total: 50 } }, results: recalls(50) }));
+    expect((await exec({ query: "aspirin", limit: 51 })).output.summary).toMatch(/^50 FDA drug enforcement reports match\. /);
+
+    const manifest = yaml.load(readFileSync(new URL("../../../../manifests/fda-safety-search.yaml", import.meta.url), "utf8")) as { input_schema: { properties: { limit: unknown } } };
+    expect(manifest.input_schema.properties.limit).toEqual({ type: "integer", description: expect.stringContaining("A number above 50 returns 50.") });
+    // The input check, once it refuses calls, must let through what the tool accepts.
+    expect(inputsMatchSchema(manifest.input_schema, { query: "aspirin", limit: 500 })).toBe(true);
   });
 
   it("[not-found] an empty answer never reads as proof that there was no recall", async () => {
