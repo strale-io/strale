@@ -138,14 +138,13 @@ function rowsOf<T>(result: unknown): T[] {
  * narrows it to one (the immediate attempt after completion). Claiming
  * increments `attempts` and leases the row, so a crash mid-send still counts
  * against MAX_ATTEMPTS and the row comes back after the lease.
+ * The pick is a CTE, which runs once. As a subquery in FROM it can run again
+ * for every row of the join and claim more than `limit`.
  */
 export async function claimDueCallbacks(db: Exec, limit: number, transactionId?: string): Promise<ClaimedCallback[]> {
   const only = transactionId ? sql`AND c.transaction_id = ${transactionId}` : sql``;
   const result = await db.execute(sql`
-    UPDATE job_callbacks AS jc
-    SET attempts = jc.attempts + 1,
-        next_attempt_at = now() + make_interval(secs => ${CLAIM_LEASE_SECONDS})
-    FROM (
+    WITH due AS MATERIALIZED (
       SELECT c.transaction_id, t.status, t.completed_at, cap.slug
       FROM job_callbacks c
       JOIN transactions t ON t.id = c.transaction_id
@@ -157,7 +156,11 @@ export async function claimDueCallbacks(db: Exec, limit: number, transactionId?:
       ORDER BY c.next_attempt_at
       LIMIT ${limit}
       FOR UPDATE OF c SKIP LOCKED
-    ) AS due
+    )
+    UPDATE job_callbacks AS jc
+    SET attempts = jc.attempts + 1,
+        next_attempt_at = now() + make_interval(secs => ${CLAIM_LEASE_SECONDS})
+    FROM due
     WHERE jc.transaction_id = due.transaction_id
     RETURNING jc.transaction_id, jc.user_id, jc.url, jc.attempts,
               due.status, due.completed_at, due.slug AS capability_slug

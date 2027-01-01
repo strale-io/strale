@@ -132,7 +132,7 @@ export async function deliverDueAlerts(db: Db = getDb(), opts: DeliverOptions = 
   await expireOldAlerts(db);
   while (attempted < limit && now() - started < budget) {
     // Picked in a CTE, which runs once. As a subquery in FROM it can run again for
-    // every row of the join, and each run skips the row already locked and takes the next.
+    // every row of the join, and each run skips the row already updated and takes the next.
     const [a] = rowsOf<ClaimedAlert>(await db.execute(sql`
       WITH due AS MATERIALIZED (
         SELECT r2.id, m.webhook_url, m.capability_slug, m.pause_reason

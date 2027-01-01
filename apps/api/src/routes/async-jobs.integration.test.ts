@@ -370,6 +370,36 @@ describeMaybe("async jobs with file output", () => {
     expect(recorder.calls[0]!.headers["strale-event-id"]).toBe(recorder.calls[1]!.headers["strale-event-id"]);
   }, 60_000);
 
+  it("claims one callback at a time, also when the database expects a nearly empty table", async () => {
+    const { claimDueCallbacks } = await import("../lib/jobs/callbacks.js");
+    // Tables on one connection, found before the real ones. Counted while they hold
+    // one job, so the database plans for one and then meets three.
+    const own = postgres(DATABASE_URL_TEST!, { max: 1 });
+    try {
+      await own`CREATE TEMP TABLE job_callbacks (LIKE public.job_callbacks INCLUDING DEFAULTS)`;
+      await own`CREATE TEMP TABLE transactions (id uuid, status text, completed_at timestamptz, capability_id uuid)`;
+      await own`CREATE TEMP TABLE capabilities (id uuid, slug text)`;
+      const ids = [randomUUID(), randomUUID(), randomUUID()];
+      const add = async (id: string, secondsAgo: number) => {
+        await own`INSERT INTO transactions VALUES (${id}, 'completed', now(), NULL)`;
+        await own`
+          INSERT INTO job_callbacks (transaction_id, user_id, url, next_attempt_at)
+          VALUES (${id}, ${randomUUID()}, 'https://hooks.customer.example/strale', now() - make_interval(secs => ${secondsAgo}))`;
+      };
+      await add(ids[0]!, 40);
+      for (const table of ["job_callbacks", "transactions", "capabilities"]) await own.unsafe(`ANALYZE ${table}`);
+      await add(ids[1]!, 39);
+      await add(ids[2]!, 38);
+
+      const claimed = await claimDueCallbacks(drizzle(own) as never, 1);
+      expect(claimed.map((c) => c.transaction_id)).toEqual([ids[0]]);
+      const after = await own`SELECT transaction_id, attempts FROM job_callbacks`;
+      expect(ids.map((id) => after.find((r) => r.transaction_id === id)!.attempts)).toEqual([1, 0, 0]);
+    } finally {
+      await own.end();
+    }
+  }, 60_000);
+
   it("gives up after the last attempt", async () => {
     await seedCapability(fileSlug);
     const { apiKey } = await seedUser();
