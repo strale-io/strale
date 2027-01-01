@@ -9,7 +9,7 @@ import LegalDoc from "../components/LegalDoc.astro";
 import { getSiteData } from "../lib/site-data";
 import { formatPeriod } from "../lib/audit-record";
 
-const LAST_UPDATED = "31 December 2026";
+const LAST_UPDATED = "2 January 2027";
 const CONTACT_EMAIL = "compliance@strale.io";
 
 const facts = (await getSiteData()).facts.static;
@@ -47,7 +47,7 @@ const maxPeriod = formatPeriod(maxDays);
 
     <section id="data">
       <h2>2. Data we process</h2>
-      <p>We process three categories of personal data:</p>
+      <p>We process four categories of personal data:</p>
       <ul>
         <li>
           <strong>Account &amp; billing:</strong> name, email, organisation,
@@ -70,6 +70,12 @@ const maxPeriod = formatPeriod(maxDays);
           checks). We process this data only to execute the requested
           capability. We do not use it to train models and do not sell it.
         </li>
+        <li>
+          <strong>Mail you send us:</strong> your name, email address and what
+          you write. An AI service (Anthropic) may read it to sort our mail and
+          suggest a reply. A person reads every suggestion before anything is
+          sent.
+        </li>
       </ul>
     </section>
 
@@ -84,7 +90,7 @@ const maxPeriod = formatPeriod(maxDays);
         <li>
           <strong>Legitimate interests (Art. 6(1)(f) GDPR):</strong> security,
           fraud and abuse prevention, rate-limiting, audit-trail integrity,
-          and aggregate product improvement.
+          answering mail sent to us, and aggregate product improvement.
         </li>
         <li>
           <strong>Legal obligation (Art. 6(1)(c) GDPR):</strong> accounting,
@@ -156,7 +162,7 @@ const maxPeriod = formatPeriod(maxDays);
               <td>Anthropic</td>
               <td>LLM inference for AI-assisted capabilities</td>
               <td>US</td>
-              <td>Capability input + output for ai_generated / mixed transparency-tagged calls only</td>
+              <td>Capability input + output for ai_generated / mixed transparency-tagged calls only; mail sent to us</td>
             </tr>
             <tr>
               <td>Browserless.io</td>
@@ -186,7 +192,13 @@ const maxPeriod = formatPeriod(maxDays);
               <td>Resend</td>
               <td>Transactional email (signup, alerts)</td>
               <td>US, EU regional</td>
-              <td>Account email address only</td>
+              <td>Account email address; for mail sent to us, the sender, the subject and a short summary of each mail</td>
+            </tr>
+            <tr>
+              <td>Microsoft</td>
+              <td>Host of our mailbox</td>
+              <td>EU</td>
+              <td>Mail sent to us and our replies</td>
             </tr>
             <tr>
               <td>Better Stack</td>
@@ -279,6 +291,11 @@ const maxPeriod = formatPeriod(maxDays);
         </li>
         <li>
           <strong>Server &amp; security logs:</strong> 90 days.
+        </li>
+        <li>
+          <strong>Mail you send us:</strong> stays in our mailbox until we
+          delete it. Our daily mail check stores no text, address or subject in
+          our database, only a coded fingerprint of each mail for 90 days.
         </li>
         <li>
           <strong>Marketing data:</strong> until consent is withdrawn or 24

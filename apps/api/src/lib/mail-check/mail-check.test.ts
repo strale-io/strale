@@ -217,6 +217,7 @@ describe("when it runs", () => {
     t.deps.settings = { state: "off" };
     expect(await runMailCheck(t.deps)).toBe("off");
     expect([t.graph.requests, t.mails, t.alerts]).toEqual([[], [], []]);
+    expect(t.store.cleanUps).toBe(1); // only what it stored earlier is still removed in time
   });
 });
 

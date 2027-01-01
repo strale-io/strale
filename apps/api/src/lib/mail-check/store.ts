@@ -126,7 +126,8 @@ export const databaseStore: MailCheckStore = {
     return rows[0]?.code ?? null;
   },
   async cleanUp() {
-    await run(sql`DELETE FROM mail_check_messages WHERE reported_at < now() - interval '90 days'`);
+    // The Privacy page promises 90 days, so a mail that no summary ever listed goes too.
+    await run(sql`DELETE FROM mail_check_messages WHERE COALESCE(reported_at, first_seen_at) < now() - interval '90 days'`);
     await run(sql`DELETE FROM mail_check_runs WHERE started_at < now() - interval '400 days' AND status <> 'running'`);
   },
   async take(month, amount, cap) {

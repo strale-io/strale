@@ -5,7 +5,9 @@ included, saves reply drafts in Outlook and mails the founder one summary. It ne
 It runs on our own Railway project with the AI account our tools use, so it does not depend on
 any Claude account (DEC-20270101-B, DEC-20270101-C).
 
-**Status: built, not switched on.** It does nothing until the setup below is done.
+**Status: the service exists on Railway since 1 January 2027 and is switched off.** It does nothing until the
+setup below is done. The founder approved the Privacy page's text about mail on 1 January 2027 (DEC-20270101-H). That
+text must be live before the switch is set to `true`. No mail to customers is needed first.
 
 ## The one switch
 
@@ -155,7 +157,7 @@ The next larger model costs twenty times as much: about EUR 13 a month at 20 mai
 ## What is stored
 
 In our database: when it ran, how many drafts, decisions and skips, error codes, the month's cost, a keyed
-hash of each mail's id (90 days after it was listed) and the sign-in, encrypted. No text, address or subject
+hash of each mail's id (for 90 days, and removed then also when the switch is off) and the sign-in, encrypted. No text, address or subject
 from a mail is in the database, the logs or the alerts. The key is only on the mail-check service, so the
 public API cannot open the sign-in. The mail itself goes to the AI provider, and the summary goes through our
 mail service, Resend.

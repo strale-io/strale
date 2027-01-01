@@ -56,6 +56,7 @@ export async function runMailCheck(deps: RunDeps): Promise<Outcome> {
   const today = stockholm(deps.now());
   if (settings.state === "off") {
     await store.noteOff(today.day);
+    await store.cleanUp(); // what it stored goes after 90 days, also when it is switched off
     return "off";
   }
   if (today.hour < EARLIEST_HOUR || (await store.doneOn(today.day))) return "not_due";

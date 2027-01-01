@@ -63,7 +63,7 @@ describeMaybe("the mail check's tables", () => {
     expect(await store.doneOn(DAY)).toBe(true);
   });
 
-  it("keeps a message's state and removes reported ones after 90 days", async () => {
+  it("keeps a message's state and removes it after 90 days, listed in a summary or not", async () => {
     await store.mark("a", "drafting");
     await store.mark("a", "drafted");
     await store.markReported(["a", "b"]);
@@ -74,6 +74,10 @@ describeMaybe("the mail check's tables", () => {
     await client`UPDATE mail_check_messages SET reported_at = now() - interval '91 days' WHERE message_key = 'a'`;
     await store.cleanUp();
     expect([...(await store.messages(["a", "b", "c"])).keys()].sort()).toEqual(["b", "c"]);
+    // Deleted from the mailbox before the next run: no summary ever lists it.
+    await client`UPDATE mail_check_messages SET first_seen_at = now() - interval '91 days'`;
+    await store.cleanUp();
+    expect([...(await store.messages(["a", "b", "c"])).keys()]).toEqual(["b"]);
   });
 
   it("never lets calls made at the same time pass the cap", async () => {
