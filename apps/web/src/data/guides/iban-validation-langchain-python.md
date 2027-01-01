@@ -1,6 +1,6 @@
 ---
 slug: iban-validation-langchain-python
-title: "How do I validate an IBAN in a LangChain Python agent?"
+title: "IBAN validation in Python with LangChain"
 description: "Give a LangChain agent the Strale IBAN validation tool and run the call the model chooses. Code included."
 group: payments
 framework: "LangChain"

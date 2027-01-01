@@ -1,6 +1,6 @@
 ---
 slug: vat-validation-python-agent
-title: "How do I validate EU VAT numbers in a Python AI agent?"
+title: "EU VAT number validation in Python: VIES with LangChain"
 description: "Check VAT numbers against the EU VIES register from a LangChain agent with the Strale VAT validation tool. Code included."
 group: payments
 framework: "LangChain"

@@ -3,7 +3,8 @@ import { mkdirSync, writeFileSync, appendFileSync, readdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export function parseSlugs(value, mode = "onboard", manifestDirectory = "manifests") {
-  const limit = mode === "limitations" ? 1000 : 50;
+  // A check spends money, so each run names one tool.
+  const limit = mode === "limitations" ? 1000 : mode === "check" ? 1 : 50;
   // Expand from the main-only workflow checkout, keeping the API single-slug
   // lock and budget unchanged. The API still validates each deployed manifest.
   const slugs = mode === "limitations" && value.trim() === "all"
@@ -18,7 +19,9 @@ export function parseSlugs(value, mode = "onboard", manifestDirectory = "manifes
     slugs.some((s) => s.length > 100 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s))
   ) {
     throw new Error(
-      `Enter between 1 and ${limit} lowercase capability slugs, separated by commas. Use all only by itself in limitations mode.`
+      limit === 1
+        ? "Enter one lowercase capability slug. Check mode takes one tool a run."
+        : `Enter between 1 and ${limit} lowercase capability slugs, separated by commas. Use all only by itself in limitations mode.`
     );
   }
   if (new Set(slugs).size !== slugs.length)
@@ -37,8 +40,8 @@ export async function runWorkflow(
   summary("# Capability onboarding\n");
   let failed = false;
   try {
-    if (!["onboard", "backfill", "limitations"].includes(env.INPUT_MODE))
-      throw new Error("Choose onboard, backfill or limitations.");
+    if (!["onboard", "backfill", "limitations", "check"].includes(env.INPUT_MODE))
+      throw new Error("Choose onboard, backfill, limitations or check.");
     const slugs = parseSlugs(env.INPUT_SLUGS ?? "", env.INPUT_MODE);
     if (!env.ONBOARDING_RUN_SECRET || env.ONBOARDING_RUN_SECRET.length < 32)
       throw new Error(
@@ -98,6 +101,11 @@ export async function runWorkflow(
         if (env.INPUT_MODE === "limitations") {
           const limitations = result.limitations;
           summary(`Limitations: ${limitations?.outcome ?? "failed"}. ${String(limitations?.reason ?? "Inspect the JSON result.").replace(/[\r\n]/g, " ")}`);
+        } else if (env.INPUT_MODE === "check") {
+          const answers = result.answers ?? [];
+          summary(answers.length ? `Known answers run for real: ${answers.length}.` : "Nothing was run.");
+          for (const answer of answers)
+            summary(`- Known answer ${answer.known_answer}: ${answer.passed === true ? "passed" : `failed. ${String(answer.reason ?? "No reason given.").replace(/[\r\n]/g, " ")}`}`);
         } else {
           summary(
             `Generated test types: ${

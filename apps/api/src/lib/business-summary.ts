@@ -4,12 +4,13 @@ import { getDb, withDatabase } from "../db/index.js";
 import { businessSummaryDeliveries } from "../db/schema.js";
 import { discreteWeeks, growth, payerFacts, startOfIsoWeek, type DiscreteWeek } from "./metrics/commercial.js";
 import { revenueCents, topSellers } from "./metrics/metrics.js";
+import { collectPayerSources, type PayerSources, type PayerSourceWeek } from "./metrics/payer-sources.js";
 import { externalCustomers } from "./metrics/populations.js";
 import type { Window } from "./metrics/types.js";
 import { collectMorningExtras, renderHeld, renderNeedsYou, renderOutageBlock, type MorningExtras } from "./morning-email.js";
 import { isEmailConfigured, preparePrivateDigestEmail, sendPrivateDigestEmail, type PrivateDigestEnvelope } from "./digest-sender.js";
 import { deliverToBus } from "./alert-bus.js";
-import { logWarn } from "./log.js";
+import { logError, logWarn } from "./log.js";
 import { registerJobSync } from "./job-coordinator.js";
 import { classifyTransactionFailure, type TransactionFailureClass } from "./transaction-failure-taxonomy.js";
 
@@ -206,7 +207,56 @@ function renderFailures(f: FailureBreakdown): string {
   }<p>Causes come from the error text, which is not included here.</p>`;
 }
 
-export function renderBusinessSummary(summary: BusinessSummary, extras: MorningExtras | null = null): { subject: string; html: string } {
+/** The weekly "where payers come from" section. Aggregates and fixed source names only. */
+export function renderPayerSources({ last, before }: PayerSources): string {
+  const share = (part: number | null, of: number) => (part === null || of === 0 ? "" : ` (${((part / of) * 100).toFixed(1)}%)`);
+  const th = (...cells: string[]) => `<tr>${cells.map((c) => `<th align="left">${escape(c)}</th>`).join("")}</tr>`;
+  const tr = (label: string, ...cells: string[]) => `<tr><th align="left">${escape(label)}</th>${cells.map((c) => `<td>${escape(c)}</td>`).join("")}</tr>`;
+  const line = (label: string, value: (w: PayerSourceWeek) => string) => tr(label, value(last), value(before));
+  const head = (w: PayerSourceWeek) => `Week of ${w.from.slice(0, 10)}`;
+  // Rows of either week, in the last week's order.
+  const names = <T extends { source: string }>(a: T[], b: T[]) => [...new Set([...a, ...b].map((r) => r.source))];
+  const payers = (r: { payers: number; new_payers: number | null } | undefined) =>
+    !r ? "0" : `${r.payers}${r.new_payers === null ? "" : ` (${r.new_payers} new)`}`;
+  const sources = names(last.sources, before.sources).map((name) => {
+    const [a, b] = [last, before].map((w) => w.sources.find((r) => r.source === name));
+    return tr(name, payers(a), euro(a?.cents ?? 0), payers(b), euro(b?.cents ?? 0));
+  }).join("");
+  const signups = names(last.signup_sources, before.signup_sources).map((name) => {
+    const [a, b] = [last, before].map((w) => w.signup_sources.find((r) => r.source === name));
+    return tr(name, ...[a, b].flatMap((r) => [count(r?.signups ?? 0), count(r?.payers ?? 0), euro(r?.cents ?? 0)]));
+  }).join("");
+  const firstCall = (w: PayerSourceWeek) => {
+    const tooNew = w.signups - w.signups_judged;
+    return `${w.signups_called} of ${w.signups_judged}${share(w.signups_called, w.signups_judged)}${tooNew > 0 ? `; ${tooNew} too new to count` : ""}`;
+  };
+  return `<h2>Where paying buyers come from, by week</h2><p>Last full week: ${escape(localTime(last.from))} to ${escape(localTime(last.to))} (Stockholm time; UTC accounting boundary). Money here is cash: x402 payments, and the part of wallet calls that top-ups paid for.</p><table>${
+    th("", head(last), head(before)) +
+    line("Revenue in cash", (w) => euro(w.cash_cents)) +
+    line("Revenue without the largest payer", (w) => euro(w.cash_without_top_cents)) +
+    line("Largest payer's share", (w) => (w.top_share === null ? "None" : percent(w.top_share))) +
+    line("Paying buyers", (w) => count(w.payers)) +
+    line("New (never paid before)", (w) => count(w.new_payers)) +
+    line("Repeat (also paid in an earlier week)", (w) => count(w.returning_payers)) +
+    line("Revenue from repeat buyers", (w) => euro(w.returning_cents) + share(w.returning_cents, w.cash_cents)) +
+    line("Revenue no buyer could be tied to", (w) => euro(w.unattributed_cents)) +
+    line("Billed, including given credit", (w) => euro(w.billed_cents)) +
+    line("Sign-ups", (w) => count(w.signups)) +
+    line("Sign-ups with a completed call within 24 hours", firstCall) +
+    line("Paid attempts that failed on our side", (w) => `${w.failed_our_side} of ${w.attempts}${share(w.failed_our_side, w.attempts)}`) +
+    line("Paid attempts that failed, cause not recognised", (w) => `${w.failed_unclassified} of ${w.attempts}${share(w.failed_unclassified, w.attempts)}`)
+  }</table><h3>Buyers and revenue by source</h3>${sources ? `<table>${
+    th("Source", "Buyers", "Revenue", "Buyers, week before", "Revenue, week before") + sources
+  }</table>` : "<p>No cash revenue in either week.</p>"}<p>A buyer who used two sources is counted in both rows; the revenue rows add up to the total. "Our side" includes data sources that failed or timed out. A name after "Direct API" is the mark on the address the call used, or else where the account signed up. "Unknown" and "not recorded" mean we got nothing we recognise; "other tag" is a mark that is not one of ours.</p><h3>Accounts by sign-up source</h3>${signups ? `<table>${
+    th("Sign-up source", "Sign-ups", "Buyers", "Revenue", "Sign-ups, week before", "Buyers, week before", "Revenue, week before") + signups
+  }</table><p>Buyers and revenue here are accounts that paid in the week, whenever they signed up. Wallets paying over x402 have no account and are not in this table.</p>` : "<p>No sign-ups or paying accounts in either week.</p>"}`;
+}
+
+export function renderBusinessSummary(
+  summary: BusinessSummary, extras: MorningExtras | null = null,
+  /** Given once a week; "failed" when it was due and could not be made. */
+  sources: PayerSources | "failed" | null = null,
+): { subject: string; html: string } {
   const row = (label: string, value: string) => `<tr><th align="left">${escape(label)}</th><td>${escape(value)}</td></tr>`;
   const period = (title: string, p: PeriodSummary, repeats: boolean) => `<h2>${title}</h2><p>${escape(localTime(p.from))} to ${escape(localTime(p.to))} (Stockholm time; UTC accounting boundary).</p><table>${
     row("Revenue from completed calls", euro(p.revenue_cents)) + row("Distinct paying identities", count(p.payers)) +
@@ -227,7 +277,9 @@ export function renderBusinessSummary(summary: BusinessSummary, extras: MorningE
   return {
     subject: `Strale business summary — ${summary.report_day}: ${euro(summary.daily.revenue_cents)}` +
       (extras && extras.needsYou.length > 0 ? ` — ${extras.needsYou.length} need${extras.needsYou.length === 1 ? "s" : ""} you` : ""),
-    html: `<main><h1>Strale daily business summary</h1>${period("Previous complete day", summary.daily, false)}${period("Last completed week", summary.last_completed_week, true)}<p>${escape(trend)} The current partial week is excluded.</p>${extras ? renderNeedsYou(extras.needsYou) : ""}<h2>Previous day's activity</h2><table>${
+    html: `<main><h1>Strale daily business summary</h1>${period("Previous complete day", summary.daily, false)}${period("Last completed week", summary.last_completed_week, true)}<p>${escape(trend)} The current partial week is excluded.</p>${
+      sources === "failed" ? "<h2>Where paying buyers come from, by week</h2><p>This week's table could not be made today. It is tried again tomorrow.</p>" : sources ? renderPayerSources(sources) : ""
+    }${extras ? renderNeedsYou(extras.needsYou) : ""}<h2>Previous day's activity</h2><table>${
       row("Completed paid calls", String(a.completed_paid_calls)) + row("Failed attempts at a priced tool", String(a.failed_priced_attempts)) +
       row("Completed calls with x402 settlement", String(a.settled_x402_calls)) + row("Revenue on those x402 calls", euro(a.settled_x402_revenue_cents)) +
       row("Completed anonymous free calls", String(a.anonymous_free_calls)) + row("Distinct anonymous free IP hashes", String(a.anonymous_free_ip_hashes))
@@ -275,7 +327,28 @@ export function renderBusinessSummaryText(summary: BusinessSummary, reportDay: s
   return { subject: `Business summary ${reportDay}`, body: scrubForBus(body) };
 }
 
-type PreparedPayload = { message: PrivateDigestEnvelope; prepared_at: string; bus_text?: { subject: string; body: string }; bus_posted_at?: string };
+type PreparedPayload = { message: PrivateDigestEnvelope; prepared_at: string; bus_text?: { subject: string; body: string }; bus_posted_at?: string; weekly_sources?: boolean };
+
+/**
+ * The payer-source table, in the first summary of each ISO week that is
+ * actually delivered (a Monday that failed moves it to Tuesday). It goes in the
+ * private email only, not in the text for the agent bus.
+ */
+async function weeklySources(day: string, now: Date): Promise<PayerSources | "failed" | null> {
+  const weekEnd = startOfIsoWeek(new Date(`${day}T00:00:00.000Z`));
+  const sent = await getDb().execute(sql`
+    SELECT 1 FROM business_summary_deliveries
+    WHERE report_day >= ${weekEnd.toISOString().slice(0, 10)}::date AND report_day < ${day}::date
+      AND sent_at IS NOT NULL AND payload->>'weekly_sources' = 'true' LIMIT 1`);
+  if ((sent as unknown as unknown[]).length > 0) return null;
+  try {
+    // A savepoint: a failure here must not cost the day's email.
+    return await getDb().transaction((db) => withDatabase(db, () => collectPayerSources(weekEnd, now)));
+  } catch (err) {
+    logError("business-summary-payer-sources-failed", err);
+    return "failed";
+  }
+}
 
 /** Persist the immutable email before delivery. Retrying after a provider
  * success and DB failure must use the identical body and idempotency key. */
@@ -288,8 +361,12 @@ async function preparedEmail(day: string, now: Date): Promise<{ payload: Prepare
     const prepared = (existing as unknown as { payload: PreparedPayload; sent_at: string | null }[])[0];
     if (prepared) return { payload: prepared.payload, sent: Boolean(prepared.sent_at) };
     const summary = await withDatabase(db, () => collectBusinessSummary(day));
-    const rendered = renderBusinessSummary(summary, await collectMorningExtras(now));
-    const email: PreparedPayload = { message: preparePrivateDigestEmail(rendered.html, rendered.subject), prepared_at: now.toISOString(), bus_text: renderBusinessSummaryText(summary, day) };
+    const sources = await withDatabase(db, () => weeklySources(day, now));
+    const rendered = renderBusinessSummary(summary, await collectMorningExtras(now), sources);
+    const email: PreparedPayload = {
+      ...(sources && sources !== "failed" ? { weekly_sources: true } : {}),
+      message: preparePrivateDigestEmail(rendered.html, rendered.subject), prepared_at: now.toISOString(), bus_text: renderBusinessSummaryText(summary, day),
+    };
     await db.insert(businessSummaryDeliveries).values({ reportDay: day, payload: email });
     return { payload: email, sent: false };
   });
