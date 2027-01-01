@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import dns from "node:dns/promises";
-import { dnsOrEmpty, isConnectionFailure, targetUnavailable } from "../lib/upstream-result.js";
+import { dnsOrEmpty } from "./lib/bounded-dns.js";
+import { isConnectionFailure, targetUnavailable } from "../lib/upstream-result.js";
 import { requireHost, toBareHost } from "../lib/target-input.js";
 import { UrlValidationError, validateHost } from "../lib/url-validator.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";

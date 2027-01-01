@@ -4,7 +4,9 @@
  * Petter's standing approval of 2026-12-23 lets a session add a tool without a
  * per-tool yes, on four conditions he named: its terms are checked, it has
  * relevant tests, the website gets updated, and the external text gets updated.
- * This file is those conditions, plus the price floor, as code.
+ * This file is those conditions, plus the price floor, as code. DEC-20270101-A
+ * widened it: a source whose terms say nothing may pass after a 72-hour notice
+ * (source-notices.mjs), and a tool may read a page the caller names.
  *
  * A tool is new when its slug is in no manifest at the merge base with main.
  * Existing tools are never failed; `--all` counts how they would do.
@@ -16,6 +18,7 @@ import ts from "typescript";
 import { parse as parseYaml } from "yaml";
 import { REGISTER as TERMS_REGISTER } from "./check-vendor-terms.mjs";
 import { sourceIndex, upstreamsOf } from "./new-tool-upstreams.mjs";
+import { noticeProblems, queueOnMain } from "./source-notices.mjs";
 
 export const CONDITIONS = ["TERMS", "TESTS", "WEBSITE", "TEXT", "PRICE"];
 export const PENDING_RELEASES = "docs/release/pending-tool-releases.yaml";
@@ -151,14 +154,16 @@ function packageSources(root) {
   return out;
 }
 
-export async function loadContext(root, today = new Date().toISOString().slice(0, 10)) {
+export async function loadContext(root, now = new Date()) {
   const [{ jobFor }, countries] = await Promise.all([
     siteModule(root, "apps/web/src/content/jobs.ts"), siteModule(root, "apps/web/src/content/countries.ts")]);
   const pending = parseYaml(readFileSync(join(root, PENDING_RELEASES), "utf8"))?.tools ?? [];
   const sources = sourceIndex(root);
   const found = new Map();
   return {
-    root, today,
+    root, now, today: now.toISOString().slice(0, 10),
+    read: path => readFileSync(join(root, path), "utf8"),
+    queueOnMain: () => queueOnMain(root, now),
     upstreams: slug => { if (!found.has(slug)) found.set(slug, upstreamsOf(slug, sources)); return found.get(slug); },
     terms: JSON.parse(readFileSync(join(root, TERMS_REGISTER), "utf8")),
     deactivated: deactivatedSlugs(root),
@@ -219,7 +224,7 @@ export function checkTerms({ slug, manifest }, ctx) {
   if (access.lane === "allowed_with_checks" && access.checks !== "recorded") fail("CHECKS_PENDING", "data_access.checks is not `recorded`: the source's terms are not settled yet");
   const untraced = untracedRequests(open);
   const noted = (manifest.upstream_note ?? "").trim().length >= 20;
-  if (!noted) for (const where of untraced) fail("NO_UPSTREAM_NOTE", `${where}. Write the host out, or say in the manifest's upstream_note where the request goes and why that is allowed. A page or host the caller names needs Petter's yes`);
+  if (!noted) for (const where of untraced) fail("NO_UPSTREAM_NOTE", `${where}. Write the host out, or say in the manifest's upstream_note where the request goes and why that is allowed. A page the caller names must be read with the safe page reader (capabilities/lib/web-provider.ts, lib/safe-fetch.ts)`);
   if (family && !noted) fail("NO_UPSTREAM_NOTE", `the ${family} engine puts its addresses together from settings: say in upstream_note where requests go and why that is allowed`);
   for (const { specifier, file } of unread) fail("IMPORT_NOT_FOUND", `${file} imports "${specifier}", which is no file here, so nobody checked what it reaches`);
   for (const file of unnamedVendor) fail("VENDOR_NOT_WRITTEN", `${file} calls a metered vendor whose id is not written out. Pass the id as text in that call`);
@@ -247,10 +252,13 @@ export function checkTerms({ slug, manifest }, ctx) {
     if (record) records.set(record.vendor, record); else fail("NO_TERMS_RECORD", `metered vendor "${id}" has no record in ${TERMS_REGISTER}`);
   }
   for (const record of records.values()) {
-    if (record.resale !== "permitted") fail("RESALE_NOT_PERMITTED", `${record.vendor}: resale is "${record.resale}"`);
+    const silent = record.resale === "silent";
+    if (silent) {
+      for (const why of noticeProblems(record, { read: ctx.read, onMain: ctx.queueOnMain, register: ctx.terms, now: ctx.now })) fail("NOTICE_NOT_SETTLED", `${record.vendor}: ${why}`);
+    } else if (record.resale !== "permitted") fail("RESALE_NOT_PERMITTED", `${record.vendor}: resale is "${record.resale}"`);
     if (!/^https:\/\/\S+$/.test(record.terms_url ?? "")) fail("TERMS_INCOMPLETE", `${record.vendor}: no terms_url`);
     if (!isoDay(record.accessed) || record.accessed > ctx.today) fail("TERMS_INCOMPLETE", `${record.vendor}: no valid date the terms were read (accessed)`);
-    if ((record.deciding_quote ?? "").trim().length < 20) fail("NO_DECIDING_QUOTE", `${record.vendor}: add deciding_quote, the sentence in the terms that allows resale, in the vendor's own words`);
+    if (!silent && (record.deciding_quote ?? "").trim().length < 20) fail("NO_DECIDING_QUOTE", `${record.vendor}: add deciding_quote, the sentence in the terms that allows resale, in the vendor's own words`);
     if (!record.capabilities?.includes(slug)) fail("NOT_ON_TERMS_RECORD", `${record.vendor}: the record does not list "${slug}" under capabilities`);
   }
   if (!hosts.size && !metered.length && !untraced.length) {

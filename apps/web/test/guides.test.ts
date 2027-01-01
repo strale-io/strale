@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
+import { SUPPORT_EMAIL } from "../src/content/contact.ts";
 import { GROUPS, indexGroups, loadGuides, parseBlocks, publishedGuides, renderInline, resolveGuide, resolveTokens, guidesForCountry, type Block, type Guide } from "../src/lib/guides.ts";
 import { knownBundles } from "../src/lib/off-sale.ts";
 import { FOLDED, OLD_GUIDES, OLD_LEARN, PRUNED, guideRedirects } from "../src/content/guide-fates.ts";
@@ -71,6 +72,7 @@ test("a token that names a tool the catalogue lacks, or a free tool priced, fail
   assert.throws(() => resolveTokens("{{price:no-such-tool}}", d, "t"), /not a visible tool/);
   assert.throws(() => resolveTokens("{{price:iban-validate}}", d, "t"), /free tool/);
   assert.match(resolveTokens("{{cost:iban-validate}} {{price:vat-validate}}", d, "t"), /^free €0\.02$/);
+  assert.equal(resolveTokens("{{fact:support_email}}", d, "t"), SUPPORT_EMAIL);
   assert.throws(() => resolveTokens("{{fact:nope}}", d, "t"), /unknown fact/);
 });
 

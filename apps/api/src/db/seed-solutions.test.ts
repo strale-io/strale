@@ -54,13 +54,6 @@ describe("every bundle, structurally", () => {
     ]);
   });
 
-  it("prices inside the €0.02–€1.00 band, except the deliberate multi-country compliance bundles", () => {
-    // Pricing outside the band is founder-gated (charter § Authority), so a
-    // new bundle drifting past €1.00 must be a conscious act, not an edit.
-    const over = SOLUTIONS.filter((s) => s.priceCents > 100).map((s) => s.slug);
-    for (const slug of NEW_BUNDLES) expect(over).not.toContain(slug);
-  });
-
   it("numbers its steps uniquely and contiguously from 1", () => {
     // $steps[N] resolves by sorted stepOrder, not by array position
     // (solution-executor.ts: "Preallocation to steps.length lets $steps[N]

@@ -3,6 +3,7 @@
 import { defineConfig } from "astro/config";
 import { fileURLToPath } from "node:url";
 import { writeTextVersions } from "./src/lib/text-version.mjs";
+import { CHECK_A_LIST_LIVE } from "./src/lib/code-facts.ts";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -16,6 +17,15 @@ export default defineConfig({
     {
       name: "strale-redirects",
       hooks: { "astro:config:setup": ({ injectRoute }) => injectRoute({ pattern: "/_redirects", entrypoint: fileURLToPath(new URL("./src/endpoints/redirects.ts", import.meta.url)), prerender: true }) },
+    },
+    {
+      // Outside src/pages, so the page exists only while its one switch is on (code-facts.ts).
+      name: "strale-check-a-list",
+      hooks: {
+        "astro:config:setup": ({ injectRoute }) => {
+          if (CHECK_A_LIST_LIVE) injectRoute({ pattern: "/check-a-list", entrypoint: fileURLToPath(new URL("./src/switched-off/check-a-list.astro", import.meta.url)), prerender: true });
+        },
+      },
     },
     {
       name: "strale-text-versions",

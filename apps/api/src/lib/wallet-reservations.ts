@@ -49,6 +49,9 @@ import type { WalletTx } from "./wallet-service.js";
  */
 export const DEFAULT_RESERVATION_TTL_MS = 15 * 60 * 1000;
 
+/** Why the reconciler released a hold: the call was still open past its deadline. */
+export const ABANDONED = "abandoned — execution never reached a terminal state";
+
 /**
  * The TTL must exceed the executor's hard timeout, or the reconciler would
  * refund executions that are still running and about to deliver a result.

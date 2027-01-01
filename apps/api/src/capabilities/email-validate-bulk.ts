@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { nameserversSilent, resolverIsUp } from "./lib/bounded-dns.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-import { EMAIL_RE, checkMx, validateOneEmail, type EmailValidationResult } from "./email-validate.js";
+import { EMAIL_RE, checkMx, validateOneEmail, type EmailValidationResult, type MxResult } from "./email-validate.js";
 
 // Batch email validation. Reuses email-validate's validateOneEmail() for the
 // actual per-address rules (format, disposable, role, free-provider, MX) —
@@ -74,7 +75,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
 async function checkMxWithTimeout(
   domain: string,
   deadline: number,
-): Promise<{ has_mx: boolean; mx_records: string[]; resolved: boolean }> {
+): Promise<MxResult & { resolved: boolean }> {
   const remaining = deadline - Date.now();
   if (remaining <= 0) {
     return { has_mx: false, mx_records: [], resolved: false };
@@ -207,6 +208,9 @@ registerCapability("email-validate-bulk", async (input: CapabilityInput) => {
   // outage (promise-audit T1 wave 6). A batch with some domains resolved
   // keeps its partial answer and names the rest in mx_unresolved_domains.
   if (domainList.length > 0 && unresolvedDomains.length === domainList.length) {
+    // With our own resolver answering, the domains in this one call are at fault,
+    // so the failure must not count towards closing the tool for other callers.
+    if (await resolverIsUp()) throw nameserversSilent("DNS MX query", "ETIMEOUT");
     throw new UpstreamUnavailableError(
       "DNS MX query",
       `no MX lookup completed for any of the ${domainList.length} domain(s); retry shortly.`,
@@ -217,8 +221,7 @@ registerCapability("email-validate-bulk", async (input: CapabilityInput) => {
     emails.map(async (email) => {
       const domain = extractDomain(email);
       const mx = domain ? mxCache.get(domain) : undefined;
-      const mxOverride = mx ? { has_mx: mx.has_mx, mx_records: mx.mx_records } : undefined;
-      const r = await validateOneEmail(email, mxOverride);
+      const r = await validateOneEmail(email, mx);
       // Only annotate when the lookup did NOT complete, so the common case
       // keeps the exact same shape as single-address email-validate.
       return mx && !mx.resolved ? { ...r, mx_checked: false } : r;

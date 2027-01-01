@@ -160,7 +160,13 @@ describe("buildClosureSummary", () => {
   it("puts each rule in exactly one bucket", () => {
     const s = buildClosureSummary();
     const total = s.anonymized.length + s.deleted.length + s.retained.length;
-    expect(total).toBe(CLOSURE_PLAN.length);
+    expect(total).toBe(CLOSURE_PLAN.filter((r) => !r.feature || r.feature()).length);
+  });
+
+  it("does not name a feature that is not launched, and still clears it", () => {
+    const hidden = CLOSURE_PLAN.filter((r) => r.feature).map((r) => r.table);
+    expect(hidden).toEqual(["check_lists", "check_list_items"]);
+    expect(JSON.stringify(buildClosureSummary())).not.toMatch(/check_list|list checked/);
   });
 
   it("carries the per-item reasons rather than one undifferentiated paragraph", () => {

@@ -70,6 +70,7 @@ import "./email-validate.js";
 import "./email-validate-bulk.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { assertBillableOutput, outcomeFromError } from "../lib/execution-outcome.js";
+import { isUserInputError } from "../lib/circuit-breaker.js";
 
 const IP = "93.184.216.34";
 
@@ -549,5 +550,51 @@ describe("email-validate-bulk inherits the fix through the shared checkMx", () =
   it("REGRESSION (promise-audit T1 wave 6): no MX lookup completing is an outage, not a billed batch", async () => {
     dns.resolveMx.mockImplementation(reject("ETIMEOUT"));
     await expect(run("email-validate-bulk", { emails: ["jane@example.com"] })).rejects.toBeInstanceOf(UpstreamUnavailableError);
+  });
+});
+
+/**
+ * Three callers' addresses at one domain whose nameservers answer SERVFAIL
+ * opened the email-validate breaker for everybody. Whose failure it was is
+ * settled by one question to our own resolver about a name nobody has asked.
+ */
+describe("a caller's domain that does not answer counts against that domain, not the tool", () => {
+  const TOOLS: Array<[string, Record<string, unknown>]> = [
+    ["email-validate", { email: "jane@example.com" }],
+    ["email-validate-bulk", { emails: ["jane@example.com", "joe@example.com", "a@example.org"] }],
+    ["email-reputation-score", { email: "jane@example.com" }],
+    ["mx-lookup", { domain: "example.com" }],
+    ["domain-reputation", { domain: "example.com" }],
+    ["email-auth-check", { domain: "example.com" }],
+    ["email-pattern-discover", { domain: "example.com" }],
+  ];
+  const failAll = (code: string, controlAnswer: string) => {
+    for (const fn of [dns.resolve4, dns.resolve6, dns.resolveMx, dns.resolveTxt, dns.resolveSoa]) fn.mockImplementation(reject(code));
+    dns.resolveNs.mockImplementation((name: string) => Promise.reject(dnsError(/^[0-9a-f]{24}\.com$/.test(name) ? controlAnswer : code)));
+  };
+  const thrown = (slug: string, input: Record<string, unknown>) => run(slug, input).then(() => null, (e: Error) => e);
+
+  it.each(TOOLS)("%s", async (slug, input) => {
+    failAll("ESERVFAIL", "ENOTFOUND");
+    const theirs = (await thrown(slug, input))!;
+    expect(isUserInputError(theirs.message), theirs.message).toBe(true);
+    expect(outcomeFromError(theirs)).toMatchObject({ billable: false, fault: "target", counts_against_capability: false });
+
+    // Our own resolver is down as well: that is ours, and still counts.
+    failAll("ESERVFAIL", "ESERVFAIL");
+    const ours = (await thrown(slug, input))!;
+    expect(isUserInputError(ours.message), ours.message).toBe(false);
+    expect(outcomeFromError(ours)).toMatchObject({ billable: false, fault: "provider", counts_against_capability: true });
+  });
+});
+
+describe("a domain that publishes a null MX (RFC 7505) accepts no email", () => {
+  it.each(["", "."])("exchange %j", async (exchange) => {
+    dns.resolveMx.mockResolvedValue([{ exchange, priority: 0 }]);
+    const reason = "The domain states that it accepts no email (null MX).";
+    const one = await run("email-validate", { email: "jane@example.com" });
+    expect(one.output).toMatchObject({ valid: false, format_valid: true, has_mx_records: false, mx_records: [], reason });
+    const { output } = await run("email-validate-bulk", { emails: ["jane@example.com"] });
+    expect(output).toMatchObject({ valid_count: 0, mx_lookup_incomplete: false, results: [{ valid: false, has_mx_records: false, reason }] });
   });
 });

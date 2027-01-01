@@ -1977,6 +1977,14 @@
       "sha256": "8f02f71d83ff599e4939bf98a2ebb9c8322884b741491ec99e7edde21404d1dc"
     },
     {
+      "id": "M161",
+      "function": "runMigration0222_checkLists",
+      "title": "check a list (a CSV in, the same CSV with answers out)",
+      "added": "2027-01-01",
+      "columns_written": [],
+      "sha256": "bd6822fd72d50176a2851a8285c6fc8167f3627da80b27bfb23f160f4f3fd7ed"
+    },
+    {
       "id": "M164",
       "function": "runMigration0225_clearNotKeptAnswers",
       "title": "Clear Not Kept Answers",

@@ -1796,4 +1796,18 @@ Changes that go live unless Petter objects within 72 hours (DEC-20270101-A). One
 starting `**N-<number>**`: what changes, with the old and new text or the source's terms, and
 when the time ends. How it works: `docs/strategy/2027-01-01-standing-permissions.md`.
 
+A source whose terms say nothing has a fixed form, because `scripts/source-notices.mjs` reads it
+before its tool may go live. Nothing may be added to the line:
+
+    **N-<number>** · `no objection` · source: <host>, <host> · public, not about people · ends <YYYY-MM-DD HH:MM> Stockholm time · terms: <terms_url> says nothing about reuse
+
+What the terms do say goes in the message to Petter and in the source's record. The line must stand on
+main, unchanged, for 72 hours. When Petter objects or asks something, replace `no objection` with
+`objection` or `open question` the same day; that stops the clock. Any other mention of the number in
+this file stops it too, so write about a notice by its number, and only when it must stop. Put
+`no objection` back, and take the other mentions away, only when Petter has withdrawn the objection
+or has had an answer and says so; 72 new hours start then.
+
 None yet.
+
+<!-- Notices below, one to a line and nothing else. -->

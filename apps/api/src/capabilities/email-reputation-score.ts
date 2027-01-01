@@ -2,7 +2,8 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import dns from "node:dns/promises";
 import { DISPOSABLE_DOMAINS } from "../lib/disposable-domains.js";
-import { dnsOrEmpty, dnsUnavailable, isDnsNegative } from "../lib/upstream-result.js";
+import { dnsOrEmpty, dnsFailure } from "./lib/bounded-dns.js";
+import { isDnsNegative } from "../lib/upstream-result.js";
 
 // Known disposable services that the shared community list does not have.
 const ALSO_DISPOSABLE = [
@@ -36,7 +37,7 @@ async function mailFactor(domain: string): Promise<{ factor: string; impact: num
     mx = await dns.resolveMx(domain);
   } catch (err) {
     // degraded-ok: NXDOMAIN and ENODATA are DNS answers and are named in the factor returned; no answer from the resolver throws, unbilled.
-    if (!isDnsNegative(err)) throw dnsUnavailable(err, "DNS MX query");
+    if (!isDnsNegative(err)) throw await dnsFailure(err, "DNS MX query");
     if ((err as { code?: string }).code !== "ENODATA") {
       return { factor: "mx_lookup_failed", impact: -40, detail: "The domain does not exist in DNS, so it cannot receive email" };
     }
