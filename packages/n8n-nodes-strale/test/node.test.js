@@ -218,6 +218,25 @@ test('Swedish lookups join the structured address and refuse a name before any c
 	assert.equal(named.calls.length, 0);
 });
 
+test('a country that is not on the list is named, and no call is made', async () => {
+	for (const input of [{ lookUpBy: 'companyName', companyName: 'Example GmbH' }, { registrationNumber: '12345' }]) {
+		const ctx = context([{ resource: 'company', operation: 'lookUp', country: 'DE', ...input }], bySlug);
+		await assert.rejects(node.execute.call(ctx), (error) => {
+			assert.ok(error instanceof NodeOperationError);
+			assert.match(error.message, /cannot look up companies in "DE"/);
+			return true;
+		});
+		assert.equal(ctx.calls.length, 0);
+	}
+});
+
+test('UK as the country means the United Kingdom, by name too', async () => {
+	const ctx = context([{ resource: 'company', operation: 'lookUp', country: 'UK', lookUpBy: 'companyName', companyName: 'Example Ltd' }], bySlug);
+	await node.execute.call(ctx);
+	assert.equal(ctx.calls[0].options.body.capability_slug, 'uk-company-data');
+	assert.equal(ctx.calls[0].options.body.inputs.company_name, 'Example Ltd');
+});
+
 // n8n saves a node without the values that equal their defaults, so a United
 // Kingdom look-up saved with 1.0.0 has no country. The default must stay GB.
 test('a company look-up saved with 1.0.0 without a country still asks the United Kingdom', async () => {

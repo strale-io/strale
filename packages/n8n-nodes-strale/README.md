@@ -15,7 +15,7 @@ workflow automation platform.
 ## Installation
 
 n8n has verified this node. In the n8n editor, select **+**, search for
-"Strale" and install it. Only the owner or an admin of the n8n instance can do
+"Strale" and install it. Owner and admin accounts of the n8n instance can do
 this. n8n offers the latest version it has verified, which can be older than the
 latest on npm. The [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/)
 has the other ways to install `n8n-nodes-strale`.

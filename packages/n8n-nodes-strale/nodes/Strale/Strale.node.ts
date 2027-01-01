@@ -370,13 +370,6 @@ export class Strale implements INodeType {
 				if (resource === 'company' && operation === 'lookUp') {
 					const country = this.getNodeParameter('country', i) as string;
 					const lookUpBy = this.getNodeParameter('lookUpBy', i) as string;
-					if (lookUpBy === 'companyName' && !companyRoutes[country]?.names) {
-						throw new NodeOperationError(
-							this.getNode(),
-							'Swedish lookup requires a registration number.',
-							{ itemIndex: i },
-						);
-					}
 					json = await lookUpCompany(
 						lookUpBy === 'companyName'
 							? { country, companyName: this.getNodeParameter('companyName', i) as string }

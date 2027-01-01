@@ -93,7 +93,9 @@ export interface LookUpCompanyInput {
 export async function lookUpCompany(input: LookUpCompanyInput, execute: Execute) {
 	const code = countryCode(input.country);
 	const route = companyRoutes[code];
-	if (!route) throw new JobInputError('Choose a country from the list.');
+	if (!route) {
+		throw new JobInputError(`This node cannot look up companies in "${code}". Choose a country from the list.`);
+	}
 	const byNumber = input.registrationNumber !== undefined;
 	if (byNumber && input.companyName !== undefined) {
 		throw new JobInputError('Supply a registration number or a company name, not both.');
