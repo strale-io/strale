@@ -108,10 +108,10 @@ There are three lanes.
 
   - *Before a tool is sold* (this and the points below are the session's reading, not
     Petter's words): post content is not kept in the transaction record; the tool refuses a
-    private person's name as the search; each call reads live, so deleted posts are not
-    returned.
-    - Post content here means the text, the author's name and the handle. The record keeps
-      the request, the time, the source, the number of posts, a hash and the cost.
+    private person's name as the search; each call reads live, so Strale returns no copy of
+    its own.
+    - Post content here means the text, the author's name and the handle. The record may
+      keep only the request, the time, the source, the number of posts, a hash and the cost.
     - Repeating a request id must not hand out stored posts.
     - This holds for every place that saves an answer, test runs and example answers included.
   - *The personal-data label* of a new tool that returns post authors still needs Petter's
@@ -135,7 +135,8 @@ There are three lanes.
   - *Still never:* platforms that forbid automated access and enforce it, such as X,
     LinkedIn, Facebook, Instagram and Reddit, whoever collects the data. The never lane is
     unchanged.
-  - *Already on sale:* hacker-news-search predates this rule; its check is open.
+  - *Already on sale:* hacker-news-search predates this rule; its check is open. Today its
+    answers are still stored and it does not refuse a private person's name.
 - **Vendor data, whatever the vendor's collection method.**
   - *What:* for example, search-result data from a SERP vendor.
   - *Conditions:*
