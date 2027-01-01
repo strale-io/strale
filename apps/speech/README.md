@@ -19,7 +19,7 @@ Only these. A file of another kind is refused (`format`), a byte without a place
 
 | Kind | Proof |
 |---|---|
-| MP3 | Each frame says how long it is, so the next begins exactly there; only tags and zeros may stand between or after them. The number of frames is compared with the count in the file, for each recording when several are joined. |
+| MP3 | Each frame says how long it is, so the next begins exactly there; only tags and zeros may stand between or after them. The number of frames is compared with the count in the file, for each recording when several are joined (of one sampling rate). |
 | MP4, M4A, MOV (AAC, ALAC) | The boxes fill the file, its tables give a place to every packet, and the packets fill the data. ffmpeg must list as many packets. |
 | WAV (PCM, float, A-law, µ-law) | The parts fill the file, and the sound is as long as its head says. Sound has no checksum here, so data that does not look like sound is searched for. |
 | Ogg (Opus, Vorbis) | Checksum and number of every page, and one recording from first page to last. |

@@ -142,7 +142,7 @@ limitations:
     severity: info
     workaround: Send start_seconds 0, then next_start_seconds from each answer until complete is true.
   - title: Formats and damaged files
-    text: "Only MP3, M4A, MP4, MOV, WAV, FLAC, OGG (Opus or Vorbis), WebM and MKV files are read, because in these we can check that the sound is all there. Other formats, most damaged files and most recordings joined into one file are refused and not charged. Joined MP3 files are read as one. A file that is cut off is refused, or read as far as it goes with a note that says so. A note also names places with no sound at all. Some damage leaves no trace: less than about a second lost, sound replaced by other sound, or a piece cut out before the file was saved."
+    text: "Only MP3, M4A, MP4, MOV, WAV, FLAC, OGG (Opus or Vorbis), WebM and MKV files are read, because in these we can check that the sound is all there. Other formats, most damaged files and most recordings joined into one file are refused and not charged. Joined MP3 files are read as one if their sampling rate is the same. A file that is cut off is refused, or read as far as it goes with a note that says so. A note also names places with no sound at all. Some damage leaves no trace: less than about a second lost, sound replaced by other sound, or a piece cut out before the file was saved."
     category: accuracy
     severity: info
     workaround: Save the file as one new MP3, check that it plays to the end, and send that.

@@ -95,8 +95,9 @@ def _limits():
 
 
 def _tool(args, **kw):
-    done = subprocess.run(args, stdin=subprocess.DEVNULL, preexec_fn=_limits, pass_fds=kw.pop("pass_fds", ()),
-                          env={"PATH": os.environ.get("PATH", "")}, **{"stderr": subprocess.DEVNULL, **kw})
+    given = {} if "input" in kw else {"stdin": subprocess.DEVNULL}
+    done = subprocess.run(args, preexec_fn=_limits, env={"PATH": os.environ.get("PATH", "")},
+                          **{"stderr": subprocess.DEVNULL, **given, **kw})
     if done.returncode < 0:
         # Out of time or memory, or crashed: what it wrote may be a part, and looks like the whole.
         raise Refusal("failed")
@@ -291,14 +292,14 @@ def decode_frames(path, start, seconds, walk):
     last = min(walk.packets, int((start + seconds) / walk.frame_s) + 2)
     first, ends = walk.frames[begin:last], walk.frames[begin:last] + walk.sizes[begin:last]
     breaks = np.flatnonzero(first[1:] != ends[:-1]) + 1
-    fd = os.memfd_create("frames")
-    with os.fdopen(fd, "wb") as out, open(path, "rb") as f:
+    sound = []
+    with open(path, "rb") as f:
         for a, b in zip([0, *breaks], [*breaks, len(first)]):
             f.seek(int(first[a]))
-            out.write(f.read(int(ends[b - 1] - first[a])))
-        out.flush()
-        done = _tool(["ffmpeg", "-nostdin", "-v", "error", *safe("mp3"), "-i", f"/proc/self/fd/{fd}", "-map", "0:a:0", "-vn",
-                      "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(fd,))
+            sound.append(f.read(int(ends[b - 1] - first[a])))
+    # Through a pipe: this process may write no file, not even one in memory.
+    done = _tool(["ffmpeg", "-v", "error", *safe("mp3"), "-i", "pipe:0", "-map", "0:a:0", "-vn",
+                  "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, input=b"".join(sound))
     audio = np.frombuffer(done.stdout[: len(done.stdout) // 2 * 2], np.int16).astype(np.float32) / 32768
     bad = complaints(done.stderr, set()) + (done.returncode != 0)
     if abs(len(audio) / RATE - len(first) * walk.frame_s) > GONE_S:

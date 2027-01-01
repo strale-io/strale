@@ -16,12 +16,14 @@ import random
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import wave
 
 import numpy as np
 
+import server
 import transcribe
 import whole
 
@@ -242,6 +244,18 @@ class Ordinary(unittest.TestCase):
             for start in (0, 3.5, 11):
                 with self.subTest(way=way, start=start):
                     self.whole(written(way, 0, 14), 14, ["no_end_mark"] if way in ("bare.mp3", "live.webm") else [], start)
+
+    def test_every_kind_is_read_under_the_limits_of_the_service(self):
+        """The child that reads may write no file, which a test in this process would not notice."""
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); import transcribe as t; w, i, h, k = t.proven(sys.argv[2]);"
+                "print(k, round(len(t.read_sound(sys.argv[2], 2, 900, k, w, h, i)[0]) / t.RATE))")
+        for way in ("cbr.mp3", "aac.m4a", "s16.wav", "opus.ogg", "opus.webm", "s16.flac"):
+            with self.subTest(way=way):
+                path = WORK / way
+                path.write_bytes(written(way, 0, 8))
+                done = subprocess.run([sys.executable, "-I", "-c", code, os.path.dirname(transcribe.__file__), path],
+                                      capture_output=True, text=True, preexec_fn=server.child_limits)
+                self.assertEqual(done.stdout.split()[1:], ["6"], done.stderr[-300:])
 
     def made(self, name, *args):
         path = WORK / f"made-{name}"
