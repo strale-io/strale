@@ -1,0 +1,422 @@
+{
+  "name": "Re-check customer VAT numbers every month",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\n\nFor anyone who sells to businesses in other countries and keeps their VAT numbers on file. On the first of every month the workflow checks each number in your list and compares the answer with the last one.\n\nYou get an email only when something needs a look: a number that changed, a number that was not valid the first time it was checked, or a number that could not be checked. A failed check never overwrites the last known result.\n\n### Setup\n\n1. Install the Strale node (n8n-nodes-strale) from the nodes panel.\n2. Create a data table named \"Customer VAT numbers\" with four text columns: customer, vat_number, last_result and last_checked. Fill in the first two. Write each VAT number with its country letters first.\n3. Get an API key at strale.io/signup and add it as the credential in \"Check VAT Number\".\n4. Fill in both email addresses in \"Your Settings\" and add your SMTP account in \"Email the Changes\".\n5. Run it once by hand. The first run saves the starting point.\n\nEU, Norwegian and Swiss numbers work. British numbers may come back as not checked.\n\n### Customization\n\nSwap the email for a Slack or Teams message, or change the day in \"First of the Month\".",
+        "height": 700,
+        "width": 480,
+        "color": 1
+      },
+      "id": "c345b14e-abb7-48f4-8e06-710a91eea4b0",
+      "name": "About This Workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Customer list\nRows without a VAT number are left out.",
+        "height": 420,
+        "width": 860,
+        "color": 7
+      },
+      "id": "9286fd95-0db2-43c5-8572-c775be7030c0",
+      "name": "Section: Customer List",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Check and compare\nEach number is checked, then compared with the last result in the table.",
+        "height": 420,
+        "width": 660,
+        "color": 7
+      },
+      "id": "d1e2f967-20d7-498f-882d-9e415269df81",
+      "name": "Section: Check and Compare",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Report and save\nThe email goes out first. If it fails, nothing is saved, so the change is reported again next time.",
+        "height": 620,
+        "width": 860,
+        "color": 7
+      },
+      "id": "aef36436-758b-479e-8e2e-e1e199995963",
+      "name": "Section: Report and Save",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtDayOfMonth": 1,
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "1edaf31d-5652-4ad7-8fc9-eef954b85b63",
+      "name": "First of the Month",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8715ac4e-ee64-4074-8046-6d2848da26b1",
+              "name": "email_from",
+              "type": "string",
+              "value": "sender@example.com"
+            },
+            {
+              "id": "9ce7a5bf-7649-43ae-8899-fe8e4128f0fe",
+              "name": "email_to",
+              "type": "string",
+              "value": "you@example.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a458266e-2953-40e1-8751-a352a7adbc2f",
+      "name": "Your Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Customer VAT numbers"
+        },
+        "returnAll": true
+      },
+      "id": "1acdaa3c-5129-4501-8d24-6a7904981882",
+      "name": "Read Customer List",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "37918089-c9e1-4a9e-84ae-810b54b97575",
+              "leftValue": "={{ String($json.vat_number ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "dd49fbc3-9ca8-4823-876b-4eb71a0f0c82",
+      "name": "Keep Rows With a VAT Number",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "vatNumber",
+        "operation": "check",
+        "vatNumber": "={{ $json.vat_number.trim() }}"
+      },
+      "id": "10452d13-fb54-4aa6-89fa-4e26e69a52a4",
+      "name": "Check VAT Number",
+      "type": "n8n-nodes-strale.strale",
+      "typeVersion": 1,
+      "position": [
+        920,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compares each answer with the last one in the table.\n// A number that could not be checked keeps its last known result.\nconst customers = $('Keep Rows With a VAT Number').all();\nconst today = $now.toISODate();\nconst changes = [];\nconst unchecked = [];\nconst rows = [];\n\n$input.all().forEach((item, index) => {\n  const customer = customers[index].json;\n  const answer = item.json;\n  const label = `${customer.customer || 'No name'} (${customer.vat_number})`;\n\n  if (answer.error || typeof answer.valid !== 'boolean') {\n    const why = answer.error?.message ?? answer.error ?? 'the register gave no clear answer';\n    unchecked.push(`${label}: ${why}`);\n    return;\n  }\n\n  const result = answer.valid ? 'valid' : 'not valid';\n  const before = customer.last_result || '';\n  if (before && before !== result) changes.push(`${label}: was ${before}, now ${result}`);\n  // On the first check there is nothing to compare with, so only bad news counts.\n  if (!before && result === 'not valid') changes.push(`${label}: first check, not valid`);\n  rows.push({ id: customer.id, last_result: result, last_checked: today });\n});\n\nconst message = [\n  changes.length ? `Need a look:\\n${changes.map((line) => `- ${line}`).join('\\n')}` : '',\n  unchecked.length ? `Could not be checked this time (the last known result is kept):\\n${unchecked.map((line) => `- ${line}`).join('\\n')}` : '',\n].filter(Boolean).join('\\n\\n');\n\nreturn [{\n  json: {\n    checked: rows.length,\n    something_to_report: changes.length + unchecked.length > 0,\n    subject: `VAT numbers: ${changes.length} to look at, ${unchecked.length} not checked`,\n    message: `${message}\\n\\n${rows.length} of ${customers.length} numbers were checked on ${today}.`,\n    rows,\n  },\n}];"
+      },
+      "id": "7ad3b6c2-8038-4d21-895e-85117ebbc738",
+      "name": "Compare With Last Time",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "47479a79-dac1-4a05-82b0-a8324c16074a",
+              "leftValue": "={{ $json.something_to_report }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "6f474299-b1fe-4980-8411-757f42998379",
+      "name": "Anything to Report?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Your Settings').first().json.email_from }}",
+        "toEmail": "={{ $('Your Settings').first().json.email_to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "9ef60064-5eed-4991-8f33-bc1e32053b21",
+      "name": "Email the Changes",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1620,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per row that got a clear answer.\nreturn $('Compare With Last Time').first().json.rows.map((row) => ({ json: row }));"
+      },
+      "id": "fdf70d2d-f9a7-4694-853e-455d703dbd4b",
+      "name": "List Rows to Save",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Customer VAT numbers"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "last_result": "={{ $json.last_result }}",
+            "last_checked": "={{ $json.last_checked }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "1d4f8737-bcfc-4ad8-82b3-b601911e1296",
+      "name": "Save New Results",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "First of the Month": {
+      "main": [
+        [
+          {
+            "node": "Your Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your Settings": {
+      "main": [
+        [
+          {
+            "node": "Read Customer List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Customer List": {
+      "main": [
+        [
+          {
+            "node": "Keep Rows With a VAT Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Rows With a VAT Number": {
+      "main": [
+        [
+          {
+            "node": "Check VAT Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check VAT Number": {
+      "main": [
+        [
+          {
+            "node": "Compare With Last Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare With Last Time": {
+      "main": [
+        [
+          {
+            "node": "Anything to Report?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything to Report?": {
+      "main": [
+        [
+          {
+            "node": "Email the Changes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "List Rows to Save",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email the Changes": {
+      "main": [
+        [
+          {
+            "node": "List Rows to Save",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Rows to Save": {
+      "main": [
+        [
+          {
+            "node": "Save New Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

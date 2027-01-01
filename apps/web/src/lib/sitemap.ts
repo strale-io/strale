@@ -10,7 +10,7 @@ import { publishedGuides } from "./guides.ts";
 import type { SiteData } from "./types.ts";
 
 /** Hand-written pages that are built and indexable. Each is src/pages/<path>.astro (or <path>/index.astro). */
-export const STATIC_PATHS = ["/", "/tools", "/company-data", "/use-cases", "/pricing", "/docs", "/docs/mcp", "/docs/api", "/docs/x402", "/docs/sdks", "/guides", "/security", "/about", "/privacy", "/terms", "/signup"];
+export const STATIC_PATHS = ["/", "/tools", "/company-data", "/use-cases", "/pricing", "/docs", "/docs/mcp", "/docs/api", "/docs/x402", "/docs/sdks", "/docs/n8n", "/guides", "/security", "/about", "/privacy", "/terms", "/signup"];
 
 /** Built pages that stay out of the sitemap: private-link pages and the wallet flow. /audit and /404 are also noindex; /404 builds to 404.html, which Pages serves with status 404 for unknown paths. */
 export const EXCLUDED_PATHS = ["/audit", "/topup", "/404"];

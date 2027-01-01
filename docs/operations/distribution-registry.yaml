@@ -777,22 +777,17 @@ surfaces:
   - id: anthropic-connectors-listing
     surface: Anthropic Connectors Directory
     kind: registry-listing
-    target: claude.ai
-    status: unknown
-    status_date: 2026-08-12
-    evidence: archive/sessions/audit-output/parallel-audits-2026-08-12/distribution-playbook.md
+    target: claude.ai/directory
+    status: proposed
+    status_date: 2027-01-01
+    evidence: docs/claude-connector-listing.md
     notes: >-
-      distribution-playbook.md verified Strale not listed as of 2026-08-12.
-      Submission (`claude.ai/admin-settings/directory/submissions/new`) is
-      gated on two hard requirements: a Team or Enterprise Claude.ai
-      organization (admin settings do not exist on individual plans), and
-      mandatory OAuth 2.0 for authenticated services -- Strale's MCP uses
-      Bearer API-key auth. Also required: tool `title` and
-      `readOnlyHint`/`destructiveHint` annotations, a privacy-policy URL, a
-      docs URL, test-account credentials, 7 compliance acknowledgments, and
-      3-5 PNG screenshots. The document recommends raising this as a
-      scoping question rather than building an OAuth wrapper in a
-      Quick-mode session; not actioned.
+      Not submitted as of 2027-01-01, so not listed. Submission is at
+      claude.ai/directory/manage and needs a paid Claude plan; it is not
+      limited to Team or Enterprise. OAuth, tool titles and tool annotations
+      are in place on https://api.strale.io/mcp/connector. Requirements:
+      docs/research/2026-10-29-claude-connector-directory-requirements.md.
+      Previously: unknown, as of 2026-08-12.
 
   - id: mcp-so-listing
     surface: mcp.so
@@ -851,12 +846,13 @@ surfaces:
     kind: package
     target: npm n8n-nodes-strale; n8n Creator Portal
     status: published
-    status_date: 2026-12-23
+    status_date: 2027-01-01
     evidence: https://www.npmjs.com/package/n8n-nodes-strale
     notes: >-
-      npm serves 1.0.0 (2026-11-06), the same version as the repository.
-      Submitted to the n8n Creator Portal on 2026-12-20; "Manual review: Under
-      Review", up to four weeks. Previously: built, as of 2026-10-29.
+      n8n verified and published the node on 2027-01-01, so it can be added
+      from the n8n editor. npm serves 1.0.0 (2026-11-06), the same version as
+      the repository. Previously: submitted to the n8n Creator Portal on
+      2026-12-20 and under manual review.
 
   - id: cline-marketplace-submission
     surface: Cline MCP Marketplace

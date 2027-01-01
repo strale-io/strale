@@ -143,6 +143,7 @@ const GUESSED: Record<string, string> = {
   "/agents": "/docs",
   "/mcp": "/docs/mcp",
   "/x402": "/docs/x402",
+  "/n8n": "/docs/n8n",
   "/api": "/docs/api",
   "/faq": "/pricing#faq-title",
   "/kyb": "/company-data",

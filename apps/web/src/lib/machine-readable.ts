@@ -95,6 +95,7 @@ ${NARROW_MCP_SERVERS.map((m) => `- [${m.title}](${narrowMcpUrl(m.id)}): ${m.useW
 - [Docs](${s}/docs): connect and make a first call
 - [MCP](${s}/docs/mcp): set up the MCP connection
 - [x402](${s}/docs/x402): pay per request without signup, on eligible tools
+- [n8n](${s}/docs/n8n): install the n8n node, or copy a ready workflow
 - [Pricing](${s}/pricing): how per-call pricing works
 `;
 }
