@@ -446,6 +446,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
               status: "failed",
               ...(claimId ? { x402PaymentHash: null, complianceHashState: "pending" } : {}),
               error: notStarted, latencyMs, completedAt: new Date(),
+              output: null, // not paid for
               auditTrail: buildFailureAudit({
                 transactionId: txnRecord.id, startTime, capability, executionInput,
                 errorMessage: notStarted, executionMode: "sync", requestContext: c.get("requestContext"),

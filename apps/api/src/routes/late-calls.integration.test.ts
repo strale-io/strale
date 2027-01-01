@@ -226,10 +226,11 @@ describeMaybe("a call that ends after the reconciler closed it", () => {
     ["a paid call", true, "The call finished, but its answer could not be sent.", "Read the answer with GET /v1/transactions/ID."],
     ["a free call", true, "The call finished, but its answer could not be sent.", "Read the answer with GET /v1/transactions/ID."],
     ["a paid call", false, "The call finished, but its answer could not be sent and was not kept. You were charged for it.",
-      "Send a new call with a new Idempotency-Key. It costs the normal price."],
+      "Send a new call with a new Idempotency-Key. It costs the normal price.",
+      "Do not retry automatically: a new call is charged again. Send one only if you still want the answer."],
     ["a free call", false, "The call finished, but its answer could not be sent and was not kept. You were not charged.",
       "Send a new call with a new Idempotency-Key."],
-  ] as const)("%s already on record as finished (the answer is kept: %s)", async (way, kept, message, fix) => {
+  ] as const)("%s already on record as finished (the answer is kept: %s)", async (way, kept, message, fix, nextStep: string = fix) => {
     const listed = NOT_KEPT_OUTPUTS as Map<string, NotKeptOutput>;
     const slug = way === "a paid call" ? tools.paid : tools.free;
     if (!kept) listed.set(slug, { items: "results", keep: [] });
@@ -238,7 +239,7 @@ describeMaybe("a call that ends after the reconciler closed it", () => {
       await db.update(transactions).set({ status: "completed", output: { some: "record" }, completedAt: new Date() }).where(eq(transactions.id, id));
       const { status, told } = await end();
       expect(status).toBe(500);
-      expect(told).toMatchObject({ error_code: "transaction_finalization_failed", message, details: { transaction_id: id, retryable: false, fix: fix.replace("ID", id) } });
+      expect(told).toMatchObject({ error_code: "transaction_finalization_failed", message, details: { transaction_id: id, retryable: false, fix: fix.replace("ID", id), next_step: nextStep.replace("ID", id) } });
       expect(await record(id)).toMatchObject({ status: "completed", output: { some: "record" } });
     } finally {
       listed.delete(slug);

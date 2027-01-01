@@ -25,7 +25,7 @@ if (process.env.DATABASE_URL_TEST) {
   process.env.STRIPE_WEBHOOK_SECRET ??= "whsec_late_payments_placeholder";
 }
 
-const chain = vi.hoisted(() => ({ settle: vi.fn(), afterSettling: async () => {} }));
+const chain = vi.hoisted(() => ({ settle: vi.fn(), afterHolding: async () => {}, afterSettling: async () => {} }));
 const alerts = vi.hoisted(() => [] as { subject: string; body: string }[]);
 vi.mock("../lib/alert-once.js", async (original) => ({
   ...await original<typeof import("../lib/alert-once.js")>(),
@@ -37,6 +37,18 @@ vi.mock("../lib/x402-gateway.js", async (original) => ({
   verifyX402PaymentOnly: async () => ({ valid: true, verified: { payload: {}, requirements: {} } }),
   settleX402Payment: chain.settle,
 }));
+// The answer is on the claim, and then the step fails before any money moves.
+vi.mock("../lib/x402-payment-claims.js", async (original) => {
+  const real = await original<typeof import("../lib/x402-payment-claims.js")>();
+  return {
+    ...real,
+    openClaimedX402Intent: async (...args: Parameters<typeof real.openClaimedX402Intent>) => {
+      const intent = await real.openClaimedX402Intent(...args);
+      await chain.afterHolding();
+      return intent;
+    },
+  };
+});
 // The real settlement, and then the stall: the money has moved, nothing is recorded yet.
 vi.mock("../lib/x402-settle.js", async (original) => {
   const real = await original<typeof import("../lib/x402-settle.js")>();
@@ -107,6 +119,7 @@ describeMaybe("an x402 payment whose request stalls after the money moved", () =
     settlementId = `late-settlement-${randomUUID()}`;
     runs = 0;
     duringTool = async () => {};
+    chain.afterHolding = async () => {};
     chain.afterSettling = async () => {};
     chain.settle.mockReset().mockImplementation(async () => ({ valid: true, settlementId }));
   });
@@ -286,6 +299,22 @@ describeMaybe("an x402 payment whose request stalls after the money moved", () =
     expect(JSON.stringify(held!.output)).toContain(ANSWER);
     const ended = await record(held!.id);
     expect(ended).toMatchObject({ status: "failed", output: null, provenance: null, auditTrail: null, x402PaymentHash: null, x402SettlementId: null });
+    expect(JSON.stringify(ended)).not.toContain(ANSWER);
+  }, 60_000);
+
+  it.each(ways)("%s: nothing is kept of an answer when the payment could not start", async (_way, call) => {
+    let held: Awaited<ReturnType<typeof record>> = null;
+    chain.afterHolding = async () => {
+      held = await record();
+      throw new Error("the connection broke after the commit");
+    };
+    const res = await call();
+    expect(res.status).toBeGreaterThanOrEqual(500);
+    expect(await res.text()).not.toContain(ANSWER);
+    expect(chain.settle).not.toHaveBeenCalled();
+    expect(JSON.stringify(held!.output)).toContain(ANSWER);
+    const ended = await record(held!.id);
+    expect(ended).toMatchObject({ status: "failed", output: null, priceCents: 0, x402PaymentHash: null, x402SettlementId: null });
     expect(JSON.stringify(ended)).not.toContain(ANSWER);
   }, 60_000);
 

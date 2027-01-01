@@ -1757,6 +1757,7 @@ exports[`H7b do settlement characterization > intent write failure prevents any 
       },
       "isFreeTier": false,
       "latencyMs": 0,
+      "output": null,
       "paymentMethod": "x402",
       "priceCents": 0,
       "provenance": {

@@ -88,6 +88,9 @@ describeMaybe("x402 settlement chain check", () => {
 
   it("chain says expired unspent: intent fails, claim row closed, hash slot freed, nothing recovered", async () => {
     const { id, paymentHash } = await seed({ claim: true });
+    // As openClaimedX402Intent leaves the claim while the outcome is unknown.
+    const [claim] = await db.update(transactions).set({ output: { ok: "unpaid answer" }, provenance: { source: "unpaid answer" }, auditTrail: { note: "unpaid answer" }, x402PayerHash: "unpaid-payer" })
+      .where(eq(transactions.x402PaymentHash, paymentHash)).returning({ id: transactions.id });
     check.mockResolvedValue({ kind: "expired_unspent" });
     const s = await mod.reconcileSettlementsOnce();
     expect(s.chainFailed).toBe(1);
@@ -97,9 +100,9 @@ describeMaybe("x402 settlement chain check", () => {
     expect(i.failureReason).toMatch(/expired unspent/);
     const claims = await db.select().from(transactions).where(eq(transactions.x402PaymentHash, paymentHash));
     expect(claims).toHaveLength(0); // slot freed: the claim row no longer owns the hash
-    const [closed] = await db.select().from(transactions).where(eq(transactions.error, "Payment authorization expired unspent (verified on-chain); nothing was charged"));
-    expect(closed.status).toBe("failed");
-    expect(closed.priceCents).toBe(0);
+    const [closed] = await db.select().from(transactions).where(eq(transactions.id, claim.id));
+    expect(closed).toMatchObject({ status: "failed", priceCents: 0, error: "Payment authorization expired unspent (verified on-chain); nothing was charged",
+      output: null, provenance: null, auditTrail: null, x402PayerHash: null });
   }, 60_000);
 
   it("authorization spent but not to us: escalated for a person, never recorded as paid, price passed to the check", async () => {

@@ -33,8 +33,9 @@ export class CallAlreadyClosedError extends Error {
 export async function recordedEnd(db: Pick<ReturnType<typeof getDb>, "select">, transactionId: string, slug: string): Promise<ApiError> {
   const [row] = await db.select({ status: transactions.status, priceCents: transactions.priceCents, isFreeTier: transactions.isFreeTier })
     .from(transactions).where(eq(transactions.id, transactionId)).limit(1);
-  const ended = (message: string, details: { retryable: boolean; fix: string }) =>
-    apiError("transaction_finalization_failed", message, { transaction_id: transactionId, ...details });
+  // next_step is always given: the default for this code is to retry, which would buy a finished call again.
+  const ended = (message: string, details: { retryable: boolean; fix: string; next_step?: string }) =>
+    apiError("transaction_finalization_failed", message, { transaction_id: transactionId, next_step: details.fix, ...details });
   if (row?.status !== "completed") {
     return ended(`${CLOSED} You were not charged.`, { retryable: true, fix: "Send the call again with a new Idempotency-Key." });
   }
@@ -44,7 +45,10 @@ export async function recordedEnd(db: Pick<ReturnType<typeof getDb>, "select">, 
       ? ended("The call finished, but its answer could not be sent and was not kept. You were not charged.",
         { retryable: false, fix: "Send a new call with a new Idempotency-Key." })
       : ended("The call finished, but its answer could not be sent and was not kept. You were charged for it.",
-        { retryable: false, fix: "Send a new call with a new Idempotency-Key. It costs the normal price." });
+        {
+          retryable: false, fix: "Send a new call with a new Idempotency-Key. It costs the normal price.",
+          next_step: "Do not retry automatically: a new call is charged again. Send one only if you still want the answer.",
+        });
   }
   return ended("The call finished, but its answer could not be sent.",
     { retryable: false, fix: `Read the answer with GET /v1/transactions/${transactionId}.` });
