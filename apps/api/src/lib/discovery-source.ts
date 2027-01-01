@@ -24,8 +24,8 @@
 
 /**
  * Known venues, matched against user agent then referer host. Keys are the
- * canonical source tag written to `discovery_hits.src_tag`; the array holds
- * substrings identifying that venue.
+ * canonical source tag written to `discovery_hits.src_tag`. In a user agent a
+ * needle is a substring; for a host see `venueOfHost`.
  *
  * Adding a venue here is how a new directory becomes measurable. Keep the
  * needles specific — a loose match silently reattributes traffic, which is
@@ -86,6 +86,24 @@ function matchVenue(haystack: string): string | null {
 }
 
 /**
+ * A whole domain or a subdomain of it: `gist.github.com` is GitHub,
+ * `notgithub.com` and `github.com.example` are not. A needle without a dot is
+ * the domain's name, whatever its ending: `smithery` is `smithery.ai`. Tools
+ * people run on their own domain also count as any whole part of the host:
+ * `n8n.acme.com` is n8n.
+ */
+const SELF_HOSTED = new Set(["n8n", "activepieces"]);
+function venueOfHost(hostname: string): string | null {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  const labels = host.split(".");
+  const isNamed = (n: string) => (SELF_HOSTED.has(n) ? labels.includes(n) : labels.at(-2) === n);
+  for (const [tag, needles] of Object.entries(VENUE_SIGNATURES)) {
+    if (needles.some((n) => (n.includes(".") ? host === n || host.endsWith(`.${n}`) : isNamed(n)))) return tag;
+  }
+  return null;
+}
+
+/**
  * Resolve a source. Returns null when genuinely unknown — never a guess, and
  * never a catch-all bucket that would inflate one venue's apparent
  * contribution.
@@ -107,7 +125,7 @@ export function resolveDiscoverySource(input: {
   if (ref) {
     try {
       const host = new URL(ref).hostname;
-      const venue = matchVenue(host);
+      const venue = venueOfHost(host);
       if (venue) return { tag: venue, basis: "referer" };
       // Unrecognised but real referrer: keep the host. It is the single most
       // useful field for discovering venues we do not yet know about.
@@ -129,3 +147,16 @@ export function resolveDiscoverySource(input: {
 
 /** Exposed for the directory map in docs/company/DISTRIBUTION-FINDINGS.md. */
 export const KNOWN_VENUES = Object.keys(VENUE_SIGNATURES);
+
+/**
+ * `src` labels we put on links ourselves, the connector's own, and words for
+ * the kind of site a sign-up came from. With KNOWN_VENUES, these are the only source names a report
+ * may print: a `src` value is written by the caller, so any other text could
+ * hold anything and is reported as "other tag". A new tagged link belongs here.
+ * The narrow MCP servers' tags (`mcp-<id>`) come from their own list.
+ */
+export const PUBLISHED_SOURCE_TAGS = [
+  "a2a-card", "awesome-remote", "bazaar-submission", "claude-connector", "cli", "coinbase-directory", "cursor",
+  "free-tier-limit", "gh-readme", "llms-txt", "mcp-card", "npm-ai-sdk", "npm-readme", "skill",
+  "search-engine", "x", "linkedin", "reddit", "hacker-news", "youtube", "other-site",
+] as const;
