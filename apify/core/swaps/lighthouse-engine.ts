@@ -30,7 +30,7 @@ export interface MeasureOptions {
   deadline: number;
   checkRequest: (url: string, navigation: boolean) => Promise<void>;
   /** Not used: behind the proxy Chrome only ever names the proxy's address, and the proxy has judged the site's. */
-  checkReached?: (url: string, address: string) => Promise<void>;
+  checkReached?: (url: string, address: string) => void;
   checkDocument: (seen: DocumentSeen) => void;
 }
 
