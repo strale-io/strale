@@ -10,6 +10,7 @@ import { checkGuaranteedFieldsPresent } from "./guaranteed-fields-sentinel.js";
 import { sendAlert } from "./alerting.js";
 import { isReportOnly } from "./manifest-publication-policy.js";
 import { log } from "./log.js";
+import { outputForPersistence } from "./not-kept-outputs.js";
 import { testSuites, testResults, capabilities } from "../db/schema.js";
 
 /**
@@ -35,7 +36,7 @@ export async function recordPiggybackResult(
     testSuiteId: suiteId,
     capabilitySlug,
     passed: schemaValid,
-    actualOutput: output as Record<string, unknown>,
+    actualOutput: outputForPersistence(capabilitySlug, output) as Record<string, unknown>,
     failureReason: [!schemaValid ? "Output does not match output_schema" : null,
       misses.length ? `Guaranteed fields missing: ${misses.join(", ")}` : null].filter(Boolean).join("; ") || null,
     responseTimeMs: Math.min(responseTimeMs, 30_000),

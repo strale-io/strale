@@ -14,6 +14,8 @@ export type LostAnswers = (
   signal: AbortSignal | undefined,
   run: () => Promise<ToolResult>,
   requestId?: string | number,
+  /** What may stay in memory of an answer that nobody received. The whole answer, unless this says otherwise. */
+  toKeep?: (result: ToolResult) => ToolResult,
 ) => Promise<ToolResult>;
 
 const KEEP_MS = 10 * 60_000;
@@ -45,10 +47,11 @@ const chargedNothing = (result: ToolResult) => result.isError === true && !gives
 
 /** `signal` is the request's own: it is aborted when the client stops waiting. */
 export function createLostAnswers(): LostAnswers {
-  const calls = new Map<string, Promise<ToolResult>>();
+  /** Running calls, and those whose answer nobody received. */
+  const calls = new Map<string, { answer: Promise<ToolResult> }>();
   const kept = new Map<string, { length: number; timer: ReturnType<typeof setTimeout> }>();
   let keptLength = 0;
-  const forget = (id: string, call: Promise<ToolResult> | undefined) => {
+  const forget = (id: string, call: { answer: Promise<ToolResult> } | undefined) => {
     if (calls.get(id) !== call) return;
     calls.delete(id);
     const entry = kept.get(id);
@@ -57,7 +60,8 @@ export function createLostAnswers(): LostAnswers {
     keptLength -= entry.length;
     clearTimeout(entry.timer); // the timer holds the answer in memory
   };
-  const keep = (id: string, call: Promise<ToolResult>, result: ToolResult) => {
+  const keep = (id: string, call: { answer: Promise<ToolResult> }, result: ToolResult) => {
+    call.answer = Promise.resolve(result);
     const length = result.content.reduce((sum, part) => sum + part.text.length, 0);
     const timer = setTimeout(forget, KEEP_MS, id, call);
     timer.unref();
@@ -69,9 +73,9 @@ export function createLostAnswers(): LostAnswers {
     }
   };
 
-  return async (id, signal, run) => {
+  return async (id, signal, run, _requestId, toKeep = (result) => result) => {
     for (let earlier = calls.get(id); earlier; earlier = calls.get(id)) {
-      const result = await earlier.catch(() => null);
+      const result = await earlier.answer.catch(() => null);
       if (result && !chargedNothing(result)) {
         if (!signal?.aborted) forget(id, earlier);
         // A result with a key says itself what to do next.
@@ -87,12 +91,12 @@ export function createLostAnswers(): LostAnswers {
       return { content: [{ type: "text", text: "The call was cancelled before it started. Nothing was charged." }], isError: true };
     }
 
-    const call = run();
+    const call = { answer: run() };
     calls.set(id, call);
     let unseen: ToolResult | undefined;
     try {
-      const result = await call;
-      if (signal?.aborted && !chargedNothing(result)) unseen = result;
+      const result = await call.answer;
+      if (signal?.aborted && !chargedNothing(result)) unseen = toKeep(result);
       return result;
     } finally {
       if (unseen) keep(id, call, unseen);

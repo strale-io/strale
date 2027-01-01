@@ -135,8 +135,9 @@ There are three lanes.
   - *Still never:* platforms that forbid automated access and enforce it, such as X,
     LinkedIn, Facebook, Instagram and Reddit, whoever collects the data. The never lane is
     unchanged.
-  - *Already on sale:* hacker-news-search predates this rule; its check is open. Today its
-    answers are still stored and it does not refuse a private person's name.
+  - *Already on sale:* hacker-news-search predates this rule; its check is open. Its
+    answers are no longer stored; customers' copies of earlier ones are cleared after 90 days
+    as usual. It still does not refuse a private person's name.
 - **Vendor data, whatever the vendor's collection method.**
   - *What:* for example, search-result data from a SERP vendor.
   - *Conditions:*

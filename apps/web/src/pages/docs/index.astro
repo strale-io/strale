@@ -142,6 +142,7 @@ const toc = [
     <h2 id="safety-title" class="t-section">Retry safely and cap spend</h2>
     <h3 class="t-subhead">Idempotency</h3>
     <p class="t-body">Send an <code>Idempotency-Key</code> header on <code>POST /v1/do</code> to make a retry safe. If a call times out on your side, send it again with the same key. Strale returns the first result with <code>meta.idempotency_replay: true</code> and does not run or charge the call twice. Keys work on calls made with an API key, up to {IDEMPOTENCY_KEY_MAX} characters. Use a new key for a new call, and for a deliberate second attempt after a failure.</p>
+    <p class="t-body">There is one exception. Posts written by other people, such as those <code>hacker-news-search</code> returns, are sent once and not kept. If that answer never reaches you, the same key returns a record of the call without the posts. You are not charged again, but to read the posts you need a new call.</p>
     <CodeBlock id="idem" title="Idempotent call" panels={[{ label: "curl", lang: "shell", code: [
       `curl -X POST ${API_BASE}/v1/do \\`,
       `  -H "Authorization: Bearer $STRALE_API_KEY" \\`,

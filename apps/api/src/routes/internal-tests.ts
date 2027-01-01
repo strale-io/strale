@@ -29,6 +29,7 @@ import { runDependencyHealthChecks } from "../lib/dependency-health.js";
 import { getCredentialStatus } from "../lib/credential-health.js";
 import { classifyFieldVolatility, makeVolatilityAwareCheck } from "../lib/field-volatility.js";
 import { apiError } from "../lib/errors.js";
+import { answerIsNotKept } from "../lib/not-kept-outputs.js";
 import { rateLimitByIp } from "../lib/rate-limit.js";
 import type { AppEnv } from "../types.js";
 
@@ -693,6 +694,8 @@ internalTestsRoute.get("/solutions/:slug/runs", async (c) => {
 // passing example. Prefers known_answer tests as the most representative pairing.
 internalTestsRoute.get("/capabilities/:slug/example-output", async (c) => {
   const slug = c.req.param("slug");
+  // Nothing to show: this tool's answers are not kept (lib/not-kept-outputs.ts).
+  if (answerIsNotKept(slug)) return c.json(apiError("not_found", `No example is kept for '${slug}'.`), 404);
 
   const cacheKey = `example-output:${slug}`;
   const cached = getCached<any>(cacheKey);
@@ -1194,8 +1197,10 @@ internalTestsRoute.post("/recalibrate", async (c) => {
         const updates: Record<string, unknown> = { updatedAt: new Date() };
         if (resolution.upgraded) updates.input = resolution.input;
         if (changed) updates.validationRules = newRules;
-        updates.baselineOutput = realOutput;
-        updates.baselineCapturedAt = new Date();
+        if (!answerIsNotKept(slug)) {
+          updates.baselineOutput = realOutput;
+          updates.baselineCapturedAt = new Date();
+        }
         await db.update(testSuites).set(updates).where(eq(testSuites.id, suite.id));
       }
 

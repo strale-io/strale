@@ -1001,7 +1001,7 @@ doRoute.post(
   }
 
   // Paid execution: sync or async (DEC-22)
-  const paid = shouldExecuteAsync(capability.avgLatencyMs)
+  const paid = shouldExecuteAsync(capability.avgLatencyMs, capability.slug)
     ? await executeAsync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, callbackUrl })
     : await executeSync({ c, db, user, capability, executor, executionInput, idempotencyKey, idempotencyFingerprint, outputSchema, freshness, timeoutMs: timeoutSeconds * 1000 });
   return allowanceUsed && paid ? withFreeCalls(c, paid, capability, allowanceUsed) : paid;
