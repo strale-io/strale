@@ -17,9 +17,11 @@ input_schema:
   properties:
     domain1:
       type: string
+      maxLength: 2048
       description: First company domain
     domain2:
       type: string
+      maxLength: 2048
       description: Second company domain
 output_schema:
   type: object

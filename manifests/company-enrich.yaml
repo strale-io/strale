@@ -24,6 +24,7 @@ input_schema:
   properties:
     domain:
       type: string
+      maxLength: 2048
       description: Company domain (e.g. spotify.com), email, or name
 output_schema:
   type: object

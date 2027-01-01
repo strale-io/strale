@@ -19,8 +19,10 @@ input_schema:
       type: string
     to_language:
       type: string
+      maxLength: 200
     from_language:
       type: string
+      maxLength: 200
 output_schema:
   type: object
   example:

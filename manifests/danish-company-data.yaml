@@ -53,24 +53,31 @@ input_schema:
   properties:
     cvr_number:
       type: string
+      maxLength: 1000
       description: Danish CVR number (8 digits)
     org_number:
       type: string
+      maxLength: 1000
       description: Alias for cvr_number
     company_number:
       type: string
+      maxLength: 1000
       description: Alias for cvr_number
     company_name:
       type: string
+      maxLength: 1000
       description: Danish company name (resolved via scored registry search)
     name:
       type: string
+      maxLength: 1000
       description: Alias for company_name
     query:
       type: string
+      maxLength: 1000
       description: Free-text alias — CVR number or company name
     task:
       type: string
+      maxLength: 1000
       description: Free-text alias — CVR number or company name
   anyOf:
     - required: [cvr_number]
