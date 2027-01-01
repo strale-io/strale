@@ -40,6 +40,7 @@ import { PAGE_SPEED_TIMEOUT_ADVICE, x402CallBudgetMs } from "../lib/do/timeout.j
 import { outcomeFromError, shouldCountAgainstCapability } from "../lib/execution-outcome.js";
 import { classifyTransactionFailure, countsAgainstCapability } from "../lib/transaction-failure-taxonomy.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { UrlValidationError } from "../lib/url-validator.js";
 
 const audit = (over: Partial<AuditSummary>): AuditSummary => ({
   title: "", description: "", score: null, numericValue: null, displayValue: null,
@@ -295,6 +296,17 @@ describe("what the page does while it is measured", () => {
     await expect(checkRequest("https://www.linkedin.com/in/someone", true)).rejects.toThrow();
     validateMock.mockRejectedValue(new Error("private address"));
     await expect(checkRequest("http://10.0.0.1/", false)).rejects.toThrow("private address");
+  });
+
+  it("the address a part came from goes through the same check, and a refusal is not charged", async () => {
+    await run();
+    const { checkReached } = sent();
+    for (const address of ["93.184.215.14", "[2606:2800:21f:cb07:6820:80da:af6b:8b2c]"]) await expect(checkReached("https://example.com/", address)).resolves.toBeUndefined();
+    for (const address of ["10.0.0.1", "127.0.0.1", "[fd12::1]"]) {
+      const err = await checkReached("https://example.com/", address).then(() => null, (e: unknown) => e as Error);
+      expect(err).toBeInstanceOf(UrlValidationError);
+      expect(outcomeFromError(err!)).toMatchObject({ billable: false });
+    }
   });
 
   it("a block status or a challenge page is the site's refusal, not a slow page", async () => {

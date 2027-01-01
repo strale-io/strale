@@ -104,6 +104,16 @@ export function isBlockedIp(addr: string): boolean {
 }
 
 /**
+ * Judge the address a browser reports for an answer it received, by throwing.
+ * Chrome writes an IPv6 address in brackets.
+ */
+export function assertAllowedAddress(address: string): void {
+  if (isBlockedIp(address.replace(/^\[|\]$/g, ""))) {
+    throw new UrlValidationError("This URL resolves to a restricted address.");
+  }
+}
+
+/**
  * Split a host argument into the host and an optional port. Accepts a bare
  * hostname or IP, `host:port`, `[v6]` and `[v6]:port`. Returns null for any
  * other shape, such as a string with stray colons that is not an IP: it must

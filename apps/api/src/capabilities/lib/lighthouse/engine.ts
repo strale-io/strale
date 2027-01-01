@@ -20,7 +20,8 @@
  *    and, when the API runs as root, the unprivileged user document-ocr uses;
  *  - requests made by the page, its frames and its web workers are judged
  *    here, by the same checks the other fetch tools use, before the browser
- *    sends them. WebSocket connections and service workers are not.
+ *    sends them, and so is the address each part of the page came from, once it
+ *    answers. WebSocket connections and service workers are not.
  */
 import { fork } from "node:child_process";
 import { constants, setPriority } from "node:os";
@@ -67,6 +68,8 @@ export interface MeasureOptions {
    * with that error; a refused part of the page is just not loaded.
    */
   checkRequest: (url: string, navigation: boolean) => Promise<void>;
+  /** Judges the address a part of the page came from, by throwing; a refusal ends the measurement with that error. */
+  checkReached: (url: string, address: string) => Promise<void>;
   /** Judges the page's own answer, by throwing (a site block, for instance). */
   checkDocument: (seen: DocumentSeen) => void;
   /** Tests only: another worker script, and a shorter load wait. */
@@ -221,6 +224,12 @@ function runWorker(options: MeasureOptions): Promise<LighthouseReport> {
               if (message.navigation) fail(err);
               else answer({ type: "answer", id: message.id, allowed: false });
             },
+          );
+          return;
+        case "reached":
+          options.checkReached(message.url, message.address).then(
+            () => answer({ type: "answer", id: message.id, allowed: true }),
+            fail,
           );
           return;
         case "document":

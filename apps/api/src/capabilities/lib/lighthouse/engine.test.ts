@@ -30,6 +30,7 @@ const measure = (path: string, over: Partial<MeasureOptions> = {}) =>
     userAgent: "test",
     deadline: Date.now() + 48_500,
     checkRequest: async () => {},
+    checkReached: async () => {},
     checkDocument: () => {},
     workerPath,
     ...over,
@@ -162,6 +163,14 @@ describe("addresses the page asks for", () => {
   it("a refused part of the page is only left out", async () => {
     expect((await measure("/part", { checkRequest })).warnings).toEqual(["part allowed: false"]);
     expect((await measure("/part")).warnings).toEqual(["part allowed: true"]);
+  });
+
+  it("the address a part came from is judged too, and a refusal ends the measurement", async () => {
+    const seen: string[][] = [];
+    const allowed = await measure("/reached", { checkReached: async (...asked) => { seen.push(asked); } });
+    expect(allowed.warnings).toEqual(["address allowed: true"]);
+    expect(seen).toEqual([["https://example.test/reached", "192.0.2.7"]]);
+    expect(await failure(measure("/reached", { checkReached: async () => { throw refusal; } }))).toBe(refusal);
   });
 
   it("a site block ends the measurement", async () => {

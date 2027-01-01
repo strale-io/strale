@@ -13,7 +13,7 @@ import { isBlockStatus, looksLikeJsChallenge, siteAccessRefusal } from "../lib/s
 import { toFetchUrl } from "../lib/target-input.js";
 import { assertTargetAllowed } from "../lib/tos-blocklist.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-import { validateUrl } from "../lib/url-validator.js";
+import { assertAllowedAddress, validateUrl } from "../lib/url-validator.js";
 import { STRALE_LIGHTHOUSE_USER_AGENTS } from "../lib/user-agent.js";
 
 /**
@@ -226,6 +226,7 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
         assertTargetAllowed(address);
         await assertRobotsAllowed(address);
       },
+      checkReached: async (_url, address) => assertAllowedAddress(address),
       checkDocument: (seen: DocumentSeen) => {
         if (isBlockStatus(seen.status)) throw siteAccessRefusal(seen.url, { kind: "http", status: seen.status });
         if (seen.challenge || looksLikeJsChallenge(seen.head)) throw siteAccessRefusal(seen.url, { kind: "challenge" });

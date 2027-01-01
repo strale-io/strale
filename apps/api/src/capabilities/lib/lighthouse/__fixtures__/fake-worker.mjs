@@ -43,6 +43,14 @@ process.on("message", async (message) => {
     const allowed = await ask("http://10.0.0.1/a.png", false);
     return process.send({ type: "report", report: { ...report(job), warnings: [`part allowed: ${allowed}`] } });
   }
+  if (path === "/reached") {
+    const id = next++;
+    const allowed = await new Promise((resolve) => {
+      answers.set(id, resolve);
+      process.send({ type: "reached", id, url: job.url, address: "192.0.2.7" });
+    });
+    return process.send({ type: "report", report: { ...report(job), warnings: [`address allowed: ${allowed}`] } });
+  }
   if (path === "/blocked") return process.send({ type: "document", url: job.url, status: 403, challenge: false, head: "" });
   const wait = Number(new URL(job.url).searchParams.get("ms") ?? 0);
   setTimeout(() => process.send({ type: "report", report: report(job) }), wait);

@@ -34,6 +34,8 @@ const site = http.createServer((req, res) => {
   res.setHeader("content-type", "text/html");
   if (pathname === "/again") return res.end(`<meta http-equiv="refresh" content="0.2">again`);
   if (pathname === "/window") return res.end(`<script>setTimeout(() => fetch("/window-stayed"), 2000)</script>`);
+  if (pathname === "/outer") return res.end(`<title>t</title>${text}<iframe src="http://other.test:${(site.address() as AddressInfo).port}/inner"></iframe>`);
+  if (pathname === "/inner") return res.end(`<script>fetch("/inner-went-on")</script>`);
   if (pathname === "/late") return res.end(`<title>t</title>${text}<script src="/late.js"></script>`);
   if (pathname === "/late-ad") return res.end(`<title>t</title>${text}<script async src="/late-ad.js"></script><img src="/late.png" width="1" height="1">`);
   if (pathname === "/late-image") return res.end(`<title>t</title><h1>Shop</h1><img src="/late.png" style="width:300px;height:300px">${text}`);
@@ -61,7 +63,7 @@ async function launch(): Promise<Browser> {
   const rules = new URL(buildBrowserlessSocketUrl("http://browser.test", "t", 1)).searchParams.get("--host-resolver-rules");
   return puppeteer.launch({
     executablePath: CHROME!,
-    args: ["--no-sandbox", "--no-proxy-server", `--host-resolver-rules=${rules},MAP site.test 127.0.0.1,MAP refused.test 127.0.0.1`],
+    args: ["--no-sandbox", "--no-proxy-server", `--host-resolver-rules=${rules},MAP site.test 127.0.0.1,MAP refused.test 127.0.0.1,MAP other.test 127.0.0.1`],
   });
 }
 
@@ -115,7 +117,9 @@ async function listenIn(endpoint: string, commands: string[]): Promise<{ url: st
   return { url: target.href, close: () => relay.close() };
 }
 
-async function measure(path: string, loadWaitMs: number, commands: string[] = []) {
+const reached: string[] = [];
+
+async function measure(path: string, loadWaitMs: number, commands: string[] = [], refusedHost = "") {
   const browser = await launch();
   const connection = await listenIn(browser.wsEndpoint(), commands);
   try {
@@ -127,6 +131,11 @@ async function measure(path: string, loadWaitMs: number, commands: string[] = []
       deadline: Date.now() + 80_000,
       loadWaitMs,
       checkRequest: async (url) => { if (new URL(url).hostname === "refused.test") throw new Error("refused"); },
+      checkReached: async (url, address) => {
+        const { hostname } = new URL(url);
+        reached.push(`${hostname} ${address}`);
+        if (hostname === refusedHost) throw new Error("address refused");
+      },
       checkDocument: () => {},
     });
     // Chrome answers some questions about a page with an error once its scripts are stopped.
@@ -164,6 +173,18 @@ it("measures a page as ourselves and keeps it to the addresses it may reach", as
   const documents = asked.filter((r) => ["/start", "/"].includes(r.url));
   expect(documents.map((r) => r.url)).toEqual(expect.arrayContaining(["/start", "/"]));
   for (const { url, accept } of documents) expect(accept, url).toMatch(/^text\/html,.*,\*\/\*;q=0\.[1-9]/);
+}, 90_000);
+
+it("asks once about every address the page's parts came from, and sends nothing more after a refusal", async () => {
+  reached.length = 0;
+  expect((await measure("/outer", 3_000)).score).toBeGreaterThan(0);
+  expect(reached.sort()).toEqual(["other.test 127.0.0.1", "site.test 127.0.0.1"]);
+  expect(asked.map((r) => r.url)).toContain("/inner-went-on");
+
+  asked.length = 0;
+  await expect(measure("/outer", 3_000, [], "other.test")).rejects.toThrow("address refused");
+  expect(asked.map((r) => r.url)).toContain("/inner");
+  expect(asked.map((r) => r.url)).not.toContain("/inner-went-on");
 }, 90_000);
 
 it("says so when what a visitor sees first had not arrived as its wait ended", async () => {

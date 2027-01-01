@@ -34,6 +34,14 @@ export interface CheckRequest {
   navigation: boolean;
 }
 
+/** "Part of the page came from this address", asked once for each host and address. */
+export interface ReachedRequest {
+  type: "reached";
+  id: number;
+  url: string;
+  address: string;
+}
+
 export interface CheckAnswer {
   type: "answer";
   id: number;
@@ -85,6 +93,7 @@ export interface LighthouseReport {
 
 export type WorkerMessage =
   | CheckRequest
+  | ReachedRequest
   | DocumentSeen
   | { type: "report"; report: LighthouseReport }
   | { type: "failed"; stage: "connect" | "run"; message: string };

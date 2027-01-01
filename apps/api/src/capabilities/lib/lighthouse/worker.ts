@@ -32,13 +32,15 @@ function send(message: WorkerMessage): Promise<void> {
 let nextCheck = 1;
 const waiting = new Map<number, (allowed: boolean) => void>();
 
-function ask(url: string, navigation: boolean): Promise<boolean> {
+function question(message: (id: number) => WorkerMessage): Promise<boolean> {
   return new Promise((resolve) => {
     const id = nextCheck++;
     waiting.set(id, resolve);
-    void send({ type: "check", id, url, navigation });
+    void send(message(id));
   });
 }
+
+const ask = (url: string, navigation: boolean) => question((id) => ({ type: "check", id, url, navigation }));
 
 /**
  * Lighthouse downloads the source maps a page's scripts name through a browser
@@ -155,17 +157,31 @@ async function closeOtherTargets(browser: Browser): Promise<void> {
 
 /**
  * Every request the page makes waits for the engine's yes, and the engine sees
- * the page's own answer. Once the load wait has ended nothing more is loaded: a
- * page that keeps fetching would hold up the end of the recording, by up to
- * 15 s on a heavy page.
+ * the page's own answer and the address every part of it came from; nothing
+ * more is sent until it has said yes to that too. Once the load wait has ended
+ * nothing more is loaded: a page that keeps fetching would hold up the end of
+ * the recording, by up to 15 s on a heavy page.
  */
 async function guardRequests(page: Page, loadWait: LoadWait): Promise<void> {
   const judge = createRequestJudge(ask);
+  const reached = new Set<string>();
+  let addressesAllowed = Promise.resolve(true);
+  page.on("response", (response) => {
+    const address = response.remoteAddress().ip;
+    if (!address || !/^https?:/i.test(response.url())) return; // from the browser's own cache, or not from a site
+    const key = `${new URL(response.url()).host} ${address}`;
+    if (reached.has(key)) return;
+    reached.add(key);
+    const before = addressesAllowed;
+    const answer = question((id) => ({ type: "reached", id, url: response.url(), address }));
+    addressesAllowed = before.then(async (ok) => (await answer) && ok);
+  });
   page.on("request", (request) => {
     const allowed = loadWait.over
       ? Promise.resolve(false)
       : judge(request.url(), request.isNavigationRequest() && request.frame() === page.mainFrame());
     allowed
+      .then(async (ok) => (await addressesAllowed) && ok)
       .then((ok) => (ok ? request.continue() : request.abort("blockedbyclient")))
       .catch(() => {
         // degraded-ok: the request ended (navigation, page closed) before the answer; there is nothing left to continue.
