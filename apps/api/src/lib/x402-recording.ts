@@ -2,6 +2,7 @@ import { getDb } from "../db/index.js";
 import { x402OrphanSettlements } from "../db/schema.js";
 import { logError } from "./log.js";
 import { inputForPersistence } from "./never-persist-inputs.js";
+import { outputForPersistence } from "./not-kept-outputs.js";
 import { sliceStorable, toStorableJson } from "./storable-json.js";
 
 /** Preserve a paid result when its terminal record cannot be written. */
@@ -14,6 +15,7 @@ export async function captureX402RecordingFailure<T extends {
   priceUsd: number;
   priceCents: number;
   inputs: Record<string, unknown>;
+  output?: unknown;
 }>(db: ReturnType<typeof getDb>, args: T, err: unknown): Promise<void> {
   logError("x402-transaction-recording-failed", err);
   // CCO P0 #12: settlement preceded this INSERT and is irreversible.
@@ -31,10 +33,11 @@ export async function captureX402RecordingFailure<T extends {
         priceUsd: args.priceUsd.toFixed(4),
         priceCents: args.priceCents,
         // `args` carries the caller's inputs; a never-persisted field
-        // (lib/never-persist-inputs.ts) is masked here like everywhere else.
+        // (lib/never-persist-inputs.ts) and an answer that is not kept
+        // (lib/not-kept-outputs.ts) are masked here like everywhere else.
         // Nothing in them may stop this write: it is the last one there is.
         rawArgs: toStorableJson(
-          { ...args, inputs: inputForPersistence(args.slug, args.inputs) }, "[nested too deep to be recorded]",
+          { ...args, inputs: inputForPersistence(args.slug, args.inputs), output: outputForPersistence(args.slug, args.output) }, "[nested too deep to be recorded]",
         ).value as unknown as Record<string, unknown>,
         failureReason: sliceStorable(toStorableJson(err instanceof Error ? err.message : String(err)).value, 500),
       });

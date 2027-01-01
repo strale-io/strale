@@ -22,6 +22,20 @@ vi.mock("dns/promises", () => {
   const dns = { resolve4, resolve6: async () => [] };
   return { ...dns, default: dns };
 });
+/** The most characters that a viem decoder was given by code outside viem. */
+let decoded = 0;
+vi.mock("viem", async (importOriginal) => {
+  const real = await importOriginal<typeof import("viem")>();
+  const watch = (decode: (...args: never[]) => unknown) => (...args: unknown[]) => {
+    for (const arg of args) {
+      const data = typeof arg === "string" ? arg : (arg as { data?: unknown } | undefined)?.data;
+      if (typeof data === "string") decoded = Math.max(decoded, data.length);
+    }
+    return decode(...(args as never[]));
+  };
+  const decoders = Object.entries(real).filter(([name, value]) => name.startsWith("decode") && typeof value === "function");
+  return { ...real, ...Object.fromEntries(decoders.map(([name, value]) => [name, watch(value as never)])) };
+});
 // The real limits, with times a test can wait for.
 vi.mock("../lib/ens-gateway.js", async (importOriginal) => {
   const real = await importOriginal<typeof import("../lib/ens-gateway.js")>();
@@ -38,6 +52,7 @@ import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 const KEY = "abcDEF123456ghiJKL";
 const OWNER = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045";
+const ZERO = "0x0000000000000000000000000000000000000000";
 const RESOLVER = "0x231b0Ee14048e9dCcD1d247744d114a4EB5E8E63";
 const NAME = "alice.cb.id";
 const BATCH = "x-batch-gateway:true";
@@ -345,21 +360,112 @@ describe.each(tools)("%s", (_label, tool) => {
   });
 });
 
-describe.each(tools)("%s, a batch inside a batch", (_label, tool) => {
-  const query = (to: Hex, urls: string[], data: Hex) => encodeFunctionData({ abi: batchAbi, args: [[{ sender: to, urls, data }]] });
-  it.each([
-    ["nested too deep", (to: Hex) => [1, 2, 3, 4].reduce((data) => query(to, [BATCH], data), query(to, [GET], "0xabcdef"))],
-    ["that is no batch", (to: Hex) => query(to, [BATCH], "0xabcdef")],
-  ])("%s fails uncharged", async (_kind, callData) => {
-    arrange(tool, [GET], 1);
-    rpc[tool.handsOff] = (to) =>
-      revertWith(encodeErrorResult({ abi: errorAbi, errorName: "OffchainLookup", args: [to, [BATCH], callData(to), SEL.callback, "0x"] }));
+/** Each read with the empty answer its contract can give instead of a revert, and what that answer means. */
+const emptyReads: [string, Tool, RpcAnswer, Record<string, unknown>][] = [
+  ["ens-resolve, the address", tools[0][1], address(ZERO), { resolved: false, address: null }],
+  ["ens-resolve, the avatar", { ...tools[0][1], handsOff: SEL.text }, { result: encodeAbiParameters([{ type: "string" }], [""]) }, { resolved: true, avatar_url: null }],
+  [
+    "ens-reverse-lookup, the name",
+    tools[1][1],
+    { result: encodeAbiParameters([{ type: "string" }, { type: "address" }, { type: "address" }], ["", RESOLVER, RESOLVER]) },
+    { has_ens: false, verified: false },
+  ],
+  [
+    "ens-reverse-lookup, the check back",
+    tools[2][1],
+    { result: encodeAbiParameters([{ type: "bytes" }, { type: "address" }], [encodeAbiParameters([{ type: "address" }], [ZERO]), RESOLVER]) },
+    { has_ens: true, verified: false },
+  ],
+];
+
+describe.each(emptyReads)("%s", (_label, tool, empty, output) => {
+  const batchOf = (to: Hex, queries: { urls: string[]; data: Hex }[]) =>
+    encodeFunctionData({ abi: batchAbi, args: [queries.map((query) => ({ sender: to, ...query }))] });
+  const handOffBatch = (to: Hex, callData: Hex) =>
+    revertWith(encodeErrorResult({ abi: errorAbi, errorName: "OffchainLookup", args: [to, [BATCH], callData, SEL.callback, "0x"] }));
+  const leaf = { urls: [GET], data: "0xabcdef" as Hex };
+
+  describe.each([
+    ["nested too deep", (to: Hex) => [1, 2, 3, 4].reduce((data) => batchOf(to, [{ urls: [BATCH], data }]), batchOf(to, [leaf]))],
+    ["with a part that is no batch", (to: Hex) => batchOf(to, [{ urls: [BATCH], data: "0xabcdef" }])],
+    ["over viem's limit on URLs", (to: Hex) => batchOf(to, [{ ...leaf, urls: Array.from({ length: 300 }, () => GET) }, leaf])],
+  ])("a batch %s", (_kind, callData) => {
+    beforeEach(() => {
+      rpc[tool.handsOff] = (to) => handOffBatch(to, callData(to));
+    });
+
+    it("fails uncharged when the contract reverts", async () => {
+      rpc[SEL.callback] = () => rejects(tool);
+      expectGatewayFailure(await failure(tool), false);
+    });
+
+    it("fails uncharged when the contract gives an empty answer", async () => {
+      rpc[SEL.callback] = () => empty;
+      expectGatewayFailure(await failure(tool), false);
+    });
+  });
+
+  it("an empty answer after batches as deep as viem follows them is a billed answer", async () => {
+    rpc[tool.handsOff] = (to) => handOffBatch(to, [1, 2, 3].reduce((data) => batchOf(to, [{ urls: [BATCH], data }]), batchOf(to, [leaf])));
+    rpc[SEL.callback] = () => empty;
+    expect((await run(tool)).output).toMatchObject(output);
+    expect(asked).toHaveLength(1);
+  });
+
+  /** The first hand-off goes to one gateway and the contract then hands off to the other. */
+  function handOffTwice(first: string, second: string) {
+    let callbacks = 0;
+    gateway = (url) => (url.includes("down") ? json({}, 404) : json({ data: ANSWER }));
+    rpc[tool.handsOff] = (to) => handOff(to, { urls: [first], batch: 1 });
+    rpc[SEL.callback] = (to) => (++callbacks % 2 ? handOff(to, { urls: [second], batch: 1 }) : empty);
+  }
+  const DOWN = "https://down.example.test/{data}";
+
+  it("an empty answer is billed when a second gateway answered after the first failed", async () => {
+    handOffTwice(DOWN, GET);
+    expect((await run(tool)).output).toMatchObject(output);
+    expect(asked).toHaveLength(2);
+  });
+
+  it("an empty answer is not billed when the contract goes on without the query that failed", async () => {
+    let callbacks = 0;
+    gateway = (url) => (url.includes("down") ? json({}, 404) : json({ data: ANSWER }));
+    rpc[tool.handsOff] = (to) => handOffBatch(to, batchOf(to, [{ ...leaf, urls: [DOWN] }, leaf]));
+    // The second time the one gateway fails and the third time it answers.
+    rpc[SEL.callback] = (to) => [() => handOff(to, { urls: [DOWN], batch: 1 }), () => handOff(to, { urls: [GET], batch: 1 }), () => empty][callbacks++]();
     expectGatewayFailure(await failure(tool), false);
-    expect(asked).toHaveLength(0);
+    expect(asked).toHaveLength(4);
+  });
+
+  it("large answers are counted and not decoded", async () => {
+    gateway = () => json({ data: `0x${"ab".repeat(256 * 1024)}` });
+    const inner = (to: Hex) => batchOf(to, [leaf, leaf]);
+    rpc[tool.handsOff] = (to) => handOffBatch(to, batchOf(to, [{ urls: [BATCH], data: inner(to) }, { urls: [BATCH], data: inner(to) }]));
+    rpc[SEL.callback] = () => empty;
+    decoded = 0;
+    expect((await run(tool)).output).toMatchObject(output);
+    expect(asked).toHaveLength(4);
+    expect(decoded).toBeGreaterThan(0);
+    expect(decoded).toBeLessThan(10_000);
+  });
+
+  it("a hand-off over the size limit is not decoded, and an empty answer after it is not billed", async () => {
+    rpc[tool.handsOff] = (to) => handOffBatch(to, batchOf(to, [{ ...leaf, data: `0x${"ab".repeat(64 * 1024)}` }]));
+    rpc[SEL.callback] = () => empty;
+    decoded = 0;
+    expectGatewayFailure(await failure(tool), false);
+    expect(asked).toHaveLength(1);
+    expect(decoded).toBe(0);
+  });
+
+  it("an empty answer is not billed when the second gateway failed after the first answered", async () => {
+    handOffTwice(GET, DOWN);
+    expectGatewayFailure(await failure(tool), false);
+    expect(asked).toHaveLength(2);
   });
 });
 
-describe("ens-resolve, the avatar", () => {
+describe("ens-resolve, the address and the avatar", () => {
   it.each([0, 1])("a gateway that fails is not billed as 'no avatar' (batch: %s)", async (batch) => {
     gateway = () => json({}, 503);
     arrange({ ...tools[0][1], handsOff: SEL.text }, [GET], batch);
@@ -370,6 +476,32 @@ describe("ens-resolve, the avatar", () => {
   it.each(["addr", "text"] as const)("a gateway's answer to %s() that does not decode is the gateway's failure", async (read) => {
     arrange({ ...tools[0][1], handsOff: SEL[read], resolved: { result: "0xdeadbeef" } }, [GET], 0);
     expectGatewayFailure(await failure(tools[0][1]), false);
+  });
+
+  describe.each([
+    ["addr", "the zero address", address(ZERO), { resolved: false, address: null }],
+    ["text", "an empty text", { result: encodeAbiParameters([{ type: "string" }], [""]) }, { resolved: true, avatar_url: null }],
+  ] as [("addr" | "text"), string, RpcAnswer, Record<string, unknown>][])("%s() that returns %s", (read, _what, empty, output) => {
+    it("after its gateway failed is not billed", async () => {
+      gateway = () => json({}, 404);
+      rpc[SEL[read]] = (to) => handOff(to, { urls: [GET], batch: 1 });
+      rpc[SEL.callback] = () => empty;
+      expectGatewayFailure(await failure(tools[0][1]), false);
+      expect(asked).toHaveLength(1);
+    });
+
+    it("after its gateway answered is a billed answer", async () => {
+      rpc[SEL[read]] = (to) => handOff(to, { urls: [GET], batch: 1 });
+      rpc[SEL.callback] = () => empty;
+      expect((await run(tools[0][1])).output).toMatchObject(output);
+      expect(asked).toHaveLength(1);
+    });
+
+    it("without a gateway is a billed answer", async () => {
+      rpc[SEL[read]] = () => empty;
+      expect((await run(tools[0][1])).output).toMatchObject(output);
+      expect(asked).toHaveLength(0);
+    });
   });
 
   it("a resolver without avatars is still a billed answer", async () => {

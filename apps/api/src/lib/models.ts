@@ -86,6 +86,14 @@ const BASE_MODELS = {
     purpose: "Ranks catalogue items against a natural-language search query for POST /v1/suggest.",
   },
 
+  /** Drafts replies for the daily mail check. Paid from its own monthly allowance (lib/mail-check/spend.ts). */
+  mail_reply: {
+    id: "claude-haiku-5-5",
+    pinned_at: "2027-01-01",
+    decision: "DEC-20270101-C",
+    purpose: "Reads one incoming mail at a time and suggests a reply, for the daily mail check (apps/api/src/lib/mail-check).",
+  },
+
   /** Model used by the daily CEO/ops digest's synthesis step. */
   digest: {
     id: "claude-sonnet-4-6",
@@ -119,6 +127,8 @@ const BASE_MODEL_PRICES: Record<ModelRole, TokenPrice> = {
   capability_reasoning: { input: 3, output: 15, cache_write_5m: 3.75, cache_write_1h: 6, cache_read: 0.30, pinned_at: "2026-10-27", source: PRICE_SOURCE },
   digest: { input: 3, output: 15, cache_write_5m: 3.75, cache_write_1h: 6, cache_read: 0.30, pinned_at: "2026-10-27", source: PRICE_SOURCE },
   search_rank: { input: 0.10, output: 0.50, cache_write_5m: 0.125, cache_write_1h: 0.20, cache_read: 0.01, pinned_at: "2026-10-27", source: PRICE_SOURCE,
+    long_prompt: { threshold: 100_000, input: 0.50, output: 2.50, cache_write_5m: 0.625, cache_write_1h: 1, cache_read: 0.05 } },
+  mail_reply: { input: 0.10, output: 0.50, cache_write_5m: 0.125, cache_write_1h: 0.20, cache_read: 0.01, pinned_at: "2027-01-01", source: PRICE_SOURCE,
     long_prompt: { threshold: 100_000, input: 0.50, output: 2.50, cache_write_5m: 0.625, cache_write_1h: 1, cache_read: 0.05 } },
 };
 

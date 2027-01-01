@@ -10,11 +10,23 @@ import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js"
 import { unsettledRegisterFinding } from "./lib/registry-legal-situation.js";
 import { fenceUntrusted } from "./lib/llm-structured.js";
 import { belgianLegalSituationFinding } from "./lib/belgian-legal-situation.js";
+import { affordableOutputTokens } from "./lib/ai-budget.js";
+import { inBundleStep } from "../lib/bundle-step.js";
 import { frenchInsolvencyFinding, legalStatusNotChecked } from "./lib/register-findings.js";
 import { z } from "zod";
 
-/** Largest check_results payload accepted (serialised JSON characters). Checked before the model is called. */
-export const RISK_NARRATIVE_MAX_INPUT_CHARS = 120_000;
+/**
+ * Largest check_results accepted in one call (characters of its JSON), by what the
+ * call is sold for. Checked before the model is called; ai-input-cost.test.ts
+ * checks it against the manifest price.
+ */
+export const RISK_NARRATIVE_MAX_INPUT_CHARS = 12_000;
+/** As the last step of a bundle, which has a higher price of its own and passes on every other step's result. */
+export const RISK_NARRATIVE_BUNDLE_MAX_INPUT_CHARS = 120_000;
+const PRICE_CENTS = 5;
+const MAX_OUTPUT_TOKENS = 1_500;
+/** Room for the narrative and several findings; with less, the results are refused before the call. */
+const MIN_OUTPUT_TOKENS = 700;
 
 const SEVERITY = z
   .string()
@@ -554,10 +566,13 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
     throw new Error("'context' is required and must be 'kyb' or 'invoice_fraud'.");
   }
 
-  const serialisedChecks = printJson(checkResults);
-  if (serialisedChecks.length > RISK_NARRATIVE_MAX_INPUT_CHARS) {
+  // Measured as the caller sent it, without the indentation added for reading.
+  const compactChecks = JSON.stringify(checkResults);
+  const bundled = inBundleStep();
+  const maxChars = bundled ? RISK_NARRATIVE_BUNDLE_MAX_INPUT_CHARS : RISK_NARRATIVE_MAX_INPUT_CHARS;
+  if (compactChecks.length > maxChars) {
     throw inputRefusal(
-      `'check_results' must be ${RISK_NARRATIVE_MAX_INPUT_CHARS} characters or less when serialised (got ${serialisedChecks.length}).`,
+      `'check_results' must be ${maxChars} characters or less as JSON, and what was sent is ${compactChecks.length}. Send only the results you want assessed, without raw page or document text.`,
       "check_results",
       "Send 'check_results' with only the results you want assessed, without raw page or document text.",
     );
@@ -587,6 +602,19 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
   const system = statusNote
     ? `${SYSTEM_PROMPT}\n\nREGISTER WITHOUT A STATUS:\n-${statusNote} Do not call the company active, inactive or dissolved on the strength of hong-kong-company-data.`
     : SYSTEM_PROMPT;
+  const indentedChecks = printJson(checkResults);
+  const serialisedChecks = indentedChecks.length <= maxChars ? indentedChecks : compactChecks;
+  const prompt = `Context: ${context}\n\nCheck results:\n${fenceUntrusted("check results", serialisedChecks)}`;
+  const maxTokens = bundled
+    ? MAX_OUTPUT_TOKENS
+    : Math.min(MAX_OUTPUT_TOKENS, affordableOutputTokens(system + prompt, PRICE_CENTS, "capability_reasoning"));
+  if (maxTokens < MIN_OUTPUT_TOKENS) {
+    throw inputRefusal(
+      `'check_results' must be shorter than the ${compactChecks.length} characters sent: in non-Latin scripts such as Chinese, Japanese or Korean, and in results made up mostly of numbers or symbols, a call takes less than ${RISK_NARRATIVE_MAX_INPUT_CHARS} characters. Send only the results you want assessed.`,
+      "check_results",
+      "Send 'check_results' with only the results you want assessed, without raw page or document text.",
+    );
+  }
   try {
     const client = createAnthropicClient({ apiKey });
     // Sonnet 4.6 for risk-narrative synthesis: judgment-heavy, false-positive cost
@@ -595,15 +623,28 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
     // within the leg's price envelope. Haiku stays for simple extraction tasks elsewhere.
     const r = await client.messages.create({
       model: pinnedModel(),
-      max_tokens: 1500,
+      max_tokens: maxTokens,
       system,
       messages: [
         {
           role: "user",
-          content: `Context: ${context}\n\nCheck results:\n${fenceUntrusted("check results", serialisedChecks)}`,
+          content: prompt,
         },
       ],
     });
+
+    // A cut-off answer is unreadable. Called on its own, the tool then refuses, which
+    // is not charged. In a bundle the other steps' results stand, so the algorithmic
+    // assessment takes its place and says so.
+    if (r.stop_reason === "max_tokens") {
+      logWarn("risk-narrative-cut-off", "LLM answer did not fit its budget", { max_tokens: maxTokens, model: r.model, bundled });
+      if (bundled) return algorithmicFallback(checkResults, context, "llm_output_cut_off");
+      throw inputRefusal(
+        `'check_results' must be smaller: it holds more findings than one answer has room for. Send fewer results in one call.`,
+        "check_results",
+        "Send 'check_results' in smaller sets, one set per call, or leave out results you do not need assessed.",
+      );
+    }
 
     let responseText: string;
     try {

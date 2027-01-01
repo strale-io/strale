@@ -142,6 +142,7 @@ const toc = [
     <h2 id="safety-title" class="t-section">Retry safely and cap spend</h2>
     <h3 class="t-subhead">Idempotency</h3>
     <p class="t-body">Send an <code>Idempotency-Key</code> header on <code>POST /v1/do</code> to make a retry safe. If a call times out on your side, send it again with the same key. Strale returns the first result with <code>meta.idempotency_replay: true</code> and does not run or charge the call twice. Keys work on calls made with an API key, up to {IDEMPOTENCY_KEY_MAX} characters. Use a new key for a new call, and for a deliberate second attempt after a failure.</p>
+    <p class="t-body">There is one exception. Posts written by other people, such as those <code>hacker-news-search</code> returns, are sent once and not kept. If that answer never reaches you, the same key returns a record of the call without the posts. You are not charged again, but to read the posts you need a new call.</p>
     <CodeBlock id="idem" title="Idempotent call" panels={[{ label: "curl", lang: "shell", code: [
       `curl -X POST ${API_BASE}/v1/do \\`,
       `  -H "Authorization: Bearer $STRALE_API_KEY" \\`,
@@ -182,6 +183,7 @@ const toc = [
     <p class="t-body">The full machine-readable reference is the OpenAPI document at <a class="link" href={`${API_BASE}/openapi.json`}>{API_BASE}/openapi.json</a>. Send <code>Accept: text/markdown</code> for a readable version. It also lists the x402 endpoints.</p>
     <ul class="doc-list t-body">
       <li><code>GET {API_BASE}/v1/capabilities</code> lists every tool with its inputs, outputs and price.</li>
+      <li>In that list, <code>platform_resale</code> is <code>false</code> for a tool to leave out when you offer ours to your own customers. <a class="link" href="/platforms">For platforms</a> explains how, and what applies if you already do.</li>
       <li>Each <a class="link" href="/tools">tool page</a> shows the inputs, output fields, price and limits for one tool.</li>
       <li><code>GET {API_BASE}/v1/wallet/balance</code> returns your balance in euro cents.</li>
     </ul>

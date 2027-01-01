@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Fails when a tool that is new on this branch does not meet the conditions of
- * Petter's standing approval (DEC-20261223-A). See new-tools-lib.mjs.
+ * Petter's standing approval (DEC-20261223-A, widened by DEC-20270101-A). See new-tools-lib.mjs.
  *
  *   node scripts/check-new-tools.mjs                 new tools only; what CI runs
  *   node scripts/check-new-tools.mjs --slug <slug>   one tool, new or not
@@ -63,11 +63,11 @@ export async function run(root, args = []) {
     lines.push(`${findings.length ? "FAIL" : "ok  "} ${tool.slug}`);
     for (const f of findings) lines.push(`  ${f.condition} ${f.code}: ${f.detail}`);
     if (tool.manifest.upstream_note) {
-      lines.push(`  for the reviewer, upstream_note (a page or host the caller names is outside the standing approval and needs Petter's yes): ${tool.manifest.upstream_note.trim()}`);
+      lines.push(`  for the reviewer, upstream_note (a page the caller names must go through the safe page reader, web-provider.ts or safe-fetch.ts; a host the caller names that is reached another way, or a page a search picked, needs Petter's yes): ${tool.manifest.upstream_note.trim()}`);
       lines.push(...untracedRequests(ctx.upstreams(tool.slug).open).map(where => `    ${where}`));
     }
     const { processes_personal_data: personal, gdpr_art_22_classification: art22 } = tool.manifest;
-    if (personal) lines.push("  needs Petter's yes: the tool processes personal data, and its classification is approval_required (docs/company/CHARTER.md)");
+    if (personal) lines.push("  for the reviewer, personal data: company officers, public register entries, contact details a business publishes and details the customer sends are covered (DEC-20270101-A, number 3). Anything else about people needs Petter's yes");
     if (art22 && art22 !== "data_lookup") lines.push(`  needs Petter's yes: ${art22} output. Its classification, sanctions-type lists and bulk screening data are Petter's (DEC-20260428-B)`);
   }
   lines.push(`new-tools: ${selected.length} ${only || onboarding ? "checked" : "new"}, ${failed} problem${failed === 1 ? "" : "s"}${failed ? ". What each means: .claude/skills/onboard-capability/SKILL.md" : ""}`);

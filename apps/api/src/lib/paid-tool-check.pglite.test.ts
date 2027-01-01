@@ -172,7 +172,11 @@ describe("one-off check of a hidden paid tool", { timeout: 60_000 }, () => {
   });
 
   // GitHub shows the log and the artifact to anyone, and a supplier can put a name in any text it sends.
-  const NAME = "Jane Example owes account 4411 at Acme";
+  // The report also prints random ids and times, so each planted word is one that cannot stand in
+  // those: a UUID has hex digits only, at most 12 in a row, and a time in milliseconds has 13 digits.
+  const NUMBER = 4411_0000_4411_0011;
+  const NAME = `Jane Example owes account ${NUMBER} at Acme`;
+  const PLANTED = ["Jane", "Example", String(NUMBER), "Acme"];
   const good = (over: Record<string, unknown> = {}) => ({
     query: "artificial intelligence", time_range: null, country: null, result_count: 1,
     results: [{ position: 1, title: NAME }], unresolved_url_count: 0, link_resolution_attempted: false, ...over,
@@ -183,7 +187,7 @@ describe("one-off check of a hidden paid tool", { timeout: 60_000 }, () => {
     ["an error with the supplier's reply in it", () => fetched.mockImplementation(async () => new Response(JSON.stringify({ message: NAME }), { status: 403 })), "The call ended with an error (HTTP 403).", NAME],
     ["an error without a status", () => fetched.mockRejectedValue(new Error(NAME)), "The call ended with an error.", NAME],
     ["an error that is not an Error", () => registerCapability(SLUG, async () => { throw NAME; }), "The call ended with an error.", NAME],
-    ["an error whose text looks like a wrong answer", () => registerCapability(SLUG, async () => { throw new Error(`query: expected 'x', got 4411 ${NAME}`); }), "The call ended with an error.", NAME],
+    ["an error whose text looks like a wrong answer", () => registerCapability(SLUG, async () => { throw new Error(`query: expected 'x', got ${NUMBER} ${NAME}`); }), "The call ended with an error.", NAME],
     ["no answer in time", () => {
       const timeout = AbortSignal.timeout.bind(AbortSignal);
       vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => timeout(ms === 60_000 ? 100 : ms));
@@ -191,9 +195,13 @@ describe("one-off check of a hidden paid tool", { timeout: 60_000 }, () => {
     }, "No answer within 60 seconds.", "No answer within 60 seconds"],
     ["no result", () => registerCapability(SLUG, async () => null as never), "The call ended with an error.", "Execution error"],
     ["a wrong answer", answers(good({ query: NAME })), "The answer in field query is not the reviewed one.", NAME],
-    ["a wrong answer that is a number", answers(good({ query: 4411 })), "The answer in field query is not the reviewed one.", "got '4411'"],
+    ["a wrong answer that is a number", answers(good({ query: NUMBER })), "The answer in field query is not the reviewed one.", `got '${NUMBER}'`],
     ["a promised field that is missing", answers(without("unresolved_url_count")), "A field the tool always promises is missing.", "guaranteed_field_missing"],
   ];
+  it("plants words that no id or time in the report can contain by chance", () => {
+    for (const word of PLANTED) expect(word).toMatch(/^(?:[A-Za-z]*[g-z][A-Za-z]*|\d{14,})$/);
+  });
+
   it.each(failures)("shows only its own words for %s", async (_name, fail, reason, stored) => {
     await onboard();
     await update(`UPDATE test_suites SET test_name = '${NAME}'`);
@@ -203,7 +211,7 @@ describe("one-off check of a hidden paid tool", { timeout: 60_000 }, () => {
     expect(summary).toContain(`- Known answer 1: failed. ${reason} Full reason: test_results row ${row.id}.\n`);
     expect(summary).toContain("- 1 of 1 known answers failed.\n");
     expect(exitCode).toBe(1);
-    for (const word of ["Jane", "Example", "4411", "Acme"]) expect(everything).not.toContain(word);
+    for (const word of PLANTED) expect(everything).not.toContain(word);
     // The person who may read the database still gets all of it.
     expect(row).toMatchObject({ passed: false, failure_reason: expect.stringContaining(stored) });
   });
@@ -218,7 +226,7 @@ describe("one-off check of a hidden paid tool", { timeout: 60_000 }, () => {
     const { exitCode, summary, everything } = await throughWorkflow();
     expect(summary).toContain(message);
     expect(exitCode).toBe(1);
-    expect(everything).not.toContain("Jane");
+    for (const word of PLANTED) expect(everything).not.toContain(word);
   });
 
   it("refuses the checks that discovery leaves, until backfill has put the reviewed answer back", async () => {

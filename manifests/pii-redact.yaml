@@ -16,7 +16,8 @@ input_schema:
   properties:
     text:
       type: string
-      description: Text to redact PII from
+      maxLength: 8000
+      description: Text to redact PII from. Up to 8,000 characters; less for Chinese, Japanese and Korean, where about 2,500 fit.
 output_schema:
   type: object
   example:

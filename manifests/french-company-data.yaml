@@ -26,9 +26,11 @@ input_schema:
   properties:
     siren:
       type: string
+      maxLength: 1000
       description: SIREN (9 digits) or SIRET (14 digits); company names are also accepted for compatibility
     company_name:
       type: string
+      maxLength: 1000
       description: Registered company name
 output_schema:
   type: object
@@ -169,3 +171,4 @@ limitations:
 data_access:
   lane: preferred
   acquisition_method: direct_api
+  upstream_vendor: Insee and INPI (Recherche d'entreprises)

@@ -54,6 +54,7 @@ import {
   type X402VerifiedPayment,
 } from "../lib/x402-gateway.js";
 import { declareDiscoveryExtension } from "@x402/extensions/bazaar";
+import { listingName, listingServiceName } from "../lib/x402-listing-words.js";
 import { discoverySchema, exampleFailure, getDiscoveryMetadata, metadataFromSolution, publishedInputExample, setSolutionDiscoveryMetadata, type DiscoveryMetadata, type DiscoverySolutionComponent } from "../lib/x402-discovery-metadata.js";
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import { encodePaymentRequiredHeader } from "@x402/core/http";
@@ -86,6 +87,7 @@ import { recordX402Miss } from "../lib/x402-demand.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { createHash } from "node:crypto";
 import { inputForPersistence } from "../lib/never-persist-inputs.js";
+import { outputForPersistence } from "../lib/not-kept-outputs.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -350,17 +352,22 @@ function usdToUsdcAtomic(usd: number): string {
 
 // ─── Input extraction ───────────────────────────────────────────────────────
 
+const SCALAR_TYPES = ["string", "number", "integer", "boolean"];
+
+/** A property's declared types: JSON Schema allows one name or a list of them. */
+function typesOf(prop: unknown): string[] {
+  return ([] as string[]).concat((prop as { type?: string | string[] } | undefined)?.type ?? []);
+}
+
+/** Whether every input can be sent in a query string. */
 function isSimpleSchema(schema: Record<string, unknown> | null): boolean {
   if (!schema) return true;
   const props = (schema as any).properties;
   if (!props) return true;
-  return Object.values(props).every(
-    (p: any) =>
-      p.type === "string" ||
-      p.type === "number" ||
-      p.type === "integer" ||
-      p.type === "boolean",
-  );
+  return Object.values(props).every((p) => {
+    const types = typesOf(p).filter((t) => t !== "null");
+    return types.length > 0 && types.every((t) => SCALAR_TYPES.includes(t));
+  });
 }
 
 /**
@@ -411,10 +418,12 @@ export async function extractInputs(
   const props = (schema as any).properties ?? {};
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(query)) {
-    const propType = (props[key] as any)?.type;
-    if (propType === "number" || propType === "integer") {
+    const types = typesOf(props[key]);
+    if (types.includes("string")) {
+      result[key] = value; // the text already fits, and keeps a leading zero
+    } else if (types.includes("number") || types.includes("integer")) {
       result[key] = Number(value);
-    } else if (propType === "boolean") {
+    } else if (types.includes("boolean")) {
       result[key] = value === "true" || value === "1";
     } else {
       result[key] = value;
@@ -708,14 +717,16 @@ export function build402(
   };
 
   const error = `Payment required. ${name} costs $${priceUsd.toFixed(4)} USDC per call.`;
+  // Lists match a buyer's words against these fields, so they name the job (lib/x402-listing-words.ts).
+  const listedAs = identity?.kind === "capability" ? listingName(identity.slug, metadata?.name ?? name) : metadata?.name ?? name;
   const resourceInfo = {
     url: resourceUrl,
     mimeType: "application/json",
-    serviceName: "Strale",
+    serviceName: listingServiceName(listedAs),
     tags: metadata?.tags ?? [],
     iconUrl: "https://strale.io/favicon-32x32.png",
-    // Tool name belongs in the description; serviceName identifies the provider.
-    ...(metadata ? { description: `${metadata.name}: ${metadata.description}` } : { description: `${name}: ${finalDescription}` }),
+    // Coinbase asks for the provider's name in the description, and a long tool name leaves no room for it above.
+    description: `${listedAs} by Strale: ${metadata ? metadata.description : finalDescription}`,
   };
 
   // Challenge body. The /x402/v2/* alias paths always get the v2 shape
@@ -1056,7 +1067,7 @@ async function recordX402Transaction(args: RecordX402Args): Promise<string | nul
       clientMeta: args.clientMeta ?? null,
       // Never the raw value of a never-persisted field (lib/never-persist-inputs.ts).
       input: inputForPersistence(args.slug, args.inputs),
-      output: args.output ?? undefined,
+      output: outputForPersistence(args.slug, args.output) ?? undefined,
       ...(args.provenance ? { provenance: args.provenance } : {}),
       error: args.error ?? null,
       priceCents: args.priceCents,

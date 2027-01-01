@@ -205,3 +205,18 @@ test("an error that repeats the request headers is shown without the key", async
   // `run` checks that the key is nowhere in the answer.
   assert.match(String((await run(CALL)).message), /^Bad header Bearer \[API key\]/);
 });
+
+test("only a tool whose posts are not kept says so", async (t) => {
+  const answers: Answer[] = [
+    (_q, res) => json(res, 502, { message: "Bad gateway" }),
+    (req) => req.socket.destroy(),
+    (_q, res) => json(res, 409, { error_code: "request_in_progress", message: "Still running." }),
+    (_q, res) => json(res, 202, { result: { transaction_id: "t-9", status: "executing" }, meta: {} }),
+  ];
+  for (const answer of answers) {
+    const { run } = await api(t, answer);
+    const said = async (slug: string) => { const out = await run({ ...CALL, slug }); return String(out.message ?? out.note); };
+    assert.match(await said("hacker-news-search"), /without a second charge\. Exception: the posts this tool returns are sent once and not kept/);
+    assert.doesNotMatch(await said("vat-validate"), /posts/);
+  }
+});

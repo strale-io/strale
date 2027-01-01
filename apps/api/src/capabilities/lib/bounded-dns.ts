@@ -1,5 +1,6 @@
 /**
- * Bounded DNS queries for dns-lookup.
+ * DNS answers for tools: whose failure an unanswered query is, and the bounded
+ * queries of dns-lookup.
  *
  * The module-level `node:dns/promises` functions use c-ares defaults: one
  * unanswered record type holds the call for about 21 seconds with one name
@@ -28,9 +29,21 @@ import { Resolver } from "node:dns/promises";
 import { remainingCallMs } from "../../lib/call-cost.js";
 import { dnsUnavailable, isDnsNegative, UpstreamUnavailableError } from "../../lib/upstream-result.js";
 
-const QUERY = { timeout: 2000, tries: 2 };
+const QUERY = { timeout: 2_000, tries: 2 };
 export const DNS_ROUND_MS = 6_500;
+/** Kept for the control query, which decides whose failure it was. */
 const CONTROL_MS = 2_500;
+
+const codeOf = (error: unknown): string => String((error as { code?: unknown } | null)?.code ?? "");
+
+// ─── Whose failure: shared by every tool that looks up a name the caller chose ───
+
+/** Codes that a domain's dead or broken nameservers produce at a healthy resolver. */
+const NAMESERVER_CODES = new Set(["ETIMEOUT", "ESERVFAIL"]);
+const isNameserverFailure = (err: unknown): boolean => NAMESERVER_CODES.has(codeOf(err));
+
+/** The circuit breaker and the failure taxonomy recognise this phrase; keep the three in step. */
+const NAMESERVERS_SILENT = "the domain's own nameservers gave no answer";
 
 /**
  * The control query: a new random label directly under .com, one per check.
@@ -48,17 +61,77 @@ const CONTROL_MS = 2_500;
  */
 const controlName = (): string => `${randomBytes(12).toString("hex")}.com`;
 
-/** Codes that a domain's dead or broken nameservers produce at a healthy resolver. */
-const NAMESERVER_CODES = new Set(["ETIMEOUT", "ESERVFAIL"]);
+async function askControl(): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const resolver = new Resolver(QUERY);
+    timer = setTimeout(() => resolver.cancel(), remainingCallMs(CONTROL_MS));
+    await resolver.resolveNs(controlName());
+    return true;
+  } catch (err) {
+    // degraded-ok: NXDOMAIN and NODATA are answers; anything else, or no time left to ask, shows
+    // nothing about our resolver, so the failure counts as ours.
+    return isDnsNegative(err);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
-/** The circuit breaker and the failure taxonomy recognise this phrase; keep the three in step. */
-export const NAMESERVERS_SILENT = "the domain's own nameservers gave no answer";
+/** One control query at a time: a batch of names that fail together asks once. */
+let control: Promise<boolean> | null = null;
+
+/** Does our own resolver answer? A timeout, SERVFAIL or anything but an answer is no. */
+export function resolverIsUp(): Promise<boolean> {
+  return control ??= askControl().finally(() => { control = null; });
+}
+
+/** The caller's own domain does not answer, and our resolver does: unbilled, and no fault of the tool or of any other caller's domain. */
+export function nameserversSilent(label: string, code: string, cause?: unknown): UpstreamUnavailableError {
+  return new UpstreamUnavailableError(
+    label,
+    `${NAMESERVERS_SILENT} (${code}). This says nothing about which records the domain has; retry later.`,
+    { code, cause, targetFault: true },
+  );
+}
+
+/** Whose failure a lookup of a name the caller chose is. For a name of ours or a supplier's, use `dnsUnavailable`. */
+export async function dnsFailure(err: unknown, label: string): Promise<Error> {
+  return isNameserverFailure(err) && (await resolverIsUp()) ? nameserversSilent(label, codeOf(err), err) : dnsUnavailable(err, label);
+}
+
+/**
+ * Run a DNS query; a negative answer becomes `[]`, any other failure throws.
+ *
+ * Use it wherever an executor used to write `try { await dns.resolveX(d) }
+ * catch { return [] }`. `whose`: a name the caller chose, unless the query goes
+ * to a source of ours such as a blocklist, whose silence counts against the tool.
+ */
+export async function dnsOrEmpty<T>(fn: () => Promise<T[]>, label = "DNS query", whose: "caller" | "ours" = "caller"): Promise<T[]> {
+  try {
+    return await fn();
+  } catch (err) {
+    // degraded-ok: NXDOMAIN and NODATA are the answer that there is no such record; anything else throws.
+    if (isDnsNegative(err)) return [];
+    throw whose === "caller" ? await dnsFailure(err, label) : dnsUnavailable(err, label);
+  }
+}
+
+/** `dnsOrEmpty` for the record types that resolve to one object (SOA). */
+export async function dnsOrNull<T>(fn: () => Promise<T>, label = "DNS query"): Promise<T | null> {
+  try {
+    return await fn();
+  } catch (err) {
+    // degraded-ok: NXDOMAIN and NODATA are the answer that there is no such record; anything else throws.
+    if (isDnsNegative(err)) return null;
+    throw await dnsFailure(err, label);
+  }
+}
+
+// ─── dns-lookup: every record type of one name ───
 
 export type DnsQuery = { label: string; run: (resolver: Resolver) => Promise<unknown[]> };
 
 type Leg = { answered: true; records: unknown[]; nameExists: boolean | null } | { answered: false; error: unknown };
-
-const codeOf = (error: unknown): string => String((error as { code?: unknown } | null)?.code ?? "");
 
 async function ask(query: DnsQuery, resolver: Resolver): Promise<Leg> {
   try {
@@ -124,27 +197,7 @@ function hasTimeForAnotherRound(): boolean {
 }
 
 async function unanswered(failed: Array<{ label: string; error: unknown }>): Promise<Error> {
-  const { label, error } = failed.find((f) => codeOf(f.error) === "") ?? failed[0]!;
-  const code = codeOf(error);
-  if (failed.every((f) => NAMESERVER_CODES.has(codeOf(f.error))) && (await resolverIsUp())) {
-    return new UpstreamUnavailableError(
-      label,
-      `${NAMESERVERS_SILENT} (${code}). This says nothing about which records the domain has; retry later.`,
-      { code, cause: error, targetFault: true },
-    );
-  }
-  return dnsUnavailable(error, label);
-}
-
-/** NXDOMAIN, NODATA or a record is an answer; a timeout, SERVFAIL or anything else is not. */
-async function resolverIsUp(): Promise<boolean> {
-  let ms: number;
-  try {
-    ms = remainingCallMs(CONTROL_MS);
-  } catch {
-    // degraded-ok: no time left to ask, so nothing shows that our resolver works: the failure counts as ours.
-    return false;
-  }
-  const [control] = await round([{ label: "control", run: (r) => r.resolveNs(controlName()) }], ms);
-  return control!.answered;
+  // A failure that is not the nameservers' decides: it may be ours.
+  const { label, error } = failed.find((f) => codeOf(f.error) === "") ?? failed.find((f) => !isNameserverFailure(f.error)) ?? failed[0]!;
+  return dnsFailure(error, label);
 }

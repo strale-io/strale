@@ -16,9 +16,11 @@ input_schema:
       type: string
     commits:
       type: array
-      description: Array of {message, author, date}
+      description: Array of {message, author, date}. Up to 9,000 characters in all.
     raw_log:
       type: string
+      maxLength: 9000
+      description: The text of a git log. Up to 9,000 characters.
 output_schema:
   type: object
   example:

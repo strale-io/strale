@@ -200,6 +200,10 @@ const spendLimitErrors = {
 // like the scheduler's own read of the switch (jobs/paid-monitors.ts).
 const monitorsPublished = monitorsLaunched();
 
+/** lib/not-kept-outputs.ts. A customer whose connection drops after the charge must know this beforehand. */
+const NOT_KEPT_EXCEPTION =
+  "Exception: some answers are posts written by other people, such as those of hacker-news-search. We send them once and do not keep them. A repeat then returns a record of the call without the posts, at no charge, even if the first answer never reached you.";
+
 export const openApiSpec = {
   openapi: "3.1.0",
   info: {
@@ -249,6 +253,7 @@ export const openApiSpec = {
           geography: { type: "string" as const, nullable: true },
           data_source: { type: "string" as const, nullable: true },
           is_free_tier: { type: "boolean" as const },
+          platform_resale: { type: "boolean" as const, description: "Whether you may offer this tool to your own customers inside your product (Terms, section 5). The tools to leave out are listed at https://strale.io/platforms. If you already offered Strale's tools in your product before this was in the Terms, the list applies to you only after we have emailed you at least 30 days ahead." },
           search_tags: { type: "array" as const, items: { type: "string" as const }, description: "Searchability tags" },
           freshness_level: { type: "string" as const, description: "Test data freshness", enum: ["fresh", "aging", "stale", "expired", "unverified"] },
           last_tested_at: { type: "string" as const, format: "date-time", nullable: true, description: "When this capability was last tested" },
@@ -280,6 +285,7 @@ export const openApiSpec = {
           compliance_coverage: { type: "array" as const, items: { type: "string" as const }, description: "Compliance frameworks covered" },
           search_tags: { type: "array" as const, items: { type: "string" as const }, description: "Searchability tags" },
           capabilities: { type: "array" as const, items: { type: "string" as const }, description: "Step capability slugs" },
+          platform_resale: { type: "boolean" as const, description: "Whether you may offer this bundled check to your own customers inside your product (Terms, section 5). False when any step is on the list at https://strale.io/platforms. If you already offered Strale's tools in your product before this was in the Terms, the list applies to you only after we have emailed you at least 30 days ahead." },
           data_sources: { type: "array" as const, items: { type: "string" as const }, description: "Unique data sources across steps" },
           freshness_level: { type: "string" as const, description: "Worst step freshness", enum: ["fresh", "aging", "stale", "expired", "unverified"] },
           last_tested_at: { type: "string" as const, format: "date-time", nullable: true, description: "Oldest step last-tested timestamp" },
@@ -527,7 +533,8 @@ export const openApiSpec = {
           "For long-running capabilities (>10s), the answer is HTTP 202 with `result.status: \"executing\"`, `result.transaction_id` and `result.poll_url`; `meta.audit` carries the audit link. Poll `GET /v1/transactions/{id}` until `status` is `completed` or `failed`.\n\n" +
           "**Bundled checks**: with an API key, `capability_slug` may be the exact slug of a solution from GET /v1/solutions. An `Idempotency-Key` with a new, unique value for each run is required; without one the answer is HTTP 400 and nothing runs (`dry_run` needs none). It runs as on POST /v1/solutions/{slug}/execute: the same price, `max_price_cents` as a hard ceiling, the same spend limits and refunds, and one `Idempotency-Key` across both routes. `result.output` then holds `solution_slug`, `status` (`completed` or `partial`), `steps` and any `errors`; a run in which no step returned a result is HTTP 500 `execution_failed`, not charged, and repeating its key returns `status: \"failed\"`. `task` never selects a bundle.\n\n" +
           "A bundle answers when all its steps are done, however long that takes: `timeout_seconds` does not shorten it, `callback_url` is not used, and `require_fresh: true` or `max_latency_ms` is refused with HTTP 400 before anything runs. If your client stops waiting first, the run goes on and is charged if it succeeds. Repeat the call with the same `Idempotency-Key` to collect the result: HTTP 409 `request_in_progress` while it runs, then the recorded answer without a second charge.\n\n" +
-          "Supports `Idempotency-Key` header for safe retries. With an API key, repeating a finished call with its key answers HTTP 200 with the recorded result and no second charge; the record of a failed call has `status: \"failed\"`. For a capability that answer is flat: `transaction_id`, `status`, `output` and the other fields are at the top level, not in `result`. `meta.idempotency_replay` is `true` on every repeated answer.",
+          "Supports `Idempotency-Key` header for safe retries. With an API key, repeating a finished call with its key answers HTTP 200 with the recorded result and no second charge; the record of a failed call has `status: \"failed\"`. For a capability that answer is flat: `transaction_id`, `status`, `output` and the other fields are at the top level, not in `result`. `meta.idempotency_replay` is `true` on every repeated answer.\n\n" +
+          NOT_KEPT_EXCEPTION,
         security: [{ BearerAuth: [] }, {}],
         "x-ratelimit": { limit: 10, window: "1s", scope: "per API key" },
         requestBody: {
@@ -579,7 +586,7 @@ export const openApiSpec = {
           "Run one paid capability over up to 100 inputs in one request: one quote, one reservation of the whole quote, results per item in input order.\n\n" +
           "The quote is `price_cents × number of inputs` and must not exceed `max_total_price_cents`. The whole quote is held on the wallet before anything runs; each item is then charged only if it succeeds. Failed items, and items not started because the batch's 90-second budget ran out (`status: \"not_run\"`), are not charged.\n\n" +
           "Every input is validated first; one invalid input refuses the whole batch with its index, and nothing is charged. Free tools and tools that run asynchronously cannot be batched. page-speed-test takes at most 6 inputs per batch, or 3 with `timeout_seconds` above 50; a longer batch is refused before anything runs.\n\n" +
-          "Limits count items, not requests: 300 items per minute per API key, and the hourly spend cap and per-key spend limits count the whole quote. One `Idempotency-Key` covers the whole batch; a retry with the same key returns the recorded results without charging again. API key and wallet only for now; x402 batches are not available.",
+          "Limits count items, not requests: 300 items per minute per API key, and the hourly spend cap and per-key spend limits count the whole quote. One `Idempotency-Key` covers the whole batch; a retry with the same key returns the recorded results without charging again. " + NOT_KEPT_EXCEPTION + " API key and wallet only for now; x402 batches are not available.",
         security: [{ BearerAuth: [] }],
         "x-ratelimit": { limit: 300, window: "1m", scope: "items per API key" },
         requestBody: {

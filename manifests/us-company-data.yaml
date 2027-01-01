@@ -24,6 +24,7 @@ input_schema:
   properties:
     company:
       type: string
+      maxLength: 1000
       description: >-
         CIK number, ticker symbol, or company name. Resolution order: exact CIK match, then exact ticker
         match, then exact company-name match (both via the SEC ticker/title map — no LLM call), then a
@@ -31,12 +32,15 @@ input_schema:
         match_confidence / allow_low_confidence below).
     cik:
       type: string
+      maxLength: 1000
       description: SEC CIK number. Alternate to 'company' — same resolution rules apply.
     company_name:
       type: string
+      maxLength: 1000
       description: US company name. Alternate to 'company' — same resolution rules apply.
     ticker:
       type: string
+      maxLength: 1000
       description: Stock ticker symbol. Alternate to 'company' — same resolution rules apply.
     allow_low_confidence:
       type: boolean
@@ -216,3 +220,4 @@ limitations:
 data_access:
   lane: preferred
   acquisition_method: direct_api
+  upstream_vendor: SEC (US Securities and Exchange Commission)

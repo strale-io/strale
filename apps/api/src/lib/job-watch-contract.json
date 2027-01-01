@@ -9,6 +9,7 @@
   "reindex-transactions": 86400,
   "x402-settlement-watch": 3600,
   "revenue-heartbeat": 3600,
+  "mail-check-watch": 3600,
   "vendor-control-tower": 3600,
   "onboarding-retry": 3600,
   "model-updates": 86400,
@@ -28,6 +29,7 @@
   "integrity-hash-retry": 30,
   "auto-topup": 60,
   "async-jobs": 120,
+  "check-lists": 120,
   "paid-monitors": 300,
   "uk-tender-list": 1800
 }

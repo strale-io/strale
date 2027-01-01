@@ -14,6 +14,23 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-60** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **our Hacker News search is on sale, and the site's owner has terms that forbid commercial use of it; ask them in writing, or take the tool off sale**
+
+*What is established (2027-01-01):*
+- `hacker-news-search` (€0.02) searches a copy of Hacker News that Algolia runs. No key, no cost. Your rule for public posts (DEC-20270101-D) names Hacker News as a network that openly permits automated reading.
+- For: the owner, Y Combinator, offers a public interface and writes "we're making the public Hacker News data available in near real time". It sets no condition and no limit. That interface has no search, so our tool does not use it.
+- Against: Y Combinator's Terms of Use name Hacker News and forbid to "sell, resell, exploit, transfer or upload for any commercial purposes, any portion of the Site", unless expressly authorized. They also forbid "data mining, robots, scraping".
+- Not settled: whether the public interface counts as permission for a paid service, and whether the terms reach Algolia's copy. We found no terms for that copy.
+
+*The options:*
+1. Take the tool off sale and ask Y Combinator in writing. A session drafts the question and you send it. It returns if they say yes.
+2. Keep it on sale while we ask.
+3. Keep it on sale and do not ask.
+
+*My recommendation:* option 1. Reselling against a source's terms is in the never lane, and the words above are plain unless the public interface is an exception.
+
+*Consequence:* with option 1 we have no Hacker News search until they answer. With options 2 and 3 we keep selling answers that the written terms may forbid.
+
 **DQ-54** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **the Brazilian company lookup is paused; a new source says commercial use is free but does not mention resale; decide whether that is enough to sell it again**
 
 *What is established (2026-12-23):*
@@ -1266,6 +1283,14 @@ one I would not leave indefinitely.
 
 ## DECIDED — visible so you can reverse them
 
+**Offering Strale in your product: customers who already do** · `decided` · owner Petter · 2027-01-01
+The new paragraph in section 5 of the Terms goes live without a mass email, with one more sentence for customers who already offered our tools.
+*What was asked:* section 11 of the Terms promises 30 days' email before a material change to acceptable use. "Should we add that sentence and go live without a mass email, once the fixes pass review?"
+*The answer:* "Add the sentence" (Petter in session, 1 January 2027, about 19:20 Stockholm time). The sentence: "If you already offered Strale's tools in your product before this paragraph was added, its conditions apply to you only after we have emailed you at least 30 days ahead."
+*Why:* the paragraph opens a possibility. Its conditions, such as leaving out the tools on the list, don't bind a customer who already offered our tools until 30 days after an email to them.
+*What remains:* no email has been sent. The planned account flag that refuses listed tools must never switch itself on for an existing customer.
+*How you'd reverse it:* change section 5; a stricter text needs the 30 days' email first.
+
 **DEC-20261027-C loosened** · `decided` · owner Petter · 2026-10-28
 Petter loosened the fleet security rule in three ways. He agreed them on 2026-10-27 in the wow-core Infrastructure session (moonlighter-ab/wow-core#146, merged), and confirmed them in a Strale session on 2026-10-28: "confirm the three loosenings".
 *What changed:*
@@ -1731,3 +1756,25 @@ work and stays. Every deleted branch's identifier is recorded so nothing is
 unrecoverable.
 *How you'd reverse it:* any deleted branch can be restored from the identifiers
 in today's handoff.
+
+## NOTICES
+
+Changes that go live unless Petter objects within 72 hours (DEC-20270101-A). One line each,
+starting `**N-<number>**`: what changes, with the old and new text or the source's terms, and
+when the time ends. How it works: `docs/strategy/2027-01-01-standing-permissions.md`.
+
+A source whose terms say nothing has a fixed form, because `scripts/source-notices.mjs` reads it
+before its tool may go live. Nothing may be added to the line:
+
+    **N-<number>** · `no objection` · source: <host>, <host> · public, not about people · ends <YYYY-MM-DD HH:MM> Stockholm time · terms: <terms_url> says nothing about reuse
+
+What the terms do say goes in the message to Petter and in the source's record. The line must stand on
+main, unchanged, for 72 hours. When Petter objects or asks something, replace `no objection` with
+`objection` or `open question` the same day; that stops the clock. Any other mention of the number in
+this file stops it too, so write about a notice by its number, and only when it must stop. Put
+`no objection` back, and take the other mentions away, only when Petter has withdrawn the objection
+or has had an answer and says so; 72 new hours start then.
+
+None yet.
+
+<!-- Notices below, one to a line and nothing else. -->

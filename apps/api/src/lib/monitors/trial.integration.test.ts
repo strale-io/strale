@@ -74,7 +74,7 @@ vi.mock("../url-validator.js", async (importOriginal) => {
 });
 
 const PRICES: Record<string, number> = {
-  "uptime-check": 2, "ssl-check": 3, "header-security-check": 5, "tech-stack-detect": 3, "whois-lookup": 5, "url-health-check": 3,
+  "uptime-check": 2, "ssl-check": 3, "header-security-check": 5, "tech-stack-detect": 3, "whois-lookup": 2, "url-health-check": 3,
 };
 const TOOLS = Object.keys(PRICES);
 const HOUR = 3_600;
@@ -161,7 +161,7 @@ describeMaybe("the monitors trial", () => {
     network.calls.length = 0;
     await db.update(capabilities).set({ priceCents: sql`CASE slug
       WHEN 'uptime-check' THEN 2 WHEN 'ssl-check' THEN 3 WHEN 'header-security-check' THEN 5
-      WHEN 'tech-stack-detect' THEN 3 WHEN 'whois-lookup' THEN 5 ELSE 3 END` as never }).where(inArray(capabilities.slug, TOOLS));
+      WHEN 'tech-stack-detect' THEN 3 WHEN 'whois-lookup' THEN 2 ELSE 3 END` as never }).where(inArray(capabilities.slug, TOOLS));
   });
 
   afterAll(async () => {
@@ -379,9 +379,9 @@ describeMaybe("the monitors trial", () => {
       reconciles: true,
     });
     expect(during.slots_due).toBe(during.runs);
-    // The most a week can plan: 169 hourly at 2, eight daily slots of 3 + 5 + 3 + 5, and the capped 12.
-    expect(during.billed_cents).toBe(169 * 2 + 8 * 16 + 12);
-    expect(during.billed_cents).toBe(478);
+    // The most a week can plan: 169 hourly at 2, eight daily slots of 3 + 5 + 3 + 2, and the capped 12.
+    expect(during.billed_cents).toBe(169 * 2 + 8 * 13 + 12);
+    expect(during.billed_cents).toBe(454);
     expect(during.debited_cents).toBe(during.billed_cents);
     expect(await balanceOf(userId)).toBe(1_000 - during.billed_cents);
     const flip = during.monitors.find((m) => m.tool === "url-health-check")!;

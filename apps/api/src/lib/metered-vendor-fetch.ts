@@ -5,6 +5,7 @@ import {
   recordVendorHttpFailure,
   recordVendorUsage,
 } from "./vendor-control-tower.js";
+import { assertPageLoadingRules } from "./browserless-launch.js";
 import { logWarn } from "./log.js";
 import { readErrorTextTruncated } from "./resource-limits.js";
 import { assertPaidCallAllowed, BILLABLE_METERED_VENDORS } from "./paid-call-guard.js";
@@ -95,12 +96,16 @@ export function vendorReachabilityFetch(
  * authenticated check that renders no page. Until one exists, credential
  * evidence is a successful render's last_success_at, which the control tower
  * reads in recordBalanceNotApplicable.
+ *
+ * Only takes an address that carries the page-loading rules
+ * (browserless-launch.ts).
  */
-export function browserlessFetch(
+export async function browserlessFetch(
   url: string | URL,
   init: RequestInit,
   units = 1,
   fetchImpl: (url: string | URL, init?: RequestInit) => Promise<Response> = fetch,
 ): Promise<Response> {
+  assertPageLoadingRules(url);
   return meteredVendorFetch("browserless", url, init, units, fetchImpl, false);
 }

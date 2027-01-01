@@ -9,6 +9,7 @@ import { getChain, executeWithFallback } from "../lib/data-provider.js";
 import { getDataAccess, stampDataAccess, withAcquisitionMethod } from "../lib/data-access.js";
 import { AnswerTooDeepError, toStorableJson } from "../lib/storable-json.js";
 import { logWarn } from "../lib/log.js";
+import { INPUT_LIMITS, refuseLongInputs } from "./lib/input-limits.js";
 
 export interface CapabilityInput {
   [key: string]: unknown;
@@ -44,7 +45,9 @@ export function registerCapability(
   slug: string,
   executor: CapabilityExecutor,
 ): void {
-  executors.set(slug, executor);
+  executors.set(slug, INPUT_LIMITS[slug]
+    ? async (input) => { refuseLongInputs(slug, input); return executor(input); }
+    : executor);
 }
 
 /**

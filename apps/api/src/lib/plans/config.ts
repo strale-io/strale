@@ -6,7 +6,7 @@
  * STRALE_PLAN_PRICES, and empty by default: a level without a valid entry is
  * not sold. Nothing here is public until STRALE_PLANS_ENABLED opens it.
  *
- *   STRALE_PLAN_PRICES = {"level-1": {"name": "…", "monthly_cents": 1234, "credit_cents": 0}, …}
+ *   STRALE_PLAN_PRICES = {"sites-25": {"name": "…", "monthly_cents": 1234, "credit_cents": 0}, …}
  *
  * A subscription keeps the deal it was bought with: the price and the credit
  * are written on the Stripe Price (lib/plans/stripe-objects.ts) and read back
@@ -42,13 +42,13 @@ export interface PlanLevel {
 
 /**
  * A key stays here for good once it has been sold: an invoice names it, and an
- * invoice for an unknown key is an incident, not a free plan.
+ * invoice for an unknown key is an incident, not a free plan. It names the
+ * number of websites sold, so another number is another key, and nobody's plan
+ * shrinks under them.
  */
 export const PLAN_LEVELS: readonly PlanLevel[] = [
-  { key: "level-1", level: 1, limits: { maxSites: 3, minCheckMinutes: 15 } },
-  { key: "level-2", level: 2, limits: { maxSites: 15, minCheckMinutes: 5 } },
-  { key: "level-3", level: 3, limits: { maxSites: 50, minCheckMinutes: 5 } },
-  { key: "level-4", level: 4, limits: { maxSites: 150, minCheckMinutes: 1 } },
+  { key: "sites-25", level: 1, limits: { maxSites: 25, minCheckMinutes: 5 } },
+  { key: "sites-100", level: 2, limits: { maxSites: 100, minCheckMinutes: 5 } },
 ];
 
 export function planLevel(key: string | null | undefined): PlanLevel | null {

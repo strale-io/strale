@@ -40,8 +40,8 @@ if (DATABASE_URL_TEST) {
 }
 
 const PRICES = JSON.stringify({
-  "level-1": { name: "Small", monthly_cents: 900, credit_cents: 300 },
-  "level-2": { name: "Medium", monthly_cents: 2900, credit_cents: 0 },
+  "sites-25": { name: "Small", monthly_cents: 900, credit_cents: 300 },
+  "sites-100": { name: "Medium", monthly_cents: 2900, credit_cents: 0 },
 });
 
 describeMaybe("monthly plans against a real database", () => {
@@ -111,12 +111,12 @@ describeMaybe("monthly plans against a real database", () => {
     .from(walletTransactions).innerJoin(wallets, eq(wallets.id, walletTransactions.walletId)).where(eq(wallets.userId, id)).orderBy(walletTransactions.createdAt));
   const invoices = (id: string) => db.select().from(planInvoices).where(eq(planInvoices.userId, id));
 
-  async function buy(a: Account, plan = "level-1", opts: { startedAt?: number; paidCents?: number } = {}) {
+  async function buy(a: Account, plan = "sites-25", opts: { startedAt?: number; paidCents?: number } = {}) {
     const res = await call("POST", "/v1/plans/checkout", a.key, { plan });
     expect(res.status).toBe(200);
     return stripe.pay(res.json.checkout_url, opts);
   }
-  async function subscribed(plan = "level-1", opts: { startedAt?: number; paidCents?: number } = {}) {
+  async function subscribed(plan = "sites-25", opts: { startedAt?: number; paidCents?: number } = {}) {
     const a = await account();
     const bought = await buy(a, plan, opts);
     for (const e of bought.events) expect(await deliver(e)).toBe(200);
@@ -130,7 +130,7 @@ describeMaybe("monthly plans against a real database", () => {
       vi.stubEnv("STRALE_PLANS_ENABLED", value as string);
       const a = await account();
       for (const [method, path] of ROUTES) {
-        const res = await call(method, path, a.key, method === "POST" ? { plan: "level-1" } : undefined);
+        const res = await call(method, path, a.key, method === "POST" ? { plan: "sites-25" } : undefined);
         expect([path, res.status, res.json.message]).toEqual([path, 404, "Not found."]);
       }
       expect(stripe.calls).toEqual([]);
@@ -149,7 +149,7 @@ describeMaybe("monthly plans against a real database", () => {
       vi.stubEnv("STRALE_PLAN_PRICES", "");
       const a = await account();
       expect((await call("GET", "/v1/plans", null)).json.plans).toEqual([]);
-      expect((await call("POST", "/v1/plans/checkout", a.key, { plan: "level-1" })).status).toBe(400);
+      expect((await call("POST", "/v1/plans/checkout", a.key, { plan: "sites-25" })).status).toBe(400);
       expect(stripe.calls).toEqual([]);
     });
 
@@ -168,12 +168,12 @@ describeMaybe("monthly plans against a real database", () => {
       expect(await balance(a.id)).toBe(300);
       expect(await ledger(a.id)).toEqual([{ type: "plan_credit", cents: 300 }]);
       const { json } = await call("GET", "/v1/plans/subscription", a.key);
-      expect(json.plan).toMatchObject({ key: "level-1", name: "Small", payment_overdue: false, max_sites: 3, min_check_minutes: 15 });
-      expect(json.subscription).toMatchObject({ plan: "level-1", status: "active", renews: true });
+      expect(json.plan).toMatchObject({ key: "sites-25", name: "Small", payment_overdue: false, max_sites: 25, min_check_minutes: 5 });
+      expect(json.subscription).toMatchObject({ plan: "sites-25", status: "active", renews: true });
     });
 
     it("is never credited as a wallet top-up, and never marked as one at Stripe", async () => {
-      const { a } = await subscribed("level-2");
+      const { a } = await subscribed("sites-100");
       expect(await ledger(a.id)).toEqual([]);
       for (const s of stripe.store.sessions.values()) expect(s.metadata).not.toHaveProperty("user_id");
     });
@@ -181,32 +181,32 @@ describeMaybe("monthly plans against a real database", () => {
     it("needs the primary key", async () => {
       const a = await account();
       for (const [method, path] of [["POST", "/v1/plans/checkout"], ["POST", "/v1/plans/portal"], ["GET", "/v1/plans/subscription"]] as const) {
-        const res = await call(method, path, a.scopedKey, method === "POST" ? { plan: "level-1" } : undefined);
+        const res = await call(method, path, a.scopedKey, method === "POST" ? { plan: "sites-25" } : undefined);
         expect([path, res.json.error_code]).toEqual([path, "primary_key_required"]);
       }
     });
 
     it("refuses a second plan while one runs, overdue included", async () => {
       const { a, subscription } = await subscribed();
-      expect((await call("POST", "/v1/plans/checkout", a.key, { plan: "level-2" })).status).toBe(409);
+      expect((await call("POST", "/v1/plans/checkout", a.key, { plan: "sites-100" })).status).toBe(409);
       stripe.renew(subscription.id, false);
-      expect((await call("POST", "/v1/plans/checkout", a.key, { plan: "level-2" })).status).toBe(409);
+      expect((await call("POST", "/v1/plans/checkout", a.key, { plan: "sites-100" })).status).toBe(409);
     });
 
     it("closes an earlier open checkout, so two tabs cannot buy two plans", async () => {
       const a = await account();
-      const first = await call("POST", "/v1/plans/checkout", a.key, { plan: "level-1" });
-      const second = await call("POST", "/v1/plans/checkout", a.key, { plan: "level-2" });
+      const first = await call("POST", "/v1/plans/checkout", a.key, { plan: "sites-25" });
+      const second = await call("POST", "/v1/plans/checkout", a.key, { plan: "sites-100" });
       expect(second.status).toBe(200);
       expect(() => stripe.pay(first.json.checkout_url)).toThrow(/expired/);
     });
 
     it("sells one plan when the first checkout is paid while a second is being prepared", async () => {
       const a = await account();
-      const first = await call("POST", "/v1/plans/checkout", a.key, { plan: "level-1" });
+      const first = await call("POST", "/v1/plans/checkout", a.key, { plan: "sites-25" });
       stripe.before = (name) => { if (name === "checkout.sessions.expire") { stripe.before = () => {}; stripe.pay(first.json.checkout_url); } };
-      expect((await call("POST", "/v1/plans/checkout", a.key, { plan: "level-2" })).status).toBe(409);
-      expect((await call("POST", "/v1/plans/checkout", a.key, { plan: "level-2" })).json.message).toMatch(/already has a plan/);
+      expect((await call("POST", "/v1/plans/checkout", a.key, { plan: "sites-100" })).status).toBe(409);
+      expect((await call("POST", "/v1/plans/checkout", a.key, { plan: "sites-100" })).json.message).toMatch(/already has a plan/);
     });
 
     it("prepares one checkout at a time per account, and frees the claim afterwards", async () => {
@@ -239,7 +239,7 @@ describeMaybe("monthly plans against a real database", () => {
       for (const e of events) await deliver(e);
       expect(await balance(a.id)).toBe(300);
       expect(await invoices(a.id)).toHaveLength(1);
-      expect(await planFor(db, a.id)).toMatchObject({ planKey: "level-1", inGrace: false });
+      expect(await planFor(db, a.id)).toMatchObject({ planKey: "sites-25", inGrace: false });
     });
 
     it.each(["invoice.paid", "checkout.session.completed"])("needs only %s to arrive", async (type) => {
@@ -315,19 +315,19 @@ describeMaybe("monthly plans against a real database", () => {
       const a = await account();
       await buy(a);
       const { json } = await call("GET", "/v1/plans/subscription", a.key);
-      expect(json.plan).toMatchObject({ key: "level-1" });
+      expect(json.plan).toMatchObject({ key: "sites-25" });
       expect(await balance(a.id)).toBe(300);
     });
 
     it("gives the share of the credit that was paid for", async () => {
-      const { a } = await subscribed("level-1", { paidCents: 450 });
+      const { a } = await subscribed("sites-25", { paidCents: 450 });
       expect(await balance(a.id)).toBe(150);
     });
   });
 
   describe("renewing, failing and cancelling", () => {
     it("adds one month and its credit per renewal", async () => {
-      const { a, subscription } = await subscribed("level-1", { startedAt: unixNow() - MONTH - 60 });
+      const { a, subscription } = await subscribed("sites-25", { startedAt: unixNow() - MONTH - 60 });
       const next = stripe.renew(subscription.id);
       for (const e of [...next.events, ...next.events]) await deliver(e);
       expect(await balance(a.id)).toBe(600);
@@ -335,10 +335,10 @@ describeMaybe("monthly plans against a real database", () => {
     });
 
     it("keeps an overdue plan for three days, then pauses it, and resumes it on payment", async () => {
-      const { a, subscription } = await subscribed("level-1", { startedAt: unixNow() - MONTH - 2 * DAY });
+      const { a, subscription } = await subscribed("sites-25", { startedAt: unixNow() - MONTH - 2 * DAY });
       const failed = stripe.renew(subscription.id, false);
       for (const e of failed.events) await deliver(e);
-      expect(await planFor(db, a.id)).toMatchObject({ planKey: "level-1", inGrace: true });
+      expect(await planFor(db, a.id)).toMatchObject({ planKey: "sites-25", inGrace: true });
       // Two more days pass.
       await db.execute(sql`UPDATE plan_invoices SET period_start = period_start - interval '2 days', period_end = period_end - interval '2 days' WHERE user_id = ${a.id}::uuid`);
       expect(await planFor(db, a.id)).toBeNull();
@@ -383,20 +383,20 @@ describeMaybe("monthly plans against a real database", () => {
       // The paid invoice delivered again does not bring it back.
       await deliver(stripe.event("invoice.paid", invoice));
       expect(await balance(a.id)).toBe(0);
-      expect(world.alerts.every((x) => x.body.includes("plan:      level-1"))).toBe(true);
+      expect(world.alerts.every((x) => x.body.includes("plan:      sites-25"))).toBe(true);
     });
 
     it("a refunded customer can buy again the same day", async () => {
       const { a, invoice } = await subscribed();
       const refund = stripe.refund(invoice.id, 900);
       await deliver(refund);
-      const { subscription, events } = await buy(a, "level-2");
+      const { subscription, events } = await buy(a, "sites-100");
       for (const e of events) expect(await deliver(e)).toBe(200);
       // The old refund delivered again leaves the new plan alone.
       await deliver(refund);
-      expect(await planFor(db, a.id)).toMatchObject({ planKey: "level-2", inGrace: false });
+      expect(await planFor(db, a.id)).toMatchObject({ planKey: "sites-100", inGrace: false });
       expect(stripe.store.subscriptions.get(subscription.id)!.status).toBe("active");
-      expect((await call("GET", "/v1/plans/subscription", a.key)).json.subscription).toMatchObject({ plan: "level-2", renews: true });
+      expect((await call("GET", "/v1/plans/subscription", a.key)).json.subscription).toMatchObject({ plan: "sites-100", renews: true });
       expect(world.alerts.map((x) => x.subject)).not.toContain("An account pays for two plans");
     });
 
@@ -455,7 +455,7 @@ describeMaybe("monthly plans against a real database", () => {
     });
 
     it("refunding an older month leaves the running one alone", async () => {
-      const { a, invoice, subscription } = await subscribed("level-1", { startedAt: unixNow() - MONTH - 60 });
+      const { a, invoice, subscription } = await subscribed("sites-25", { startedAt: unixNow() - MONTH - 60 });
       for (const e of stripe.renew(subscription.id).events) await deliver(e);
       await deliver(stripe.refund(invoice.id, 900));
       expect(await balance(a.id)).toBe(300);
@@ -464,7 +464,7 @@ describeMaybe("monthly plans against a real database", () => {
     });
 
     it("refunding the month before leaves a renewal alone whose own event is still on its way", async () => {
-      const { a, invoice, subscription } = await subscribed("level-1", { startedAt: unixNow() - MONTH - 60 });
+      const { a, invoice, subscription } = await subscribed("sites-25", { startedAt: unixNow() - MONTH - 60 });
       const next = stripe.renew(subscription.id);
       await deliver(stripe.refund(invoice.id, 900));
       expect(stripe.store.subscriptions.get(subscription.id)).toMatchObject({ status: "active", cancel_at_period_end: false });
@@ -474,7 +474,7 @@ describeMaybe("monthly plans against a real database", () => {
     });
 
     it("a refunded renewal does not fall back to grace on the month before", async () => {
-      const { a, subscription } = await subscribed("level-1", { startedAt: unixNow() - MONTH - 60 });
+      const { a, subscription } = await subscribed("sites-25", { startedAt: unixNow() - MONTH - 60 });
       const next = stripe.renew(subscription.id);
       for (const e of next.events) await deliver(e);
       const event = stripe.refund(next.invoice.id, 900);

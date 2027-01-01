@@ -22,20 +22,26 @@ needs a reviewed change to the check.
 
 | Condition | What the check wants | What you still have to judge |
 |---|---|---|
-| Terms | Every host the executor reaches has a row in `apps/api/src/lib/vendor-terms.data.json` with `resale: permitted`, `terms_url`, `accessed`, `deciding_quote` (the sentence that allows resale, in the vendor's words) and the slug under `capabilities`. A request whose address is not written in the code needs `upstream_note` in the manifest | That the sentence really allows resale, that the source is official or licensed, that `upstream_note` is true and does not describe a page the caller names, and the requests the check cannot see (below) |
+| Terms | Every host the executor reaches has a row in `apps/api/src/lib/vendor-terms.data.json` with `resale: permitted`, `terms_url`, `accessed`, `deciding_quote` (the sentence that allows resale, in the vendor's words) and the slug under `capabilities`. If the terms say nothing, and the source is public and not about people: `resale: silent` with `notice`, `public_source: true` and `about_people: false`, after the line under `## NOTICES` in `docs/company/DECISION-QUEUE.md` has stood for 72 hours without an objection (DEC-20270101-A, number 2). Only a source that was never in the register on main may become `silent`; any other needs Petter's decision first. Put what the terms do say in `findings`. A request whose address is not written in the code needs `upstream_note` in the manifest | That the sentence really allows resale, or that the terms really say nothing and Petter was also told in chat, that the source is official or licensed or has its notice, that `upstream_note` is true, that a page the caller names is read with the safe page reader (`web-provider.ts` or `safe-fetch.ts`), and the requests the check cannot see (below) |
 | Tests | `apps/api/src/capabilities/<slug>.test.ts` with test titles tagged `[success]`, `[not-found]` and `[upstream-failure]` (computed tools: `[success]` and `[bad-input]`, plus `[upstream-failure]` if it calls a model); a known answer; a `cost_class`, a paid one if a vendor that charges is called (below); for a paid source, a health probe that costs nothing | That the tests would fail if the tool broke |
 | Website | The category or slug is placed in `apps/web/src/content/jobs.ts`; a `<country>-company-data` tool has its country in `countries.ts`; the tool is not hidden or deactivated. The page and lists come from the live API at the next daily rebuild; hand-written copy in `tool-pages.ts` is optional | Whether the tool deserves its own page copy |
 | External text | `name`, `description` (50 to 160 characters) and at least three `search_tags`, all passing `npm run claims:check`; a row in `docs/release/pending-tool-releases.yaml` | That the text is true and says what a buyer would search for |
 | Price | `price_cents` of at least 2 and above `external_cost_cents`, with no ceiling; a tool that calls a vendor that charges must state `external_cost_cents` | That the stated cost is the most one call can cost |
+
+A new tool also needs a decision in `apps/api/src/lib/platform-resale.data.json`: may another platform offer
+it to its own customers? `open_terms` needs a permitted terms record for every source. Unclear terms are
+`checking`, which puts the tool on strale.io/platforms. `platform-resale.test.ts` fails without a decision. It also fails when a
+tool off that list reaches an address, in its own file or an imported one, that no record covers.
 
 Every web address written in the tool's code counts as a source, wherever it
 stands. If one is only text for the reader, such as a licence link, add it to
 `NOT_REQUESTED` in `scripts/new-tool-upstreams.mjs` with the reason. If a request
 goes to an address the code does not write out (the page the caller names, a link
 in an answer), say where it goes and why that is allowed in one sentence:
-`upstream_note: "..."` in the manifest. The check prints it for the reviewer. If
-it is a page or host the caller names, the tool is outside the standing approval:
-it needs Petter's own yes before it merges, even though the check passes.
+`upstream_note: "..."` in the manifest. The check prints it for the reviewer. A
+page the caller names goes through the shared safe page reader (DEC-20270101-A). If
+the tool reaches a host the caller names in another way, it needs Petter's own yes
+before it merges, even though the check passes.
 
 The check knows that a vendor charges when it is called through
 `meteredVendorFetch` (write the vendor id out as text), its terms record has
@@ -60,11 +66,14 @@ client libraries with their own connection; and any new `NOT_REQUESTED` line.
 
 Outside the standing approval, whatever the check says: sanctions-type lists,
 bulk screening data and other DEC-20260428-B builds, any new fixed cost,
-sign-ups, accepting terms, contracts, never-lane sources, and classifying
-personal data (`approval_required` in `docs/company/CHARTER.md`), free tools, and
-tools that fetch a page or host the caller names. A tool that only computes its
-answer, with no outside source, is inside. Petter also still approves each run of
-the `production-onboarding` environment.
+sign-ups, accepting terms, contracts, never-lane sources, personal data
+beyond the known kinds in `docs/strategy/2027-01-01-standing-permissions.md`
+number 3, free tools, and tools that reach a host the caller names without the
+shared safe page reader. A tool that only computes its
+answer, with no outside source, is inside. The setup run for a new tool needs no
+separate approval (DEC-20270101-E): start it once the tool's pull request is
+reviewed, merged and live. That covers `onboard`, and `check` for the same hidden
+tool, not a `backfill` of a tool already on sale.
 
 ## 0. Before writing code
 
@@ -108,8 +117,8 @@ Start from `docs/governance/protocols/MANIFEST_TEMPLATE.md`. Required:
 - `slug`, `name`, `description` (50–160 chars), `category`
 - `input_schema`, `output_schema`
 - `price_cents`: for a new tool, at least 2 and above what a call costs us, with
-  no ceiling (DEC-20261223-A). Repricing an existing tool outside the
-  €0.02–€1.00 band of DEC-20260302-A is Petter's call
+  no ceiling (DEC-20261223-A). Repricing outside the ranges in
+  `docs/strategy/2027-01-01-standing-permissions.md` number 6 is Petter's call
 - `search_tags`: phrases a buyer would type. They are written to the database
   when the tool is created and tuned there afterwards
 - `data_source`, `data_source_type`, `transparency_tag`, `freshness_category`
@@ -201,7 +210,7 @@ npm run vendor-terms:check && npm run new-tools:check
 
 ## 6. Ship
 
-- Before asking for the production run, run
+- Before starting the production run, run
   `npm run new-tools:check -- --slug <slug>` on current `main`. The pull-request
   check only sees a tool in the pull request that adds it, so a later one can
   remove its price, tests or terms record. The onboarding workflow repeats the

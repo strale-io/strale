@@ -17,9 +17,12 @@ input_schema:
   properties:
     service:
       type: string
-      description: stripe/github/slack/twilio/sendgrid/shopify
+      maxLength: 100
+      description: stripe/github/slack/twilio/sendgrid/shopify. Up to 100 characters.
     event_type:
       type: string
+      maxLength: 200
+      description: Event to make a sample of. Up to 200 characters.
 output_schema:
   type: object
   example:

@@ -32,5 +32,7 @@ export type AppEnv = {
     // F-0-014: request-scoped child logger with request_id + user_id.
     // Attached by the request-id middleware in app.ts. Always present.
     log: pino.Logger;
+    /** Set only by an in-process caller that paces itself (lib/monitors/dispatch.ts); never from a request. */
+    ownRateBucket?: string;
   };
 };

@@ -2,7 +2,7 @@ import { STRALE_USER_AGENT, SiteAccessRefusedError, SourceBlockedError, isBlockS
 import { assertRobotsAllowed } from "../lib/robots-txt.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import dns from "node:dns/promises";
-import { dnsOrEmpty } from "../lib/upstream-result.js";
+import { dnsOrEmpty } from "./lib/bounded-dns.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { ResourceLimitError, readPageHtml } from "../lib/resource-limits.js";
 import { TOS_REFUSAL_MARKER } from "../lib/tos-blocklist.js";

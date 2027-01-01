@@ -1,0 +1,40 @@
+slug: eu-business-electricity-price
+engine: eurostat@2
+name: EU Business Electricity Price
+question: What do companies in this country pay for electricity per kWh?
+price_cents: 3
+search_tags: [business electricity price, industrial electricity prices Europe, electricity price per kWh for companies, non-household electricity price by country]
+config:
+  dataset: nrg_pc_205
+  place: country
+  period: half_year
+  fixed: {siec: E7000, unit: KWH, tax: X_VAT, currency: EUR}
+  choice:
+    name: energy_consumption
+    dimension: nrg_cons
+    default: MWH500-1999
+    options: [MWH_LT20, MWH20-499, MWH500-1999, MWH2000-19999, MWH20000-69999, MWH70000-149999]
+known_answers:
+  - input: {country: SE, half_year: 2026-S1}
+    expect: {value: 0.1177, unit: EUR per kWh, period: 2026-S1, place_name: Sweden, note: null}
+    seen_at: &rows https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nrg_pc_205/S.E7000.MWH500-1999+MWH20-499.KWH.X_VAT.EUR.SE+DE+NO+UK+EU27_2020?format=SDMX-CSV&startPeriod=2024-S1
+  - input: {country: Germany, half_year: 2025-S2, energy_consumption: MWH20-499}
+    expect: {value: 0.2618, unit: EUR per kWh, period: 2025-S2, place_name: Germany, note: null}
+    seen_at: *rows
+  - input: {country: EU, half_year: 2024-S2}
+    expect: {value: 0.1941, unit: EUR per kWh, period: 2024-S2, place_name: European Union - 27 countries (from 2020), note: null}
+    seen_at: *rows
+  # One for each size of user that is left.
+  - input: {country: SE, half_year: 2025-S2, energy_consumption: MWH_LT20}
+    expect: {value: 0.1957, unit: EUR per kWh, period: 2025-S2, place_name: Sweden, note: null}
+    seen_at: &sizes https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nrg_pc_205/S.E7000.MWH_LT20+MWH2000-19999+MWH20000-69999+MWH70000-149999.KWH.X_VAT.EUR.SE?format=SDMX-CSV&startPeriod=2025-S2
+  - input: {country: SE, half_year: 2025-S2, energy_consumption: MWH2000-19999}
+    expect: {value: 0.0852, unit: EUR per kWh, period: 2025-S2, place_name: Sweden, note: null}
+    seen_at: *sizes
+  - input: {country: SE, half_year: 2025-S2, energy_consumption: MWH20000-69999}
+    expect: {value: 0.0722, unit: EUR per kWh, period: 2025-S2, place_name: Sweden, note: null}
+    seen_at: *sizes
+  - input: {country: SE, half_year: 2025-S2, energy_consumption: MWH70000-149999}
+    expect: {value: 0.0734, unit: EUR per kWh, period: 2025-S2, place_name: Sweden, note: null}
+    seen_at: *sizes
+not_found: {input: {country: CH, half_year: 2025-S1}}

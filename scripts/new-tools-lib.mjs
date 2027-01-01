@@ -4,7 +4,9 @@
  * Petter's standing approval of 2026-12-23 lets a session add a tool without a
  * per-tool yes, on four conditions he named: its terms are checked, it has
  * relevant tests, the website gets updated, and the external text gets updated.
- * This file is those conditions, plus the price floor, as code.
+ * This file is those conditions, plus the price floor, as code. DEC-20270101-A
+ * widened it: a source whose terms say nothing may pass after a 72-hour notice
+ * (source-notices.mjs), and a tool may read a page the caller names.
  *
  * A tool is new when its slug is in no manifest at the merge base with main.
  * Existing tools are never failed; `--all` counts how they would do.
@@ -16,6 +18,7 @@ import ts from "typescript";
 import { parse as parseYaml } from "yaml";
 import { REGISTER as TERMS_REGISTER } from "./check-vendor-terms.mjs";
 import { sourceIndex, upstreamsOf } from "./new-tool-upstreams.mjs";
+import { noticeProblems, queueOnMain } from "./source-notices.mjs";
 
 export const CONDITIONS = ["TERMS", "TESTS", "WEBSITE", "TEXT", "PRICE"];
 export const PENDING_RELEASES = "docs/release/pending-tool-releases.yaml";
@@ -151,14 +154,16 @@ function packageSources(root) {
   return out;
 }
 
-export async function loadContext(root, today = new Date().toISOString().slice(0, 10)) {
+export async function loadContext(root, now = new Date()) {
   const [{ jobFor }, countries] = await Promise.all([
     siteModule(root, "apps/web/src/content/jobs.ts"), siteModule(root, "apps/web/src/content/countries.ts")]);
   const pending = parseYaml(readFileSync(join(root, PENDING_RELEASES), "utf8"))?.tools ?? [];
   const sources = sourceIndex(root);
   const found = new Map();
   return {
-    root, today,
+    root, now, today: now.toISOString().slice(0, 10),
+    read: path => readFileSync(join(root, path), "utf8"),
+    queueOnMain: () => queueOnMain(root, now),
     upstreams: slug => { if (!found.has(slug)) found.set(slug, upstreamsOf(slug, sources)); return found.get(slug); },
     terms: JSON.parse(readFileSync(join(root, TERMS_REGISTER), "utf8")),
     deactivated: deactivatedSlugs(root),
@@ -211,7 +216,7 @@ export function untracedRequests(open) {
 export function checkTerms({ slug, manifest }, ctx) {
   const out = [];
   const fail = (code, detail) => out.push([code, detail]);
-  const { executor, hosts, metered, open, unread, unnamedVendor, imports, network } = ctx.upstreams(slug);
+  const { executor, family, hosts, metered, open, unread, unnamedVendor, imports, network } = ctx.upstreams(slug);
   if (!executor.length) return [["NO_EXECUTOR", `no file under apps/api/src/capabilities registers "${slug}"`]];
   const access = manifest.data_access ?? {};
   const computed = access.acquisition_method === "computed";
@@ -219,7 +224,8 @@ export function checkTerms({ slug, manifest }, ctx) {
   if (access.lane === "allowed_with_checks" && access.checks !== "recorded") fail("CHECKS_PENDING", "data_access.checks is not `recorded`: the source's terms are not settled yet");
   const untraced = untracedRequests(open);
   const noted = (manifest.upstream_note ?? "").trim().length >= 20;
-  if (!noted) for (const where of untraced) fail("NO_UPSTREAM_NOTE", `${where}. Write the host out, or say in the manifest's upstream_note where the request goes and why that is allowed. A page or host the caller names needs Petter's yes`);
+  if (!noted) for (const where of untraced) fail("NO_UPSTREAM_NOTE", `${where}. Write the host out, or say in the manifest's upstream_note where the request goes and why that is allowed. A page the caller names must be read with the safe page reader (capabilities/lib/web-provider.ts, lib/safe-fetch.ts)`);
+  if (family && !noted) fail("NO_UPSTREAM_NOTE", `the ${family} engine puts its addresses together from settings: say in upstream_note where requests go and why that is allowed`);
   for (const { specifier, file } of unread) fail("IMPORT_NOT_FOUND", `${file} imports "${specifier}", which is no file here, so nobody checked what it reaches`);
   for (const file of unnamedVendor) fail("VENDOR_NOT_WRITTEN", `${file} calls a metered vendor whose id is not written out. Pass the id as text in that call`);
   for (const { specifier, file } of imports) {
@@ -246,10 +252,13 @@ export function checkTerms({ slug, manifest }, ctx) {
     if (record) records.set(record.vendor, record); else fail("NO_TERMS_RECORD", `metered vendor "${id}" has no record in ${TERMS_REGISTER}`);
   }
   for (const record of records.values()) {
-    if (record.resale !== "permitted") fail("RESALE_NOT_PERMITTED", `${record.vendor}: resale is "${record.resale}"`);
+    const silent = record.resale === "silent";
+    if (silent) {
+      for (const why of noticeProblems(record, { read: ctx.read, onMain: ctx.queueOnMain, register: ctx.terms, now: ctx.now })) fail("NOTICE_NOT_SETTLED", `${record.vendor}: ${why}`);
+    } else if (record.resale !== "permitted") fail("RESALE_NOT_PERMITTED", `${record.vendor}: resale is "${record.resale}"`);
     if (!/^https:\/\/\S+$/.test(record.terms_url ?? "")) fail("TERMS_INCOMPLETE", `${record.vendor}: no terms_url`);
     if (!isoDay(record.accessed) || record.accessed > ctx.today) fail("TERMS_INCOMPLETE", `${record.vendor}: no valid date the terms were read (accessed)`);
-    if ((record.deciding_quote ?? "").trim().length < 20) fail("NO_DECIDING_QUOTE", `${record.vendor}: add deciding_quote, the sentence in the terms that allows resale, in the vendor's own words`);
+    if (!silent && (record.deciding_quote ?? "").trim().length < 20) fail("NO_DECIDING_QUOTE", `${record.vendor}: add deciding_quote, the sentence in the terms that allows resale, in the vendor's own words`);
     if (!record.capabilities?.includes(slug)) fail("NOT_ON_TERMS_RECORD", `${record.vendor}: the record does not list "${slug}" under capabilities`);
   }
   if (!hosts.size && !metered.length && !untraced.length) {
@@ -296,7 +305,12 @@ export function testedCases(source) {
 export function checkTests({ slug, manifest }, ctx) {
   const out = [];
   const fail = (code, detail) => out.push([code, detail]);
-  const file = `apps/api/src/capabilities/${slug}.test.ts`;
+  // A family's tools share one test file, which runs its cases on every settings file and its recorded answers.
+  // Only for a tool whose manifest says it is one: any other tool needs tests of its own.
+  const settled = ctx.upstreams(slug).family;
+  const family = settled && manifest.family === settled ? settled : undefined;
+  if (settled && !family) fail("NOT_THE_FAMILY_TOOL", `${settled} has a settings file for "${slug}", and the manifest does not name that family. One slug is one tool`);
+  const file = family ? `apps/api/src/families/${family}/tools.test.ts` : `apps/api/src/capabilities/${slug}.test.ts`;
   const kind = manifest.data_access?.acquisition_method !== "computed" ? "fetching"
     : ctx.upstreams(slug).network ? "generated" : "computed";
   if (!existsSync(join(ctx.root, file))) fail("NO_TEST_FILE", `${file} does not exist`);
@@ -305,7 +319,9 @@ export function checkTests({ slug, manifest }, ctx) {
     const have = testedCases(source);
     const missing = CASES[kind].filter(c => !have.has(c));
     if (missing.length) fail("TEST_CASES_MISSING", `${file} has no running, asserting test tagged ${missing.map(c => `[${c}]`).join(", ")} in its title`);
-    if (!source.includes(slug)) fail("TEST_NOT_ABOUT_TOOL", `${file} never mentions "${slug}"`);
+    if (!family && !source.includes(slug)) fail("TEST_NOT_ABOUT_TOOL", `${file} never mentions "${slug}"`);
+    const recording = `apps/api/src/families/${family}/recordings/${slug}.json`;
+    if (family && !(source.includes("toolFiles(") && existsSync(join(ctx.root, recording)))) fail("TEST_NOT_ABOUT_TOOL", `${file} must run over every settings file (toolFiles), and ${recording} must hold the publisher's answers for "${slug}"`);
   }
 
   const fixtures = [manifest.test_fixtures?.known_answer ?? []].flat();
