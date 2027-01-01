@@ -2,6 +2,23 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 1 January 13:25
+
+- **LIVE:** #1480, #1477, #1486, #1496, #1484 (main and production 4a0d0598). Since #1484 every failed call writes an
+  `execution-failed` line with tool and category: read those, find the cause, tell Petter.
+- **Waiting only for the merge call, in this order:** #1497 (connector help page), #1487, #1490, #1489, #1494, #1481,
+  #1482. Then #1483 (after #1481, needs main), #1488 (needs main), #1491 (after #1489). #1493 needs Petter's yes.
+- **Petter: no prompts to paste into ChatGPT or Google, ever. Use the signed-in connections.** ChatGPT: the shared
+  Codex dispatcher session runs one question for us now and sends the answer here. Google: only through a route on
+  Petter's computer that the wow-core master is testing; they have our brief. Claim neither's answer before it is here.
+- **Claude connector:** Petter's page showed "Nothing submitted yet" on the account used today. Asked whether another
+  account was used in December. Once #1497 is live, send short submit steps; submitting and terms are Petter's.
+- **n8n verified our node** on 1 January (its own data: official, published).
+- **Draft pull requests in work:** #1498 (weekly table, review round 2 next), #1499 (round 2 running), #1500 (fixes
+  after a NO-GO; compliance titles split out and need Petter's yes), #1501 (company open jobs, needs Petter's yes).
+  Branches: `claude/signup-source-word`, `claude/recover-key-page`, `claude/apify-first-five`,
+  `claude/local-business-search`, `claude/open-data-tools`, `claude/n8n-page-templates`, `claude/n8n-node-1-1`.
+
 ## Status 1 January 12:50
 
 - **#1480 is LIVE** (main and production 679b3f2f). Petter knows: US drug label on sale 4 January about 14:45,
