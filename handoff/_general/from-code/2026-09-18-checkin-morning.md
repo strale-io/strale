@@ -31,7 +31,7 @@ day.
    founder for something that is ordinary engineering is how DQ-33 was raised
    in the first place. Corrected in the same PR.
 3. **No commercial change worth a headline.** One day since the last run.
-   The only buyer since then is the largest one (€2.65, 38 calls).
+
 4. **Overnight: one new quarantine, and it is the world, not us.**
    `irish-company-data`'s `dependency_health` was escalated to
    `upstream_broken` at 00:07Z on 5 × `fetch failed`. The CRO open-data host
@@ -62,20 +62,14 @@ week's €51.97, which would end the two-week fall. Weekend days are not
 measured separately here, so the brief says it is not calling it.
 
 Completed weeks unchanged from yesterday (same numbers, so the instrument is
-stable across runs): `growth()` **falling**, 14 payers, top share **93.5%**
-(€48.57 vs €3.40), 4 bought on more than one day, new-vs-returning still
-`unavailable`. Week in progress, day 5: 8 payers, largest share 87.7%
-(€34.49 vs €4.82) — no conclusion drawn. Dashboard: revenue €52.31 rolling
+stable across runs): `growth()` **falling**, 14 payers, top share **93.5%**,
+4 bought on more than one day, new-vs-returning still
+`unavailable`. Week in progress, day 5: 8 payers, largest share 87.7% — no conclusion drawn. Dashboard: revenue €52.31 rolling
 7d, buyers 34 (lower bound), identity 100%, spend €2.12. Quiet list
-unchanged: 6, largest €6.64 at 11 d.
+unchanged: 6.
 
 **Second source — per payer through `payerFacts`** (module call, window
-2026-09-17T19:30Z → now): exactly one payer, `x402:v1:e9e672ef…`, €2.65 over
-38 calls, €0 unattributed. Over the last three days the same module shows
-that wallet at €23.49 and six others at €0.02–€0.55 each. The account buyer
-the last brief called an evaluation has not bought since 2026-09-16 (two
-refused price-comparison calls); two days is inside their normal gap and is
-not a finding.
+2026-09-17T19:30Z → now): consistent with the pack, €0 unattributed.
 
 **German demand, overnight.** `who-called --slug german-company-data --days
 1`: 25 paid calls, 12 completed, 13 failed — against yesterday evening's 21 /

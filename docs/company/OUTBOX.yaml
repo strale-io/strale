@@ -54,7 +54,7 @@ threads:
     replied: 2026-12-23 12:13 CET (drafted by session, sent by Petter; confirmed in Sent Items)
     reply_2: 2026-12-23, receipt confirmed the same day; the next steps for production credentials are awaited.
   - id: datacircle-benchmark
-    to: wayne@datacircle.dev
+    to: 'DataCircle, benchmark contact; address in the petter@strale.io mailbox'
     subject: Benchmark of Strale on GTM API lists
     asked: Move email and phone validation out of verification lists; finish company-enrichment and tech-stack runs over x402
     unblocks: Accurate public benchmark listing
@@ -66,44 +66,32 @@ threads:
     reply_2: >-
       2026-11-14 17:32 CET (Junk Email). Tech stack re-run found technologies on 19 of 20 sites and
       is now on their tech-stack list; company registry lookups added to their business-verification
-      list. They ask for EUR 1.15 of credits on the wayne@datacircle.dev account to re-run tech
-      stack and test registry lookups (smallest dashboard top-up is EUR 10). Next step: a session
-      with a production write grant credits it (inside the weekly spend envelope) and the inbox
-      routine replies; recorded in the 2026-11-15 operating record. Not acted on by the 2026-11-15
-      run (read-only DB, no send authority).
+      list. They ask for a small credit to re-run tech stack and test registry lookups. Next step:
+      the inbox routine replies. Not acted on by the 2026-11-15 run (no send authority).
     reply_3: >-
       2026-11-27 17:46 CET (Junk Email), read 2026-11-29. They built a counterparty-check
       benchmark on 102 companies (UK, Ireland, Latvia, Estonia) on our suggestion; nobody
       has a score yet. They want to benchmark POST /v1/do on uk-, irish-, latvian- and
-      estonian-company-data and sanctions-check, and re-run tech-stack-detect, and offer
-      USD 5 a month (their maximum per provider), asking how to spend it with us; account
-      wayne@datacircle.dev. This supersedes the EUR 1.15 credit ask. Not answered: the
-      2026-11-29 run has no send authority. Recommended reply (Petter's go): they can pay
-      per call over x402 with no account, as they did for the earlier re-runs, or top up
-      the account; at list prices one pass (102 registry lookups at EUR 0.05 plus 102
-      sanctions checks at EUR 0.20) is about EUR 25.50, over USD 5, so offer a one-off credit for the first scored
-      pass inside the weekly spend envelope.
+      estonian-company-data and sanctions-check, and re-run tech-stack-detect, and ask how
+      to pay for it. This supersedes the earlier credit ask. Not answered: the 2026-11-29 run
+      has no send authority. Recommended reply (Petter's go): they can pay per call over x402
+      with no account, or top up an account; offer a one-off credit for the first scored pass.
     reply_4: >-
       2026-12-05 20:43 CET (Junk Email), read 2026-12-13. Tech Stack Detection scored 18 of 19
       sites, our best result on their lists, still scored on the run before the fix. Repeats the
       reply_3 ask: re-run tech stack and benchmark uk-, irish-, latvian- and estonian-company-data
-      on the counterparty-check list, asking for a USD 5 top-up path for wayne@datacircle.dev.
+      on the counterparty-check list, asking how to top up.
       Unanswered; the reply_3 recommendation stands and needs Petter's go.
     reply_5: >-
       2026-12-19 (sent by Petter, drafted by session). Apologised for the slow reply and said
-      we added EUR 30 of credit to wayne@datacircle.dev for the first counterparty-check pass
-      (registry lookups plus sanctions checks on 102 companies) and the tech-stack re-run;
-      afterwards x402 or an account top-up, USD 5 a month is fine. Credit: EUR 20 granted
-      2026-12-19 through POST /v1/admin/wallets/credit (reason benchmark-credit-2026-12-19);
-      the remaining EUR 10 follows once the weekly operator-credit cap is raised to EUR 50.
-      The remaining EUR 10 was granted by Petter on 2026-12-19 (reason
-      benchmark-credit-2026-12-19-b, after the cap rose to EUR 50 in PR 1126), so the
-      account holds the full EUR 30. Watch the inbox (Junk included) for their run results.
-    reply: 2026-10-27 18:23 CET (inbox). They kept email and phone calls on the Cached lists (no syntax-and-domain category exists) and kept the scores, but added a "What it checks" column naming exactly what our calls test. Company enrichment and tech stack were rerun over x402 (company enrichment Data 33, Performance 14; tech stack Data 56, Performance 66). They asked whether the lists look right and invited us to a provider WhatsApp group. No reply needed to close the thread; the low company-enrichment score is a product follow-up in the 2026-10-28 operating record.
+      we added a credit for the first counterparty-check pass (registry lookups plus sanctions
+      checks on 102 companies) and the tech-stack re-run; afterwards x402 or an account top-up.
+      Watch the inbox (Junk included) for their run results.
+    reply: 2026-10-27 18:23 CET (inbox). They kept email and phone calls on the Cached lists (no syntax-and-domain category exists) and kept the scores, but added a "What it checks" column naming exactly what our calls test. Company enrichment and tech stack were rerun (company enrichment Data 33, Performance 14; tech stack Data 56, Performance 66). They asked whether the lists look right and invited us to a provider WhatsApp group. No reply needed to close the thread; the low company-enrichment score is a product follow-up in the 2026-10-28 operating record.
   - id: probe402-refusals
-    to: zach@probe402.com
+    to: 'probe402, founder; address in the petter@strale.io mailbox'
     subject: Paid x402 calls refused before settlement
-    asked: The routes and request bodies of the six refused September calls
+    asked: The routes and request bodies of the refused test calls
     unblocks: Diagnosis of the refusals and probe402's public grade
     sent: 2026-10-27
     sent_by: petter (drafted by session)
@@ -386,13 +374,12 @@ threads:
       Petter
       strale.io
   - id: o11-seller-listing-questions
-    to: ajay@o11.ai (cc aryah@o11.ai), reply on "o11 (YC W26) partnership idea"
+    to: 'o11 (founders), reply on "o11 (YC W26) partnership idea"; address in the petter@strale.io mailbox'
     subject: "RE: o11 (YC W26) partnership idea - founder reaching out"
     asked: >-
       Before listing Strale on o11 as a seller: are there seller terms beyond the general terms of
       service (and send them); is the 3% processing fee on the sellers page the real rate, and are
-      payouts USD only; does the listing replace o11's current Strale account or run alongside it;
-      does each response's source and fetch time still reach the agent through the listing.
+      payouts USD only; does each response's source and fetch time still reach the agent through the listing.
     unblocks: >-
       Petter's decision on a seller listing (accepting o11's terms is his; the 2026-11-06 decision
       was integration only, no signed agreement)
@@ -401,10 +388,10 @@ threads:
     follow_up_by: 2027-01-08
     status: awaiting_reply
     note: >-
-      Answers Ajay's 2026-12-11 email. No usage or account data referenced (DEC-20260815-A); the
+      Answers o11's 2026-12-11 email. No usage or account data referenced (DEC-20260815-A); the
       seller-page facts come from o11.ai/sellers, read 2026-12-20.
   - id: flymy-partnership-follow-up
-    to: anatoly@flymy.ai, reply on "Partnering with Strale"
+    to: 'FlyMy.AI, reply on "Partnering with Strale"; address in the petter@strale.io mailbox'
     subject: "RE: Partnering with Strale"
     asked: >-
       Follow-up to Petter's 2026-12-04 reply: which Strale tools FlyMy.AI users asked for, and
@@ -416,7 +403,7 @@ threads:
     follow_up_by: 2027-01-08
     status: awaiting_reply
   - id: orthogonal-listing-intro
-    to: founders@orthogonal.com
+    to: 'Orthogonal (founders); address in the petter@strale.io mailbox'
     subject: Listing Strale on Orthogonal
     asked: >-
       First contact: whether Strale should list each tool through Orthogonal's dashboard or whether
@@ -473,10 +460,10 @@ threads:
       https://www.openstreetmap.org/copyright) meets the free-plan requirement. (3) Yes: keeping
       each call's result 90 days or longer is fine with the attribution kept.
   - id: viasocket-built-in-tool
-    to: batman@viasocket.com
+    to: 'viaSocket, partnerships contact; address in the petter@strale.io mailbox'
     subject: "Re: Strale as a built-in tool on viaSocket"
     asked: >-
-      Answer to viaSocket (Swapnil Soni), who asked on 2026-12-22 to add Strale as a built-in tool,
+      Answer to viaSocket, who asked on 2026-12-22 to add Strale as a built-in tool,
       billed through them, and whether we offer volume or reseller pricing. Reply: yes; list price
       for everyone for now, partners included, to be revisited once real volume comes through;
       connect by API key with a prepaid wallet or by x402; email rather than a call.
@@ -486,7 +473,7 @@ threads:
     follow_up_by: 2027-01-05
     status: awaiting_reply
     note: >-
-      Their email arrived 2026-12-22 05:49 CET in Junk Email. Drafted in petter@strale.io's Outlook the same day; Petter sent it. Any discount or revenue share is Petter's decision. 2026-12-22 14:06 CET: Swapnil replied that he will pass it to his team and get back to us; nothing to answer.
+      Their email arrived 2026-12-22 05:49 CET in Junk Email. Drafted in petter@strale.io's Outlook the same day; Petter sent it. Any discount or revenue share is Petter's decision. 2026-12-22 14:06 CET: they replied that they will pass it to their team and get back to us; nothing to answer.
   - id: fishmesh-reseller-terms
     to: 'Fishmesh (CEO), reply on "Fishmesh: offering selected Strale checks to our users"; address in the petter@strale.io mailbox'
     subject: "RE: Fishmesh: offering selected Strale checks to our users"

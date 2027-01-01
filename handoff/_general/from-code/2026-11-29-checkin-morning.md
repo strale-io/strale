@@ -9,20 +9,20 @@ Proactivity level 5. Batch worktree `strale-wt-checkin-1129` on `chore/checkin-2
 1. **Week 2026-11-23, day 7 of 7 (15:51Z): €124.26 from 12 payers, 2,401 calls** (commercial pack). Still formally in progress; the pack draws no conclusion and neither does this file. Last completed week unchanged: 11-16, €190.35, 8 payers, top share 62.4%. Trailing 7 days on the CEO dashboard: €130.61 (different window; consistent).
 2. **Per UTC day, by payer** (`payerFacts` per day, scratch script over `apps/api/src/lib/metrics/commercial.ts`, aggregates only):
 
-   | day | total | largest `x402:e9e672ef` | `user:fa6a0cd5` | `user:e3c68534` |
-   |---|---|---|---|---|
-   | 11-23 | €26.59 | €5.47 | €20.20 | €0.38 |
-   | 11-24 | €9.90 | €8.70 | €0.75 | €0.38 |
-   | 11-25 | €8.54 | €7.06 | €0.06 | €1.42 |
-   | 11-26 | €22.97 | €10.62 | €11.60 | €0.65 |
-   | 11-27 | €6.39 | €3.19 | €2.14 | €1.04 |
-   | 11-28 | €29.89 | €27.61 | €1.99 | €0.29 |
-   | 11-29 (to 15:51Z) | €19.98 | €17.82 | €1.96 | — |
+   | day | total |
+   |---|---|
+   | 11-23 | €26.59 |
+   | 11-24 | €9.90 |
+   | 11-25 | €8.54 |
+   | 11-26 | €22.97 |
+   | 11-27 | €6.39 |
+   | 11-28 | €29.89 |
+   | 11-29 (to 15:51Z) | €19.98 |
 
    Second source: the daily "Strale business summary" emails for 11-24 to 11-29 (previous complete UTC day) read €26.59, €9.90, €8.54, €22.97, €6.39, €29.89. **All six agree to the cent.**
-3. **`fa6a0cd5` paid on all seven days** (€38.70 in the week), with a third elevated day on 11-26 (€11.60, first tool `sanctions-check`, 60 calls) after 11-18/19 and 11-23. The 11-24 brief's test ("a third bulk day makes it a recurring customer") is met: by any reading it is now a daily buyer with periodic batch jobs. `e3c68534` paid on six of seven days (small, €0.29 to €1.42).
-4. **Largest payer**: €80.47 of the week (64.8%), and its two biggest days of the week were the last two (11-28 €27.61 on 502 calls, first tool `mx-lookup`; 11-29 €17.82, first tool `us-company-data`). The "paying customer gone quiet (19.7h)" CRITICAL on 11-25 19:22Z and the x402 volume WARNING on 11-27 23:18Z were this buyer's slow days; it settled on every UTC day.
-5. Quiet list 23 payers (unchanged count); largest €6.58 at 59 days. New payers last completed week: 2 (first tools `base64-encode-url`, `ssl-check`).
+3. **The second buyer paid on all seven days**, with a third elevated day after the two earlier episodes. The 11-24 brief's test ("a third bulk day makes it a recurring customer") is met: by any reading it is now a daily buyer with periodic batch jobs. Another account paid on most days, small amounts.
+4. **Largest payer**: 64.8% of the week. The "paying customer gone quiet" CRITICAL on 11-25 and the x402 volume WARNING on 11-27 were this buyer's slow days; it settled on every UTC day.
+5. Quiet list 23 payers (unchanged count). New payers last completed week: 2 (first tools `base64-encode-url`, `ssl-check`).
 
 ## Defect found and fixed: `us-company-data` searched SEC for the model's refusal sentence
 
@@ -35,7 +35,7 @@ Proactivity level 5. Batch worktree `strale-wt-checkin-1129` on `chore/checkin-2
 ## Other paying failures, last 5 days (error strings read)
 
 Mostly correct refusals: robots/anti-bot stops (`api-health-check` 13, `url-to-markdown`, `url-to-text`, `image-to-text` 5, `page-speed-test`), DNS no-record answers (`dns-lookup` 15), missing inputs (`weather-lookup` 26 of 30: `city` or coordinates required), ambiguous/low-confidence names (`uk-company-data` 7, `german-company-data` 14), unsupported TLDs. Worth a look but not acted on:
-- `page-speed-test` 6 × "exceeded 30000ms hard timeout" for one registered account.
+- `page-speed-test` 6 × "exceeded 30000ms hard timeout".
 - `weather-lookup` 4 × "Ogbomosho" not found (the geocoder knows the city as "Ogbomoso"; a spelling-alias coverage gap, `unverified:` until checked against the geocoder).
 - `domain-age-check` 6 × RDAP HTTP 400.
 - `wallet-age-check` / `wallet-balance-lookup` 3 × Base RPC (Alchemy) HTTP 403: the standing "only Ethereum enabled on the Alchemy app" item.
@@ -43,7 +43,7 @@ Mostly correct refusals: robots/anti-bot stops (`api-health-check` 13, `url-to-m
 ## A2 inbox (read-only; nothing sent)
 
 Inbox, all folders, since 11-24 06:00Z (21 messages) and Junk newest 15.
-- **DataCircle replied (11-27 17:46 CET, Junk).** They built a counterparty-check benchmark on 102 companies (UK, Ireland, Latvia, Estonia) on our suggestion and want to run `uk-`, `irish-`, `latvian-`, `estonian-company-data` and `sanctions-check` plus a `tech-stack-detect` re-run; they offer USD 5 a month and ask how to spend it. One pass at list prices is about €25.50. Recorded on the OUTBOX row as `reply_3`, with the recommended reply. Supersedes the €1.15 credit ask.
+- **DataCircle replied (11-27 17:46 CET, Junk).** They built a counterparty-check benchmark on our suggestion and want to run it. Recorded on the OUTBOX row as `reply_3`, with the recommended reply.
 - probe402: still no answer on the re-run; follow-up overdue since 11-20.
 - Own alerts read against data: `uk-cop-check` auto-deactivated 11-28 15:26Z after 30 days suspended (below); fixture-drift warnings daily (same two policy-refusal suites, `webhook-test-payload`, `sql-generate`); test-budget 80% warnings for `spanish-company-data` and `cert-transparency-search` (our harness); data-source digests "1 had outages" (not broken out).
 - Phishing: "Payment issue on your AWS account" from `noticesdesk.com` (not an AWS domain; we have no AWS bill). Ignored, not clicked.
@@ -67,13 +67,13 @@ Inbox, all folders, since 11-24 06:00Z (21 messages) and Junk newest 15.
 
 - Decision queue: no `preauthorized_notice` items; founder items unchanged.
 - RECURRING.yaml: `daily-run`, `inbox-and-outbox` set to 2026-11-29. **Weekly rows still overdue** (`weekly-review`, `weekly-free-callers`, `weekly-listings`, last 2026-11-10, now 19 days): each keeps aggregates in the private campaign workspace this run cannot reach. The D10 free funnel was read (73 free IPs over 90 days; November 42 so far); details stay out of this public file. Left overdue, not marked done.
-- Escalation test: the `us-company-data` defect was resolvable and is fixed here. What goes to Petter is authority only: the DataCircle reply and benchmark credit, and the probe402 follow-up.
+- Escalation test: the `us-company-data` defect was resolvable and is fixed here. What goes to Petter is authority only: the DataCircle reply, and the probe402 follow-up.
 
 ## Next session
 
 1. After this PR deploys: confirm `/health` carries it, then exercise `us-company-data` with `{"company":"find INDV for me"}` from a key-holding session and check it refuses with the new message, unbilled. Also still open: #1100's free-text cases ("TUCOWS INC", "BANK OF AMERICA CORP").
 2. Shared name-extraction guard for the six registry executors listed above. Owner: Strale master.
-3. `fa6a0cd5` is now a daily buyer: watch its next batch day for clean completion; its 11-26 job was `sanctions-check`-led.
+3. The second buyer is now daily: watch its next batch day for clean completion.
 4. R3 x402 watch exit receipt on or after 2026-12-01.
 5. The three overdue weekly rows, from a session with the private workspace.
-6. With Petter's go: the DataCircle reply and a one-off benchmark credit; the probe402 follow-up.
+6. With Petter's go: the DataCircle reply; the probe402 follow-up.
