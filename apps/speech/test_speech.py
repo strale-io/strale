@@ -408,11 +408,18 @@ class Reading(unittest.TestCase):
         walk, info, holds, kind = transcribe.proven(str(path))
         return transcribe.read_sound(str(path), start, seconds, kind, walk, holds, info)
 
+    def no_sound_at(self, path, start=0):
+        """Seconds of the file, from `start`, for which it holds no sound."""
+        audio, real, _ = self.sound(path, start, 120)
+        self.assertEqual(len(real), len(audio))
+        self.assertFalse(audio[~real].any())
+        return [(start + a / transcribe.RATE, start + b / transcribe.RATE) for a, b in transcribe.runs(~real)]
+
     def found_at(self, path, start=0, after=0):
         """Where in the file the clip is heard, by its sound: after `after` seconds of the part from `start`."""
-        audio, clean = self.sound(path, start, 120)
+        audio, _, clean = self.sound(path, start, 120)
         self.assertTrue(clean)
-        clip, _ = self.sound(FIXTURES / "english.ogg", 0, 10)
+        clip, _, _ = self.sound(FIXTURES / "english.ogg", 0, 10)
         part = audio[int(after * transcribe.RATE):]
         size = len(part) + len(clip)
         match = np.fft.irfft(np.fft.rfft(part, size) * np.conj(np.fft.rfft(clip, size)), size)[: len(part)]
@@ -427,6 +434,13 @@ class Reading(unittest.TestCase):
                     at, end = self.found_at(path, after=second - 0.5)
                     self.assertAlmostEqual(at, second, delta=0.15)
                     self.assertAlmostEqual(end, second + self.CLIP_S, delta=0.3)
+                    for start in (0, 1, self.CLIP_S + gap / 2):
+                        silent = self.no_sound_at(path, start)
+                        if gap < 0.1:
+                            # ffmpeg fills gaps under 0.1 s when they add up to that, so a little later: the length holds, not the place.
+                            self.assertLess(sum(b - a for a, b in silent), gap + 0.1)
+                        else:
+                            np.testing.assert_allclose(silent, [(max(start, self.CLIP_S), second)], atol=0.1)
                     for start in (self.CLIP_S + gap / 2, 1):
                         self.assertAlmostEqual(self.found_at(path, start, max(0, second - 0.5 - start))[0], second, delta=0.15)
 
@@ -436,6 +450,7 @@ class Reading(unittest.TestCase):
                 with self.subTest(name=name, seconds=seconds):
                     path = self.late(name, seconds)
                     self.assertAlmostEqual(self.found_at(path)[0], seconds, delta=0.15)
+                    np.testing.assert_allclose(self.no_sound_at(path), [(0, seconds)], atol=0.1)
                     if seconds > 1:
                         self.assertAlmostEqual(self.found_at(path, seconds - 1)[0], seconds, delta=0.15)
 
@@ -503,6 +518,19 @@ class Reading(unittest.TestCase):
         muted.write_bytes(data)
         got = transcribe.transcribe(str(muted), language="en")
         self.assertEqual((got["notes"], got["unheard"]["places"], got["unheard"]["unplaced"]), (["unheard"], [[10, 20]], 0))
+
+    def test_a_lost_beginning_is_said_with_the_text(self):
+        """What a customer gets when a recording is saved from the middle: half the sentences, and a note that says so."""
+        data = self.made("-stream_loop", 3, "-i", FIXTURES / "english.ogg", "-c:a", "libopus", "-cluster_time_limit", 1000, name="long.webm").read_bytes()
+        first = at = data.index(b"\x1f\x43\xb6\x75")
+        for _ in range(9):
+            at = data.index(b"\x1f\x43\xb6\x75", at + 1)
+        path = pathlib.Path(tempfile.mkdtemp(dir=WORK), "cut.webm")
+        path.write_bytes(data[:first] + data[at:])
+        got = transcribe.transcribe(str(path), language="en")
+        self.assertLessEqual(len(got["segments"]), 3)
+        self.assertEqual(got["notes"][0], "unheard")
+        self.assertAlmostEqual(got["unheard"]["start"], 9, delta=0.5)
 
     def test_a_joined_podcast_is_in_the_text_whole(self):
         one = self.made("-i", FIXTURES / "english.ogg", name="one.mp3").read_bytes()
