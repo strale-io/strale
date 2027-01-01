@@ -2,6 +2,16 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 1 January 02:15
+
+- Petter allowed the merge call of PR 1314 at 01:56, as one exact command for the rest of this session. It was
+  queued, and the queue dropped it at 02:00: two tests in `apps/api/src/lib/monitors/trial.integration.test.ts`
+  fail in the first hours of every month, for every pull request. The price change itself is fine.
+- **PR 1495** makes those tests independent of the date (tests only, head 7045e5de, in review). Without it the
+  queue should work again by itself at about 14:25 on 1 January.
+- **Next:** queue 1314 again once 1495 is on main, or after 14:30 (a reminder is set for 14:32). Then the
+  after-merge steps under 01:10.
+
 ## Status 1 January 01:10
 
 - Free calls: live. At 01:02 an account call to `iban-validate` cost nothing and the count went from 300 to
