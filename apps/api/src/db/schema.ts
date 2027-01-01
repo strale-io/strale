@@ -276,7 +276,7 @@ export const walletTransactions = pgTable(
       .references(() => wallets.id),
     apiKeyId: uuid("api_key_id").references(() => apiKeys.id),
     amountCents: integer("amount_cents").notNull(), // positive = top-up, negative = purchase
-    type: varchar("type", { length: 20 }).notNull(), // 'top_up' | 'top_up_bonus' | 'bonus_reversal' | 'credit_reversal' | 'purchase' | 'refund' | 'trial_credit' | 'operator_credit' | 'closure_forfeit'
+    type: varchar("type", { length: 20 }).notNull(), // 'top_up' | 'top_up_bonus' | 'bonus_reversal' | 'credit_reversal' | 'purchase' | 'refund' | 'trial_credit' | 'operator_credit' | 'closure_forfeit' | 'plan_credit' | 'plan_credit_reversal'
     referenceId: uuid("reference_id"), // links to transactions.id if purchase
     // The Stripe object that funded a top_up: a Checkout Session id (cs_...)
     // or, for auto top-up, a PaymentIntent id (pi_...). Unique, so a replayed
@@ -1878,5 +1878,70 @@ export const monitorRuns = pgTable(
     uniqueIndex("monitor_runs_monitor_slot_unique").on(table.monitorId, table.scheduledFor),
     index("monitor_runs_state_idx").on(table.state, table.createdAt),
     index("monitor_runs_alert_due_idx").on(table.alertState, table.alertNextAttemptAt),
+  ],
+);
+
+// ─── Monthly plans (off by default, STRALE_PLANS_ENABLED) ───────────────────
+//
+// Stripe is the source of truth; these rows are what we last read from it
+// (lib/plans/record.ts). What an account may use is worked out from its paid
+// invoices (lib/plans/entitlement.ts), never from a subscription's status.
+// Created by startup-migration block 0220.
+
+/** The Stripe customer an account buys plans with. Separate from the one auto top-up uses. */
+export const planCustomers = pgTable("plan_customers", {
+  userId: uuid("user_id").primaryKey().references(() => users.id),
+  stripeCustomerId: varchar("stripe_customer_id", { length: 255 }).notNull().unique("plan_customers_stripe_customer_id_unique"),
+  /** Held while one request talks to Stripe about a new checkout, so two cannot sell two plans. */
+  checkoutClaimedAt: timestamp("checkout_claimed_at", { withTimezone: true }),
+  /** Last time the account's plan was read from Stripe on request, not by a webhook. */
+  lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const planSubscriptions = pgTable(
+  "plan_subscriptions",
+  {
+    stripeSubscriptionId: varchar("stripe_subscription_id", { length: 255 }).primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    /** The plan the next invoice is for. What is paid for now is on the invoice. */
+    planKey: varchar("plan_key", { length: 32 }),
+    /** Stripe's own word: active, past_due, unpaid, canceled, … */
+    status: varchar("status", { length: 32 }),
+    currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
+    cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    /** Counted up before each read from Stripe; a read is written only if no later one was. */
+    readSeq: integer("read_seq").notNull().default(0),
+    appliedSeq: integer("applied_seq").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("plan_subscriptions_user_idx").on(table.userId)],
+);
+
+/** One row per paid invoice, ever: the primary key is what gives a month's allowance exactly once. */
+export const planInvoices = pgTable(
+  "plan_invoices",
+  {
+    stripeInvoiceId: varchar("stripe_invoice_id", { length: 255 }).primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    stripeSubscriptionId: varchar("stripe_subscription_id", { length: 255 }).notNull(),
+    planKey: varchar("plan_key", { length: 32 }).notNull(),
+    periodStart: timestamp("period_start", { withTimezone: true }).notNull(),
+    periodEnd: timestamp("period_end", { withTimezone: true }).notNull(),
+    amountPaidCents: integer("amount_paid_cents").notNull(),
+    /** Wallet credit this invoice added (ledger type plan_credit, keyed on the invoice id). */
+    creditCents: integer("credit_cents").notNull(),
+    stripePaymentIntentId: varchar("stripe_payment_intent_id", { length: 255 }),
+    /** Set when the payment was refunded in full or disputed: the month no longer counts. */
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    /** The refund and dispute events already handled, so a redelivery takes nothing more. */
+    handledReversals: jsonb("handled_reversals").$type<string[]>().notNull().default([]),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("plan_invoices_user_period_idx").on(table.userId, table.periodEnd),
+    index("plan_invoices_payment_intent_idx").on(table.stripePaymentIntentId),
   ],
 );

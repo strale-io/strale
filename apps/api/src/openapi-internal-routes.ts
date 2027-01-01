@@ -141,6 +141,14 @@ const groups: Array<{ reason: string; routes: string[] }> = [
     "GET /v1/internal/onboarding/readiness",
     "POST /v1/internal/onboarding/fix-latency",
   ] },
+  { reason: "Monthly plans, not launched: 404 unless STRALE_PLANS_ENABLED opens them (routes/plans.ts). Move to the public document at launch.", routes: [
+    "ALL /v1/plans",
+    "ALL /v1/plans/*",
+    "GET /v1/plans",
+    "GET /v1/plans/subscription",
+    "POST /v1/plans/checkout",
+    "POST /v1/plans/portal",
+  ] },
   { reason: "The one-week monitors trial on Strale's own account: an operator action and two helper addresses. Temporary.", routes: [
     "POST /v1/internal/monitors-trial",
     "GET /v1/internal/monitors-trial/flip",

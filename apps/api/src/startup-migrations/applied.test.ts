@@ -84,6 +84,8 @@ describe("BLOCK_RUN_POLICY", () => {
       "runMigration0111_vendorControlTower",
       // One run, so one debit, per monitor slot.
       "runMigration0175_paidMonitors",
+      // One row, so one month, per paid plan invoice.
+      "runMigration0220_monthlyPlans",
     ]) {
       expect(BLOCK_RUN_POLICY[name]?.policy, name).toBe("every_boot");
     }

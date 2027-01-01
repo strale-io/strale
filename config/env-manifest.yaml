@@ -1100,6 +1100,23 @@
   set_in:
     - none
   example_value: "false"
+- name: STRALE_PLANS_ENABLED
+  purpose: "Launch switch for monthly plans, read on every request. \"true\" opens /v1/plans to every account; \"internal:<account id>[,<account id>...]\" only to the listed accounts (users.id); everyone else gets 404. Never write a real id in this repository. Unset (the default) or any other value answers 404. Stripe's events for plans already sold are handled whatever it says, so a paying customer keeps their month. To stop selling once plans have been sold, empty STRALE_PLAN_PRICES instead: switching this off also closes the page where a customer cancels."
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  example_value: "false"
+- name: STRALE_PLAN_PRICES
+  purpose: "The monthly plans on sale, as JSON: {\"level-1\": {\"name\": \"...\", \"monthly_cents\": n, \"credit_cents\": n}, ...} with the keys of PLAN_LEVELS in apps/api/src/lib/plans/config.ts. Empty (the default), or any entry that is wrong, sells nothing. A change applies to new sales only: a running subscription keeps its own price and credit. Prices are Petter's decision."
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
 - name: STRALE_OPS_READ_TOKEN
   purpose: Bearer token for GET /v1/ops-read/:check, the fixed read-only production checks operator sessions run (routes/ops-read.ts). At least 32 characters; unset or short means every ops-read path answers 404. Read tier (it opens only read-only aggregates). Petter generates it in Bitwarden (project strale, same name) and sets the same value in Railway.
   provider: internal

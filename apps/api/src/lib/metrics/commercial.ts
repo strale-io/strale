@@ -47,14 +47,16 @@ async function rows<T>(q: ReturnType<typeof sql>): Promise<T[]> {
 /**
  * Wallet ledger types that add spendable credit. Only `top_up` is money a
  * customer paid; the rest is credit we gave (welcome trial, operator credit,
- * the top-up bonus). `bonus_reversal` takes given credit back, and
+ * the top-up bonus, the credit a monthly plan includes: the plan's own price
+ * is cash, but no figure here counts it yet). `bonus_reversal` and
+ * `plan_credit_reversal` take given credit back, and
  * `credit_reversal` paid credit, after a card dispute or refund. Every other
  * ledger row (`purchase`, `refund`, `closure_forfeit`) moves credit out of or
  * back into the wallet without changing its kind.
  */
 export const CASH_CREDIT_TYPES = ["top_up"] as const;
-export const GIVEN_CREDIT_TYPES = ["top_up_bonus", "trial_credit", "operator_credit"] as const;
-export const GIVEN_REVERSAL_TYPES = ["bonus_reversal"] as const;
+export const GIVEN_CREDIT_TYPES = ["top_up_bonus", "trial_credit", "operator_credit", "plan_credit"] as const;
+export const GIVEN_REVERSAL_TYPES = ["bonus_reversal", "plan_credit_reversal"] as const;
 export const CASH_REVERSAL_TYPES = ["credit_reversal"] as const;
 const CREDIT_TYPES = [...CASH_CREDIT_TYPES, ...GIVEN_CREDIT_TYPES, ...GIVEN_REVERSAL_TYPES, ...CASH_REVERSAL_TYPES];
 

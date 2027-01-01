@@ -1942,6 +1942,14 @@
         "startup_migration_ledger.rows_affected"
       ],
       "sha256": "8084429d4bbc2e68909b834d4ce64f215a92fc5420ab7f8b17031d9fcfe8efe3"
+    },
+    {
+      "id": "M159",
+      "function": "runMigration0220_monthlyPlans",
+      "title": "monthly plans",
+      "added": "2027-01-01",
+      "columns_written": [],
+      "sha256": "9b0ebff6016025f50d811c3664407f8b56db21caf2e7db86da0c2b82e7aacaef"
     }
   ],
   "known_overlaps": [

@@ -57,8 +57,8 @@ it("binds ISO timestamps, enforces externalCustomers, and keeps null actors out 
   expect(queries[0]!.params).toContain("2026-12-07T00:00:00.000Z");
   expect(queries[0]!.sql).toContain("t.payment_method = 'x402'");
   expect(queries[2]!.sql).toContain("WHEN wt.type IN ('top_up') THEN 'cash'");
-  expect(queries[2]!.sql).toContain("WHEN wt.type IN ('top_up_bonus', 'trial_credit', 'operator_credit') THEN 'given'");
-  expect(queries[2]!.sql).toContain("WHEN wt.type IN ('bonus_reversal') THEN 'given_reversal'");
+  expect(queries[2]!.sql).toContain("WHEN wt.type IN ('top_up_bonus', 'trial_credit', 'operator_credit', 'plan_credit') THEN 'given'");
+  expect(queries[2]!.sql).toContain("WHEN wt.type IN ('bonus_reversal', 'plan_credit_reversal') THEN 'given_reversal'");
   expect(queries[2]!.sql).toContain("WHEN wt.type IN ('credit_reversal') THEN 'cash_reversal'");
 });
 

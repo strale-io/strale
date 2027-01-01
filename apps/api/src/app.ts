@@ -22,6 +22,7 @@ import { capabilitiesRoute } from "./routes/capabilities.js";
 import { walletRoute } from "./routes/wallet.js";
 import { jobsRoute } from "./routes/jobs.js";
 import { monitorsRoute } from "./routes/monitors.js";
+import { plansRoute } from "./routes/plans.js";
 import { transactionsRoute } from "./routes/transactions.js";
 import { authRoute, agentSignupHandler } from "./routes/auth.js";
 import { webhookRoute } from "./routes/webhook.js";
@@ -583,6 +584,8 @@ app.route("/v1", jobsRoute);
 // Paid recurring monitors; 404 unless STRALE_MONITORS_ENABLED is "true", or
 // "internal:<account ids>" and the caller is one of them (DEC-20261220-B).
 app.route("/v1", monitorsRoute);
+// Monthly plans; 404 unless STRALE_PLANS_ENABLED opens them (routes/plans.ts).
+app.route("/v1", plansRoute);
 app.route("/v1/auth", authRoute);
 app.route("/v1/api-keys", apiKeysRoute);
 app.route("/v1/account", accountRoute);

@@ -163,4 +163,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0209_fdaSafetySearchPersonalData: { policy: "once", reason: "labels one row, guarded on the old value; a re-run must not undo a later change. The row exists since 2026-09-06, and an onboarding run would write the label itself" },
   runMigration0210_personalDataLabels: { policy: "once", reason: "labels four named tools, guarded on the old value, and is ledgered (0210_personalDataLabels); a re-run must not undo a label that was changed later" },
   runMigration0212_listUsOpenFdaTools: { policy: "every_boot", reason: "waits, for each of two tools on its own, until the tool is onboarded and its first green week is done; a waiting return is not completion. Each listing is ledgered, so a later delisting is not undone" },
+  runMigration0220_monthlyPlans: { policy: "every_boot", reason: "the keys it creates are what gives a paid month once; a table dropped by hand comes back on the next boot, and the statements cost nothing when it is there" },
 };

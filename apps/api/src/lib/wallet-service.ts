@@ -62,7 +62,11 @@ export type LedgerEntryType =
   /** A bonus taken back because the payment that earned it was disputed or refunded (lib/stripe-dispute.ts). */
   | "bonus_reversal"
   /** Paid top-up credit taken back because its payment was disputed or refunded (lib/stripe-dispute.ts). */
-  | "credit_reversal";
+  | "credit_reversal"
+  /** Credit a paid month of a plan includes (lib/plans/record.ts). */
+  | "plan_credit"
+  /** Plan credit taken back because its payment was disputed or refunded (lib/plans/take-back.ts). */
+  | "plan_credit_reversal";
 
 export interface LockedWallet {
   id: string;
@@ -239,7 +243,7 @@ export async function debit(
     amountCents: number;
     description: string;
     referenceId?: string | null;
-    type?: Extract<LedgerEntryType, "purchase" | "bonus_reversal" | "credit_reversal">;
+    type?: Extract<LedgerEntryType, "purchase" | "bonus_reversal" | "credit_reversal" | "plan_credit_reversal">;
     apiKeyId?: string | null;
     /** Only for a take-back: the top-up and event reference, whose unique index makes it happen once. */
     stripeSessionId?: string | null;
@@ -305,7 +309,7 @@ export async function credit(
   params: {
     walletId: string;
     amountCents: number;
-    type: Extract<LedgerEntryType, "top_up" | "top_up_bonus" | "trial_credit" | "operator_credit" | "refund">;
+    type: Extract<LedgerEntryType, "top_up" | "top_up_bonus" | "trial_credit" | "operator_credit" | "refund" | "plan_credit">;
     description: string;
     referenceId?: string | null;
     stripeSessionId?: string | null;
