@@ -64,8 +64,23 @@ export const NOT_REQUESTED = {
   "https://data.gov.hk/en/terms-and-conditions": "names the terms of the data returned; requests go to data.cr.gov.hk",
   "https://data.gov.hk/en-data/dataset/": "names the dataset the data is from; requests go to data.cr.gov.hk",
   "https://www.openstreetmap.org/copyright": "attribution OpenStreetMap requires",
+  "https://www.geoapify.com/": "attribution Geoapify requires; requests go to api-eu.geoapify.com",
+  "https://cdla.dev/permissive-2-0/": "names the licence of the data returned",
+  "https://www.apache.org/licenses/LICENSE-2.0": "names the licence of the data returned",
+  "https://docs.overturemaps.org/attribution/": "attribution Overture Maps asks for; requests go to its public bucket",
   "https://console.anthropic.com/settings/billing": "tells the operator where to add credit, in lib/anthropic-client.ts",
   "https://serper.dev/": "where the price of a search was read, in lib/call-cost.ts; requests go to google.serper.dev",
+};
+/**
+ * Files that may start a program, because the program is always the same file
+ * of ours: { the file: the file it starts }. The walk goes into that file
+ * as if it were imported, so its hosts need terms records like any other.
+ * Anything else the file starts is still refused (startsOnly below). A reviewer
+ * reads every line added here.
+ */
+export const OWN_WORKERS = {
+  // DuckDB over Overture's open place data, in its own process to keep its memory out of the API's.
+  "apps/api/src/capabilities/lib/overture-places/client.ts": "apps/api/src/capabilities/lib/overture-places/worker.ts",
 };
 const NETWORK_MODULES = /^(?:node:)?(?:dns|dns\/promises|net|tls|http|https|http2|dgram)$|^(?:undici|ws|whoiser|axios|got|node-fetch)$/;
 /** Every URL in a piece of text whose host is written out. */
@@ -143,6 +158,33 @@ function parse(root, path) {
   return info;
 }
 
+/**
+ * Does this file start only `worker`? It may import nothing but fork from
+ * child_process, call it once, and name no file but the worker (and its
+ * compiled .js) outside its imports.
+ */
+function startsOnly({ tree, path }, worker) {
+  let forks = 0, other = false;
+  const named = new Set();
+  const visit = node => {
+    if (ts.isImportDeclaration(node)) {
+      const clause = node.importClause, bindings = clause?.namedBindings;
+      if (/^(?:node:)?child_process$/.test(node.moduleSpecifier.text) && !clause?.isTypeOnly) {
+        if (clause?.name || !bindings || !ts.isNamedImports(bindings) || bindings.elements.some(e => !e.isTypeOnly && (e.propertyName || e.name.text !== "fork"))) other = true;
+      }
+      return;
+    }
+    if (ts.isIdentifier(node) && node.text === "fork") {
+      if (ts.isCallExpression(node.parent) && node.parent.expression === node) forks++; else other = true;
+    }
+    if (ts.isStringLiteralLike(node) && /^(?:node:)?child_process$/.test(node.text)) other = true;
+    if (ts.isStringLiteralLike(node) && /\.[cm]?[jt]s$/.test(node.text) && node.text.includes("/")) named.add(posix.join(dirname(path), node.text).replace(/\.js$/, ".ts"));
+    ts.forEachChild(node, visit);
+  };
+  visit(tree);
+  return !other && forks === 1 && named.size === 1 && named.has(worker);
+}
+
 /** An index over one checkout: which file registers which slug, parsed lazily. */
 export function sourceIndex(root) {
   const cache = new Map();
@@ -190,6 +232,7 @@ export function upstreamsOf(slug, index) {
     for (const specifier of file.imports) {
       if (SDK_HOSTS[specifier]) { add(SDK_HOSTS[specifier], `https://${SDK_HOSTS[specifier]}/`, path); network = true; }
       if (NETWORK_MODULES.test(specifier)) network = true;
+      if (/^(?:node:)?child_process$/.test(specifier) && OWN_WORKERS[path] && startsOnly(file, OWN_WORKERS[path])) { walk(OWN_WORKERS[path]); continue; }
       if (!specifier.startsWith(".")) { imports.push({ specifier, file: path }); continue; }
       // TypeScript is imported under the name it compiles to: ./x.js is x.ts, ./x.mjs is x.mts.
       const target = [specifier.replace(/\.(m?)js$/, ".$1ts"), specifier].map(s => posix.join(dirname(path), s))
