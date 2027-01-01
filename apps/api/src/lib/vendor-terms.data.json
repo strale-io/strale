@@ -1668,7 +1668,7 @@
       "OPEN: DEC-20261023-A rules out media as content. Whether links with licence facts fall under that is the founder's decision. Until he answers, resale stays unverified here, which holds the tool back: npm run new-tools:check fails on it.",
       "The same request rules as the other Wikimedia APIs, kept in apps/api/src/capabilities/lib/wikimedia.ts."
     ],
-    "decision_ref": "DEC-20261023-A; founder decision pending on the media rule"
+    "decision_ref": "DQ-59 (open); DEC-20261023-A, the media rule"
   },
   {
     "vendor": "Wikimedia Analytics API (page views)",

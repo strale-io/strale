@@ -31,6 +31,22 @@ fill the expanded panel.
 
 *Consequence:* with option 1 the tool sells again at the next deploy, without a written confirmation. With option 2 Brazil stays unavailable until they reply. With option 3 it stays unavailable for good.
 
+**DQ-59** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **a new tool finds free pictures on Wikimedia Commons and gives links, licence and credit line; decide whether that falls under our rule against selling media, and whether its personal-data label is right**
+
+*What is established (2027-01-01):*
+- `free-image-search` is built and hidden. It returns links to pictures with a free licence (CC0, public domain, CC BY, CC BY-SA) and a credit line. It copies, stores and shows no picture.
+- DEC-20261023-A rules out media resold as content rather than as facts about it. The answer holds only links and facts. But people would use the tool to find pictures to use.
+- It handles personal data: the author's name, titles that name the people shown, and links to photos of them. Searching for a person's name finds pictures of that person. Our list of categories has no value for pictures, so the label says `name` only.
+
+*The options:*
+1. Allow it: links with licence facts are not media as content, and the label `name` with a stated limitation is enough.
+2. Allow it, but with a new personal-data category for pictures first.
+3. Leave it out.
+
+*My recommendation:* option 1. No picture passes through us, the licences allow commercial use, and the tool's page says that pictures can show real people.
+
+*Consequence:* until you answer, its terms record says "unverified" and a check stops it from being added. Nothing is on sale and nothing costs money.
+
 **DQ-53** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **six blockchain tools read their data through Alchemy, whose current terms do not say plainly whether a paid service like ours is covered; ask Alchemy in writing**
 
 *What is established (2026-12-23):*
