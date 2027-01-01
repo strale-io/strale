@@ -3,7 +3,6 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { fetchRenderedHtml } from "./lib/browserless-extract.js";
 import { assertConverterAvailableForCaller, htmlToCleanMarkdown } from "./lib/readability-convert.js";
 import { hasMoreTextThan } from "./lib/stripped-text-length.js";
-import { HOST_NOT_FOUND_RE } from "../lib/browserless-launch.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { readPageHtml, ResourceLimitError } from "../lib/resource-limits.js";
 import { assertTargetAllowed } from "./lib/tos-blocklist.js";
@@ -200,7 +199,7 @@ function mapBrowserlessError(msg: string, url?: string): Error {
       ),
     );
   }
-  if (HOST_NOT_FOUND_RE.test(msg) || msg.includes("ENOTFOUND") || msg.includes("getaddrinfo")) {
+  if (msg.includes("ERR_NAME_NOT_RESOLVED") || msg.includes("ENOTFOUND") || msg.includes("getaddrinfo")) {
     return new Error(
       `The domain${domainNote} does not exist or has no DNS records. ` +
       "Check the spelling. Use 'dns-lookup' to verify whether the domain resolves.",

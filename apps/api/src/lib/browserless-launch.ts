@@ -35,16 +35,21 @@ const BROWSERLESS_LAUNCH_ARGS = [
 
 /**
  * One set of page-loading rules for every browser tool. The checks on our side
- * (url-validator.ts) judge the address a caller names; these flags hold the
- * browser to the same ranges for everything a page loads afterwards, redirects
- * and sockets included. Every address of the browser service is built below
- * with them in it: browserlessFetch refuses any other, and
- * browser-page-rules.test.ts fails on a route that goes around both.
+ * (url-validator.ts) judge the address a caller names; these flags have the
+ * browser check everything a page loads afterwards against the same ranges
+ * before it connects, redirects and sockets included. A second check at
+ * connection time is planned.
+ *
+ * Every address of the browser service is built below with the flags in it.
+ * browserlessFetch refuses any other, and browser-page-rules.test.ts fails on
+ * a source file that uses the service's address in another way.
  */
 
 /**
- * Hosts the browser never connects to: Railway's private network, the
- * browser's own machine, and private addresses written out as numbers.
+ * Names and written-out addresses the browser does not look up: Railway's
+ * private network, its own machine, private IPv4 addresses, and every IPv6
+ * address. A public page whose address is a written-out IPv6 address is
+ * therefore refused too; one with a name that has an IPv6 address is not.
  *
  * The browser has already turned every spelling of an IPv4 address into its
  * dotted form when it applies these, to the host and then to `host:port`; `?`
@@ -60,16 +65,17 @@ const PRIVATE_HOSTS = [
   "169.254.*.*",
   ...numbers(16, 31).map((second) => `172.${second}.*.*`),
   "192.168.*.*",
-  "*:*:*", // every IPv6 address
+  "*:*:*", // every IPv6 address written out, public ones included
 ];
 const PRIVATE_NAME_RULES = `--host-resolver-rules=${PRIVATE_HOSTS.map((host) => `MAP ${host} ~NOTFOUND`).join(",")}`;
 
 /**
- * The rules above go by name. This goes by address: the browser runs it for
- * every request and socket, looks the host up itself, and sends anything that
- * is not on the public internet to a proxy that does not exist (an address the
- * rules above refuse), which ends it. A host that cannot be looked up, or a
- * name without a dot, ends the same way.
+ * The rules above go by name. This goes by address, before the connection is
+ * made: the browser runs it for its requests and sockets, looks the host up,
+ * and when an address it finds is not on the public internet it uses a proxy
+ * that does not exist (an address the rules above refuse), so that request
+ * fails. A host that cannot be looked up, or a name without a dot, fails the
+ * same way. It is not a check of the connection itself.
  *
  * Only Chrome's full headless mode runs it (`headless=new`); the older one,
  * the service's default, ignores it.
@@ -88,10 +94,14 @@ const ADDRESS_SCRIPT = `function FindProxyForURL(url, host) {
 }`;
 const ADDRESS_RULES = `--proxy-pac-url=data:application/x-ns-proxy-autoconfig;base64,${Buffer.from(ADDRESS_SCRIPT).toString("base64")}`;
 
-/** How Chrome words a host it could not look up, or that the rules above refuse. */
+/**
+ * How Chrome words a host it could not look up, or that the rules above
+ * refuse. It names the address it was first given, also when it was a redirect
+ * that failed.
+ */
 export const HOST_NOT_FOUND_RE = /net::ERR_(?:NAME_NOT_RESOLVED|PROXY_CONNECTION_FAILED|TUNNEL_CONNECTION_FAILED)/;
 
-/** Live-call traffic (WebRTC) goes by UDP, which no proxy rule sees; over TCP it follows the rules above. */
+/** Keeps live-call traffic (WebRTC) off UDP, where the rules above do not apply; over TCP they do. */
 const LIVE_CALL_RULES = "--webrtc-ip-handling-policy=disable_non_proxied_udp";
 
 /** The flags that carry the rules; every browser session starts with them. */
@@ -137,9 +147,10 @@ export function buildBrowserlessSocketUrl(baseUrl: string, token: string, timeou
   return `${socket.toString()}?token=${encodeURIComponent(token)}&timeout=${Math.ceil(timeoutMs)}&${LAUNCH_PARAMS}`;
 }
 
-/** Refuse an address of the browser service that was not built above. */
+/** Refuse an address of the browser service that is not exactly as built above. */
 export function assertPageLoadingRules(address: string | URL): void {
-  if (!String(address).includes(`&${LAUNCH_PARAMS}`)) {
+  const settings = /^[^?#]+\?token=[^&#]*&(?:timeout=\d+&)?(.*)$/s.exec(String(address))?.[1];
+  if (settings !== LAUNCH_PARAMS) {
     throw new Error("Build browser service addresses with buildBrowserlessRequestUrl or buildBrowserlessSocketUrl (lib/browserless-launch.ts).");
   }
 }

@@ -325,7 +325,8 @@ describe("web-extract shared resilience", () => {
     // Retrying was NOT attempted, even though the retry budget allowed it —
     // this is what makes "retrying will not help" true.
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(message).toMatch(/does not resolve/i);
+    // Chrome names the caller's address also when a redirect failed, so neither may be blamed alone.
+    expect(message).toContain("The page (example.com) did not open: its address, or one it redirects to, does not resolve or is one we do not open.");
     expect(message).toMatch(/retrying will not help/i);
     expect(message).not.toMatch(/usually transient/i);
   }, 10000);
