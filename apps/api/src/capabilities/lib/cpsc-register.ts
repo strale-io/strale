@@ -36,7 +36,7 @@ const MAX_PART_BYTES = 48 * 1024 * 1024;
 const LOAD_MS = 60_000;
 /** What a caller waits for a first copy. The reading goes on, so a later call finds it. A paid synchronous call has 15 seconds in all. */
 const WAIT_MS = 11_000;
-/** After this the CPSC is asked too, so that a slow database does not use up the time in which it could answer. */
+/** When the database has sent nothing after this, the CPSC is asked too, while there is time for it to answer. */
 const SAVED_WAIT_MS = 3_000;
 const SAVED_AS = "cpsc-register";
 /** Goes up when `savedLine` changes. */
@@ -271,6 +271,7 @@ async function takeSaved(): Promise<void> {
     held = saved.records;
     shorter = saved.fewer;
     if (saved.format !== FORMAT || Date.now() - saved.readAt >= TOO_OLD_MS) return;
+    unpacking = true;
     const text = await promisify(gunzip)(saved.data, { maxOutputLength: MAX_PART_BYTES });
     let from = 0;
     const { recalls, published: newest } = await readRows(saved.records, () => {
@@ -289,6 +290,8 @@ async function takeSaved(): Promise<void> {
 }
 
 let taking: Promise<void> | null = null;
+/** The saved copy has come and is being unpacked. Reading the register beside that would only slow both. */
+let unpacking = false;
 
 /** One reading at a time, shared by every call that needs it. A failure is logged here, because the callers may have stopped waiting. */
 function reload(): Promise<Register> {
@@ -327,12 +330,13 @@ function refreshIfDue(): void {
 
 /** With no copy here: the saved one, and without that a reading. Shared by the calls that arrive together. */
 async function firstCopy(): Promise<Register> {
-  const saved = (taking ??= takeSaved().finally(() => { taking = null; }));
+  const saved = (taking ??= takeSaved().finally(() => { taking = null; unpacking = false; }));
   let timer: NodeJS.Timeout | undefined;
   if (!loading) await Promise.race([saved, new Promise<void>((go) => { timer = setTimeout(go, SAVED_WAIT_MS); })]).finally(() => clearTimeout(timer));
+  if (unpacking) await saved;
   if (inDate(register)) return register;
   const reading = reload();
-  // Just after a start the saved copy can take longer than that. It still counts, above all when the CPSC fails.
+  // The saved copy can still come, and it counts above all when the CPSC fails.
   return Promise.any([reading, saved.then(() => (inDate(register) ? register : reading))]).catch(() => reading);
 }
 
