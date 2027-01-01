@@ -8,8 +8,8 @@ import Base from "../layouts/Base.astro";
 import CodeBlock from "../components/CodeBlock.astro";
 import { API_BASE } from "../lib/site-data";
 import { RECOVERY_TOKEN_TTL_MINUTES } from "../lib/code-facts";
+import { SUPPORT_EMAIL } from "../content/contact";
 
-const SUPPORT = "hello@strale.io";
 const post = (path: string, body: string) => [
   `curl -X POST ${API_BASE}${path} \\`,
   `  -H "Content-Type: application/json" \\`,
@@ -29,7 +29,7 @@ const confirmCurl = post("/v1/auth/recover/confirm", `{"email": "you@example.com
 
   <section class="section-tight" aria-label="Get a new key">
     <div class="container narrow stack-loose">
-      <div class="card panel" data-new-key data-api={API_BASE} data-support={SUPPORT} data-ttl={RECOVERY_TOKEN_TTL_MINUTES}>
+      <div class="card panel" data-new-key data-api={API_BASE} data-support={SUPPORT_EMAIL} data-ttl={RECOVERY_TOKEN_TTL_MINUTES}>
         {/* No name= attributes on purpose: the script reads the fields by id, so if it fails to load,
             a native submit carries no fields and no address or code lands in a URL. */}
         <div class="stack" data-ask-view tabindex="-1">
@@ -51,7 +51,7 @@ const confirmCurl = post("/v1/auth/recover/confirm", `{"email": "you@example.com
           <h2 class="t-subhead">Enter your code</h2>
           <div class="stack" data-sent hidden>
             <p class="t-compact">If <strong></strong> has a Strale account, a code is on its way. It works once, for {RECOVERY_TOKEN_TTL_MINUTES} minutes.</p>
-            <p class="t-compact muted">No email after a few minutes? Check your spam folder and the address. Still nothing? Email <a class="link" href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.</p>
+            <p class="t-compact muted">No email after a few minutes? Check your spam folder and the address. Still nothing? Email <a class="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
           </div>
           <form class="stack" data-code-form>
             <div class="field">

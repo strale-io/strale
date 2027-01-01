@@ -63,7 +63,7 @@ test_fixtures:
         operator: is_false
         reliability: common
   health_check_input:
-    email: hello@strale.io
+    email: test@example.com
 output_field_reliability:
   email: guaranteed
   valid: guaranteed
