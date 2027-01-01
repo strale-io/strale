@@ -15,6 +15,7 @@ import {
   OFFICER_PEP_PRICE_0194_LEDGER_KEY,
   runMigration0194_repriceOfficerPepScreen,
 } from "../startup-migrations/blocks/0194-reprice-officer-pep-screen.js";
+import { REPRICES_0216 } from "../startup-migrations/blocks/0216-reprice-nine-tools.js";
 import { SOLUTIONS } from "../db/solution-catalogue.js";
 import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 import { realSchemaDb, realSchemaDdl, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
@@ -22,6 +23,9 @@ import { realSchemaDb, realSchemaDdl, recordingExecutor } from "../test-helpers/
 beforeAll(async () => {
   await realSchemaDdl();
 }, 60_000);
+
+const WHOIS = REPRICES_0216.find((r) => r.slug === "whois-lookup")!;
+const WHOIS_LOWERED_BY = WHOIS.from - WHOIS.to;
 
 /** Tool prices and [bundle price, component sum] as production holds them before the block. */
 const TOOLS: Record<string, number> = { "officer-pep-screen": 25, "pep-check": 20, "sanctions-check": 20 };
@@ -150,7 +154,8 @@ describe("block 0194 against the real schema", { timeout: 60_000 }, () => {
       s.steps.some((st) => st.capabilitySlug === "officer-pep-screen"),
     );
     expect(Object.fromEntries(running.map((s) => [s.slug, s.componentSumCents]))).toEqual(
-      Object.fromEntries(COMPONENT_SUMS_0194.map((b) => [b.slug, b.to])),
+      // Each also runs whois-lookup, which block 0216 lowered later.
+      Object.fromEntries(COMPONENT_SUMS_0194.map((b) => [b.slug, b.to - WHOIS_LOWERED_BY])),
     );
   });
 });

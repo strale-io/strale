@@ -1,0 +1,255 @@
+# Written by npm run families:build from apps/api/src/families/eurostat/tools/eu-regional-unemployment-rate.yaml.
+# Do not edit: change the settings file and build again.
+slug: eu-regional-unemployment-rate
+family: eurostat
+engine: eurostat@2
+settings_fingerprint: 86303c696311560a
+name: EU Regional Unemployment Rate
+description: >-
+  Unemployment rates by NUTS 2 region: all education levels, from 15 to 74 years. Yearly, percent, by region. Source:
+  Eurostat.
+search_tags:
+  - regional unemployment rate
+  - NUTS 2 unemployment
+  - unemployment rate by region
+  - yearly unemployment rate Europe
+price_cents: 3
+external_cost_cents: 0
+is_free_tier: false
+category: finance
+cost_class: free_unlimited
+quota_window: none
+avg_latency_ms: 600
+upstream_note: >-
+  Every request is one GET to Eurostat's statistics API on ec.europa.eu, built from the fixed address in
+  apps/api/src/families/eurostat/source.yaml, a table code on the curated list and encoded filters. Redirects are
+  refused. No caller-supplied text becomes part of the address except a country or region code from a fixed list and a
+  checked date.
+data_source: Eurostat dissemination statistics API (JSON-stat 2.0)
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+gdpr_art_22_classification: data_lookup
+processes_personal_data: false
+geography: europe
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: Eurostat
+input_schema:
+  type: object
+  required:
+    - region
+  properties:
+    region:
+      type: string
+      description: NUTS 1 or NUTS 2 region code, such as SE11 for Stockholm or ITC4 for Lombardy.
+    year:
+      type: integer
+      minimum: 1960
+      maximum: 2100
+      description: Year, such as 2024. Leave out for the latest figure.
+output_schema:
+  type: object
+  properties:
+    value:
+      type: number
+      description: >-
+        Unemployment rates by educational attainment level and NUTS 2 region. International Standard Classification of
+        Education (ISCED 2011): All ISCED 2011 levels. Sex: Total. Age class: From 15 to 74 years. In percent.
+    unit:
+      type: string
+      description: What value is measured in.
+    measure:
+      type: string
+      description: What the figure measures, in Eurostat's words.
+    place:
+      type: string
+      description: Eurostat's code for the place.
+    place_name:
+      type: string
+      description: Eurostat's name for the place.
+    period:
+      type: string
+      description: The period the figure is for.
+    definition:
+      type: object
+      additionalProperties:
+        type: string
+      description: Eurostat's own name for each split behind the figure.
+    note:
+      type:
+        - string
+        - 'null'
+      description: Eurostat's remark on this figure, such as provisional; null when there is none.
+    dataset:
+      type: string
+      description: Eurostat's table code.
+    dataset_doi:
+      type: string
+      description: The table's DOI.
+    updated:
+      type:
+        - string
+        - 'null'
+      description: When Eurostat last changed the table.
+    source:
+      type: string
+      description: Who publishes the figure.
+    source_url:
+      type: string
+      description: The address the figure was read from.
+    licence_note:
+      type: string
+      description: Terms of reuse and attribution.
+    metadata_limitations:
+      type: string
+      description: Which rights statements were checked for this answer, and which were not.
+    as_of:
+      type: string
+      description: When we read it.
+  example:
+    value: 9.1
+    unit: percent
+    measure: >-
+      Unemployment rates by educational attainment level and NUTS 2 region. International Standard Classification of
+      Education (ISCED 2011): All ISCED 2011 levels. Sex: Total. Age class: From 15 to 74 years
+    place: SE11
+    place_name: Stockholm
+    period: '2025'
+    definition:
+      isced11: All ISCED 2011 levels
+      sex: Total
+      age: From 15 to 74 years
+      unit: Percentage
+    note: null
+    dataset: lfst_r_lfu3rt
+    dataset_doi: 10.2908/LFST_R_LFU3RT
+    updated: 2026-12-10T23:00:00+0100
+    source: Eurostat
+    source_url: >-
+      https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lfst_r_lfu3rt?lang=EN&freq=A&geo=SE11&isced11=TOTAL&sex=T&age=Y15-74&unit=PC&sinceTimePeriod=2025&untilTimePeriod=2025
+    licence_note: >-
+      Reused under Commission Decision 2011/833/EU; source: Eurostat. Strale reshapes the JSON-stat response into a flat
+      list; Eurostat is not responsible for this rendering.
+    metadata_limitations: >-
+      Source declarations checked in the returned JSON-stat metadata; separately linked ESMS documents and catalogue
+      rights notices are not inspected.
+    as_of: '2027-01-01T13:42:34.513Z'
+test_fixtures:
+  known_answer:
+    - input:
+        region: SE11
+        year: 2025
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 8.19
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 10.01
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: percent
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: '2025'
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Stockholm
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        region: ES61
+        year: 2024
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 14.85
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 18.15
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: percent
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: '2024'
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Andalucía
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+    - input:
+        region: ITC4
+        year: 2025
+      expected_fields:
+        - field: value
+          operator: gt
+          value: 2.7
+          reliability: guaranteed
+        - field: value
+          operator: lt
+          value: 3.3
+          reliability: guaranteed
+        - field: unit
+          operator: equals
+          value: percent
+          reliability: guaranteed
+        - field: period
+          operator: equals
+          value: '2025'
+          reliability: guaranteed
+        - field: place_name
+          operator: equals
+          value: Lombardia
+          reliability: guaranteed
+        - field: licence_note
+          operator: not_null
+          reliability: guaranteed
+  health_check_input:
+    region: SE11
+    year: 2025
+output_field_reliability:
+  value: guaranteed
+  unit: guaranteed
+  measure: guaranteed
+  place: guaranteed
+  place_name: guaranteed
+  period: guaranteed
+  definition: guaranteed
+  note: common
+  dataset: guaranteed
+  dataset_doi: guaranteed
+  updated: common
+  source: guaranteed
+  source_url: guaranteed
+  licence_note: guaranteed
+  metadata_limitations: guaranteed
+  as_of: guaranteed
+limitations:
+  - title: Figures can be revised
+    text: >-
+      Eurostat revises its statistics. `updated` is when the table last changed, `as_of` is when we read it, and `note`
+      carries Eurostat's own remark on a figure, such as provisional or estimated.
+    category: accuracy
+    severity: info
+  - title: Places covered
+    text: >-
+      EU and EFTA countries and official candidate countries, as far as the table has them. A place or date without a
+      figure is reported as not found and is not charged.
+    category: coverage
+    severity: info
