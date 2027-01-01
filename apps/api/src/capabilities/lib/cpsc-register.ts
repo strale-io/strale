@@ -231,7 +231,7 @@ async function load(): Promise<{ fresh: Register; lines: Buffer[] }> {
     // Counted again from the start when still more is missing. The copy in use is given up at 48 hours, so there is time for this.
     else if (!shorter || recalls.length < shorter.records - MOST_LOST) {
       shorter = { records: recalls.length, since: now };
-      noteFewer(SAVED_AS, shorter).catch((err) => notSaved(err));
+      noteFewer(SAVED_AS, shorter).catch((err) => { logWarn("cpsc-register-not-saved", "Since when the CPSC sends fewer recalls could not be saved; a deploy begins that day again", { err: inWords(err) }); });
     }
     if (shorter && now - shorter.since >= SHORTER_AFTER_MS) {
       logWarn("cpsc-register-shorter", "The CPSC has sent a shorter register for a day; it is taken over", { recalls: recalls.length, before: held });
@@ -250,7 +250,6 @@ async function load(): Promise<{ fresh: Register; lines: Buffer[] }> {
 }
 
 const inWords = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 300);
-const notSaved = (err: unknown) => logWarn("cpsc-register-not-saved", "The copy of the CPSC register could not be saved; the one in memory is used", { err: inWords(err) });
 
 async function save({ recalls, readAt }: Register, lines: Buffer[]): Promise<void> {
   const begunIn = resets;
@@ -258,7 +257,7 @@ async function save({ recalls, readAt }: Register, lines: Buffer[]): Promise<voi
     const data = await promisify(gzip)(Buffer.concat(lines));
     if (begunIn === resets) await saveSourceCopy(SAVED_AS, { format: FORMAT, readAt, records: recalls.length, data });
   } catch (err) {
-    notSaved(err);
+    logWarn("cpsc-register-not-saved", "The copy of the CPSC register could not be saved; the one in memory is used", { err: inWords(err) });
   }
 }
 
@@ -337,7 +336,10 @@ async function firstCopy(): Promise<Register> {
   if (inDate(register)) return register;
   const reading = reload();
   // The saved copy can still come, and it counts above all when the CPSC fails.
-  return Promise.any([reading, saved.then(() => (inDate(register) ? register : reading))]).catch(() => reading);
+  return Promise.any([reading, saved.then(() => (inDate(register) ? register : reading))]).catch(() => {
+    // degraded-ok: nothing is swallowed: both failed, and the reading's own error is thrown instead of a list of two.
+    return reading;
+  });
 }
 
 export async function getRegister(): Promise<Register> {
