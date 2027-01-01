@@ -97,9 +97,9 @@ describe("manifest example selection", () => {
   it("strips schema annotations without deleting fields named example or default", () => {
     expect(discoverySchema({ type: "object", example: { name: "hidden" }, properties: { example: { type: "string", default: "hidden" }, default: { type: "number" } } })).toEqual({ type: "object", properties: { example: { type: "string" }, default: { type: "number" } } });
   });
-  it("bounds controlled tags and avoids promoting Serper-backed search", () => {
+  it("adds the words buyers search for to the category, and none to a tool that is switched off", () => {
     expect(discoveryTags("image-to-text", "document-extraction")).toEqual(["document-extraction", "OCR", "image to text"]);
-    expect(discoveryTags("google-search", "web-intelligence")).toEqual(["web-intelligence"]);
+    expect(discoveryTags("google-search", "web-intelligence")).toEqual(["web-intelligence", "web search", "search engine results", "SERP API", "internet search"]);
     expect(discoveryTags("keyword-suggest", "web-intelligence")).toEqual(["web-intelligence"]);
   });
 });
