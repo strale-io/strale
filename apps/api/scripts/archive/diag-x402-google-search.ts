@@ -1,6 +1,6 @@
 import postgres from "postgres";
 
-// The wallet to look at is an argument, so that no payer is written down here.
+// Lists one wallet's recent paid google-search calls.
 const wallet = process.argv[2];
 if (!wallet) throw new Error("usage: diag-x402-google-search.ts <payer wallet>");
 

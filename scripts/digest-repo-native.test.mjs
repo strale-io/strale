@@ -20,7 +20,8 @@ import {
   HANDOFF_DIR,
 } from "./digest-repo-native-lib.mjs";
 
-import { buildReport, describeError, titleKey } from "./digest-shadow.mjs";
+import { buildReport } from "./digest-shadow.mjs";
+import { describeError, titleKey } from "./public-log.mjs";
 
 const realRoot = repoRootFrom(import.meta.url);
 

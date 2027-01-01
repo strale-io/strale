@@ -33,24 +33,13 @@
  */
 import { repoRootFrom, repoNativePriorities, recentHandoffActivity, comparePriorities } from "./digest-repo-native-lib.mjs";
 import { repoNativeDistributionSurfaces, compareDistributionSurfaces } from "./distribution-lib.mjs";
-import { createHash } from "node:crypto";
+import { describeError, titleKey } from "./public-log.mjs";
 import { realpathSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
 const REPO_ROOT = repoRootFrom(import.meta.url);
 const FETCH_NOTION_PATH = resolve(REPO_ROOT, "apps/api/src/lib/daily-digest/fetch-notion.ts");
-
-/** Stands in for a title in the log: the same title always gives the same key. */
-export function titleKey(title) {
-  return createHash("sha256").update((title ?? "").trim().toLowerCase()).digest("hex").slice(0, 10);
-}
-
-/** An error's text can quote what it was reading, so only its type and HTTP status are shown. */
-export function describeError(err) {
-  const status = /\b[45]\d\d\b/.exec(err instanceof Error ? err.message : "")?.[0];
-  return `${err instanceof Error ? err.name : typeof err}${status ? ` (HTTP ${status})` : ""}`;
-}
 
 function repoPriorityLines(priorities) {
   return [

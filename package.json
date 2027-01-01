@@ -46,7 +46,7 @@
     "routines:test": "node --test scripts/claude-routines.test.mjs",
     "vendors:view": "node scripts/generate-vendor-view.mjs",
     "digest:shadow": "npx tsx scripts/digest-shadow.mjs",
-    "digest:shadow:test": "node --test scripts/digest-repo-native.test.mjs",
+    "digest:shadow:test": "node --test scripts/digest-repo-native.test.mjs scripts/vendor-roster-drift.test.mjs",
     "candidates:test": "node --test scripts/candidates.test.mjs",
     "instructions:check": "node scripts/check-agent-instructions.mjs",
     "instructions:test": "node --test scripts/agent-instructions.test.mjs",

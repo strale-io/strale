@@ -851,7 +851,8 @@ jobs:
       # tests only here (parser, 14-day split, handoff window, comparison,
       # workflow reachability) -- the shadow comparison itself runs daily
       # in .github/workflows/m3-digest-shadow.yml, report only, and is not
-      # part of this PR gate.
+      # part of this PR gate. Also covers what the weekly vendor drift
+      # report prints.
       - run: npm run digest:shadow:test
       # Inactive project-document candidates (T6 M3 batch 4,
       # docs/project/candidates/end-session.md): the /end-session
