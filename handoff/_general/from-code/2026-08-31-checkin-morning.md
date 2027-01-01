@@ -87,7 +87,7 @@ printed separately, plainly labelled, with nothing concluded from it.
 
 | | before | after |
 |---|---|---|
-| headline | one customer, one point of failure | largest buyer at 76.0% — €55.49 against €17.54 from everyone else |
+| headline | one customer, one point of failure | largest buyer at 76.0%, set against everyone else |
 | repeat | nobody bought on more than one day | 3 non-top buyers came back on a later day |
 
 ### Tests discriminate in both directions
@@ -128,7 +128,7 @@ exist, both are 100% attributed, both return `comparable = true`:
 
 | completed week | revenue | payers | top share | non-top repeat buyers |
 |---|---|---|---|---|
-| 2026-08-24 | €73.03 | 13 | **76.0%** (€55.49 vs €17.54) | **3** |
+| 2026-08-24 | €73.03 | 13 | **76.0%** | **3** |
 | 2026-08-17 | €66.31 | 5 | **96.4%** | 0 |
 | 2026-08-10 | €39.24 | 1 | 19.0% | 0 — `comparable = false`, only 19.0% attributed |
 
@@ -144,16 +144,9 @@ payer above 60%) is still not cleared.
 
 ### Who actually paid — last complete week, 13 payers
 
-| payer | spend | calls | active days |
-|---|---|---|---|
-| `x402:e9e672ef71` | €55.49 | 1,142 | 7 |
-| `user:e3c68534` (the card customer) | €9.09 | 20 | 3 |
-| `x402:35f8dfc00f` | €5.44 | 55 | 2 |
-| `x402:6bfcaec686` | €2.05 | 41 | 3 |
-| 9 further wallets | **€0.96 combined** | 20 | 1 each |
+Per-payer figures come from `payerFacts`, not from this note.
 
-**"13 payers" is 4 buyers and 9 trials** — €72.07 of the €73.03 sits in the top
-four. Same shape as yesterday's caution about "12 payers", and it must survive
+**"13 payers" is 4 buyers and 9 trials** — nearly all of the €73.03 sits in the top four. Same shape as yesterday's caution about "12 payers", and it must survive
 into any plan built on the number. `newPayers`/`returningPayers` remain `null`
 and are reported `unavailable`, not guessed.
 
@@ -343,9 +336,7 @@ morning's own work. Remote branch count 45 → 40.
    week closing 2026-09-07 gives the second point, and it is the first time
    concentration can be read as a series rather than a level.
 3. **The three returning non-top buyers are the most valuable thing on the
-   record.** Two arrived through general utilities (`address-geocode`,
-   `image-to-text`) rather than the compliance wedge, and the card customer
-   through `competitor-compare`. If that holds a second week it outranks further
+   record.** They arrived through general utilities and comparison rather than the compliance wedge. If that holds a second week it outranks further
    KYB build-out, and GOALS should say so as a ranking rather than an
    observation.
 4. **Sweep for other opt-in guards.** F2 incident 9's generalisation is not local

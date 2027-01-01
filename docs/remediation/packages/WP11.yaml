@@ -24,15 +24,13 @@ production_evidence:
     the code — the users INSERT commits on its own and the wallet follows in a
     second transaction.
   trial_farming_is_live_not_hypothetical: >
-    Eight accounts share signup IP hash `d5ab85828d59fa6f`, created between
-    2026-05-25T21:40Z and 2026-05-27T17:07Z — seven at `abhoward.site`
-    (burg2, charls, aas, gjsad7, jkasdfgggg, zalupa2, zaebsaid) and one at
-    `kiacc.ink`. Each was granted 200 cents; total 1,600 cents. All eight spent
+    Eight accounts share one signup IP hash, created within two days on two
+    throwaway domains. Each was granted 200 cents; total 1,600 cents. All eight spent
     zero. Every one of them came through `/v1/auth/register`: their ledger rows
     read "Welcome trial credits", and the whole database holds exactly ONE row
     reading "(agent self-signup)".
   the_disposable_list_would_not_have_caught_it: >
-    Neither `abhoward.site` nor `kiacc.ink` appears in the 5,361-domain
+    Neither of those two domains appears in the 5,361-domain
     disposable list, so that gate would not have stopped this either. A per-IP
     cap would have, and NEITHER path had one — `/v1/signup` counted same-IP
     signups but only ever set `flagged_for_review: true`. Note the limit of
@@ -47,10 +45,8 @@ production_evidence:
     realised, and there is nothing to reconcile.
   three_authorities_write_trial_credit: >
     Beyond the two signup handlers, two rows carry manual admin grants typed
-    `trial_credit` — "SpendLatch evaluation credits" (2,300 cents) and
-    "SpendLatch evaluation top-up — restore to EUR 25.00" (1,625 cents), both
-    on 2026-04-09 for one user. 3,925 cents of the 15,725 total came from
-    neither signup path.
+    `trial_credit`, both evaluation credits. 3,925 cents of the 15,725 total
+    came from neither signup path.
   closure_has_never_run_in_production: >
     `SELECT COUNT(*) FROM users WHERE deleted_at IS NOT NULL` returns 0. The
     delete → re-register trial loop is reachable but unexercised.
@@ -598,7 +594,7 @@ founder_decisions_2026_08_23:
     present at acceptance and deliberately not mutated.
   farmed_trial_credit: >
     LEFT AS HISTORICAL STATE. 1,600 cents granted to the eight accounts behind
-    signup IP hash d5ab85828d59fa6f. All eight spent zero, so the exposure was
+    one signup IP hash. All eight spent zero, so the exposure was
     already contained. Verified still present and deliberately not reclaimed.
 
 out_of_scope:

@@ -50,14 +50,9 @@ ignored `.env` files copied in.
 2026-09-28     €53.35   1079 calls
 ```
 
-Last completed week unchanged (7 payers, 79.8%, €57.94 vs €14.67, €0
+Last completed week unchanged (7 payers, 79.8%, €0
 unattributed, 4 on >1 day, 7 paying days). New/returning and first-purchase:
-`unavailable`. In progress: 11 payers, largest 63.1% (€48.67 vs €28.41). Quiet
-list 4 (largest €6.66 at 29 d). Second source for the in-progress "others"
-figure: wallet holds captured since 10-27 19:30Z = €21.39 across three
-registered accounts (integration account €19.78, card customer €1.35, a 10-29
-signup €0.26 on trial credit) — consistent with the €28.41 non-largest total
-once x402 small payers are added. Per-tool margin: still `known_calls 0`
+`unavailable`. In progress: 11 payers, largest 63.1%. Quiet list 4. Second source for the in-progress "others" figure: wallet holds captured since 10-27 19:30Z across the registered accounts, consistent with the non-largest total once x402 small payers are added. Per-tool margin: still `known_calls 0`
 everywhere — the margin window is the completed week 10-19, before H5
 recorded costs; readable after Monday's close. D10 free funnel: October 35
 free IPs / 135 calls vs August's 2 callers (target ×5 met), 1 paid conversion.

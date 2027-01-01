@@ -25,8 +25,7 @@ copied in, `mcp-server` and `sdk-typescript` built for the root typecheck.
    10-03..10-08 (no failed entries, unlike the 09-29..10-01 weekly-limit
    failures — machine off/asleep is the likely reading). Eight mornings
    without a sweep; nothing customer-facing broke in the gap (below).
-2. **Week of 09-28 closed €53.35**, rising from €36.13, **94.0% one buyer**
-   (€50.13 vs €3.22). Week of 10-05 is €31.34 at day 6 (85.9% one buyer) —
+2. **Week of 09-28 closed €53.35**, rising from €36.13, **94.0% one buyer**. Week of 10-05 is €31.34 at day 6 (85.9% one buyer) —
    the 10-01 surge did not hold.
 3. **German `dependency_health` fixture corrected** (block 0119) — the last of
    DQ-33's six. Removes the day's dominant platform alarm (94
@@ -52,28 +51,17 @@ copied in, `mcp-server` and `sdk-typescript` built for the root typecheck.
 2026-08-31     €58.77   1168 calls
 ```
 
-Last completed week (09-28): rising; 8 payers; largest 94.0% (€50.13 vs
-€3.22; prior week 68.5%); 4 bought on >1 day; 7 paying days; new/returning
-`unavailable` (identity instrument too young). Quiet list 11 (largest €6.66
-at 9 d). Dashboard: revenue €37.45 rolling 7d, buyers 29, identity 100%,
+Last completed week (09-28): rising; 8 payers; largest 94.0%; 4 bought on >1 day; 7 paying days; new/returning
+`unavailable` (identity instrument too young). Quiet list 11. Dashboard: revenue €37.45 rolling 7d, buyers 29, identity 100%,
 spend €2.01 (estimated).
 
 **Second source — `payerFacts`** (scratchpad `payers.mts`, not committed):
-week 09-28 = **5335 c**, largest `x402:v1:e9e672ef…` 5013 c = 94.0% — equals
-the pack. Week 10-05 so far 3134 c, largest 2691 c = 85.9% — equals. €0
+both weeks equal the pack, totals and top share. €0
 unattributed in every window.
 
-**Largest buyer per UTC day** (c / calls): 10-02 948/142, 10-03 73/18,
-10-04 519/22, 10-05 292/49, 10-06 486/124, 10-07 969/308, 10-08 602/167,
-10-09 305/45, 10-10 37/7 (by ~07:00Z). 10-01 was 1628/483. So the surge was a
-spike; the level since is ~€5/day.
+**Largest buyer:** the 10-01 surge was a spike, not a new level.
 
-**Others:** account buyer `user:v1:e3c68534…` 262 c last week, **305 c
-on 5 of 6 days** this week (daily again; DQ-21, no outreach). Wallet
-`x402:v1:2e55b616…` 75 c on 4 days. Wallet `x402:v1:7e104b54…` 50 c (22
-calls, 2 days). The daily jwt-decode wallet `x402:v1:59273355…` last bought
-10-02. Revenue-heartbeat "a paying customer has gone quiet" alerts fired 16×
-in the window, the hours climbing 6.3 h → 193.6 h — `unverified:` which
+**Others:** the account buyer is daily again (DQ-21, no outreach). Revenue-heartbeat "a paying customer has gone quiet" alerts fired 16× in the window — `unverified:` which
 payer each tracks (alert keys not decoded this run).
 
 **Customer-visible failures — `french-company-data`** (`who-called --days 30

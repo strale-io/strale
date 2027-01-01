@@ -11,14 +11,11 @@ Proactivity level 5. Everything below is second-sourced or marked `unverified:`.
 Two findings, both corrections to what this repository currently believes, both
 measured twice:
 
-1. **The German workload our largest customer walked away from was not lost to
-   refusals. 127 of the 159 failures were our data vendor answering "Payment
+1. **The German workload of 2026-08-24 was not lost to refusals. 127 of the 159 failures were our data vendor answering "Payment
    Required" — the free allowance ran out inside their list.** The product
    change GOALS.md names as "the highest-value open product change we have"
    addresses 32 of those 159.
-2. **Last week's fall in concentration has not repeated.** The three buyers who
-   produced it paid €16.58 in the week of 08-24 and €0.47 in the week of 08-31.
-   Top share is back to 98.6%.
+2. **Last week's fall in concentration has not repeated.** The buyers who produced it mostly did not return. Top share is back to 98.6%.
 
 Neither leads to a founder decision today, and one open item that reached
 `main` this morning is already being repaired by the session that owns it.
@@ -41,45 +38,30 @@ Discrete ISO weeks, canonical external population:
 2026-07-27   €10.85   193 calls
 ```
 
-`growth()` reads **rising**. Last completed week: 13 payers, top share 76.0%
-(€55.49 vs €17.54), 100% of revenue attributable, 4 payers bought on more than
+`growth()` reads **rising**. Last completed week: 13 payers, top share 76.0%,
+100% of revenue attributable, 4 payers bought on more than
 one day, someone paid on all 7 days. `newPayers` / `returningPayers` still
 `unavailable` and must stay that way.
 
 ### The concentration finding, and how it was second-sourced
 
-The commercial pack prints the in-progress week at **98.6% top share (€50.85 vs
-€0.71 across 9 payers)** and correctly draws no verdict from a partial window.
+The commercial pack prints the in-progress week at **98.6% top share** and correctly draws no verdict from a partial window.
 The verdict is not the percentage; it is the carry-over, which I computed
 separately through `payerFacts` over the two discrete weeks (scratchpad
 `payer-series.mts`, not committed — it calls the module, never SQL):
 
-| payer (truncated key) | week 08-24 | week 08-31 |
-|---|---|---|
-| `x402:v1:e9e672ef…` (largest) | €55.49 | €50.85 |
-| `user:v1:e3c68534…` (the card account) | €9.09 | **absent** |
-| `x402:v1:35f8dfc0…` | €5.44 | €0.47 |
-| `x402:v1:6bfcaec6…` | €2.05 | **absent** |
-| nine others | €1.01 | €0.24 |
+Per-payer figures come from `payerFacts`, not from this note.
 
-Five wallets appear this week that were not there last week; every one bought
-once, for €0.02–€0.05. So the 08-24 week's "13 payers" was one habitual buyer,
+The wallets that are new this week bought once each. So the 08-24 week's "13 payers" was one habitual buyer,
 three short bursts and nine trials — and the bursts did not return. The two
 computations (commercial pack; per-payer carry-over) agree on both weeks'
 totals and shares.
 
-`user:v1:e3c68534…` is the card customer. Last purchase **2026-08-28 19:16Z**,
-so **nine days silent** as of this run.
-
 ### Instrument gap found, not fixed — the quiet list answers a stale question
 
 `commercial-brief.ts` calls `quietPayers(lastFull)`, so "who has gone quiet" is
-asked **as of the end of the last completed week** (2026-08-31T00:00Z). On that
-date the card customer had bought three days earlier and is correctly not
-quiet; today they are nine days silent, and the pack's quiet list still reports
-one buyer at €0.30. The metric is not wrong on its own terms — the *question*
-is up to seven days stale, and it is stale in the direction that hides the
-single event this file has been watching for a week.
+asked **as of the end of the last completed week** (2026-08-31T00:00Z). A buyer who stopped just before that date is correctly not quiet then, and may be quiet today without the list saying so. The metric is not wrong on its own terms — the *question*
+is up to seven days stale, and it is stale in the direction that hides the event this file has been watching for.
 
 Not fixed today, deliberately: the honest fix is a second, trailing read whose
 window starts `now − 7 days` (so `daysQuiet ≥ 7` by construction and a Monday
@@ -178,13 +160,11 @@ Three consequences:
 - The refusal-shape change addresses **32 of 159**. Worth doing, no longer the
   headline.
 - The 2026-08-27 entry pricing OpenRegister Pro (€59/month) computed break-even
-  against the **36 calls we answered** (€7.20) instead of the **195 the
-  customer asked for** (€39.00 at list). Its verdict — not justified — may still
+  against the **36 calls we answered** instead of the **195 asked for**. Its verdict — not justified — may still
   hold on one unrepeated day, but its arithmetic was five-fold out. Both
   corrections are written into GOALS.md rather than left in this file.
 - The trigger the 08-27 entry set, "re-open if the free reset is exhausted again
-  immediately", is the right one and fires from tonight. **Tomorrow's run should
-  check whether this wallet returns to German after 23:40Z.**
+  immediately", is the right one and fires from tonight. **Tomorrow's run should check whether German demand returns after 23:40Z.**
 
 Logged as **LESSONS.md F2 incident 11** (count 10 → 11), with the arm named
 explicitly: the earlier incidents counted the wrong rows; this one counted the
@@ -378,13 +358,11 @@ and that nothing is owed from here.
 
 ## Next action
 
-1. **Tonight/tomorrow: does the largest customer return to German after the
-   23:40Z reset?** That single observation decides whether OpenRegister capacity
+1. **Tonight/tomorrow: does German demand return after the 23:40Z reset?** That single observation decides whether OpenRegister capacity
    becomes a founder decision or the 08-27 verdict stands. Nothing else about
    this is worth writing until it is known.
 2. **The quiet-payer trailing read** (section A). Contained, discriminating test
-   available, and it is the instrument that currently hides our second-largest
-   customer's nine-day silence.
+   available, and it is the instrument that currently hides a recent silence.
 3. **Structured refusal candidates** for the registry name paths, correctly
    sized this time.
 4. **G9, not this run's:** `pr-563-check`'s three unmerged record edits

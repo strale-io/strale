@@ -115,19 +115,19 @@ complete   anonymous                              1,533
 complete   2e3d9f92-2301-48f8-96cf-cab285451c70  222
 pending    anonymous                              129
 customer   anonymous                              116
-complete   7935ddf2-...                           104
-complete   28d4d681-...                           101
+complete   registered user A                      104
+complete   registered user B                      101
 test       374b977e-42d9-432a-ac72-fd0893a24a45  55
 pending    374b977e-42d9-432a-ac72-fd0893a24a45  35
-customer   28d4d681-...                           18
-customer   7935ddf2-...                           8
+customer   registered user B                      18
+customer   registered user A                      8
 customer   2e3d9f92-...                           4
 ```
 
 **Pattern observable**: `test` is 100% one user (`374b977e`) — a user
 who also has 37,491 `complete` rows; this is extremely consistent with
 "Petter's own test/dev API key." `customer` is a mix of `anonymous` (free
-tier) + specific registered users (`28d4d681`, `7935ddf2`, `2e3d9f92`) —
+tier) + specific registered users (two outside users and `2e3d9f92`) —
 looks like "real external customer traffic." A KYB solution execution
 is tagged `customer`, which is consistent with that interpretation.
 

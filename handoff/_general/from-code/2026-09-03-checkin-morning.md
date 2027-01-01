@@ -32,15 +32,10 @@ the 08-31 run measured it and already carried into GOALS.md. Today is day 4 of
 the 08-31 week; the pack correctly refuses every payer question on it. The next
 genuine reading is that week's close on 2026-09-06.
 
-Safe to state, because it is an absolute daily rate for one identified payer and
-not a ratio over a partial window: the largest buyer is at **€42.11 across four
-elapsed days (about €10.5/day)**, against €7.93/day in the last completed week.
-They have not paused. Second-sourced by the dashboard's independent rolling-7d
-window (€78.86, essentially flat against yesterday's €79.05).
+Safe to state: the largest buyer has not paused. Second-sourced by the dashboard's
+independent rolling-7d window (€78.86, essentially flat against yesterday's €79.05).
 
-Deliberately **not** stated anywhere: that non-top revenue has fallen. It reads
-€0.54 at day 4 against €17.54 for a full week, which is the partial-window
-artefact GOALS.md has rejected twice. It is not a finding.
+Deliberately **not** stated anywhere: that non-top revenue has fallen. A part week against a full one is the partial-window artefact GOALS.md has rejected twice. It is not a finding.
 
 ## Step B — overnight health
 
@@ -177,15 +172,9 @@ The `german-company-data` figure is **not** read as unmet demand — it is the
 slug OpenRegister exhaustion suspended, and per the standing note this bucket
 mixes enumerator sweeps with real asks. Recorded, not acted on.
 
-**One signup, and it is worth a name.** `toolkits@composio.dev`, registered
-2026-09-02T14:40Z, **zero calls since**. We publish `packages/composio-strale`,
-a Composio integration, and Composio appears in CLAUDE.md's distribution-PR
-protocol as a tracked framework platform — so this is plausibly the first
-platform-side look at that integration rather than an ordinary trial. No
-outreach: DQ-21 settled that a narrower answer is not licence to approach anyone
-else, and the charter's boundary is unchanged. Behaviour is the only instrument.
-Two other signups in the window, both zero-call: `2000.aman.sinha@gmail.com`
-(09-01), `jakub.harvanik123@gmail.com` (08-28).
+Three signups in the window, all with zero calls. No outreach: DQ-21 settled that a
+narrower answer is not licence to approach anyone else, and the charter's boundary is
+unchanged.
 
 ## Step C — decision queue
 
@@ -241,24 +230,18 @@ not asserted to be: the clamp was reverted in place, the suite re-run, and
 went red (1 failed | 39 passed); restored, 40 pass. The other three cases pin the
 refusal boundary and the absent-versus-unenabled distinction.
 
-**First production reading, ever:** one quiet payer, **€0.30, nine days
-silent** — a trial, not a buyer, and correctly captioned as a floor.
+**First production reading, ever:** one quiet payer — a trial, not a buyer, and correctly captioned as a floor.
 
 **What the metric deliberately cannot see, and it is the thing that matters.**
-`provider@dlgt.io` — the card customer, the only registered buyer, and the one
-DQ-21 left behaviour as the sole instrument for — **has bought nothing since
-2026-08-28T19:16Z**. Their history: an exploratory burst of 12 capabilities on
-08-25, then 3 × `competitor-compare` at €1.00 on 08-26 and 3 more on 08-28.
-Longest previous gap: 2 days. Current gap: 6. They do not appear in the quiet
-list because the metric judges the last *completed* week and 08-28 falls inside
-it; the in-progress week is judged on nothing, on purpose.
+The card customer has been quiet since last week. They do not appear in the quiet list
+because the metric judges the last *completed* week; the in-progress week is judged on
+nothing, on purpose.
 
 Second-sourced by a different route — external completed paid calls per day:
 4 distinct payers/day steady 08-24 through 08-29, 3 on 08-31 and 09-01, **1 on
 both 09-02 and 09-03**. Both routes agree.
 
-**Stated as a fact and explicitly not as a verdict.** Three active days of
-history make a gap weak evidence, and the week closing 2026-09-06 is what
+**Stated as a fact and explicitly not as a verdict.** A short history makes a gap weak evidence, and the week closing 2026-09-06 is what
 settles it. Written into GOALS.md in that form.
 
 ## Step E — authorities updated
@@ -304,8 +287,7 @@ across the operator scripts.
 
 1. **2026-09-06 is the date that matters.** The 08-31 week closes; it is the
    first honest test of both open questions — whether the fall in dependence
-   (96.4% to 76.0%) continues, and whether the card customer's six-day silence
-   is a stop or a pause. `quietPayers` will answer the second one directly for
+   (96.4% to 76.0%) continues, and whether the card customer's silence is a stop or a pause. `quietPayers` will answer the second one directly for
    the first time.
 2. OpenRegister credits reset 2026-09-06T23:40Z; the four DE listings return on
    their own. No action, but verify rather than assume.
