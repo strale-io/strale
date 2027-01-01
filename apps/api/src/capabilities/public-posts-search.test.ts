@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getExecutor } from "./index.js";
 import "./public-posts-search.js";
-import { CONTENT_NOTICE, resetPaceForTests } from "./public-posts-search.js";
-import { popularityLists } from "./lib/popularity-lists.js";
+import { CONTENT_NOTICE, isWebsitesOwnName, resetPaceForTests } from "./public-posts-search.js";
+import { chromeList } from "./lib/popularity-lists.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { sourceBlockDetails } from "../lib/site-access.js";
@@ -12,9 +12,12 @@ import { sourceBlockDetails } from "../lib/site-access.js";
  * published definitions: Mastodon's Status and Account pages, and
  * app.bsky.feed.defs in @atproto/api 0.35.1.
  */
-vi.mock("./lib/popularity-lists.js", () => ({ popularityLists: vi.fn() }));
-const KNOWN = new Set(["example-news.com", "testco.com", "tommytestfiger.com", "anna-testsson.net"]);
-const table = { get: (name: string) => (KNOWN.has(name) ? 1 : 0) };
+vi.mock("./lib/popularity-lists.js", async (real) => ({ ...await real<typeof import("./lib/popularity-lists.js")>(), chromeList: vi.fn() }));
+// The name lookup before each request, so that no test reaches a network.
+vi.mock("../lib/url-validator.js", async (real) => ({ ...await real<typeof import("../lib/url-validator.js")>(), validateUrl: async () => {} }));
+/** The step of the list that the website itself has: 3 is the top 10,000, 4 the top 50,000. Above it, the step of its best address. */
+const STEPS: Record<string, number> = { "example-news.com": 3, "testco.com": 1, "anna-testsson.net": 3, "xyzzina.com": 3, "anna.com": 2, "xyzzinatestsson.com": 7, "quite-popular.com": 4 };
+const table = { get: (name: string) => (name === "only-below.com" ? 1 << 4 : STEPS[name] ? (STEPS[name] << 4) | STEPS[name] : 0) };
 
 const toot = (over: Record<string, unknown> = {}, account: Record<string, unknown> = {}) => ({
   id: "1", created_at: "2027-01-01T10:00:00.000Z", sensitive: false, spoiler_text: "", visibility: "public", language: "en",
@@ -42,7 +45,7 @@ const json = (body: unknown, status = 200) => () => new Response(JSON.stringify(
 beforeEach(() => {
   calls.length = 0;
   resetPaceForTests();
-  vi.mocked(popularityLists).mockReset().mockResolvedValue({ chrome: { table }, majestic: { table } } as never);
+  vi.mocked(chromeList).mockReset().mockResolvedValue({ table } as never);
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => { calls.push({ url, init }); return reply(); });
   reply = () => { throw new Error("no request was expected"); };
 });
@@ -79,7 +82,7 @@ describe("public-posts-search", () => {
     expect(provenance.source).toBe("mastodon.social");
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe("https://mastodon.social/api/v1/timelines/tag/Testco?limit=40");
-    expect(calls[0].init).toMatchObject({ redirect: "error", headers: { "User-Agent": expect.stringContaining("strale.io") } });
+    expect(calls[0].init).toMatchObject({ redirect: "manual", headers: { "User-Agent": expect.stringContaining("strale.io") } });
   });
 
   it("[success] returns an organisation's own Bluesky posts, without its reposts, replies or profile", async () => {
@@ -110,7 +113,9 @@ describe("public-posts-search", () => {
     it.each([
       ["@writer", "Handles and email"], ["writer@social.example", "Handles and email"], ["from:writer", "operators"], ["author : writer", "operators"],
       ["https://social.example/writer", "web address"], ["writer.bsky.social", "web address"], ["+46 70 000 00 00", "must be words"],
-      ["Anna Testsson", "reads as a person's name"], ["AnnaMaria Testsson", "reads as a person's name"], ["Dr Testsson", "reads as a person's name"],
+      ["Anna Testsson", "a person's name"], ["AnnaMaria Testsson", "a person's name"], ["Dr Testsson", "a person's name"],
+      ["Testsson Anna", "a person's name"], ["ANNATESTSSON", "a person's name"], ["#annatestsson", "a person's name"], ["the Anna Testsson", "a person's name"],
+      ["news about Anna Testsson", "a person's name"], ["Anna Testsson news", "a person's name"],
       ["x", "2 to 60"], ["one two three four five six", "at most 5 words"],
     ])("refuses the topic '%s' before any request", async (topic, words) => {
       const err = await refusal({ topic });
@@ -119,14 +124,15 @@ describe("public-posts-search", () => {
       expect(calls).toHaveLength(0);
     });
 
-    it("lets a name through when a widely known website carries it, as with a fashion house", async () => {
-      reply = json([toot()]);
-      expect((await run({ topic: "Tommy Testfiger" })).output.hashtag).toBe("TommyTestfiger");
+    it("refuses a person's name as a topic also when a much visited website carries it, without looking", async () => {
+      await refusal({ topic: "Anna Testsson" });
+      await refusal({ topic: "Testco Anna" });
+      expect(chromeList).not.toHaveBeenCalled();
     });
 
     it.each([
       ["someone.bsky.social", "Bluesky's own address"], ["anna.example-news.com", "often one person's account"], ["unknown-site.com", "could not be shown"],
-      ["anna.me", "could not be shown"], ["did:plc:invented", "website address"], ["example news", "website address"],
+      ["anna.me", "could not be shown"], ["xyzzinatestsson.com", "could not be shown"], ["quite-popular.com", "could not be shown"], ["only-below.com", "could not be shown"], ["did:plc:invented", "website address"], ["example news", "website address"],
     ])("refuses the account '%s' before any request", async (account, words) => {
       const err = await refusal({ account });
       expect(err.message).toContain(words);
@@ -134,16 +140,44 @@ describe("public-posts-search", () => {
       expect(calls).toHaveLength(0);
     });
 
-    it("takes a public body's ending without the website lists, and a pasted profile link", async () => {
-      reply = json({ feed: [skeet({}, { handle: "agency.gov" })] });
+    it("takes a public body's ending without the website list, and a pasted profile link", async () => {
+      reply = json({ feed: [skeet({}, { handle: "agency.gov", displayName: "Agency" })] });
       expect((await run({ account: "https://bsky.app/profile/agency.gov" })).output.account).toBe("agency.gov");
-      expect(popularityLists).not.toHaveBeenCalled();
+      expect(chromeList).not.toHaveBeenCalled();
     });
 
-    it("refuses a known website whose account carries a person's name", async () => {
-      reply = json({ feed: [skeet({}, { handle: "anna-testsson.net", displayName: "Anna Testsson" })] });
-      expect((await refusal({ account: "anna-testsson.net" })).message).toContain("reads as a person's");
+    it.each([
+      "Xyzzina Testsson | writer, dev and runner", "Anna Testsson | writer, dev and runner", "Anna", "Xyzzina", "", "   ", "🌻", "Anna Testsson", "Xyzzina Testsson", "ANNATESTSSON",
+      "Testsson, Anna", "Example News | Anna Testsson", "Anna Testsson, Example News", "Xyzzina at Example News", "Example News editor", "E. N.", "Анна Тестссон", "Grace", "Dr Testsson", "the writer",
+    ])("returns nothing from an account named '%s', though its website is much visited", async (displayName) => {
+      reply = json({ feed: [skeet({}, { displayName })] });
+      const err = await refusal({ account: HANDLE });
+      expect(err.message).toContain("could not be shown for this one");
+      expect(err.details.field).toBe("account");
+      // The reason repeats neither the name nor a post.
+      if (displayName.trim().length > 3) expect(err.message).not.toContain(displayName);
+      expect(err.message).not.toContain("Invented headline");
     });
+
+    it("returns nothing when the name is missing, or when one of the posts shows another name", async () => {
+      reply = json({ feed: [skeet({}, { displayName: undefined })] });
+      expect((await refusal({ account: HANDLE })).message).toContain("could not be shown");
+      reply = json({ feed: [skeet(), skeet({}, { displayName: "Anna Testsson" })] });
+      expect((await refusal({ account: HANDLE })).message).toContain("could not be shown");
+    });
+
+    it.each([["anna.com", "Anna"], ["anna-testsson.net", "Anna Testsson"], ["agency.gov", "Anna Testsson, Agency"], ["agency.gov", "Xyzzina Testsson"]])(
+      "refuses a person at %s named '%s'", async (handle, displayName) => {
+        reply = json({ feed: [skeet({}, { handle, displayName })] });
+        expect((await refusal({ account: handle })).message).toContain("could not be shown");
+      });
+
+    it.each([
+      ["example-news.com", "Example News"], ["example-news.com", "The Example-News 📰"], ["example-news.com", "EXAMPLE NEWS"], ["example-news.com", "Example-News.com"], ["nytimes.com", "The New York Times"],
+      ["theexample.com", "The Example"], ["bbc.com", "BBC News"], ["example.edu", "Example University"], ["agency.gov", "AGENCY"], ["9to5example.com", "9to5Example"],
+    ])("takes the name of the website at %s: '%s'", (handle, name) => { expect(isWebsitesOwnName(name, handle)).toBe(true); });
+    it.each([["xt.com", "Xyzzina Testsson"], ["xtw.com", "Xyzzina Testsson Writer"], ["atwriter.com", "Anna T. Writer"], ["example.com", "Example writer"], ["example.com", "News"], ["example.com", "The"], ["example.com", "E"], ["bsky.app", "Bluesky"]])(
+      "does not take another name at %s: '%s'", (handle, name) => { expect(isWebsitesOwnName(name, handle)).toBe(false); });
 
     it("returns nothing when Bluesky no longer verifies the handle", async () => {
       reply = json({ feed: [skeet({}, { handle: "handle.invalid" })] });
@@ -184,7 +218,7 @@ describe("public-posts-search", () => {
       expect([output.returned, output.left_out.marked_sensitive]).toEqual([1, 1]);
     });
 
-    it("keeps nothing between calls: a post deleted on the network is not in the next answer", async () => {
+    it("keeps nothing between calls: a post the network no longer shows is not in the next answer", async () => {
       reply = json([toot(), toot({ url: "https://social.example/@writer/2" })]);
       expect((await run({ topic: "testco" })).output.returned).toBe(2);
       reply = json([toot()]);
@@ -226,6 +260,12 @@ describe("public-posts-search", () => {
     const err = await failure({ topic: "testco" });
     expect(err.name).toBe("SourceBlockedError");
     for (const seen of [err, sanitizeFailureReason(err.message)]) expect(sourceBlockDetails(seen)).toMatchObject({ retryable: false });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("[upstream-failure] does not follow a redirect", async () => {
+    reply = () => new Response(null, { status: 302, headers: { location: "https://elsewhere.example/" } });
+    expect((await failure({ topic: "testco" })).name).toBe("UpstreamUnavailableError");
     expect(calls).toHaveLength(1);
   });
 

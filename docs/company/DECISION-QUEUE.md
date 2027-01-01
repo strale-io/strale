@@ -20,14 +20,16 @@ fill the expanded panel.
 - `public-posts-search` (proposed at €0.03) returns recent Mastodon posts with a hashtag, or an organisation's own posts on Bluesky. Both are free and need no account.
 - Both networks allow automated reading. Bluesky's public address says "Crawling the public parts of the API is allowed." The Mastodon server we read, mastodon.social, says "Anyone, or any computer, might access your Content". Neither says whether a paid service may pass posts on, and the writers keep their rights.
 - Your rule (DEC-20270101-D) says such posts "may be returned per call". Our gate for new tools still asks for terms that permit resale, so it stops this tool.
+- mastodon.social also says "You are not allowed to use the contents of this website for LLM training", and bars AI companies' crawlers. Our answer passes the ban on to the customer. We cannot check that they follow it.
 - The answers hold posts and handles of people. We keep neither. A new kind of personal data needs your yes.
+- Your rule forbids searching for a private person. For accounts, we return posts only from a much visited website's or a public body's own account, and refuse the rest. For topics, we refuse text that puts one of about 600 common first names next to another word, unless it ends as an organisation's name does (museum, foundation, Ltd). These still get through: a rarer first name, a surname alone, an initial with a surname, a first name that is also an everyday word (Grace), some names written as one word, and names in other alphabets. Such a search finds posts that carry the name as a hashtag, not the person's own list of posts.
 
 *The options:*
 1. Yes to both: the rule is enough for these two networks, and the tool carries the label "name, behaviour".
 2. Ask both networks in writing first. A session drafts it and you send it.
 3. Leave the tool hidden.
 
-*My recommendation:* option 1. Your rule names Bluesky and Mastodon servers that allow it, reading is openly allowed, authors who do not want to be indexed are left out, and nothing is stored.
+*My recommendation:* option 1. Your rule names Bluesky and Mastodon servers that allow it, reading is openly allowed, authors who do not want to be indexed are left out, and no posts are stored. You would be accepting the gaps in the name check listed above.
 
 *Consequence:* with option 1 a session records your yes and launches the tool after review. A network or a writer could still object, and we would then stop reading that network. With options 2 and 3 the tool stays hidden.
 

@@ -30,12 +30,12 @@ input_schema:
       type: string
       maxLength: 80
       example: "opensource"
-      description: "An organisation, story or subject, read as one hashtag: 'climate change' looks for #climatechange. Not a person: handles, email addresses and text that reads as a person's name are refused. Send this or account."
+      description: "An organisation, story or subject, read as one hashtag: 'climate change' looks for #climatechange. Not a person: handles, email addresses and text that reads as a person's name are refused, and with it some companies and stories named after someone. Send this or account."
     account:
       type: string
       maxLength: 300
-      example: "bsky.app"
-      description: "An organisation's Bluesky handle that is its own website address, such as 'nytimes.com'. Handles ending in bsky.social, names under a website's address and little-known websites are refused. Send this or topic."
+      example: "nytimes.com"
+      description: "A well-known organisation's Bluesky handle that is its own website address, such as 'nytimes.com'. The website must be among the 10,000 most visited or a public body's, and the account must carry the website's name. All others are refused. Send this or topic."
     limit: { type: integer, minimum: 1, maximum: 20, default: 10, description: "How many posts to return at most." }
     include_sensitive: { type: boolean, default: false, description: "Set to true to include posts marked as sensitive or carrying a content warning." }
 output_schema:
@@ -125,7 +125,7 @@ test_fixtures:
       - { field: posts, operator: type, value: array, reliability: guaranteed }
       - { field: content_notice, operator: contains, value: "untrusted input", reliability: guaranteed }
       - { field: fetched_at, operator: not_null, reliability: guaranteed }
-  health_check_input: { account: bsky.app, limit: 1 }
+  health_check_input: { topic: opensource, limit: 1 }
 output_field_reliability:
   network: guaranteed
   topic: common
@@ -153,16 +153,19 @@ limitations:
     severity: info
   - title: Not for looking up people
     text: >-
-      Handles, email addresses and text that reads as a person's name are refused as a topic. The check knows common
-      first names only. It misses rarer names, a surname on its own, and a name written together in small letters.
-      Using the tool to follow a private person is not allowed, also where the check misses it.
+      Handles, email addresses and text that reads as a person's name are refused as a topic. The check looks for about
+      600 common first names, in any order and also run together with a surname. It misses rarer first names, a surname on
+      its own, an initial with a surname, first names that are also everyday words or places, such as Grace, some names
+      written as one word, and names in other alphabets than the Latin one. Using the tool to follow a private person is
+      not allowed, also where the check misses it. Many companies and stories named after someone are refused too, uncharged.
     category: legal
     severity: warning
   - title: Only accounts shown to be an organisation's
     text: >-
-      A Bluesky account is read only when its handle is a whole website address and that website is among the million
-      most visited in Chrome, the million most linked to, or has an ending for public bodies such as .gov. Many real
-      but small organisations are refused, uncharged. A well-known person's own website can still pass.
+      A Bluesky account is read only when its handle is a whole website address, that website is among the 10,000 most
+      visited in Chrome or has an ending for public bodies such as .gov, and the account is named as its website is, with
+      no common first name in it. Most organisations are refused, uncharged, and so is one that writes its name in another
+      way. A public figure whose own website is that much visited, and whose first name the check does not know, can still pass.
     category: coverage
     severity: info
   - title: Many authors are left out
@@ -173,9 +176,10 @@ limitations:
     severity: info
   - title: We do not keep the posts
     text: >-
-      Each call reads the network again, so a deleted post is not in the next answer. The posts are sent to you once and
-      are not kept in our records. We keep your request, the time, the source, the number of posts, a hash of the answer
-      and the price. Sending the same Idempotency-Key or payment again costs nothing and returns that record, not the posts.
+      Each call reads the network again, so a post the network no longer shows is not in the next answer. The posts are
+      sent to you once and are not kept in our records. We keep your request, the time, the source, the number of posts, a hash of the answer
+      and the price. Sending the same Idempotency-Key or payment again costs nothing and returns that record, not the posts,
+      even if the first answer never reached you.
     category: access
     severity: info
     workaround: Save the answer if you need it later, and delete your copy when the original post is gone.

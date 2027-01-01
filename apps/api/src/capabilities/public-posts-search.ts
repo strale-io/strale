@@ -1,16 +1,16 @@
-import { getDomain, getPublicSuffix } from "tldts";
+import { getDomain, getDomainWithoutSuffix, getPublicSuffix } from "tldts";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { readBoundedInt } from "../lib/capability-input.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
-import { discardBody } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { isBlockStatus, SourceBlockedError } from "../lib/site-access.js";
 import { sliceStorable } from "../lib/storable-json.js";
 import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 import { decode, visible } from "./lib/page-text.js";
-import { looksLikePersonName } from "./lib/person-name.js";
-import { popularityLists } from "./lib/popularity-lists.js";
+import { looksLikePersonName, mayNamePerson } from "./lib/person-name.js";
+import { BANDS, chromeList, ownStep } from "./lib/popularity-lists.js";
 import { replaceTags } from "./lib/strip-tags.js";
 
 /**
@@ -21,12 +21,15 @@ import { replaceTags } from "./lib/strip-tags.js";
  * "no search by a private person's name, no profile building, and deletions
  * honoured". So:
  *   - a topic may not be a handle, an address or what reads as a person's name;
- *   - an account must be a whole website's name, which Bluesky verifies, and
- *     that website must be a widely known one or have an ending that only
- *     public bodies get. Its display name may not read as a person's;
- *   - every call reads the network afresh and nothing is cached, so a post
- *     deleted there is not in the next answer. Strale's records keep no posts
- *     and no handles of authors either (lib/not-kept-outputs.ts).
+ *   - an account is refused unless three things show that it is an
+ *     organisation's own: its handle is a whole website's name, which Bluesky
+ *     verifies; that website is among the 10,000 most visited in Chrome or has
+ *     an ending that only public bodies get; and the name shown on the account
+ *     is that website's name, with no person's name in it. Many real
+ *     organisations are refused, which is the side we chose to be wrong on;
+ *   - every call reads the network afresh and nothing is cached, so a post the
+ *     network no longer shows is not in the next answer. Strale's records keep
+ *     no posts and no handles of authors either (lib/not-kept-outputs.ts).
  *
  * Bluesky's word search refuses callers without an account (HTTP 403 on
  * 2027-01-01), so it is not used.
@@ -41,7 +44,7 @@ const MAX_POSTS = 20;
 /** Read in the one request, so that posts left out do not empty the answer. Mastodon allows no more. */
 const READ_POSTS = 40;
 const MAX_TEXT_CHARS = 5_000;
-/** The whole call has 15 seconds, and the website lists may take 11 of them after a restart. */
+/** The whole call has 15 seconds, and the website list may take 11 of them after a restart. */
 const TOTAL_TIME_MS = 13_500;
 const REQUEST_TIME_MS = 8_000;
 
@@ -85,7 +88,7 @@ const topicRefusal = (message: string) =>
   inputRefusal(message, "topic", 'Send \'topic\' as one hashtag or a short name, such as "spotify" or "climate change".');
 
 /** The hashtag for a topic, or a refusal. */
-export async function topicTag(raw: string): Promise<string> {
+export function topicTag(raw: string): string {
   const topic = raw.trim().replace(/^#/, "");
   if (topic.includes("@")) throw topicRefusal(`${PERSON_TOPIC} Handles and email addresses are refused.`);
   if (/[/\\]/.test(topic) || /^\S+\.\p{L}{2,}$/u.test(topic)) throw topicRefusal("'topic' must be plain words, not a web address or a handle.");
@@ -94,8 +97,8 @@ export async function topicTag(raw: string): Promise<string> {
   // A hashtag has no spaces or punctuation: "climate change" is #climatechange.
   const tag = topic.replace(/[^\p{L}\p{M}\p{N}_]/gu, "");
   if (tag.length < 2 || tag.length > 60 || topic.split(/\s+/).length > 5) throw topicRefusal("'topic' must be 2 to 60 characters and at most 5 words, because it is read as one hashtag.");
-  if (looksLikePersonName(topic) && !(await isKnownWebsite(`${tag.toLowerCase()}.com`))) {
-    throw inputRefusal(`${PERSON_TOPIC} '${topic}' reads as a person's name.`, "topic", "Send 'topic' as the organisation, story or subject the posts are about.");
+  if (looksLikePersonName(topic)) {
+    throw inputRefusal(`${PERSON_TOPIC} '${topic}' reads as if it holds a person's name.`, "topic", "Send 'topic' as the organisation, story or subject the posts are about.");
   }
   return tag;
 }
@@ -105,14 +108,17 @@ const PUBLIC_BODY_ENDING = /^(?:gov|mil|int|edu|(?:gov|mil)\.[a-z]{2}|gouv\.fr|a
 /** Endings meant for people. */
 const PERSONAL_ENDING = /^(?:me|name)$/;
 
-/** Is the website among the million most visited in Chrome, or the million most linked to? */
-async function isKnownWebsite(domain: string): Promise<boolean> {
-  const { chrome, majestic } = await popularityLists();
-  return chrome.table.get(domain) !== 0 || majestic.table.get(domain) !== 0;
+/** No private person's own website is visited this much. A blog or a portfolio can be among the first million. */
+const VISITED_ENOUGH = 10_000;
+
+/** Is the website itself, and not only an address below it, among the 10,000 most visited in Chrome? */
+async function isMuchVisited(domain: string): Promise<boolean> {
+  const step = ownStep((await chromeList()).table.get(domain));
+  return step > 0 && BANDS[step - 1] <= VISITED_ENOUGH;
 }
 
 const accountRefusal = (message: string) =>
-  inputRefusal(message, "account", 'Send \'account\' as an organisation\'s Bluesky handle that is its own website address, such as "nytimes.com".');
+  inputRefusal(message, "account", 'Send \'account\' as an well-known organisation\'s Bluesky handle that is its own website address, such as "nytimes.com".');
 
 /** The handle of an organisation's account, or a refusal. */
 export async function organisationHandle(raw: string): Promise<string> {
@@ -123,10 +129,42 @@ export async function organisationHandle(raw: string): Promise<string> {
   if (domain !== handle) throw accountRefusal("'account' must be the organisation's main address. A name under a website's address is often one person's account.");
   const ending = getPublicSuffix(handle) ?? "";
   if (PUBLIC_BODY_ENDING.test(ending)) return handle;
-  if (PERSONAL_ENDING.test(ending) || !(await isKnownWebsite(handle))) {
-    throw accountRefusal("'account' must be an organisation's, and that could not be shown for this one. Its website is not in either of the two lists of a million known websites that Strale checks, or has an ending meant for people.");
+  if (PERSONAL_ENDING.test(ending) || !(await isMuchVisited(handle))) {
+    throw accountRefusal("'account' must be an organisation's, and that could not be shown for this one. Its website is not among the 10,000 most visited in Chrome, or has an ending meant for people. Many real organisations are refused for this reason.");
   }
   return handle;
+}
+
+/** Words an organisation puts after its name and leaves out of its address: "BBC News" at bbc.com. */
+const AFTER_THE_NAME = new Set(["news", "university", "inc"]);
+
+/**
+ * Do the words, each in full or by its first letter, spell the address? "New
+ * York Times" spells "nytimes". One must be there in full: first letters alone
+ * fit too many people.
+ */
+function spells(words: string[], address: string, oneInFull = false): boolean {
+  if (words.length === 0) return address === "" && oneInFull;
+  const [word, ...rest] = words;
+  return (address.startsWith(word) && spells(rest, address.slice(word.length), oneInFull || word.length > 1))
+    || (address.startsWith(word[0]) && spells(rest, address.slice(1), oneInFull));
+}
+
+/**
+ * Is the name shown on the account the name of its website, and nobody's own?
+ * Everything in the name must be accounted for: "Jane | writer", "Jane Doe,
+ * Example News" and an empty name all fail.
+ */
+export function isWebsitesOwnName(name: string, handle: string): boolean {
+  if (mayNamePerson(name)) return false;
+  const all = name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const bare = (getDomainWithoutSuffix(handle) ?? "").replace(/-/g, "");
+  if (!bare || mayNamePerson(bare)) return false;
+  const words = all[0] === "the" ? all.slice(1) : all;
+  // "Booking.com" spells the whole address.
+  return [all, words, AFTER_THE_NAME.has(words[words.length - 1]) ? words.slice(0, -1) : words].some(tried =>
+    tried.length > 0 && tried.length <= 8
+    && (tried.join("") === handle.replace(/[.-]/g, "") || spells(tried, bare)));
 }
 
 // ─── The two networks ────────────────────────────────────────────────────────
@@ -173,10 +211,12 @@ const fromHtml = (html: string) => tidy(decode(replaceTags(replaceTags(html, /<b
 async function request(source: typeof MASTODON | typeof BLUESKY, url: string, started: number): Promise<Response> {
   takeTurn(source);
   const left = TOTAL_TIME_MS - (Date.now() - started);
-  // unguarded-fetch-ok: both callers pass a fixed host
-  const response = await fetch(url, {
+  // Both callers pass a fixed host. A redirect is not followed: it comes back as it is and counts as a failure.
+  const response = await safeFetch(url, {
     headers: { "User-Agent": STRALE_REGISTRY_USER_AGENT, Accept: "application/json" },
-    redirect: "error",
+    maxRedirects: 0,
+    returnOnRedirectCap: true,
+    httpsOnly: true,
     signal: AbortSignal.timeout(Math.max(1_000, Math.min(REQUEST_TIME_MS, left))),
   }).catch((err: unknown) => {
     throw fetchUnavailable(source, err);
@@ -300,9 +340,9 @@ async function blueskyPosts(handle: string, started: number): Promise<unknown[]>
   }
   const { feed } = object(await readJson(BLUESKY, response));
   if (!Array.isArray(feed)) throw unreadable(BLUESKY);
-  const name = feed.map(entry => object(object(object(entry).post).author)).find(author => text(author.handle).toLowerCase() === handle)?.displayName;
-  if (looksLikePersonName(text(name))) {
-    throw accountRefusal("'account' must be an organisation's, and the name shown on this one reads as a person's.");
+  const own = feed.map(entry => object(object(object(entry).post).author)).filter(author => text(author.handle).toLowerCase() === handle);
+  if (!own.every(author => isWebsitesOwnName(text(author.displayName), handle))) {
+    throw accountRefusal("'account' must be an organisation's, and that could not be shown for this one: the name on the account is not simply the name of its website, or holds a person's name.");
   }
   return feed;
 }
@@ -324,7 +364,7 @@ registerCapability("public-posts-search", async (input: CapabilityInput) => {
   }
   const includeSensitive = input.include_sensitive === true;
 
-  const tag = topic ? await topicTag(topic) : null;
+  const tag = topic ? topicTag(topic) : null;
   const handle = topic ? null : await organisationHandle(account);
   const judged = tag !== null
     ? (await mastodonPosts(tag, started)).map(raw => judgeMastodon(raw, includeSensitive))

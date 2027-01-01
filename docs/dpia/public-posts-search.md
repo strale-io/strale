@@ -47,8 +47,8 @@ nothing. On those conditions the interest outweighs the intrusion.
 
 | Risk | Likelihood | Severity | Notes |
 |---|---|---|---|
-| **Following a private person** through a topic | Low to medium | High | Names are recognised by common first names only. Rarer names, a surname alone and a name run together in small letters get through. Reading by hashtag finds few posts about a private person, and never a list of their own posts. |
-| **Following a person through their Bluesky account** | Low | Medium | Only handles that are a widely known website's whole address are read, and a display name that reads as a person's is refused. A well-known person's own website can still pass. |
+| **Following a private person** through a topic | Low to medium | High | Names are recognised by about 600 common first names, in any order and also run together with a surname. These get through: rarer first names, a surname alone, an initial with a surname, first names that are also everyday words or places (Grace, Paris), some names written as one word, and names in other alphabets than the Latin one. Reading by hashtag finds few posts about a private person, and never a list of their own posts. |
+| **Following a person through their Bluesky account** | Very low | Medium | An account is refused unless it is shown to be an organisation's own (section 4). What can still pass is a public figure whose own website is among the 10,000 most visited in Chrome, whose account has that website's name, and whose first name the check does not know. |
 | **A deleted post lives on** | Low at Strale | Medium | Strale keeps no posts and reads live. The customer's own copy is outside Strale's control; the answer asks them to delete it. |
 | **Opinions, health or belief in a post's text** | Medium | Medium | Posts marked as sensitive are left out by default. Unmarked ones are not recognised. |
 | **Reuse against the author's wish**, such as training language models | Medium | Low to medium | The answer says that mastodon.social does not allow it. Strale cannot enforce it. |
@@ -56,19 +56,28 @@ nothing. On those conditions the interest outweighs the intrusion.
 ## 4. Mitigations
 
 - Topics: handles, email and web addresses, numbers, search operators and text
-  that reads as a person's name are refused, uncharged.
-- Accounts: see the second risk above. Replies and reposts are left out.
+  that reads as a person's name are refused, uncharged. Many
+  companies and stories named after someone are refused as well. Only a name that
+  ends as an organisation's does (museum, foundation, Ltd) is let through.
+- Accounts: everything is refused, uncharged, unless all three hold. The handle
+  is a whole website address, which Bluesky verifies. That website is among the
+  10,000 most visited in Chrome, or has an ending given only to public bodies.
+  The name on the account is that website's name and nothing more, with no first
+  name in it, everyday ones such as Grace included. An empty name is refused.
+  Most real organisations are refused too, and that is accepted. Replies and
+  reposts are left out.
 - Authors: on Mastodon only accounts whose setting allows indexing; on Bluesky
   no account or post with the label that hides it from people without an
   account. The answer says how many posts were left out.
 - One request per call, no cache, a slow pace for each network, and a stop when
   a network refuses.
-- A repeated Idempotency-Key or payment returns the record, not the posts.
+- A repeated Idempotency-Key or payment returns the record, not the posts, also
+  when the first answer never arrived.
 
 ## 5. Residual risk and decision
 
-The risk left is a person looked up under a name the check does not know. The
-tool's public limitations say so and say that this use is not allowed. Whether
+The risk left is a person looked up as a topic under a name the check does not
+know (the first risk above lists which). The tool's public limitations say so and say that this use is not allowed. Whether
 that is acceptable, and the personal-data label itself, is Petter's decision
 (DQ-61). The tool stays hidden until then.
 
