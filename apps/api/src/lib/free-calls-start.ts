@@ -42,7 +42,7 @@ export function limitStartSentence({ live, earlierAccounts }: StartDates = DATES
     : `For accounts created before ${day(live)}, the limit starts on ${day(earlierAccounts)}; until then their calls to free tools are not counted or charged.`;
 }
 
-/** The one sentence the pricing page, the docs and the API's own descriptions carry. */
+/** The one sentence the pricing page, the published MCP package and the API's own descriptions carry. */
 export const LIMIT_START_SENTENCE = limitStartSentence();
 
 /** That sentence until every account's start is past, then "": for texts written per request (the hosted MCP server). */
