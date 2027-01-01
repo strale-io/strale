@@ -125,6 +125,18 @@ describe("website-popularity", () => {
     expect((await run({ domain: "www.gov.uk" })).output.listed_count).toBe(1);
   });
 
+  it.each([["gov.uk"], ["https://gov.uk/browse"], ["nhs.uk"]])("[not-found] tells a caller who sends only %s to send it with www.", async (domain) => {
+    const { error } = await failure({ domains: [domain] });
+    expect(error.details).toEqual(expect.objectContaining({ field: "domains", fix: expect.stringMatching(/^Send 'domains' with www\. in front/) }));
+    expect(calls).toHaveLength(0);
+  });
+
+  it("says when the lists were read, not when they were looked in", async () => {
+    await run({ domain: "iana.org" });
+    vi.setSystemTime(new Date("2027-01-01T20:00:00Z"));
+    expect((await run({ domain: "iana.org" })).provenance.fetched_at).toMatch(/^2027-01-01T12:0/);
+  });
+
   it("[success] finds the rank of a name that Majestic lists with www., and the better one of two", async () => {
     const { output } = await run({ domains: ["www.ncbi.nlm.nih.gov", "ncbi.nlm.nih.gov", "www.gov.scot"] });
     expect(output.results.map((r: any) => r.majestic_links.rank)).toEqual([85, 85, 3674]);

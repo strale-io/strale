@@ -1,5 +1,5 @@
 import { domainToASCII, domainToUnicode } from "node:url";
-import { getDomain } from "tldts";
+import { getDomain, getPublicSuffix } from "tldts";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { BANDS, bestStep, ownStep, popularityLists, type HeldList } from "./lib/popularity-lists.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
@@ -41,6 +41,9 @@ function readDomains(input: CapabilityInput): string[] {
   if (!list.every((d): d is string => typeof d === "string" && d.length <= MAX_URL_CHARS)) {
     throw inputRefusal("'domains' must be a list of texts, each one website address.", "domains", "Send 'domains' as a list such as [\"ikea.com\", \"bbc.co.uk\"].");
   }
+  if (!list.some(hostOf) && list.some(isSharedEnding)) {
+    throw inputRefusal("'domains' must be addresses of single websites, and this is an ending that many sites share.", "domains", "Send 'domains' with www. in front if the site has it, such as [\"www.gov.uk\"].");
+  }
   if (!list.some(hostOf)) throw inputRefusal("'domains' must be website addresses, and none of these is one.", "domains", "Send 'domains' as a list such as [\"ikea.com\", \"bbc.co.uk\"].");
   return list;
 }
@@ -62,6 +65,12 @@ function hostOf(raw: string): Host | null {
   // Judged as typed: www.gov.uk is a website, though gov.uk is an ending like co.uk.
   const typed = toTypedHost(raw).toLowerCase().startsWith("www.");
   return typed && getDomain(`www.${key}`) ? { name: `www.${key}`, key, onlyWithWww: true } : null;
+}
+
+/** "gov.uk" or "co.uk". */
+function isSharedEnding(raw: string): boolean {
+  const key = domainToASCII(toBareHost(raw));
+  return key.includes(".") && getPublicSuffix(key) === key;
 }
 
 function look(raw: string, chrome: HeldList, majestic: HeldList) {
@@ -128,7 +137,8 @@ registerCapability("website-popularity", async (input: CapabilityInput) => {
     },
     provenance: {
       source: "Chrome UX Report (Google), from the monthly copy at github.com/zakird/crux-top-lists, and Majestic Million",
-      fetched_at: new Date().toISOString(),
+      // The lists are kept in memory: when the older of the two was read, not when this call looked in them.
+      fetched_at: new Date(Math.min(chrome.readAt, majestic.readAt)).toISOString(),
       acquisition_method: "licensed_bulk",
       license: "CC BY 4.0 and CC BY 3.0",
       license_url: "https://creativecommons.org/licenses/by/4.0/",

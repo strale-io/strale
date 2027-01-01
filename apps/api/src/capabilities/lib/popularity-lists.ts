@@ -154,6 +154,8 @@ export interface HeldList {
   /** A month for Chrome's list ("2026-11"), a day for Majestic's. */
   asOf: string;
   rows: number;
+  /** When the file was read, in ms. */
+  readAt: number;
 }
 
 /** The last `count` whole months before `now`, newest first. */
@@ -198,7 +200,7 @@ async function readChrome(held: HeldList | null): Promise<HeldList> {
       }
     });
     if (rows - 1 < MIN_ROWS) throw unusable(CHROME, `the file held ${rows - 1} rows, and the list has a million.`);
-    return { table, asOf: month, rows: rows - 1 };
+    return { table, asOf: month, rows: rows - 1, readAt: Date.now() };
   }
   throw unusable(CHROME, "no list from the last four months could be read.");
 }
@@ -225,7 +227,7 @@ async function readMajestic(): Promise<HeldList> {
     table.put(key, better(table.get(key), rank));
   });
   if (rows - 1 < MIN_ROWS) throw unusable(MAJESTIC, `the file held ${rows - 1} rows, and the list has a million.`);
-  return { table, asOf: new Date(changed).toISOString().slice(0, 10), rows: rows - 1 };
+  return { table, asOf: new Date(changed).toISOString().slice(0, 10), rows: rows - 1, readAt: Date.now() };
 }
 
 // ─── Keeping the lists ───────────────────────────────────────────────────────
