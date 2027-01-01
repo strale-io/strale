@@ -136,6 +136,15 @@ describe("eori-validate: service failures throw (row 19)", () => {
     expect(r.output).toMatchObject({ valid: true, trader_name: "Example GmbH", city: "Berlin" });
   });
 
+  it("reads the XML escapes in a name and an address once", async () => {
+    fetchMock.mockImplementation(async () =>
+      soap("<result><eori>DE123456789012345</eori><status>0</status><statusDescr>Valid</statusDescr><name>A &amp; B &amp;lt; GmbH</name><address>Road 1 &amp; 2</address><city>K&#246;ln&#0;</city><country> </country></result>"),
+    );
+    const exec = await load("eori-validate", "./eori-validate.js");
+    const r = await exec(EORI);
+    expect(r.output).toMatchObject({ trader_name: "A & B &lt; GmbH", trader_address: "Road 1 & 2", city: "Köln&#0;", country: null, street: null });
+  });
+
   it("still answers a malformed number from the format check without calling the service", async () => {
     const exec = await load("eori-validate", "./eori-validate.js");
     const r = await exec({ eori: "12" });

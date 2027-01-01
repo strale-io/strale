@@ -1,13 +1,4 @@
-/** vat-validate's SOAP adapter returns XML text without decoding entities. */
-export function decodeViesText(value: string): string {
-  const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-  return value.replace(/&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);/gi, entity => {
-    const key = entity.slice(1, -1);
-    if (!key.startsWith("#")) return entities[key.toLowerCase()] ?? entity;
-    const point = key[1].toLowerCase() === "x" ? parseInt(key.slice(2), 16) : Number(key.slice(1));
-    return point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff) ? String.fromCodePoint(point) : entity;
-  });
-}
+import { decodeXmlText } from "../xml-text.js";
 
 const LEGAL_FORM_SUFFIX = /(?:^|\s)(ab|gmbh|ltd|limited|sa|s a|bv|b v|oy|oyj|a s|as|aps|a p s|plc|inc|llc|ag|nv|sarl|sas)$/;
 
@@ -34,9 +25,14 @@ export function compareCompanyNames(invoice: string, registered: string): "exact
   return a !== "" && a === normaliseCompanyName(registered) ? "equivalent" : "different";
 }
 
-/** Source text can contain XML escapes, line breaks and invisible direction marks. */
+/** A source's text can contain line breaks and invisible direction marks. */
+export function tidySourceName(value: string): string {
+  return value.replace(/\s+/gu, " ").replace(/[\p{Cc}\p{Cf}]/gu, "").trim();
+}
+
+/** The same for a registry or screening source, which can pass on XML escapes. vat-validate has read its own. */
 export function sanitiseSourceName(value: string): string {
-  return decodeViesText(value).replace(/\s+/gu, " ").replace(/[\p{Cc}\p{Cf}]/gu, "").trim();
+  return tidySourceName(decodeXmlText(value));
 }
 
 /** Recognise trailing forms independently of the equivalence comparison. */
