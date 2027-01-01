@@ -35,7 +35,7 @@ async function boot(value: string | undefined) {
 }
 
 beforeEach(() => { registered.jobs.length = 0; });
-afterEach(() => { delete process.env.STRALE_MONITORS_ENABLED; });
+afterEach(() => { delete process.env.STRALE_MONITORS_ENABLED; delete process.env.STRALE_PLANS_ENABLED; });
 
 describe("paid-monitors heartbeat", () => {
   it.each([undefined, "false", "internal", "internal:not-an-id"])("raises nothing and starts nothing while the switch is %s", async (value) => {
@@ -55,5 +55,18 @@ describe("paid-monitors heartbeat", () => {
     expect(alarms((leaseMs + 2 * intervalMs) / 1000)).toEqual([]);
     expect(alarms(16 * 60)).toEqual([ID]);
     expect(alarms(null)).toEqual([ID]);
+  });
+
+  it.each(["internal:00000000-0000-4000-8000-00000000000a", "true"])("starts it for monthly plans alone when only their switch is %s", async (value) => {
+    process.env.STRALE_PLANS_ENABLED = value;
+    const { started } = await boot(undefined);
+    expect(started).toBe(true);
+    expect(registered.jobs.map((j) => j.name)).toEqual([ID]);
+  });
+
+  it("starts nothing for a plans switch that does not parse", async () => {
+    process.env.STRALE_PLANS_ENABLED = "internal:someone";
+    const { started } = await boot(undefined);
+    expect(started).toBe(false);
   });
 });

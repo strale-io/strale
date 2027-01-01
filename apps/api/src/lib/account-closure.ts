@@ -296,6 +296,20 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
       "and the customer is deleted at Stripe with its saved card and email, which also ends the subscription at once.",
   },
   {
+    table: "care_sites",
+    columns: ["rows", "user_id"],
+    disposition: "deleted",
+    onlyWhenHeld: true,
+    reason: "The websites we looked after for you, with the results and history of their checks. Deleted by this request.",
+  },
+  {
+    table: "care_alerts",
+    columns: ["rows", "user_id"],
+    disposition: "deleted",
+    onlyWhenHeld: true,
+    reason: "The alerts about those websites. Deleted by this request; one that was not sent yet is not sent.",
+  },
+  {
     table: "plan_subscriptions",
     columns: ["user_id"],
     disposition: "retained",
@@ -541,8 +555,12 @@ export async function applyClosurePlan(
     SELECT 'plan_customers' AS name WHERE EXISTS (SELECT 1 FROM plan_customers WHERE user_id = ${params.userId}::uuid)
     UNION ALL SELECT 'plan_subscriptions' WHERE EXISTS (SELECT 1 FROM plan_subscriptions WHERE user_id = ${params.userId}::uuid)
     UNION ALL SELECT 'plan_invoices' WHERE EXISTS (SELECT 1 FROM plan_invoices WHERE user_id = ${params.userId}::uuid)
+    UNION ALL SELECT 'care_sites' WHERE EXISTS (SELECT 1 FROM care_sites WHERE user_id = ${params.userId}::uuid)
+    UNION ALL SELECT 'care_alerts' WHERE EXISTS (SELECT 1 FROM care_alerts WHERE user_id = ${params.userId}::uuid)
   `)) as unknown as Array<{ name: string }>;
   await tx.execute(sql`DELETE FROM plan_customers WHERE user_id = ${params.userId}::uuid`);
+  // The websites it looked after; care_days and care_alerts go with them (ON DELETE CASCADE).
+  await tx.execute(sql`DELETE FROM care_sites WHERE user_id = ${params.userId}::uuid`);
   // Paid monitors: stop every one, so none is claimed or billed again (the
   // scheduler only claims `active` rows), and clear what it watched. The rows
   // stay because their runs are the billing record for the debits they made;

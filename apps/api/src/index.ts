@@ -328,8 +328,9 @@ async function main() {
   const { startAutoTopUp } = await import("./jobs/auto-topup.js");
   startAutoTopUp();
 
-  // Paid recurring monitors (DEC-20261220-B layer 2): registers a 60s job on
-  // the coordinator only when STRALE_MONITORS_ENABLED is "true" or
+  // Paid recurring monitors (DEC-20261220-B layer 2) and the websites on
+  // monthly plans: registers a 60s job on the coordinator only when
+  // STRALE_MONITORS_ENABLED or STRALE_PLANS_ENABLED is "true" or
   // "internal:<account ids>" (only those accounts); otherwise it only reports
   // the job as off.
   const { startPaidMonitors } = await import("./jobs/paid-monitors.js");

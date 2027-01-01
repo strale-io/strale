@@ -23,6 +23,7 @@ import { walletRoute } from "./routes/wallet.js";
 import { jobsRoute } from "./routes/jobs.js";
 import { monitorsRoute } from "./routes/monitors.js";
 import { plansRoute } from "./routes/plans.js";
+import { sitesRoute } from "./routes/sites.js";
 import { transactionsRoute } from "./routes/transactions.js";
 import { authRoute, agentSignupHandler } from "./routes/auth.js";
 import { webhookRoute } from "./routes/webhook.js";
@@ -586,6 +587,8 @@ app.route("/v1", jobsRoute);
 app.route("/v1", monitorsRoute);
 // Monthly plans; 404 unless STRALE_PLANS_ENABLED opens them (routes/plans.ts).
 app.route("/v1", plansRoute);
+// The websites a plan looks after, behind the same switch (routes/sites.ts).
+app.route("/v1", sitesRoute);
 app.route("/v1/auth", authRoute);
 app.route("/v1/api-keys", apiKeysRoute);
 app.route("/v1/account", accountRoute);

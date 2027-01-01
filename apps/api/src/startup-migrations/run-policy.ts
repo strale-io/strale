@@ -164,4 +164,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0210_personalDataLabels: { policy: "once", reason: "labels four named tools, guarded on the old value, and is ledgered (0210_personalDataLabels); a re-run must not undo a label that was changed later" },
   runMigration0212_listUsOpenFdaTools: { policy: "every_boot", reason: "waits, for each of two tools on its own, until the tool is onboarded and its first green week is done; a waiting return is not completion. Each listing is ledgered, so a later delisting is not undone" },
   runMigration0220_monthlyPlans: { policy: "every_boot", reason: "the keys it creates are what gives a paid month once; a table dropped by hand comes back on the next boot, and the statements cost nothing when it is there" },
+  runMigration0221_siteCare: { policy: "every_boot", reason: "creates empty tables and nothing else; one dropped by hand comes back on the next boot, and the statements cost nothing when they are there" },
 };

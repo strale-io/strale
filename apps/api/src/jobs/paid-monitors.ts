@@ -14,6 +14,10 @@
  * switch is read here once, at boot. The tick stops starting new
  * runs after TICK_BUDGET_MS so it does not hold the coordinator's sequential
  * loop for long; whatever is still due runs on the next tick.
+ *
+ * The same tick looks after the websites on monthly plans
+ * (lib/site-care/checks.ts), under its own switch, STRALE_PLANS_ENABLED. The
+ * job runs when either switch is on, and each part only under its own.
  */
 import { registerJobSync } from "../lib/job-coordinator.js";
 import { markJobNotStarted } from "../lib/job-heartbeats.js";
@@ -21,6 +25,8 @@ import { log, logWarn } from "../lib/log.js";
 import { monitorsMode } from "../lib/monitors/config.js";
 import { runMonitorTick } from "../lib/monitors/runner.js";
 import { endTrialIfDue, logTrialSummaryDaily } from "../lib/monitors/trial.js";
+import { plansMode, plansSwitch } from "../lib/plans/config.js";
+import { runSiteCareTick } from "../lib/site-care/checks.js";
 
 export const PAID_MONITORS_JOB = "paid-monitors";
 const TICK_INTERVAL_MS = 60_000;
@@ -28,29 +34,42 @@ const TICK_BUDGET_MS = 25_000;
 /**
  * Longer than a whole tick: the run phase (TICK_BUDGET_MS to start runs, plus
  * one sync call's ceiling) and the alert phase (ALERT_BUDGET_MS, 20 s, plus
- * one DELIVERY_TIMEOUT_MS send, 10 s).
+ * one DELIVERY_TIMEOUT_MS send, 10 s), after the websites (20 s to start
+ * batches plus the slowest one, about 25 s, and 20 s of mail).
  */
 const LEASE_MS = 5 * 60_000;
 
 /**
- * One tick, with the one-week trial around it (lib/monitors/trial.ts; remove
- * with it): the trial is ended before anything is claimed, so no run starts
+ * One tick: the websites first, as they are checked by the minute, then the
+ * monitors. One part failing does not stop the other, and still fails the tick.
+ *
+ * The monitors have the one-week trial around them (lib/monitors/trial.ts;
+ * remove with it): the trial is ended before anything is claimed, so no run starts
  * after its time, and its daily line is written after.
  */
 export async function paidMonitorsTick(): Promise<void> {
-  await endTrialIfDue();
-  await runMonitorTick({ budgetMs: TICK_BUDGET_MS });
-  await logTrialSummaryDaily();
+  let failed: { err: unknown } | null = null;
+  await runSiteCareTick().catch((err: unknown) => { failed = { err }; });
+  if (monitorsMode() !== "off") {
+    await endTrialIfDue();
+    await runMonitorTick({ budgetMs: TICK_BUDGET_MS });
+    await logTrialSummaryDaily();
+  }
+  if (failed) throw (failed as { err: unknown }).err;
 }
 
 export function startPaidMonitors(): boolean {
   const mode = monitorsMode();
-  if (mode === "off") {
-    const value = process.env.STRALE_MONITORS_ENABLED;
-    if (value && value !== "false") {
-      // Not echoed: a mistyped list may hold account ids.
-      logWarn("paid-monitors-switch-not-understood", "STRALE_MONITORS_ENABLED is set to a value that does not parse; monitors stay off");
-    }
+  const plans = plansMode();
+  // Not echoed: a mistyped list may hold account ids.
+  const mistyped = (value: string | undefined) => Boolean(value && value !== "false");
+  if (mode === "off" && mistyped(process.env.STRALE_MONITORS_ENABLED)) {
+    logWarn("paid-monitors-switch-not-understood", "STRALE_MONITORS_ENABLED is set to a value that does not parse; monitors stay off");
+  }
+  if (plans === "off" && mistyped(plansSwitch())) {
+    logWarn("plans-switch-not-understood", "STRALE_PLANS_ENABLED is set to a value that does not parse; monthly plans stay off");
+  }
+  if (mode === "off" && plans === "off") {
     markJobNotStarted(PAID_MONITORS_JOB);
     return false;
   }
@@ -61,6 +80,6 @@ export function startPaidMonitors(): boolean {
     leaseMs: LEASE_MS,
     handler: paidMonitorsTick,
   });
-  log.info({ label: "paid-monitors-started", mode }, "paid-monitors-started");
+  log.info({ label: "paid-monitors-started", mode, plans }, "paid-monitors-started");
   return true;
 }

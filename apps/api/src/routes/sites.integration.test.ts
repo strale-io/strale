@@ -1,0 +1,535 @@
+/**
+ * Looking after websites, end to end against a real Postgres: our routes and
+ * the tick of the job, with the checking tools, our own network and the mail
+ * provider played by this file.
+ *
+ * The promises under test: "down" only after a second failed check and never
+ * because of us; one mail for what happened, to the account's own address and
+ * nobody else's; no row per check; a plan's limits hold; and with the switch
+ * off nothing answers and nothing runs.
+ */
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { randomUUID } from "node:crypto";
+import { eq, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+
+import { apiKeys, careAlerts, careDays, careSites, planInvoices, users, wallets, transactions } from "../db/schema.js";
+import { generateApiKey, getKeyPrefix, hashApiKey } from "../lib/auth.js";
+import { useTestDatabase } from "../test-support/integration-db.js";
+
+const url = useTestDatabase();
+const describeMaybe = url ? describe : describe.skip;
+if (url) process.env.AUDIT_HMAC_SECRET ??= "sites-integration-secret-at-least-32-chars";
+const TOOLS = ["uptime-check", "ssl-certificate-chain", "header-security-check", "broken-link-check"];
+const DAY_MS = 86_400_000;
+
+describeMaybe("looking after websites against a real database", () => {
+  let client: ReturnType<typeof postgres>;
+  let db: ReturnType<typeof drizzle>;
+  let app: Awaited<typeof import("../app.js")>["app"];
+  let care: typeof import("../lib/site-care/checks.js");
+  let alertsLib: typeof import("../lib/site-care/alerts.js");
+  const made: string[] = [];
+  const addedTools: string[] = [];
+
+  /** What each site answers: an HTTP status, or an error text for no answer. */
+  let answers: Record<string, number | string | Error>;
+  let online: boolean;
+  let mails: Array<{ to: string; subject: string; text: string; key: string }>;
+  let mailFails: boolean;
+  let calls: string[];
+  let certificate: { valid_from: string; valid_to: string } | null;
+
+  const run = async (slug: string, input: Record<string, unknown>) => {
+    calls.push(`${slug} ${input.url ?? input.host}`);
+    if (slug === "uptime-check") {
+      const answer = answers[new URL(String(input.url)).hostname] ?? 200;
+      if (answer instanceof Error) throw answer;
+      return typeof answer === "number" ? { status: "up", status_code: answer, latency_ms: 42 } : { status: "down", status_code: null, latency_ms: 42, error: answer };
+    }
+    if (slug === "ssl-certificate-chain") {
+      if (!certificate) throw new Error("TLS connection failed");
+      return { leaf_certificate: certificate };
+    }
+    if (slug === "broken-link-check") return { checked_count: 12, broken_count: 1, broken_links: [{ url: "https://example.org/gone", detail: "The page does not exist (HTTP 404)." }] };
+    return { grade: "C", missing: [{ header: "content-security-policy" }] };
+  };
+  const sendMail = async (mail: (typeof mails)[number]) => {
+    if (mailFails) throw new Error("provider is out");
+    mails.push(mail);
+  };
+  const tick = (more: object = {}) => care.runSiteCareTick({ db: db as never, run, online: async () => online, sendMail, ...more });
+
+  beforeAll(async () => {
+    client = postgres(url!, { max: 6 });
+    db = drizzle(client);
+    app = (await import("../app.js")).app;
+    care = await import("../lib/site-care/checks.js");
+    alertsLib = await import("../lib/site-care/alerts.js");
+    for (const slug of TOOLS) {
+      const added = (await db.execute(sql`
+        INSERT INTO capabilities (slug, name, description, category, price_cents, input_schema, output_schema, is_active)
+        VALUES (${slug}, ${slug}, 'test', 'web', 2, '{}'::jsonb, '{}'::jsonb, true) ON CONFLICT (slug) DO NOTHING RETURNING slug`)) as unknown as unknown[];
+      if (added.length) addedTools.push(slug);
+    }
+  }, 120_000);
+
+  beforeEach(() => {
+    vi.stubEnv("STRALE_PLANS_ENABLED", "true");
+    answers = {}; online = true; mails = []; mailFails = false; calls = [];
+    certificate = { valid_from: new Date(Date.now() - 30 * DAY_MS).toISOString(), valid_to: new Date(Date.now() + 60 * DAY_MS).toISOString() };
+  });
+  afterEach(async () => {
+    for (const userId of made.splice(0)) {
+      await db.delete(careSites).where(eq(careSites.userId, userId));
+      await db.delete(planInvoices).where(eq(planInvoices.userId, userId));
+      await db.delete(wallets).where(eq(wallets.userId, userId));
+      await db.delete(apiKeys).where(eq(apiKeys.userId, userId));
+      await db.delete(users).where(eq(users.id, userId));
+    }
+  });
+  afterAll(async () => {
+    vi.unstubAllEnvs();
+    for (const slug of addedTools) await db.execute(sql`DELETE FROM capabilities WHERE slug = ${slug}`);
+    await client?.end();
+  });
+
+  interface Account { id: string; key: string; scopedKey: string; email: string }
+  async function account(plan: string | null = "level-1"): Promise<Account> {
+    const id = randomUUID();
+    const [key, scopedKey] = [generateApiKey(), generateApiKey()];
+    const email = `owner-${id}@sites.test`;
+    await db.insert(users).values({ id, email, apiKeyHash: hashApiKey(key), keyPrefix: getKeyPrefix(key) });
+    await db.insert(wallets).values({ userId: id, balanceCents: 0 });
+    await db.insert(apiKeys).values({ userId: id, label: "scoped", apiKeyHash: hashApiKey(scopedKey), keyPrefix: getKeyPrefix(scopedKey) });
+    if (plan) await pay(id, plan);
+    made.push(id);
+    return { id, key, scopedKey, email };
+  }
+  const pay = (userId: string, planKey: string) => db.insert(planInvoices).values({
+    stripeInvoiceId: `in_${randomUUID()}`, userId, stripeSubscriptionId: `sub_${randomUUID()}`, planKey,
+    periodStart: new Date(Date.now() - DAY_MS), periodEnd: new Date(Date.now() + 29 * DAY_MS), amountPaidCents: 900, creditCents: 0,
+  });
+  async function call(key: string, method: string, path: string, body?: unknown) {
+    const res = await app.request(path, {
+      method, headers: { Authorization: `Bearer ${key}`, "content-type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    return { status: res.status, body: (await res.json()) as any };
+  }
+  /** Straight into the table: the routes look names up in DNS, and these do not exist. */
+  async function site(userId: string, host = "shop.test", more: Partial<typeof careSites.$inferInsert> = {}): Promise<string> {
+    const later = new Date(Date.now() + DAY_MS);
+    const [row] = await db.insert(careSites).values({ userId, url: `https://${host}/`, checkMinutes: 15, nextCertificateAt: later, nextHealthAt: later, ...more }).returning({ id: careSites.id });
+    return row!.id;
+  }
+  const read = async (id: string) => (await db.select().from(careSites).where(eq(careSites.id, id)))[0]!;
+  const alertsOf = (id: string) => db.select().from(careAlerts).where(eq(careAlerts.siteId, id)).orderBy(careAlerts.createdAt);
+  /** Let time pass for one site by moving everything we wrote down about it back. */
+  const wait = (id: string, minutes: number) => db.execute(sql`
+    UPDATE care_sites SET next_check_at = next_check_at - make_interval(mins => ${minutes}::int), last_checked_at = last_checked_at - make_interval(mins => ${minutes}::int),
+      failing_since = failing_since - make_interval(mins => ${minutes}::int), status_since = status_since - make_interval(mins => ${minutes}::int),
+      down_told_at = down_told_at - make_interval(mins => ${minutes}::int) WHERE id = ${id}::uuid`);
+
+  describe("the switch", () => {
+    it.each([undefined, "", "false", "internal:someone"])("%s: every route answers 404 and the job does nothing", async (value) => {
+      const a = await account();
+      const id = await site(a.id);
+      vi.stubEnv("STRALE_PLANS_ENABLED", value as string);
+      for (const [method, path] of [["GET", "/v1/sites"], ["POST", "/v1/sites"], ["GET", `/v1/sites/${id}`], ["PATCH", `/v1/sites/${id}`], ["DELETE", `/v1/sites/${id}`]] as const) {
+        expect((await call(a.key, method, path, method === "GET" ? undefined : {})).status).toBe(404);
+      }
+      await tick();
+      expect(calls).toEqual([]);
+      expect((await read(id)).status).toBe("new");
+    });
+
+    it("in internal mode checks and mails only the listed accounts", async () => {
+      const [listed, other] = [await account(), await account()];
+      const [mine, theirs] = [await site(listed.id, "mine.test"), await site(other.id, "theirs.test")];
+      await db.insert(careAlerts).values([{ siteId: mine, userId: listed.id, kind: "down", detail: {} }, { siteId: theirs, userId: other.id, kind: "down", detail: {} }]);
+      vi.stubEnv("STRALE_PLANS_ENABLED", `internal:${listed.id}`);
+      await tick();
+      expect(calls).toEqual(["uptime-check https://mine.test/"]);
+      expect(mails.map((m) => m.to)).toEqual([listed.email]);
+      expect((await call(other.key, "GET", "/v1/sites")).status).toBe(404);
+      expect((await read(theirs)).status).toBe("new");
+    });
+  });
+
+  describe("saying that a site is down", () => {
+    it("needs a second failed check, a minute after the first", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      await tick();
+      expect(await read(id)).toMatchObject({ status: "up", lastStatusCode: 200, lastResponseMs: 42 });
+
+      answers["shop.test"] = 503;
+      await wait(id, 15);
+      await tick();
+      const first = await read(id);
+      expect(first.status).toBe("up");
+      expect(first.nextCheckAt.getTime() - Date.now()).toBeLessThan(61_000);
+      await tick(); // not due yet
+      expect(mails).toEqual([]);
+
+      await wait(id, 1);
+      await tick();
+      expect(await read(id)).toMatchObject({ status: "down", lastReason: "It answered with an error (HTTP 503)." });
+      expect(mails.map((m) => [m.to, m.subject])).toEqual([[a.email, "shop.test is down"]]);
+
+      await wait(id, 15);
+      await tick();
+      expect(mails).toHaveLength(1);
+
+      answers["shop.test"] = 200;
+      await wait(id, 15);
+      await tick();
+      expect(mails.map((m) => m.subject)).toEqual(["shop.test is down", "shop.test is up again"]);
+      expect(mails[1]!.text).toMatch(/It was down from \d+ \w+ \d{4}, \d\d:\d\d UTC to \d+/);
+    });
+
+    it("forgets one failed check when the next one is fine", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      answers["shop.test"] = "timeout"; await tick();
+      answers["shop.test"] = 200; await wait(id, 1); await tick();
+      answers["shop.test"] = "timeout"; await wait(id, 15); await tick();
+      expect((await read(id)).status).toBe("up");
+      expect(mails).toEqual([]);
+    });
+
+    it("does not take a failure from long ago as the first of two", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      answers["shop.test"] = 503;
+      await tick();
+      await wait(id, 60 * 24 * 20); // the plan lapsed, say
+      await tick();
+      expect((await read(id)).status).toBe("new");
+      await wait(id, 1);
+      await tick();
+      expect((await read(id)).status).toBe("down");
+    });
+
+    it("records nothing when it is our own network that fails", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      answers["shop.test"] = "fetch failed (ECONNREFUSED)";
+      online = false;
+      for (let i = 0; i < 3; i++) { await tick(); await wait(id, 15); }
+      expect(await read(id)).toMatchObject({ status: "new", failingSince: null, lastCheckedAt: null, dayChecks: 0 });
+      // One site that answers proves our network works, without asking anybody else.
+      await site(a.id, "fine.test");
+      await tick();
+      expect((await read(id)).failingSince).not.toBeNull();
+    });
+
+    it("keeps what it knows, and says why, when a site cannot be checked", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      await tick();
+      const { inputRefusal } = await import("../lib/capability-refusal.js");
+      answers["shop.test"] = inputRefusal("'url' must be a public address.", "url", "Send another.");
+      await wait(id, 15);
+      await tick();
+      expect(await read(id)).toMatchObject({ status: "up", problem: "'url' must be a public address." });
+      expect((await call(a.key, "GET", `/v1/sites/${id}`)).body.site.summary).toBe("shop.test could not be checked: 'url' must be a public address.");
+    });
+  });
+
+  describe("mail", () => {
+    async function goDown(ids: string[]) {
+      await tick();
+      for (const id of ids) await wait(id, 1);
+      await tick();
+    }
+
+    it("tells an account about all its sites in one mail", async () => {
+      const a = await account();
+      answers["a.test"] = answers["b.test"] = 500;
+      await goDown([await site(a.id, "a.test", { name: "Customer A" }), await site(a.id, "b.test")]);
+      expect(mails).toHaveLength(1);
+      expect(mails[0]!.subject).toBe("2 updates about your websites");
+      expect(mails[0]!.text).toContain("Customer A is down\n");
+      expect(mails[0]!.text).toContain("b.test is down\n");
+    });
+
+    it("waits half an hour before it says down again, and then only if it still is", async () => {
+      const a = await account("level-2"); // checks every five minutes
+      const id = await site(a.id, "shop.test", { checkMinutes: 5 });
+      const flap = async (to: number, minutes: number) => { answers["shop.test"] = to; await wait(id, minutes); await tick(); };
+      await flap(500, 0); await flap(500, 1); await flap(200, 5);
+      expect(mails.map((m) => m.subject)).toEqual(["shop.test is down", "shop.test is up again"]);
+      await flap(500, 5); await flap(500, 1); // down again 11 minutes after the first mail
+      expect((await read(id)).status).toBe("down");
+      expect(mails).toHaveLength(2);
+      await flap(500, 20);
+      expect(mails.map((m) => m.subject).slice(2)).toEqual(["shop.test is down"]);
+    });
+
+    it("stops at ten a day for one site, and still says when it is up", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      await db.insert(careAlerts).values(Array.from({ length: 10 }, () => ({ siteId: id, userId: a.id, kind: "down", detail: {}, state: "sent" })));
+      answers["shop.test"] = 500;
+      await goDown([id]);
+      expect((await read(id)).status).toBe("down");
+      expect(mails).toEqual([]);
+      await db.update(careSites).set({ toldDown: true }).where(eq(careSites.id, id));
+      answers["shop.test"] = 200;
+      await wait(id, 15); await tick();
+      expect(mails.map((m) => m.subject)).toEqual(["shop.test is up again"]);
+    });
+
+    it("sends nothing while alerts are off, and the state of things when they are turned on", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      expect((await call(a.key, "PATCH", `/v1/sites/${id}`, { alerts: false })).body.site.alerts).toBe(false);
+      answers["shop.test"] = 500;
+      await goDown([id]);
+      expect(mails).toEqual([]);
+      await call(a.key, "PATCH", `/v1/sites/${id}`, { alerts: true });
+      await wait(id, 15); await tick();
+      expect(mails.map((m) => m.subject)).toEqual(["shop.test is down"]);
+    });
+
+    it("tries again with the same key when the provider fails, and drops news that is a day old", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      answers["shop.test"] = 500;
+      mailFails = true;
+      await goDown([id]);
+      const [waiting] = await alertsOf(id);
+      expect(waiting).toMatchObject({ state: "pending", attempts: 1, lastError: "provider is out" });
+      mailFails = false;
+      await db.update(careAlerts).set({ nextAttemptAt: new Date() }).where(eq(careAlerts.siteId, id));
+      await tick();
+      expect(mails.map((m) => m.key)).toEqual([`care-${waiting!.batchId}`]);
+      expect((await alertsOf(id))[0]).toMatchObject({ state: "sent", attempts: 2, batchId: waiting!.batchId });
+
+      await db.insert(careAlerts).values({ siteId: id, userId: a.id, kind: "down", detail: {}, createdAt: new Date(Date.now() - 25 * 3_600_000) });
+      await tick();
+      expect(mails).toHaveLength(1);
+      expect((await alertsOf(id)).map((x) => x.state).sort()).toEqual(["expired", "sent"]);
+    });
+
+    it("two senders at once send one mail", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      await db.insert(careAlerts).values([1, 2, 3].map(() => ({ siteId: id, userId: a.id, kind: "down", detail: {} })));
+      const slow = async (mail: (typeof mails)[number]) => { await new Promise((r) => setTimeout(r, 50)); await sendMail(mail); };
+      await Promise.all(Array.from({ length: 5 }, () => alertsLib.sendCareAlerts(db as never, slow)));
+      expect(mails.map((m) => m.subject)).toEqual(["3 updates about your websites"]);
+    });
+
+    it("says a certificate ends once per step, and again for a new certificate", async () => {
+      const a = await account();
+      const id = await site(a.id, "shop.test", { nextCertificateAt: new Date() });
+      const daily = async (left: number) => {
+        certificate = { valid_from: new Date(Date.now() - 80 * DAY_MS).toISOString(), valid_to: new Date(Math.floor(Date.now() / 60_000) * 60_000 + left * DAY_MS).toISOString() };
+        await db.update(careSites).set({ nextCertificateAt: new Date() }).where(eq(careSites.id, id));
+        await tick();
+      };
+      await daily(20);
+      expect(mails).toEqual([]);
+      await daily(13.5);
+      await db.update(careSites).set({ nextCertificateAt: new Date() }).where(eq(careSites.id, id));
+      await tick(); // the same certificate the same day
+      expect(mails.map((m) => m.subject)).toEqual(["The certificate of shop.test ends in 13 days"]);
+      await daily(6.5);
+      expect(mails).toHaveLength(2);
+    });
+
+    it("has no certificate to read on a site without https, and tries again within the hour when one cannot be read", async () => {
+      const a = await account();
+      await site(a.id, "plain.test", { url: "http://plain.test/", nextCertificateAt: new Date() });
+      const id = await site(a.id, "shop.test", { nextCertificateAt: new Date() });
+      certificate = null;
+      await tick();
+      expect(calls.filter((c) => c.startsWith("ssl"))).toEqual(["ssl-certificate-chain shop.test"]);
+      expect((await read(id)).nextCertificateAt.getTime() - Date.now()).toBeLessThan(3_601_000);
+    });
+  });
+
+  describe("what it costs", () => {
+    it("writes no transaction and no row per check, and one row per finished day", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      const before = await db.$count(transactions);
+      for (let i = 0; i < 5; i++) { await tick(); await wait(id, 15); }
+      expect(await read(id)).toMatchObject({ dayChecks: 5, dayDownSeconds: 0 });
+      expect((await read(id)).dayWatchedSeconds).toBeGreaterThanOrEqual(4 * 900);
+      expect(await db.$count(transactions)).toBe(before);
+      expect(await db.select().from(careDays).where(eq(careDays.siteId, id))).toEqual([]);
+
+      await db.execute(sql`UPDATE care_sites SET day = day - 1 WHERE id = ${id}::uuid`);
+      await tick();
+      expect(await db.select().from(careDays).where(eq(careDays.siteId, id))).toMatchObject([{ checks: 5 }]);
+      expect((await read(id)).dayChecks).toBe(1);
+      expect((await call(a.key, "GET", `/v1/sites/${id}`)).body.site.last_30_days).toEqual({ checks: 6, down_minutes: 0, up_percent: 100 });
+    });
+
+    it("counts the time a site was down", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      await tick();
+      answers["shop.test"] = 500;
+      await wait(id, 15); await tick();
+      await wait(id, 2); await tick(); // confirmed: 2 minutes
+      answers["shop.test"] = 200;
+      await wait(id, 15); await tick(); // back: 15 more
+      const { last_30_days: month } = (await call(a.key, "GET", `/v1/sites/${id}`)).body.site;
+      expect(month.down_minutes).toBe(17);
+      expect(month.up_percent).toBeCloseTo((15 / 32) * 100, 0);
+    });
+
+    it("two runners at once check a site once", async () => {
+      const a = await account("level-2");
+      for (let i = 0; i < 10; i++) await site(a.id, `s${i}.test`);
+      await Promise.all([tick(), tick(), tick()]);
+      expect(calls.filter((c) => c.startsWith("uptime")).sort()).toEqual(Array.from({ length: 10 }, (_, i) => `uptime-check https://s${i}.test/`));
+    });
+
+    it("leaves a site alone while another runner is taking it", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      let running!: Promise<void>;
+      await db.transaction(async (tx) => {
+        await tx.update(careSites).set({ nextCheckAt: new Date(Date.now() + 900_000) }).where(eq(careSites.id, id));
+        running = tick();
+        await new Promise((r) => setTimeout(r, 500));
+      });
+      await running;
+      expect(calls).toEqual([]);
+    });
+
+    it("drops a result that comes back after the site was claimed again", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      await tick({ run: async (slug: string, input: Record<string, unknown>) => { await wait(id, 30); answers["shop.test"] = 500; return run(slug, input); } });
+      expect(await read(id)).toMatchObject({ status: "new", lastCheckedAt: null });
+    });
+  });
+
+  describe("a plan's limits", () => {
+    it("checks the oldest sites a smaller plan covers, and says so about the rest", async () => {
+      const a = await account("level-1"); // three sites
+      const ids: string[] = [];
+      for (let i = 0; i < 4; i++) ids.push(await site(a.id, `s${i}.test`, { createdAt: new Date(Date.now() - (10 - i) * 60_000) }));
+      await tick();
+      expect(calls.sort()).toEqual([0, 1, 2].map((i) => `uptime-check https://s${i}.test/`));
+      const { body } = await call(a.scopedKey, "GET", "/v1/sites");
+      expect(body.counts).toEqual({ up: 3, down: 0, waiting: 0, not_checked: 1 });
+      expect(body.summary).toBe("3 of 4 websites are up.");
+      expect(body.sites[3]).toMatchObject({ status: "not_checked", summary: "s3.test is not checked: the plan covers 3 websites." });
+    });
+
+    it("checks nothing without a paid month, and goes no faster than the plan allows", async () => {
+      const none = await account(null);
+      const id = await site(none.id, "none.test");
+      const slow = await account("level-1");
+      const fast = await site(slow.id, "fast.test", { checkMinutes: 1 });
+      await tick();
+      expect(calls).toEqual(["uptime-check https://fast.test/"]);
+      expect((await read(fast)).nextCheckAt.getTime() - Date.now()).toBeGreaterThan(14 * 60_000);
+      expect((await call(none.key, "GET", `/v1/sites/${id}`)).body.site).toMatchObject({ status: "not_checked", summary: "none.test is not checked: there is no paid plan." });
+    });
+
+    it("runs no tool that is switched off in the catalogue", async () => {
+      const a = await account();
+      await site(a.id, "shop.test", { nextHealthAt: new Date() });
+      await db.execute(sql`UPDATE capabilities SET is_active = false WHERE slug = 'broken-link-check'`);
+      try { await tick(); } finally { await db.execute(sql`UPDATE capabilities SET is_active = true WHERE slug = 'broken-link-check'`); }
+      expect(calls.sort()).toEqual(["header-security-check https://shop.test/", "uptime-check https://shop.test/"]);
+    });
+  });
+
+  it("looks at links and security settings once a week", async () => {
+    const a = await account();
+    const id = await site(a.id, "shop.test", { nextHealthAt: new Date() });
+    await tick();
+    await tick();
+    expect(calls.filter((c) => c.startsWith("broken"))).toHaveLength(1);
+    expect((await call(a.key, "GET", `/v1/sites/${id}`)).body.site.weekly_check).toMatchObject({
+      links: { checked: 12, broken: 1, broken_links: [{ url: "https://example.org/gone", detail: "The page does not exist (HTTP 404)." }] },
+      security: { grade: "C", missing: ["content-security-policy"] }, problems: [],
+    });
+  });
+
+  describe("the routes", () => {
+    // An address needs no name lookup.
+    const PUBLIC = "http://93.184.216.34";
+
+    it("adds a site once, with the plan's settings, and removes it with its history", async () => {
+      const a = await account();
+      const added = await call(a.key, "POST", "/v1/sites", { url: `${PUBLIC}/shop#top`, name: " Shop " });
+      expect(added.status).toBe(201);
+      expect(added.body.site).toMatchObject({ url: `${PUBLIC}/shop`, name: "Shop", status: "waiting", summary: "Shop has not been checked yet.", check_minutes: 15, alerts: true });
+      const again = await call(a.key, "POST", "/v1/sites", { url: `${PUBLIC}/shop` });
+      expect([again.status, again.body.site.id]).toEqual([200, added.body.site.id]);
+      const { id } = added.body.site;
+      await db.insert(careAlerts).values({ siteId: id, userId: a.id, kind: "down", detail: {} });
+      expect((await call(a.key, "DELETE", `/v1/sites/${id}`)).body).toEqual({ id, deleted: true });
+      expect(await alertsOf(id)).toEqual([]);
+      expect((await call(a.key, "GET", "/v1/sites")).body).toMatchObject({ summary: "No websites have been added.", sites: [] });
+    });
+
+    it("gives the last place to one of several requests", async () => {
+      const a = await account();
+      await site(a.id, "one.test"); await site(a.id, "two.test");
+      const { addSite } = await import("../lib/site-care/sites.js");
+      const { planFor } = await import("../lib/plans/entitlement.js");
+      const plan = (await planFor(db, a.id))!;
+      const kinds = (await Promise.all([1, 2, 3, 4].map((i) => addSite(a.id, plan, `https://new${i}.test/`, {})))).map((r) => r.kind).sort();
+      expect(kinds).toEqual(["added", "full", "full", "full"]);
+      expect((await call(a.key, "POST", "/v1/sites", { url: PUBLIC })).status).toBe(409);
+    });
+
+    it.each([
+      [{}, "'url' (the website's address) is required."],
+      [{ url: "http://127.0.0.1/" }, null],
+      [{ url: "http://169.254.169.254/latest/meta-data" }, null],
+      [{ url: "https://user:secret@93.184.216.34/" }, "'url' must be an address without a user name or password."],
+      [{ url: "ftp://93.184.216.34/" }, null],
+      [{ url: "https://www.northdata.com/" }, "This website's terms do not allow automated checks, so it cannot be added."],
+      [{ url: PUBLIC, check_minutes: 5 }, "'check_minutes' must be at least 15 on this plan."],
+      [{ url: PUBLIC, check_minutes: 7 }, "'check_minutes' must be one of: 1, 5, 15, 30, 60."],
+      [{ url: PUBLIC, alerts: "no" }, "'alerts' must be true or false."],
+      [{ url: PUBLIC, email: "x@y.z" }, "Unknown field(s): email."],
+    ])("refuses %j", async (body, message) => {
+      const a = await account();
+      const res = await call(a.key, "POST", "/v1/sites", body);
+      expect(res.status).toBe(400);
+      if (message) expect(res.body.message).toBe(message);
+      expect(JSON.stringify(res.body)).not.toContain("secret");
+      expect(calls).toEqual([]);
+      expect(await db.$count(careSites, eq(careSites.userId, a.id))).toBe(0);
+    });
+
+    it("needs a plan to add, the primary key to change, and never shows another account's site", async () => {
+      const [a, b] = [await account(), await account(null)];
+      const id = await site(a.id);
+      expect((await call(b.key, "POST", "/v1/sites", { url: PUBLIC })).status).toBe(403);
+      for (const [method, path, body] of [["POST", "/v1/sites", { url: PUBLIC }], ["PATCH", `/v1/sites/${id}`, { name: "x" }], ["DELETE", `/v1/sites/${id}`, undefined]] as const) {
+        expect((await call(a.scopedKey, method, path, body)).body.error_code).toBe("primary_key_required");
+      }
+      for (const [method, body] of [["GET", undefined], ["PATCH", { name: "x" }], ["DELETE", undefined]] as const) {
+        expect((await call(b.key, method, `/v1/sites/${id}`, body)).status).toBe(404);
+      }
+      expect((await call(a.key, "GET", "/v1/sites/not-an-id")).status).toBe(404);
+      expect((await read(id)).name).toBeNull();
+    });
+
+    it("closing the account removes its sites, and the receipt says so", async () => {
+      const a = await account();
+      const id = await site(a.id);
+      await db.insert(careAlerts).values({ siteId: id, userId: a.id, kind: "down", detail: {} });
+      const closed = await call(a.key, "DELETE", "/v1/auth/me", { confirm_email: a.email });
+      expect(closed.status).toBe(200);
+      expect(JSON.stringify(closed.body)).toContain("care_sites");
+      expect(await read(id)).toBeUndefined();
+      expect(await alertsOf(id)).toEqual([]);
+    });
+  });
+});
