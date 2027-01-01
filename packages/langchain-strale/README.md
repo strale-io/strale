@@ -40,6 +40,10 @@ collect the result without a second charge. A slow tool that is still running
 returns its key in the same way. A key works for 90 days, or until you
 delete the transaction or close the account.
 
+Exception: posts written by other people, such as those `hacker-news-search`
+returns, are sent once and not kept, so a repeat returns only a record of the
+call.
+
 ## One tool per capability
 
 ```python

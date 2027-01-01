@@ -144,9 +144,23 @@ export function strangeAnswer(status: number): string {
   return `HTTP ${status} came back without a result from Strale.`;
 }
 
-/** The call may have been charged. Give the idempotency key next to this. */
-export function mayHaveBeenCharged(what: string, again = "Call again"): string {
-  return `${what} The call may still have completed and been charged. ${again} with the same inputs and this idempotency_key to collect the result without a second charge.`;
+/**
+ * Tools whose answer holds posts written by other people. Strale keeps none, so
+ * a retry cannot return them. The same slugs as in
+ * apps/api/src/lib/not-kept-outputs.ts, whose test compares the lists.
+ */
+const ANSWERS_NOT_KEPT = ["hacker-news-search"];
+
+/** Follows a promise of the result, for a tool that cannot keep it. Empty for every other tool, and when the tool is not known. */
+function notKept(slug?: string): string {
+  return slug !== undefined && ANSWERS_NOT_KEPT.includes(slug)
+    ? " Exception: the posts this tool returns are sent once and not kept, so a retry returns only a record of the call."
+    : "";
+}
+
+/** The call may have been charged. Give the idempotency key next to this. `slug`: the tool that was called. */
+export function mayHaveBeenCharged(what: string, again = "Call again", slug?: string): string {
+  return `${what} The call may still have completed and been charged. ${again} with the same inputs and this idempotency_key to collect the result without a second charge.${notKept(slug)}`;
 }
 
 /**
@@ -154,8 +168,12 @@ export function mayHaveBeenCharged(what: string, again = "Call again"): string {
  * front and answers before it is done; only the same key collects the result
  * without paying again.
  */
-export function stillRunning(what = "The call is still running and is already paid for.", again = "Call again"): string {
-  return `${what} ${again} with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge.`;
+export function stillRunning(
+  what = "The call is still running and is already paid for.",
+  again = "Call again",
+  slug?: string,
+): string {
+  return `${what} ${again} with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge.${notKept(slug)}`;
 }
 
 /**
@@ -176,15 +194,16 @@ export function errorOnRetry(
   code: string,
   details: unknown,
   again = "Call again",
+  slug?: string,
 ): { note: string; replaces: boolean } | null {
   const transactionId = (details as { transaction_id?: unknown } | null | undefined)?.transaction_id;
   if (RAN_AND_NOT_CHARGED.includes(code) && transactionId) return null;
   if (isAlreadyRunning(code)) {
-    return { note: stillRunning("The call with this idempotency_key is still running.", again), replaces: true };
+    return { note: stillRunning("The call with this idempotency_key is still running.", again, slug), replaces: true };
   }
   if (code === "idempotency_key_reused") {
     return {
-      note: `This idempotency_key belongs to an earlier call with other inputs, which may already have been charged. ${again} with the original inputs and this idempotency_key to collect its result. A call with a new key is a new paid call.`,
+      note: `This idempotency_key belongs to an earlier call with other inputs, which may already have been charged. ${again} with the original inputs and this idempotency_key to collect its result.${notKept(slug)} A call with a new key is a new paid call.`,
       replaces: true,
     };
   }

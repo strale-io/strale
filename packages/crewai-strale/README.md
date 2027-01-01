@@ -85,6 +85,10 @@ collect the result without a second charge. A slow tool that is still running
 returns its key in the same way. A key works for 90 days, or until you
 delete the transaction or close the account.
 
+Exception: posts written by other people, such as those `hacker-news-search`
+returns, are sent once and not kept, so a repeat returns only a record of the
+call.
+
 ## Get an API key
 
 Sign up at [strale.io](https://strale.io?src=pypi-readme&utm_source=pypi-readme&utm_medium=listing&utm_campaign=distribution-d0-d1) — trial eligibility is determined at signup.

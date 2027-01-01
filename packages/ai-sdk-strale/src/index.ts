@@ -203,7 +203,7 @@ async function runViaApi(opts: ResolvedOptions, slug: string, kind: Kind, inputs
   try {
     res = await request(opts, path, { method: "POST", body: payload, auth: true, signal, idempotencyKey: key });
   } catch (err) {
-    throw lostCall(err, { key, repeated, chargeable, timeoutMs: signal?.aborted ? undefined : opts.timeoutMs });
+    throw lostCall(err, { slug, key, repeated, chargeable, timeoutMs: signal?.aborted ? undefined : opts.timeoutMs });
   }
   const { status, body } = res;
   if (body.error_code === NOT_JSON || !saysWhatHappened(status, body)) {
@@ -214,7 +214,7 @@ async function runViaApi(opts: ResolvedOptions, slug: string, kind: Kind, inputs
       slug,
       status,
       error_code: typeof body.error_code === "string" ? body.error_code : "unclear_answer",
-      ...(chargeable ? { message: mayHaveBeenCharged(what, AGAIN), idempotency_key: key } : { message: notCharged(what) }),
+      ...(chargeable ? { message: mayHaveBeenCharged(what, AGAIN, slug), idempotency_key: key } : { message: notCharged(what) }),
     };
   }
   if (repeated && isFailedReplay(body)) return { ok: false, rail, slug, error_code: "execution_failed", message: FAILED_BEFORE };
@@ -226,14 +226,14 @@ async function runViaApi(opts: ResolvedOptions, slug: string, kind: Kind, inputs
       slug,
       status: "executing",
       transaction_id: r.transaction_id ?? null,
-      note: `${stillRunning(undefined, AGAIN)} Or fetch it from GET /v1/transactions/{transaction_id} with the same API key.`,
+      note: `${stillRunning(undefined, AGAIN, slug)} GET /v1/transactions/{transaction_id} with the same API key returns the same.`,
       idempotency_key: key,
     };
   }
   if (status >= 400) {
     const out = failure(status, body, { slug, kind, hasKey: chargeable });
     const code = String(out.error_code);
-    const retry = repeated || (chargeable && isAlreadyRunning(code)) ? errorOnRetry(code, body.details, AGAIN) : null;
+    const retry = repeated || (chargeable && isAlreadyRunning(code)) ? errorOnRetry(code, body.details, AGAIN, slug) : null;
     if (retry) {
       out.message = retry.replaces ? retry.note : `${out.message} ${retry.note}`;
       if (retry.replaces) delete out.fix;
@@ -266,10 +266,10 @@ async function runViaApi(opts: ResolvedOptions, slug: string, kind: Kind, inputs
  * What to throw when the request failed. The name stays that of the original
  * error, so that the AI SDK still recognises a cancelled or timed-out call.
  */
-function lostCall(err: unknown, call: { key: string; repeated: boolean; chargeable: boolean; timeoutMs?: number }): Error {
+function lostCall(err: unknown, call: { slug: string; key: string; repeated: boolean; chargeable: boolean; timeoutMs?: number }): Error {
   const sent = !neverSent(err);
   const what = lostAnswer(err, call.timeoutMs);
-  const text = !sent ? nothingWasSent(err, call.repeated, AGAIN) : call.chargeable ? mayHaveBeenCharged(what, AGAIN) : notCharged(what);
+  const text = !sent ? nothingWasSent(err, call.repeated, AGAIN) : call.chargeable ? mayHaveBeenCharged(what, AGAIN, call.slug) : notCharged(what);
   const keepsKey = call.chargeable && (sent || call.repeated);
   const lost = new Error(keepsKey ? `${text} idempotency_key: ${call.key}` : text);
   lost.name = isTimeout(err) ? (err as Error).name : "StraleConnectionError";

@@ -382,3 +382,18 @@ def test_the_key_is_taken_out_of_text_and_of_json():
     assert without_api_key(f"Bearer {KEY}", KEY) == "Bearer [API key]"
     assert without_api_key({"a": [f"Bearer {KEY}", 1, None]}, KEY) == {"a": ["Bearer [API key]", 1, None]}
     assert without_api_key("Bearer ", "") == "Bearer "
+
+
+@pytest.mark.parametrize("answer", [
+    sends(502, {"code": 502}),
+    sends(409, {"error_code": "request_in_progress", "message": "Still running."}),
+])
+def test_only_a_tool_whose_posts_are_not_kept_says_so(api, answer):
+    client, _ = api(answer)
+    with pytest.raises(StraleError) as posts:
+        client.do(DoRequest(capability_slug="hacker-news-search", inputs={"query": "q"}, max_price_cents=10))
+    assert "without a second charge. Exception: the posts this tool returns are sent once and not kept" in str(posts.value)
+    for call in (CALL, DoRequest(task="find posts about x", max_price_cents=10)):
+        with pytest.raises(StraleError) as other:
+            client.do(call)
+        assert "not kept" not in str(other.value)

@@ -39,6 +39,8 @@ import {
 
 /** A call that can cost money: its idempotency key, and whether the caller brought it. */
 interface Charge {
+  /** Left out when the API picks the tool from a task. */
+  slug?: string;
   key: string;
   repeated: boolean;
   dryRun: boolean;
@@ -130,7 +132,7 @@ export class Strale {
 
     // If async (status: "executing"), auto-poll until terminal state
     if (doResponse.status === "executing") {
-      return this.pollTransaction(doResponse, charge.key);
+      return this.pollTransaction(doResponse, charge);
     }
 
     return doResponse;
@@ -241,7 +243,7 @@ export class Strale {
 
   // ─── Auto-poll for async responses ─────────────────────────────────────────
 
-  private async pollTransaction(initial: DoResponse, idempotencyKey: string): Promise<DoResponse> {
+  private async pollTransaction(initial: DoResponse, charge: Charge): Promise<DoResponse> {
     const deadline = Date.now() + this.maxPollWait;
     let lastStatus: string = initial.status;
 
@@ -257,7 +259,7 @@ export class Strale {
       } catch (err) {
         // The call was accepted and only the look-up failed.
         const failed = err as StraleError;
-        throw this.unclear(failed.message, idempotencyKey, failed.errorCode, failed.statusCode, initial.transaction_id);
+        throw this.unclear(failed.message, charge, failed.errorCode, failed.statusCode, initial.transaction_id);
       }
 
       if (detail.status === "completed") {
@@ -289,7 +291,7 @@ export class Strale {
     // Timed out waiting for completion
     throw this.unclear(
       `Timed out waiting for transaction ${initial.transaction_id} (last status: ${lastStatus}).`,
-      idempotencyKey,
+      charge,
       "timeout_exceeded",
       408,
       initial.transaction_id,
@@ -302,14 +304,14 @@ export class Strale {
 
   // ─── Calls that can cost money ─────────────────────────────────────────────
 
-  private chargeFor(request: { idempotency_key?: string; dry_run?: boolean }): Charge {
+  private chargeFor(request: { capability_slug?: string; idempotency_key?: string; dry_run?: boolean }): Charge {
     let key: string;
     try {
       key = idempotencyKeyFor(request.idempotency_key);
     } catch (err) {
       throw new InvalidRequestError((err as Error).message);
     }
-    return { key, repeated: request.idempotency_key != null, dryRun: request.dry_run === true };
+    return { slug: request.capability_slug, key, repeated: request.idempotency_key != null, dryRun: request.dry_run === true };
   }
 
   private async requestCharged<T>(
@@ -329,14 +331,14 @@ export class Strale {
   /** The call may have been charged: the error carries the key that collects its result. */
   private unclear(
     what: string,
-    idempotencyKey: string,
+    { slug, key }: Charge,
     errorCode: ErrorCode,
     statusCode: number,
     transactionId?: string,
   ): StraleError {
-    const message = `${mayHaveBeenCharged(what)} idempotency_key: ${idempotencyKey}`;
+    const message = `${mayHaveBeenCharged(what, undefined, slug)} idempotency_key: ${key}`;
     const details = {
-      idempotency_key: idempotencyKey,
+      idempotency_key: key,
       retryable: true,
       ...(transactionId ? { transaction_id: transactionId } : {}),
     };
@@ -390,7 +392,7 @@ export class Strale {
         ? errorCode === "timeout_exceeded"
           ? new TimeoutExceededError(notCharged(what))
           : new StraleError(errorCode, notCharged(what), statusCode)
-        : this.unclear(what, charge!.key, errorCode, statusCode);
+        : this.unclear(what, charge!, errorCode, statusCode);
 
     let response: Response;
     try {
@@ -455,7 +457,7 @@ export class Strale {
     if (!response.ok) {
       const errorBody = data as ApiErrorResponse;
       const keepsKey = charge && !charge.dryRun && (charge.repeated || isAlreadyRunning(errorBody?.error_code));
-      const retry = keepsKey && errorBody?.error_code ? errorOnRetry(errorBody.error_code, errorBody.details) : null;
+      const retry = keepsKey && errorBody?.error_code ? errorOnRetry(errorBody.error_code, errorBody.details, undefined, charge.slug) : null;
       if (retry) {
         // A retry met another error: the key of the earlier call must not get lost.
         const { fix, ...details } = errorBody.details ?? {};

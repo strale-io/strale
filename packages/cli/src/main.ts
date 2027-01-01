@@ -177,6 +177,7 @@ interface RequestOptions {
 
 /** A call that may cost money, and the key that collects its result. */
 interface Charge {
+  slug: string;
   key: string;
   /** The caller brought the key, so an earlier call may have used it. */
   repeated: boolean;
@@ -194,7 +195,7 @@ function unclear(what: string, charge: Charge, body: Omit<CliErrorBody, "message
   return new CliError(
     {
       ...body,
-      message: mayHaveBeenCharged(what, AGAIN),
+      message: mayHaveBeenCharged(what, AGAIN, charge.slug),
       fix: rerunFix(charge.key),
       // The same command without the key would be a new paid call.
       retryable: charge.repeated,
@@ -344,7 +345,7 @@ async function request<T>(deps: CliDeps, opts: RequestOptions): Promise<T> {
     const extra = { ...topLevel, ...rest };
     if (Object.keys(extra).length > 0) out.details = extra;
     const keepsKey = charge?.chargeable && (charge.repeated || isAlreadyRunning(errorCode));
-    const retry = keepsKey ? errorOnRetry(errorCode, details, AGAIN) : null;
+    const retry = keepsKey ? errorOnRetry(errorCode, details, AGAIN, charge.slug) : null;
     if (charge && retry) {
       out.message = retry.replaces ? retry.note : `${out.message} ${retry.note}`;
       if (retry.replaces || !out.fix) out.fix = rerunFix(charge.key);
@@ -479,7 +480,7 @@ async function cmdRun(deps: CliDeps, argv: string[]): Promise<unknown> {
   // cap of 0 ("free tier only") is sent without the key, on the keyless path.
   const auth = maxPriceCents === 0 ? "none" : "optional";
   const paid = auth === "optional" && apiKeyFrom(deps) !== undefined;
-  const charge: Charge = { key, repeated: givenKey !== undefined, chargeable: paid && !p.flags.has("dry-run") };
+  const charge: Charge = { slug, key, repeated: givenKey !== undefined, chargeable: paid && !p.flags.has("dry-run") };
   const first = await request<DoBody>(deps, { method: "POST", path: "/v1/do?src=cli", body, auth, charge });
   if (isFailedReplay(first)) {
     throw new CliError(
@@ -540,7 +541,7 @@ async function poll(deps: CliDeps, txId: string, waitSeconds: number, charge: Ch
   throw new CliError(
     {
       error_code: "timeout_exceeded",
-      message: stillRunning(`${waited} and is already paid for.`, AGAIN),
+      message: stillRunning(`${waited} and is already paid for.`, AGAIN, charge.slug),
       fix: `${rerunFix(charge.key)} A larger '--wait' gives it more time.`,
       retryable: charge.repeated,
       source: "cli",
