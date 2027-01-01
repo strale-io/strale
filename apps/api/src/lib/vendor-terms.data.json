@@ -1644,6 +1644,33 @@
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
+    "vendor": "Wikimedia Commons",
+    "hosts": [
+      "commons.wikimedia.org"
+    ],
+    "url_prefixes": [
+      "https://commons.wikimedia.org/w/"
+    ],
+    "capabilities": [
+      "free-image-search"
+    ],
+    "resale": "unverified",
+    "basis": "published_terms",
+    "terms_url": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia",
+    "accessed": "2027-01-01",
+    "how_read": "Read Commons' page on reuse outside Wikimedia, the Terms of Use, the API etiquette page and Wikimedia's rate limit and User-Agent policy pages.",
+    "deciding_quote": "almost all content hosted on Wikimedia Commons may be freely reused",
+    "findings": [
+      "Each picture has its own licence. The tool returns only CC0, public domain, CC BY and CC BY-SA, all of which allow commercial use, and only when Commons' licence code, name and address agree. Anything else is left out and counted.",
+      "\"If attribution is required, provide attribution.\" Every result has a credit line with title, author, licence, licence link and file page. A picture that needs a credit and has no usable one is left out.",
+      "Links and facts only: no picture is fetched, copied or hosted. Showing pictures straight from Wikimedia \"is also possible, but is not recommended\", and the tool's text says so.",
+      "\"Other restrictions may apply.\" Commons gives no guarantee, and warnings on a picture (personality, trademark) are passed on.",
+      "OPEN: DEC-20261023-A rules out media as content. Whether links with licence facts fall under that is the founder's decision. Until he answers, resale stays unverified here, which holds the tool back: npm run new-tools:check fails on it.",
+      "The same request rules as the other Wikimedia APIs, kept in apps/api/src/capabilities/lib/wikimedia.ts."
+    ],
+    "decision_ref": "DQ-59 (open); DEC-20261023-A, the media rule"
+  },
+  {
     "vendor": "Wikimedia Analytics API (page views)",
     "hosts": [
       "wikimedia.org"
