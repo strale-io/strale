@@ -14,7 +14,7 @@
  * here, and silentProblems() holds which records may start to say that.
  *
  * What it cannot see: whether Petter was also told in chat, whether the terms really are silent, and
- * an objection in another section that names neither the number nor the source. The reviewer checks them.
+ * an objection outside ## OPEN and ## NOTICES that leaves out the number. The reviewer checks them.
  */
 import { execFileSync } from "node:child_process";
 import { parse as parseYaml } from "yaml";
