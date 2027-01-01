@@ -29,7 +29,7 @@ anyone with the repository can run the same check with `npm run listings`.
 | Result | Meaning |
 |---|---|
 | right | It was read, and nothing it shows is out of date |
-| wrong | The issue quotes the old words and names the right fact |
+| wrong | The issue quotes the old words and names the right fact. Places an agent can correct (`fix` is anything but `person`) come first, apart from those that need a person |
 | gone | The page or the entry no longer exists |
 | could not be read | With the reason. Never counted as right; after three weeks in a row it asks for a person, and after a refusal at once |
 | a person must read it | The place needs a sign-in, or has refused automatic reading (`refused_sites`) |

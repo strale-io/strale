@@ -17,6 +17,10 @@ with your own key should use no Clay credits on paid Clay plans; check yours.
 
 The exact configuration of both columns is in [`recipes.json`](recipes.json).
 
+**Use only the VAT column for now.** `company-status-check` is not on sale at the
+moment, so column 1 returns an error and does not charge you. It is in the
+[list of tools](https://strale.io/tools) again when it is back.
+
 ## Before you start
 
 1. A Strale API key. Sign up at [strale.io/signup](https://strale.io/signup?utm_source=clay-template&utm_medium=listing&utm_campaign=d9);

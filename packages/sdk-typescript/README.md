@@ -45,7 +45,7 @@ import type { DryRunResponse } from "straleio";
 // do() returns a DryRunResponse when dry_run is true. The current typings resolve
 // to DoResponse, so the cast is needed until the overloads are reordered.
 const preview = (await strale.do({
-  task: "look up Swedish company 556703-7485",
+  task: "look up UK company 00445790",
   max_price_cents: 50,
   dry_run: true,
 })) as unknown as DryRunResponse;
@@ -67,13 +67,13 @@ const one = await strale.transaction(recent[0].id);
 
 ## Bundled checks
 
-Bundled checks (for example `kyb-essentials-se`) are not in this client yet. Call them over REST:
+Bundled checks (for example `kyb-essentials-uk`) are not in this client yet. Call them over REST:
 
 ```typescript
-const res = await fetch("https://api.strale.io/v1/solutions/kyb-essentials-se/execute", {
+const res = await fetch("https://api.strale.io/v1/solutions/kyb-essentials-uk/execute", {
   method: "POST",
   headers: { Authorization: `Bearer ${process.env.STRALE_API_KEY}`, "Content-Type": "application/json" },
-  body: JSON.stringify({ inputs: { org_number: "5567037485" } }),
+  body: JSON.stringify({ inputs: { company_number: "00445790" } }),
 });
 ```
 

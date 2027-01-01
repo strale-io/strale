@@ -39,7 +39,7 @@ print(result.capability_used)  # the tool Strale matched
 
 ```python
 preview = strale.do(DoRequest(
-    task="look up Swedish company 556703-7485",
+    task="look up UK company 00445790",
     max_price_cents=50,
     dry_run=True,
 ))
@@ -68,15 +68,15 @@ with Strale(api_key=os.environ["STRALE_API_KEY"]) as strale:
 
 ## Bundled checks
 
-Bundled checks (for example `kyb-essentials-se`) are not in this client yet. Call them over REST:
+Bundled checks (for example `kyb-essentials-uk`) are not in this client yet. Call them over REST:
 
 ```python
 import httpx
 
 res = httpx.post(
-    "https://api.strale.io/v1/solutions/kyb-essentials-se/execute",
+    "https://api.strale.io/v1/solutions/kyb-essentials-uk/execute",
     headers={"Authorization": f"Bearer {os.environ['STRALE_API_KEY']}"},
-    json={"inputs": {"org_number": "5567037485"}},
+    json={"inputs": {"company_number": "00445790"}},
     timeout=120,
 )
 ```

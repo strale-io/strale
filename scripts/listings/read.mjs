@@ -23,9 +23,11 @@ const PAGE_WORDS = 80;
 const OUR_WORDS = 12;
 const ENTRY_WORDS = 4;
 const GATE = /\b(?:sign|log)(?:ed|ging|ing)?[ -]?(?:in|on|up)\b|\b(?:enable|requires?|turn on)\s+(?:javascript|cookies)|\brobot\b|captcha|just a moment|checking your browser|verify(?:ing)? (?:that )?you/i;
+/** A page that says what was asked for is not there. Some sites say so with a normal answer and a full menu. */
+const MISSING = /(?:\bnot|n['’]t|\bcannot|\bnothing) (?:be )?f(?:ou|i)nd\b|\b(?:error 404|404 error)\b|\bno longer (?:exists?|available|listed)\b|\b(?:does not|doesn['’]t) exist\b|\bno results\b/i;
 const words = (lines) => lines.reduce((sum, line) => sum + (line.match(/[\p{L}\p{N}]+/gu) ?? []).length, 0);
-/** The lines with our name that say something, so not a request to sign in or to prove you are a person. */
-const aboutUs = (lines) => lines.filter((line, i) => !GATE.test(line) && (NAME.test(line) || (i > 0 && isHeading(lines[i - 1]) && NAME.test(lines[i - 1]))));
+/** The lines with our name that say something, so not a request to sign in, to prove you are a person, or that we are not there. */
+const aboutUs = (lines) => lines.filter((line, i) => !GATE.test(line) && !MISSING.test(line) && (NAME.test(line) || (i > 0 && isHeading(lines[i - 1]) && NAME.test(lines[i - 1]))));
 
 /** Runs `work` and stops it after `ms`, also in the middle of a pattern search. */
 export function limited(work, ms = 20_000) {
@@ -53,6 +55,7 @@ function attributes(tag) {
 /**
  * Reads an HTML page once, from start to end: no step looks back or searches the same part twice, so
  * a page made to be slow cannot hold up the check. Gives
+ *   title     the title
  *   head      the title and the descriptions
  *   body      the visible text, one line per block and one per table row
  *   links     every address in an href
@@ -61,6 +64,7 @@ function attributes(tag) {
 export function readHtml(html) {
   const lower = asciiLower(html);
   const head = [];
+  let title = '';
   const out = [];
   const links = [];
   const anchors = [];
@@ -109,7 +113,7 @@ export function readHtml(html) {
     if (!closing && SKIPPED.has(name) && html[end - 1] !== '/') {
       const close = find(`</${name}`, start);
       const until = close < 0 ? html.length : close;
-      if (name === 'title') head.push(html.slice(start, until));
+      if (name === 'title') { head.push(html.slice(start, until)); title ||= tidy(html.slice(start, until)); }
       out.push(' ');
       at = until;
       continue;
@@ -122,7 +126,7 @@ export function readHtml(html) {
   const text = out.join('');
   // Nobody writes a sentence of thousands of characters: that is program code the page carries along.
   const lines = (list) => unique(list.map(tidy).filter((line) => line && line.length <= 3000));
-  return { head: lines(head), body: lines(text.split('\n')), links, anchors };
+  return { title, head: lines(head), body: lines(text.split('\n')), links, anchors };
 }
 
 /** A web address ends before the punctuation that follows it in a sentence. */
@@ -165,6 +169,8 @@ const onOurHost = (address) => { try { return /(^|\.)strale\.(io|dev)$/.test(new
 const unread = (why, extra = {}) => ({ state: 'unread', why, ...extra });
 const json = (text) => { try { return JSON.parse(text); } catch { return undefined; } };
 const NOT_JSON = 'the answer is not the data this address normally gives';
+/** Stops reading a place in parts. A refusal of one part is a refusal of the place. */
+const stopped = (why, answer) => Object.assign(new Error(why), { refused: Boolean(answer.refused) });
 
 /** A search that answers in pages (`total`, `limit`, `offset`) is read to its end, ten pages at most. */
 async function searchItems(reader, address, first) {
@@ -175,7 +181,7 @@ async function searchItems(reader, address, first) {
     next.searchParams.set('offset', String(items.length));
     const answer = await reader.read(next.href);
     const more = answer.state === 'ok' ? listIn(json(answer.text)) : null;
-    if (!more?.length) throw new Error(`only ${items.length} of ${first.total} rows could be read`);
+    if (!more?.length) throw stopped(`only ${items.length} of ${first.total} rows could be read`, answer);
     items.push(...more);
   }
   return items;
@@ -184,7 +190,8 @@ async function searchItems(reader, address, first) {
 const FORMATS = {
   /** A page that is about us from top to bottom. */
   page: ({ text }) => {
-    const { head, body, links } = readHtml(text);
+    const { title, head, body, links } = readHtml(text);
+    if (MISSING.test(title) || /\b404\b/.test(title)) return unread('the page says that what was asked for is not there');
     if (words(body) < PAGE_WORDS || words(aboutUs(body)) < OUR_WORDS) return unread(NO_TEXT);
     return { lines: unique([...head, ...body]), links };
   },
@@ -221,7 +228,7 @@ const FORMATS = {
     for (const { id, title } of list) {
       const answer = await reader.read(new URL(`/api/articles/${id}`, place.watch.address).href);
       const body = answer.state === 'ok' ? json(answer.text)?.body_markdown : null;
-      if (!body) throw new Error(`the article "${title}" could not be read (${answer.why ?? answer.status ?? 'no text'})`);
+      if (!body) throw stopped(`the article "${title}" could not be read (${answer.why ?? answer.status ?? 'no text'})`, answer);
       articles.push({ title, text: body });
     }
     return { articles, lines: [], links: [] };
@@ -260,6 +267,6 @@ export async function readPlace(place, reader) {
     const listing = await limited(() => FORMATS[place.watch.read](answer, place, reader));
     return { state: 'ok', url: answer.url, ...listing };
   } catch (error) {
-    return unread(error.message, { url: answer.url });
+    return unread(error.message, { url: answer.url, refused: Boolean(error.refused) });
   }
 }

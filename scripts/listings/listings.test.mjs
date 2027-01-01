@@ -99,6 +99,20 @@ test('a place that could not be read is never right', async () => {
   }
 });
 
+test('a page that says our entry is not there is not read, however much text it has', async () => {
+  const menu = '<p>Browse servers by topic: databases, files, search, finance, maps, mail, calendars, code, design and research.</p>'.repeat(9);
+  const pages = {
+    'the title says so': `<title>404: Page not found</title><body><h1>Strale</h1><p>Strale may have moved. Try a search for Strale tools, or go back to the list of all servers.</p>${menu}</body>`,
+    'the text says so': `<title>Directory</title><body><p>We couldn’t find the server strale-io/strale. It may have been renamed by its owner, or it is private.</p>${menu}</body>`,
+    'under our name': `<title>Directory</title><body><h1>Strale</h1><p>This server does not exist or was removed by its owner. Please choose another one from the list below.</p>${menu}</body>`,
+  };
+  for (const [name, html] of Object.entries(pages)) assert.equal((await run({ [ADDRESS]: `<html>${html}</html>` })).state, 'unread', name);
+  assert.equal((await run({ [ADDRESS]: 'Strale: this entry was not found in the list any more' }, { read: 'list' })).state, 'unread');
+  // One line about an answer "not found" does not make a real page a missing one.
+  assert.equal((await run({ [ADDRESS]: about('<p>Strale answers 404 Not Found for a tool it does not have.</p>') })).state, 'right');
+});
+
+
 test('a search that stops halfway is not read; one without a row of ours is gone', async () => {
   const row = { name: 'Strale', url: 'https://api.strale.io/x402/iban-validate', price_usd: 0.05 };
   const watch = { read: 'search', address: `${ADDRESS}?q=strale`, shows: ['prices'] };
@@ -108,6 +122,19 @@ test('a search that stops halfway is not read; one without a row of ours is gone
   assert.match(whole.findings[0].truth, /^iban-validate costs €0\.02 \(\$/);
   assert.equal((await run({ [watch.address]: JSON.stringify({ total: 1, items: [{ ...row, url: 'https://other.example' }] }) }, watch)).state, 'gone');
 });
+
+test('a refusal halfway through a search or a list of articles still goes to a person', async () => {
+  const row = { name: 'Strale', url: 'https://api.strale.io/x402/iban-validate' };
+  const search = { read: 'search', address: `${ADDRESS}?q=strale`, shows: ['prices'] };
+  const articles = { read: 'articles', shows: ['sentences'] };
+  for (const [status, refused] of [[403, true], [429, true], [503, false]]) {
+    const halfway = await run({ [search.address]: JSON.stringify({ total: 2, items: [row] }), [`${search.address}&offset=1`]: status }, search);
+    assert.deepEqual([halfway.state, halfway.refused], ['unread', refused], `search ${status}`);
+    const article = await run({ [ADDRESS]: JSON.stringify([{ id: 7, title: 'Old' }]), 'https://directory.example/api/articles/7': status }, articles);
+    assert.deepEqual([article.state, article.refused], ['unread', refused], `article ${status}`);
+  }
+});
+
 
 test('old names, the old domain, dead links and a missing tool are found', async () => {
   const sold = new Set(truth.prices.keys());
@@ -144,6 +171,15 @@ test('different faults come before repeated ones, because the issue shows the fi
   const { findings } = await run({ [ADDRESS]: about('<p>Strale: 225+ tools</p><p>Over 226+ tools</p><p>Trust profile</p>') });
   assert.deepEqual(findings.map((f) => f.says), ['Strale: 225+ tools', 'Trust profile', 'Over 226+ tools']);
 });
+
+test('a long line is never cut through the middle of a character', async () => {
+  for (const pad of [0, 1]) {
+    const { findings } = await run({ [ADDRESS]: about(`<p>Strale has 225+ tools ${'x'.repeat(pad)}${'🧾'.repeat(200)}</p>`) });
+    assert.equal(findings.length, 1);
+    assert.ok(findings[0].says.isWellFormed(), `cut at ${pad}`);
+  }
+});
+
 
 test('a place for a person says when somebody last looked, or that nobody knows', async () => {
   const look = async (status) => render({ places: [await checkPlace({ ...place({ read: 'person', why: 'Needs a sign-in.' }), surface: '@example SDK', status }, {})], corrected: [], broken: false }, MONDAY).body;
@@ -208,6 +244,17 @@ test('the issue names place, old words, right fact and who can fix it, and drops
   assert.equal(third.open, false);
   assert.match(third.body, /1 right, 0 wrong/);
 });
+
+test('places an agent can correct stand apart from those that need a person', () => {
+  const at = (id, fix) => ({ ...wrong, id, name: id, fix });
+  const { body } = week('', [at('Signed in', 'person'), at('Package', 'package-release'), at('List', 'pull-request'), at('Sync', 'platform-sync')], MONDAY);
+  const order = ['## To correct: an agent can do this', '### [Package]', '### [List]', '### [Sync]', '## To correct: a person must sign in or ask', '### [Signed in]'].map((text) => body.indexOf(text));
+  assert.ok(order.every((place, i) => place > (order[i - 1] ?? 0)), order.join(', '));
+  const { body: one } = week('', [at('Signed in', 'person')], MONDAY);
+  assert.doesNotMatch(one, /an agent can do this/, 'no empty part');
+  assert.match(week('', [right], MONDAY).body, /## To correct\n\nNothing\./);
+});
+
 
 test('an unread place keeps its old lines, and three weeks unread is itself something to act on', () => {
   let { body } = week('', [wrong], MONDAY);
@@ -403,6 +450,23 @@ test('one issue is kept: updated, closed, opened again, and told when the check 
     assert.equal(issues[0].state, 'closed');
     assert.doesNotMatch(issues[0].body, /did not run/);
     assert.equal(issues.length, 1);
+  } finally { rmSync(dir, { recursive: true }); }
+});
+
+test('a notice that ends the text is taken off again, because GitHub drops the empty lines after it', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'listings-'));
+  try {
+    const { github, issues } = fakeGithub();
+    const context = { repo: { owner: 'o', repo: 'r' }, runId: 7 };
+    await failed(github, context, MONDAY);
+    issues[0].body = issues[0].body.trim();
+    await failed(github, context, MONDAY);
+    assert.equal(issues[0].body.match(/did not run/g).length, 1);
+    issues[0].body = issues[0].body.trim();
+    const file = join(dir, 'r.json');
+    writeFileSync(file, JSON.stringify({ checked: weeksLater(1).toISOString(), results: [wrong] }));
+    await publish(github, context, file);
+    assert.doesNotMatch(issues[0].body, /was damaged|did not run/);
   } finally { rmSync(dir, { recursive: true }); }
 });
 
