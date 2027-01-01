@@ -121,4 +121,57 @@ describe("uk-filing-events — UK Companies House name resolution", () => {
     expect(fetchMock.mock.calls.some((c) => String(c[0]).includes("/search/companies"))).toBe(false);
     expect((result.output as Record<string, unknown>).company_number).toBe("00445790");
   });
+
+  // The answers below have the form Companies House documents: transaction_id
+  // names the filing, links.document_metadata is optional and is a full address
+  // on the document API, which needs a key.
+  const DOCUMENT_API = "https://document-api.company-information.service.gov.uk/document/exampleDocumentId";
+
+  async function filingUrls(items: unknown[], number = "07524813", profile: unknown = { company_number: "07524813" }) {
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(url.includes("/filing-history") ? chJson({ total_count: items.length, items }) : chJson(profile)),
+    );
+    const { output } = await exec()({ company_number: number });
+    return (output as { filings: Array<{ filing_url: string | null }> }).filings.map((f) => f.filing_url);
+  }
+
+  it("links to the filing's document on the public website", async () => {
+    const id = "MzAwMDAwMDAwMGFkaXF6a2N4";
+    const urls = await filingUrls([
+      { transaction_id: id, links: { self: `/company/07524813/filing-history/${id}`, document_metadata: DOCUMENT_API } },
+    ]);
+    expect(urls).toEqual([
+      `https://find-and-update.company-information.service.gov.uk/company/07524813/filing-history/${id}/document?format=pdf&download=0`,
+    ]);
+  });
+
+  it("gives null when the filing has no document, or no id to link to", async () => {
+    expect(
+      await filingUrls([
+        { transaction_id: "MzAwMDAwMDAwMGFkaXF6a2N4", links: { self: "/company/07524813/filing-history/x" } },
+        { transaction_id: "MzAwMDAwMDAwMGFkaXF6a2N4" },
+        { links: { document_metadata: DOCUMENT_API } },
+      ]),
+    ).toEqual([null, null, null]);
+  });
+
+  it("never puts an address, or a path that leads elsewhere, inside the link", async () => {
+    const links = { document_metadata: DOCUMENT_API };
+    expect(
+      await filingUrls([
+        { transaction_id: DOCUMENT_API, links },
+        { transaction_id: "../../elsewhere", links },
+        { transaction_id: "..", links },
+        { transaction_id: 12345, links },
+      ]),
+    ).toEqual([null, null, null, null]);
+  });
+
+  it("uses the register's own company number, and escapes the caller's when there is none", async () => {
+    const item = { transaction_id: "MzAwMDAwMDAwMGFkaXF6a2N4", links: { document_metadata: DOCUMENT_API } };
+    const [own] = await filingUrls([item], "sc000000", { company_number: "SC000000" });
+    expect(own).toContain("/company/SC000000/filing-history/");
+    const [escaped] = await filingUrls([item], "0752/4813?", {});
+    expect(escaped).toContain("/company/0752%2F4813%3F/filing-history/");
+  });
 });
