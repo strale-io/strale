@@ -1,6 +1,6 @@
 ---
 slug: multi-currency-iban-validation
-title: "How do I validate IBANs from several countries in one agent run?"
+title: "Validate IBANs from several countries in Python"
 description: "Loop over IBANs from different countries with the Strale Python SDK and read the country and bank code for each. Code included."
 group: payments
 framework: "Python SDK"

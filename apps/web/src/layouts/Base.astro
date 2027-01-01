@@ -11,6 +11,7 @@ import { formatDate } from "../lib/format";
 import { liveHead } from "../lib/analytics";
 import { canonicalPath } from "../lib/sitemap";
 import { textVersionUrl } from "../lib/text-version.mjs";
+import { TITLE_SUFFIX } from "../lib/search-text.ts";
 
 interface Props {
   title: string;
@@ -29,7 +30,7 @@ const data = await getSiteData();
 const ogImage = new URL("/og-image.png", Astro.site).href;
 const head = liveHead(data.mode, Astro.site!, noindex);
 const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site).href;
-const fullTitle = Astro.url.pathname === "/" ? title : `${title} · Strale`;
+const fullTitle = Astro.url.pathname === "/" ? title : `${title}${TITLE_SUFFIX}`;
 ---
 <!doctype html>
 <html lang="en" data-theme="light">

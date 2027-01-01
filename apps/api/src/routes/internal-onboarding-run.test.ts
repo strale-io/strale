@@ -92,6 +92,35 @@ describe("dedicated onboarding runner", () => {
     await settle();
     expect(await (await app.request(`/run/${id}`, { headers })).json()).toMatchObject({ status: "failed", errors: [{ code: outcome, message: "Nothing committed" }], result: { limitations: { outcome } } });
   });
+  it.each([
+    ["passed", "success", []],
+    ["failed", "failed", [{ code: "answer_failed", message: "1 of 2 known answers failed." }]],
+    ["refused", "failed", [{ code: "not_hidden", message: "On sale already." }]],
+  ])("check mode: a %s check ends the run as %s and never starts onboarding", async (outcome, status, errors) => {
+    const paidCheck = vi.fn().mockResolvedValue({ slug: "sample-tool", status: outcome, answers: [], errors, recorded_cost_cents_per_call: 1 });
+    const app = router({ paidCheck });
+    const response = await post(app, { slug: "sample-tool", mode: "check", discover: true, fix: true });
+    expect(response.status).toBe(202);
+    const { id } = await response.json();
+    await settle();
+    expect(await (await app.request(`/run/${id}`, { headers })).json()).toMatchObject({ mode: "check", status, errors, busy: false, result: { status: outcome } });
+    // Neither discover nor fix reaches it: a check must not change what it is compared with.
+    expect(paidCheck).toHaveBeenCalledExactlyOnceWith({ injected: true }, { manifestYaml: "slug: sample-tool\n", runId: id, signal: expect.any(AbortSignal) });
+    expect(pipeline).not.toHaveBeenCalled();
+  });
+  it("check mode needs the secret, refuses a switched-off tool and waits for a running job", async () => {
+    writeFileSync(resolve(directory, "disabled-tool.yaml"), "slug: disabled-tool\n");
+    const paidCheck = vi.fn().mockReturnValue(new Promise(() => {}));
+    const app = router({ paidCheck });
+    const body = { slug: "sample-tool", mode: "check" };
+    expect((await post(app, body, { ...headers, Authorization: "Bearer wrong" })).status).toBe(401);
+    expect((await post(app, { slug: "disabled-tool", mode: "check" })).status).toBe(422);
+    expect(paidCheck).not.toHaveBeenCalled();
+    expect((await post(app, body)).status).toBe(202);
+    expect((await post(app, body)).status).toBe(409);
+    await settle();
+    expect(paidCheck).toHaveBeenCalledTimes(1);
+  });
   it("requires the same dedicated secret for limitations mode", async () => {
     const body = { slug: "sample-tool", mode: "limitations" };
     expect((await post(router(), body, { ...headers, Authorization: "Bearer wrong" })).status).toBe(401);

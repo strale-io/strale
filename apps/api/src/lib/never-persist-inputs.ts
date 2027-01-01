@@ -10,9 +10,10 @@
  * the raw value is no better than the value itself.
  *
  * The rule: the executor receives the REAL input; everything that is written
- * down (the row, the audit hash, the idempotency fingerprint) is derived from
- * the persistence form returned here, where each listed field is replaced by
- * a fixed marker. A fixed marker hashes to the same value for every password,
+ * down is derived from a form returned here, where each listed field is
+ * replaced by a fixed marker: inputForPersistence for the row and the audit
+ * hash, inputForFingerprint for the idempotency fingerprint.
+ * A fixed marker hashes to the same value for every password,
  * so neither the row nor any hash derived from it carries information about
  * the secret.
  *
@@ -25,6 +26,8 @@
  * into a step must be listed under its own slug with its own field name. No
  * solution includes `password-strength` today.
  */
+
+import { toStorableJson } from "./storable-json.js";
 
 /** What a never-persisted field holds in every stored or hashed form. */
 export const NOT_STORED_MARKER = "[not stored]";
@@ -52,18 +55,8 @@ function redactFields(
   return copy;
 }
 
-/**
- * The form of `input` that may be persisted or hashed for capability `slug`.
- *
- * - Listed slug: a shallow copy with each listed field that is present
- *   replaced by NOT_STORED_MARKER. The caller's object is never mutated, so
- *   the executor still sees the real value.
- * - Unlisted slug, or a listed slug whose fields are all absent: the SAME
- *   object is returned (identity), so every other capability's persisted
- *   input, audit hash and fingerprint are byte-for-byte unchanged.
- * - A non-object input (null, undefined, array) is returned as-is.
- */
-export function inputForPersistence<T>(slug: string | null | undefined, input: T): T {
+/** `input` with each field listed for `slug` replaced by the marker, or `input` itself. */
+function withoutSecrets<T>(slug: string | null | undefined, input: T): T {
   if (!slug || input === null || typeof input !== "object" || Array.isArray(input)) return input;
   const fields = NEVER_PERSIST_INPUTS.get(slug);
   if (!fields) return input;
@@ -71,9 +64,28 @@ export function inputForPersistence<T>(slug: string | null | undefined, input: T
 }
 
 /**
+ * The form of `input` that is stored for capability `slug`, and that the audit
+ * hash is of, so the hash can be checked against the record.
+ *
+ * - Each field listed for the slug that is present is replaced by
+ *   NOT_STORED_MARKER.
+ * - Characters that PostgreSQL refuses (lib/storable-json.ts) are left out.
+ *   With one in it the row is not written at all, and over x402 the payment has
+ *   settled by then.
+ * - When neither applies the SAME object is returned (identity), so the stored
+ *   input and the audit hash are byte-for-byte what was sent. The caller's
+ *   object is never mutated, so the executor always sees the real value.
+ */
+export function inputForPersistence<T>(slug: string | null | undefined, input: T): T {
+  return withoutSecrets(slug, toStorableJson(input).value);
+}
+
+/**
  * The form of `input` to fingerprint for idempotency.
  *
- * Same as inputForPersistence when the slug is known. When it is not (a
+ * What was sent, unlike inputForPersistence: a character that cannot be stored
+ * still counts, because an input without it is another request. Only the hash is
+ * kept. The listed fields are replaced when the slug is known. When it is not (a
  * task-routed /v1/do request is fingerprinted before routing resolves the
  * capability), every field listed for ANY capability is replaced, because the
  * request may yet route to one of them and the fingerprint is stored.
@@ -85,7 +97,7 @@ export function inputForPersistence<T>(slug: string | null | undefined, input: T
  * from the secret, which is what this module exists to prevent.
  */
 export function inputForFingerprint<T>(slug: string | null | undefined, input: T): T {
-  if (slug) return inputForPersistence(slug, input);
+  if (slug) return withoutSecrets(slug, input);
   if (input === null || typeof input !== "object" || Array.isArray(input)) return input;
   const allFields = [...new Set([...NEVER_PERSIST_INPUTS.values()].flat())];
   return redactFields(input as Record<string, unknown>, allFields) as T;

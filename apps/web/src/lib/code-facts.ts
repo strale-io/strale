@@ -43,6 +43,8 @@ export const MAX_TOPUP_CENTS = constant("apps/api/src/routes/wallet.ts", "MAX_TO
  * One grant per email address; registration can withhold it, and then says so in its response.
  */
 export const TRIAL_CREDITS_CENTS = constant("apps/api/src/lib/trial-eligibility.ts", "TRIAL_CREDITS_CENTS");
+/** How long a code for a new API key works, in minutes (apps/api/src/lib/key-recovery.ts). */
+export const RECOVERY_TOKEN_TTL_MINUTES = constant("apps/api/src/lib/key-recovery.ts", "RECOVERY_TOKEN_TTL_MINUTES");
 
 /** The provenance.source string an executor writes, when it is a literal. */
 export function executorSource(slug: string): string | null {

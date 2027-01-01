@@ -1,6 +1,6 @@
 ---
 slug: url-to-markdown-mcp
-title: "How do I fetch and convert web pages to Markdown through MCP?"
+title: "Convert web pages to Markdown through MCP"
 description: "Add the Strale MCP server to your client and ask the assistant to turn a URL into Markdown. Free tools need no key."
 group: web
 framework: "MCP"

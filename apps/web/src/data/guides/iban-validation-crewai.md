@@ -1,6 +1,6 @@
 ---
 slug: iban-validation-crewai
-title: "How do I add IBAN validation to a CrewAI workflow?"
+title: "IBAN validation in CrewAI"
 description: "Give a CrewAI agent the Strale IBAN validation tool and let a crew check payment details. Code included."
 group: payments
 framework: "CrewAI"
