@@ -22,6 +22,9 @@ No spend, nothing sent, posted or published without his yes.
 
 **Not doing:** cutting prices to match USD 0.004 x402 rivals (the category is tiny at any price), a cheap sanctions tier (needs a spend decision, and buyers have not shown up), content marketing or launch campaigns, and buying US private-company data now (priced above the band; demand comes from one buyer).
 
+> Changed 1 January 2027 by DEC-20270101-A: content marketing is allowed on our own site and on
+> platforms where we already have an account, when every fact has a source and a date.
+
 ## Decisions for Petter
 
 1. **Composio Instant Tools: apply?** Recommendation: **yes.** Fill in the partner form with about 15 tools at list price and ask what their "company-managed billing" terms are. Form: https://composio.dev/partnerships/toolkit/instant. It may bind Moonlighter AB to their terms, so it is your call.
