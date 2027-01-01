@@ -271,6 +271,20 @@ test("config/scheduled-mechanisms.yaml declares the m3-digest-shadow-comparison 
   assert.equal(entry.runs, "scripts/digest-shadow.mjs");
 });
 
+test("lines under ## NOTICES change neither the digest nor the dashboard's list", () => {
+  const dq = "**DQ-7** · `your_call` · owner Petter · raised 2027-01-01 " + EM + " **a question**\nBody.\n\n";
+  const before = `# Queue\n\n## OPEN\n\n${dq}## DECIDED\n\nNone.\n`;
+  const after = `${before}\n## NOTICES\n\nHow it works.\n\n**N-1** · \`no objection\` · source: a.example.org · public, not about people · ends 2027-01-05 21:00 Stockholm time · terms: nothing about reuse at all\n`;
+  assert.equal(parseDecisionQueue(before).length, 1);
+  assert.deepEqual(parseDecisionQueue(after), parseDecisionQueue(before));
+  // apps/api/scripts/ceo-dashboard.ts opens the database when loaded, so its one line is read and run here.
+  const line = readFileSync(join(realRoot, "apps/api/scripts/ceo-dashboard.ts"), "utf8").match(/const open = (dq\.split\(.*);\n/);
+  assert.ok(line, "ceo-dashboard.ts no longer cuts out ## OPEN the way this test knows");
+  const open = new Function("dq", `return ${line[1]};`);
+  assert.ok(open(before).includes("DQ-7"));
+  assert.equal(open(after), open(before));
+});
+
 // ── Real-repo test ───────────────────────────────────────────────────────────
 
 test("parseDecisionQueue parses the live DECISION-QUEUE.md without error", () => {

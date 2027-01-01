@@ -18,6 +18,10 @@
 
 // ─── Solution definitions ───────────────────────────────────────────────────
 
+/** €0.02 to €49 for a bundle, always above our cost (DEC-20270101-A, number 6). Outside it is Petter's. */
+export const PRICE_BAND_MIN_CENTS = 2;
+export const PRICE_BAND_MAX_CENTS = 4900;
+
 export interface SolutionStep {
   capabilitySlug: string;
   stepOrder: number;

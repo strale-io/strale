@@ -456,7 +456,7 @@ app.get("/health", (c) =>
 );
 
 // Health check — ready (the process listens AND the database answers). This is
-// the path Railway's deploy healthcheck polls (railway.json). It runs one
+// the path Railway's deploy healthcheck polls (apps/api/railway-config.md). It runs one
 // `SELECT 1` and touches no table, so it never writes to `transactions` (the
 // audit table) and costs the primary nothing. The limit is deliberately loose:
 // the platform polls from one address every few seconds while a deploy boots,

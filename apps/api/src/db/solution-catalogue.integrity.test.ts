@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
-import { DELISTED_SOLUTIONS, SOLUTIONS } from "./solution-catalogue.js";
+import { DELISTED_SOLUTIONS, PRICE_BAND_MAX_CENTS, PRICE_BAND_MIN_CENTS, SOLUTIONS } from "./solution-catalogue.js";
 import { buildAllKybSolutions, COUNTRIES } from "./kyb-solution-builders.js";
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 
@@ -62,6 +62,19 @@ function componentSum(def: Def): number {
     .filter((st) => !dead.has(st.capabilitySlug))
     .reduce((sum, st) => sum + (manifests.get(st.capabilitySlug)?.price_cents ?? 0), 0);
 }
+
+/** What one run costs us at most. A paid step that states no cost counts at its own price. */
+function costToUs(def: Pick<Def, "steps">): number {
+  return def.steps
+    .filter((st) => !dead.has(st.capabilitySlug))
+    .reduce((sum, st) => {
+      const m = manifests.get(st.capabilitySlug);
+      if (!m) return Infinity;
+      return sum + (m.external_cost_cents ?? (/^paid/.test(m.cost_class ?? "") ? m.price_cents : 0));
+    }, 0);
+}
+const notAboveCost = (defs: Pick<Def, "slug" | "priceCents" | "steps">[]) =>
+  defs.filter((s) => !(s.priceCents > costToUs(s))).map((s) => `${s.slug}: price ${s.priceCents}c, costs us ${costToUs(s)}c`);
 
 /**
  * Bundles whose declared componentSumCents is NOT the sum of their live step
@@ -159,6 +172,23 @@ describe("bundle catalogue integrity", () => {
       .filter((s) => s.priceCents < componentSum(s))
       .map((s) => `${s.slug}: price ${s.priceCents}c < steps ${componentSum(s)}c`);
     expect(under).toEqual([]);
+  });
+
+  it("every bundle costs €0.02 to €49, in whole cents (DEC-20270101-A, number 6)", () => {
+    const outside = live
+      .filter((s) => !Number.isInteger(s.priceCents) || s.priceCents < PRICE_BAND_MIN_CENTS || s.priceCents > PRICE_BAND_MAX_CENTS)
+      .map((s) => `${s.slug}: ${s.priceCents}c`);
+    expect(outside).toEqual([]);
+    expect([PRICE_BAND_MIN_CENTS, PRICE_BAND_MAX_CENTS]).toEqual([2, 4900]);
+  });
+
+  it("every bundle costs more than its steps cost us, and a planted one that does not is found", () => {
+    expect(notAboveCost(live)).toEqual([]);
+    const dearest = live.reduce((a, b) => (costToUs(b) > costToUs(a) ? b : a));
+    const cost = costToUs(dearest);
+    expect(cost).toBeGreaterThan(0);
+    expect(notAboveCost([{ ...dearest, priceCents: cost + 1 }])).toEqual([]);
+    expect(notAboveCost([{ ...dearest, priceCents: cost }])).toHaveLength(1);
   });
 
   it("the component sum a bundle declares never exceeds its price", () => {

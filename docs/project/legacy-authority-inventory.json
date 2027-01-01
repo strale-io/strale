@@ -230,7 +230,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "fbf91f883528867f2300ace4d1771eabe359534691ae6ff30ccc6e8ac42bdf90",
+      "sha256": "38f88c7a8ffc50bc2c9c2242f79668a02d7cc4e80722e729fb99007263b3b21e",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -259,9 +259,11 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "a5068b60419a6accdc174c10e611b023e480ad3650f827b318ea1ec710af2d4c",
+      "sha256": "6ba26a526795b5ef20f8eaa51b50aec41e638bfbfba65cf299d0836b5102d77c",
       "detected_references": [
+        ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
+        ".claude/skills/onboard-capability/SKILL.md",
         ".github/workflows/ci.yml",
         ".github/workflows/m3-digest-shadow.yml",
         ".gitignore",
@@ -285,6 +287,7 @@
         "apps/api/src/lib/seller-rank.ts",
         "apps/api/src/lib/vendor-terms.data.json",
         "apps/api/src/lib/vendor-terms.test.ts",
+        "apps/api/src/lib/vendor-terms.ts",
         "apps/api/src/routes/admin.ts",
         "apps/api/src/startup-migrations/blocks/0085-actor-identity.ts",
         "apps/api/src/startup-migrations/blocks/0149-publish-dilisense-source-text.ts",
@@ -361,7 +364,6 @@
         "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
         "scripts/check-docs-index.test.mjs",
-        "scripts/check-new-tools.mjs",
         "scripts/check-vendor-terms.mjs",
         "scripts/check-vendor-terms.test.mjs",
         "scripts/ci/docs-only-scanner-gate.test.mjs",
@@ -380,7 +382,8 @@
         "scripts/receipts.test.mjs",
         "scripts/research-lib.mjs",
         "scripts/research.test.mjs",
-        "scripts/scheduled-outcomes-lib.mjs"
+        "scripts/scheduled-outcomes-lib.mjs",
+        "scripts/source-notices.mjs"
       ]
     },
     {

@@ -98,7 +98,8 @@ export function prohibitedHostsIn(text: string): string[] {
  * terms permit resale, verified and recorded").
  *
  * `resale` is what the terms SAY, not what Strale would like: "unverified"
- * means nobody has read a current copy that settles it. Being unverified does
+ * means nobody has read a current copy that settles it, and "silent" that a
+ * current copy was read and says nothing about it. Being unverified does
  * not by itself put a vendor on `PROHIBITED_UPSTREAM_HOSTS` (Jina is there
  * for how it fetches, see above); a vendor still in use with unverified terms
  * is an open decision, and the entry names where that decision is queued.
@@ -153,6 +154,15 @@ export type VendorTermsRecord = VendorTermsFields & {
   | { resale: "permitted"; basis: "published_terms"; permission?: never }
   | { resale: "permitted"; basis: "written_permission"; permission: VendorPermission }
   | { resale: "prohibited" | "unverified"; basis?: "published_terms"; permission?: never }
+  | {
+    /** The terms say nothing. Usable only for public data that is not about people, after a 72-hour
+     *  notice (DEC-20270101-A, number 2). vendor-terms:check holds the row to its notice. */
+    resale: "silent"; basis?: never; permission?: never;
+    /** Its line under `## NOTICES` in docs/company/DECISION-QUEUE.md, as "N-<number>". */
+    notice?: string;
+    public_source?: boolean;
+    about_people?: boolean;
+  }
   | { resale: "prohibited" | "unverified"; basis: "written_permission"; permission: VendorPermission }
 );
 
@@ -164,8 +174,8 @@ export const VENDOR_TERMS_RECORDS: readonly VendorTermsRecord[] = records as rea
  * May a tool be sold on what its source's terms say, as recorded?
  *   - "no_source": the manifest says it fetches nothing (lane not_applicable);
  *   - "permitted": at least one record names it, and every record that does
- *     says resale is permitted;
- *   - "not_permitted": a record that names it says prohibited or unverified;
+ *     permits resale (recordPermitsResale);
+ *   - "not_permitted": a record that names it does not;
  *   - "caller_page": it reads the page the caller names, so no vendor has terms
  *     to record, and the founder approved its launch by name. A record that
  *     names the tool is asked first;
@@ -176,10 +186,12 @@ export const VENDOR_TERMS_RECORDS: readonly VendorTermsRecord[] = records as rea
 export type SourceTerms = "no_source" | "permitted" | "caller_page" | "not_permitted" | "unrecorded";
 
 /**
- * Tools that fetch a page or host the caller names, whose launch the founder
- * approved, with the date. DEC-20261223-A leaves each of them to the founder,
- * so a tool is added here only after a yes to that tool. Without one it stays
- * "unrecorded" and is not listed.
+ * Tools that fetch a page the caller names, with the date their launch was
+ * approved. Since DEC-20270101-A (number 2) a reviewed tool that reads the page
+ * through the safe page reader (capabilities/lib/web-provider.ts, lib/safe-fetch.ts)
+ * is added here without asking the founder. One that connects to a host the caller
+ * names in another way still needs a yes to that tool. A tool that is not here
+ * stays "unrecorded" and is not listed.
  *
  * `search-and-read` is the one tool here whose pages the caller does not name:
  * they are the results of the caller's search. DEC-20261230-A allows that for
@@ -190,13 +202,18 @@ export const APPROVED_CALLER_PAGE_TOOLS: Readonly<Record<string, string>> = {
   "search-and-read": "2026-12-30",
 };
 
+/** A silent record counts once it carries its notice: vendor-terms:check refuses it on main before that has run out. */
+export function recordPermitsResale(record: Pick<VendorTermsRecord, "resale"> & { notice?: string }): boolean {
+  return record.resale === "permitted" || (record.resale === "silent" && /^N-\d+$/.test(record.notice ?? ""));
+}
+
 export function sourceTermsFor(
   slug: string,
   lane: string | undefined,
-  register: readonly Pick<VendorTermsRecord, "capabilities" | "resale">[] = VENDOR_TERMS_RECORDS,
+  register: readonly (Pick<VendorTermsRecord, "capabilities" | "resale"> & { notice?: string })[] = VENDOR_TERMS_RECORDS,
 ): SourceTerms {
   const naming = register.filter((r) => r.capabilities.includes(slug));
-  if (naming.some((r) => r.resale !== "permitted")) return "not_permitted";
+  if (naming.some((r) => !recordPermitsResale(r))) return "not_permitted";
   if (naming.length > 0) return "permitted";
   if (Object.hasOwn(APPROVED_CALLER_PAGE_TOOLS, slug)) return "caller_page";
   return lane === "not_applicable" ? "no_source" : "unrecorded";

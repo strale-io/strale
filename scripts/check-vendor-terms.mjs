@@ -7,6 +7,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { noticeProblems, queueOnMain } from './source-notices.mjs';
 
 export const REGISTER = 'apps/api/src/lib/vendor-terms.data.json';
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
@@ -39,8 +40,13 @@ export function checkRecords(records, read) {
     }
     seen.add(r.vendor);
     const fail = message => errors.push(`${r.vendor}: ${message}`);
-    if (!['permitted', 'prohibited', 'unverified'].includes(r.resale)) fail('invalid resale');
+    if (!['permitted', 'prohibited', 'unverified', 'silent'].includes(r.resale)) fail('invalid resale');
     if (r.resale === 'permitted' && !['published_terms', 'written_permission'].includes(r.basis)) fail('permitted row needs basis');
+    // Terms that say nothing. checkRepository reads the notice itself, which needs Git.
+    if (r.notice !== undefined && r.resale !== 'silent') fail('a notice belongs only to a row whose terms say nothing (silent)');
+    if (r.resale === 'silent' && r.capabilities?.length && (!/^N-\d+$/.test(r.notice ?? '') || r.public_source !== true || r.about_people !== false)) {
+      fail('a silent row in use needs notice, public_source: true and about_people: false (DEC-20270101-A, number 2)');
+    }
     if (r.basis === 'written_permission' || r.permission !== undefined) {
       const p = r.permission;
       if (!p || !date(p.received_on) || !date(p.accepted_on) || p.accepted_by !== 'petter'
@@ -83,7 +89,7 @@ export function checkDowngrades(before, after, read, isNewEvidence = () => true)
   return errors;
 }
 
-export function checkRepository(root) {
+export function checkRepository(root, now = new Date()) {
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const at = revision => path => git('show', `${revision}:${path}`);
   const disk = path => {
@@ -109,6 +115,10 @@ export function checkRepository(root) {
   if (base && head.length) errors.push(...checkDowngrades(before, head, at('HEAD'), newSince(base)));
   const working = load(disk);
   errors.push(...checkRecords(working, disk));
+  for (const r of working.filter(row => row.resale === 'silent' && row.capabilities?.length)) {
+    const problems = noticeProblems(r, { read: disk, onMain: () => queueOnMain(root, now), register: working, now });
+    errors.push(...problems.map(why => `${r.vendor}: ${why}. After an objection, pause the tools on this row and change its resale`));
+  }
   errors.push(...checkDowngrades(before, working, disk, newSince(base)),
     ...checkDowngrades(head, working, disk, newSince('HEAD')));
   // Archives outlive their active permission rows, including after supersession.

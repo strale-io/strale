@@ -11,7 +11,7 @@
  *    path already answers "capability_unavailable" without charging when a tool
  *    has no executor.
  *  - a new build has lost more than 2%: refuse to start. It never listens, so
- *    Railway's healthcheck (railway.json) fails and the previous deployment
+ *    Railway's healthcheck (/health/ready) fails and the previous deployment
  *    keeps serving.
  *
  * This check can itself cause an outage, because a refused start of the build
