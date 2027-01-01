@@ -13,8 +13,12 @@ export interface List {
   column: { name: string | null; number: number };
   rows: number;
   rows_to_check: number;
-  /** Different values: what is checked and charged. */
+  /** Different values: what is checked. */
   checks: number;
+  /** What is charged: one call per value, or one per group of up to `checks_per_call`. */
+  calls: number;
+  checks_per_call: number;
+  /** Per call. */
   price_cents: number;
   max_total_price_cents: number;
   checked: number;
@@ -27,7 +31,7 @@ export interface List {
   // Only in the answer to an upload:
   columns?: string[];
   unlikely?: number;
-  free_checks?: number;
+  free_calls?: number;
   expected_max_price_cents?: number;
 }
 
@@ -43,9 +47,19 @@ const things = (check: Check | null, count: number) => {
   return `${n(count)} ${count === 1 ? noun.one : noun.many}`;
 };
 
-/** "500 email addresses × €0.03 = €15.00 at most" */
+const grouped = (l: List) => l.checks_per_call > 1;
+
+/** "500 IBANs × €0.05 = €25.00 at most", or "500 email addresses, 5 groups × €0.15 = €0.75 at most" */
 export function quoteLine(l: List): string {
-  return `${things(l.check, l.checks)} × ${centsToEur(l.price_cents)} = ${centsToEur(l.max_total_price_cents)} at most`;
+  const groups = grouped(l) ? `, ${n(l.calls)} ${l.calls === 1 ? "group" : "groups"}` : "";
+  return `${things(l.check, l.checks)}${groups} × ${centsToEur(l.price_cents)} = ${centsToEur(l.max_total_price_cents)} at most`;
+}
+
+/** What is paid for and what is not. */
+export function paidFor(l: List): string {
+  return grouped(l)
+    ? `Email addresses are checked in groups of up to ${n(l.checks_per_call)}, and you pay per group. A group costs nothing if none of its addresses could be checked. You never pay more than the maximum above.`
+    : "You pay for each answer, also when the answer is “not valid”. A row we cannot check costs nothing. You never pay more than the maximum above.";
 }
 
 /** What else a buyer should know before starting, one sentence each. */
@@ -53,12 +67,12 @@ export function quoteNotes(l: List): string[] {
   const notes: string[] = [];
   const empty = l.rows - l.rows_to_check;
   if (empty > 0) notes.push(`${n(empty)} ${empty === 1 ? "row has" : "rows have"} an empty cell in this column and will not be checked or charged.`);
-  if (l.rows_to_check > l.checks) notes.push("Some values appear more than once. Each is checked and charged once, and every row gets its answer.");
-  if (l.unlikely) notes.push(`${things(l.check, l.unlikely).replace(/^(\S+) .*/, "$1")} of them ${l.unlikely === 1 ? "does" : "do"} not look like ${l.check === "iban" ? "an IBAN" : l.check === "website" ? "a website" : "an email address"}. They are checked and charged like the rest.`);
-  if (l.free_checks && l.expected_max_price_cents !== undefined) {
+  if (l.rows_to_check > l.checks) notes.push("Some values appear more than once. Each is checked once, and every row gets its answer.");
+  if (l.unlikely) notes.push(`${things(l.check, l.unlikely).replace(/^(\S+) .*/, "$1")} of them ${l.unlikely === 1 ? "does" : "do"} not look like ${l.check === "iban" ? "an IBAN" : l.check === "website" ? "a website" : "an email address"}. They are checked like the rest.`);
+  if (l.free_calls && l.expected_max_price_cents !== undefined) {
     notes.push(l.expected_max_price_cents === 0
       ? "Your free calls this month cover the whole list."
-      : `Your free calls this month cover ${n(l.free_checks)} of them, so you should pay at most ${centsToEur(l.expected_max_price_cents)}.`);
+      : `Your free calls this month cover ${n(l.free_calls)} of ${grouped(l) ? "the groups" : "them"}, so you should pay at most ${centsToEur(l.expected_max_price_cents)}.`);
   }
   return notes;
 }
@@ -83,7 +97,9 @@ export interface Words { title: string; body: string }
 export function statusWords(l: List): Words {
   const done = l.checked + l.failed;
   const charged = `Charged${l.status === "running" ? " so far" : ""}: ${centsToEur(l.charged_cents)}.`;
-  const failed = l.failed ? ` ${n(l.failed)} could not be checked and ${l.failed === 1 ? "was" : "were"} not charged.` : "";
+  // A group is paid for when any of its addresses could be checked, so there a failed one is not called free.
+  const free = grouped(l) ? "" : ` and ${l.failed === 1 ? "was" : "were"} not charged`;
+  const failed = l.failed ? ` ${n(l.failed)} could not be checked${free}.` : "";
   const progress = `${n(done)} of ${n(l.checks)} done.${failed} ${charged}`;
   if (l.status === "done") return { title: "Your file is ready", body: progress };
   if (l.status === "stopped") return { title: "Stopped", body: `${STOPPED[l.stop_reason ?? ""] ?? "This list stopped."} ${progress}` };

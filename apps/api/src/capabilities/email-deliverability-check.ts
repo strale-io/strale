@@ -55,7 +55,7 @@ async function isListed(ip: string): Promise<boolean> {
   const timer = setTimeout(() => resolver.cancel(), DNSBL_TOTAL_MS);
   let answers: string[];
   try {
-    answers = await dnsOrEmpty(() => resolver.resolve4(`${ip.split(".").reverse().join(".")}.${DNSBL}`), `DNSBL ${DNSBL} query`);
+    answers = await dnsOrEmpty(() => resolver.resolve4(`${ip.split(".").reverse().join(".")}.${DNSBL}`), `DNSBL ${DNSBL} query`, "ours");
   } finally {
     clearTimeout(timer);
   }

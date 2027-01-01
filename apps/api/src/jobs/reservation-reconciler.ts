@@ -29,10 +29,11 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { getDb } from "../db/index.js";
 import { transactions } from "../db/schema.js";
+import { closeInterruptedFreeCalls } from "../lib/account-free-calls.js";
 import * as reservations from "../lib/wallet-reservations.js";
 import { log, logError, logWarn } from "../lib/log.js";
 
-/** Bounded per tick — see the DEC-20260504-B note above. */
+/** Bounded per tick, holds and free calls each — see the DEC-20260504-B note above. */
 const BATCH_SIZE = 25;
 
 /**
@@ -58,6 +59,8 @@ export interface ReconcileSummary {
   releasedButNotMarked: number;
   alreadyTerminal: number;
   failed: number;
+  /** Free calls a dead process left running. They have no reservation, so nothing else ends them. */
+  freeCallsClosed: number;
 }
 
 /**
@@ -73,6 +76,7 @@ export async function runReservationReconcilerOnce(): Promise<ReconcileSummary> 
     releasedButNotMarked: 0,
     alreadyTerminal: 0,
     failed: 0,
+    freeCallsClosed: 0,
   };
 
   // Take the cross-replica lock for the duration of the batch selection. It is
@@ -92,9 +96,16 @@ export async function runReservationReconcilerOnce(): Promise<ReconcileSummary> 
     return summary;
   }
 
+  try {
+    summary.freeCallsClosed = await db.transaction((tx) => closeInterruptedFreeCalls(tx, BATCH_SIZE));
+  } catch (err) {
+    summary.failed += 1;
+    logError("interrupted-free-calls-failed", err);
+  }
+
   const abandoned = claimed;
   summary.examined = abandoned.length;
-  if (abandoned.length === 0) {
+  if (abandoned.length === 0 && summary.freeCallsClosed === 0 && summary.failed === 0) {
     markJobSuccess("reservation-reconciler");
     return summary;
   }
@@ -186,6 +197,7 @@ export async function runReservationReconcilerOnce(): Promise<ReconcileSummary> 
       released: summary.released,
       released_but_not_marked: summary.releasedButNotMarked,
       already_terminal: summary.alreadyTerminal,
+      free_calls_closed: summary.freeCallsClosed,
       failed: summary.failed,
     },
     "reservation-reconcile",

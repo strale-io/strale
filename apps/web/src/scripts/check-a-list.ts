@@ -1,7 +1,7 @@
 // /check-a-list: key → file → price → start → progress → download, over /v1/lists.
 // The key is held like /topup holds it: sessionStorage, this tab only, sent nowhere but the API.
 // The server keeps every list, so a reload or another day finds it under "Your lists".
-import { canContinue, deletedOn, downloadName, quoteLine, quoteNotes, rowWords, statusWords, type List } from "../lib/check-a-list.ts";
+import { canContinue, deletedOn, downloadName, paidFor, quoteLine, quoteNotes, rowWords, statusWords, type List } from "../lib/check-a-list.ts";
 import { centsToEur, friendlyError, type ApiErrorBody } from "../lib/wallet.ts";
 
 const SESSION_KEY = "strale_topup_api_key"; // shared with /topup, so topping up and coming back works
@@ -152,6 +152,7 @@ if (root) {
     $("[data-quote]").hidden = !quoted;
     if (quoted) {
       $("[data-quote-column]").textContent = l.column.name ?? `Column ${l.column.number}`;
+      $("[data-quote-paid]").textContent = paidFor(l);
       const notes = quoteNotes(l);
       $("[data-quote-notes]").hidden = notes.length === 0;
       $("[data-quote-notes]").replaceChildren(...notes.map((t) => Object.assign(document.createElement("li"), { textContent: t })));

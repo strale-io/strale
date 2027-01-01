@@ -2,11 +2,10 @@
  * Housekeeping for checked lists, every minute: values a crash left running,
  * lists that ran too long, and deletion when a list's time is up.
  *
- * Deletion runs whatever CHECK_A_LIST_LIVE says, so switching the feature off
+ * All of it runs whatever CHECK_A_LIST_LIVE says, so switching the feature off
  * never leaves a customer's file behind. The checks themselves run in the loop
  * of lib/lists/runner.ts, which starts only when the switch is on.
  */
-import { checkAListLive } from "../lib/lists/config.js";
 import { purgeExpiredLists, type PurgeSummary } from "../lib/lists/purge.js";
 import { recoverStale, startListRunner, stopOverdue } from "../lib/lists/runner.js";
 import { markJobSuccess } from "../lib/job-heartbeats.js";
@@ -27,10 +26,10 @@ export interface CheckListsTickSummary {
 export async function runCheckListsTickOnce(): Promise<CheckListsTickSummary> {
   const summary: CheckListsTickSummary = { recovered: 0, overdue: 0, purge: null, errors: 0 };
   const steps: Array<[string, () => Promise<void>]> = [
+    ["check-lists-recovery-failed", async () => { summary.recovered = await recoverStale(); }],
     ["check-lists-overdue-failed", async () => { summary.overdue = await stopOverdue(); }],
     ["check-lists-purge-failed", async () => { summary.purge = await purgeExpiredLists(); }],
   ];
-  if (checkAListLive()) steps.unshift(["check-lists-recovery-failed", async () => { summary.recovered = await recoverStale(); }]);
   for (const [label, step] of steps) {
     try {
       await step();

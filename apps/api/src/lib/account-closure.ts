@@ -48,10 +48,13 @@ import {
 import { anonymiseTrialGrantOnClosure } from "./trial-eligibility.js";
 import { purgeRecoveryTokensOnClosure } from "./key-recovery.js";
 import { revokeOAuthOnClosure } from "./oauth.js";
+import { checkAListLive } from "./lists/config.js";
 
 export type ClosureDisposition = "anonymized" | "deleted" | "retained";
 
 export interface ClosureRule {
+  /** The launch switch of a feature customers have not been told about yet: no public text names it while off. The rows are cleared either way. */
+  feature?: () => boolean;
   /** Physical table name, as it appears in the summary. */
   table: string;
   /** The identifying columns this rule accounts for. */
@@ -300,6 +303,7 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
   },
   {
     table: "check_lists",
+    feature: checkAListLive,
     columns: ["rows", "user_id"],
     disposition: "deleted",
     reason:
@@ -308,6 +312,7 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
   },
   {
     table: "check_list_items",
+    feature: checkAListLive,
     columns: ["rows"],
     disposition: "deleted",
     reason: "The values taken from those files and the answers found for them. Deleted with the list they belong to.",
@@ -386,6 +391,7 @@ export function buildClosureSummary(outcome?: ClosureOutcome): ClosureSummary {
   };
 
   for (const rule of CLOSURE_PLAN) {
+    if (rule.feature && !rule.feature()) continue;
     const text = label(rule);
     // A transaction under a legal hold is not cleared, so on an account whose
     // rows are all held, listing its content as "anonymized" would hand the

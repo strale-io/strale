@@ -20,7 +20,10 @@
  *  - A process that dies mid-call leaves a row in 'executing' and its slot
  *    taken. Before an account is told its allowance is used up, such rows older
  *    than INTERRUPTED_AFTER_MINUTES are closed and their slots returned, so a
- *    crash never makes anyone pay for a call that should have been free.
+ *    crash never makes anyone pay for a call that should have been free. The
+ *    reservation reconciler closes the rest every minute, whoever they belong
+ *    to: until then a repeat with the same Idempotency-Key is told that the
+ *    call is still running.
  *
  * Only strings and numbers are bound to the SQL (DEC-20260504-A).
  */
@@ -172,6 +175,41 @@ export async function reclaimInterruptedFreeCalls(tx: Executor, userId: string, 
   `)).length;
   if (closed > 0) await returnAccountFreeCalls(tx, userId, month, closed);
   return closed;
+}
+
+/**
+ * The same for every account and any month, `limit` rows at a time. A free call
+ * has no wallet hold, so the release of holds never ends it: this does. The slot
+ * goes back to the month the call was made in, when that call took one.
+ */
+export async function closeInterruptedFreeCalls(tx: Executor, limit: number, now = new Date()): Promise<number> {
+  const closed = rowsOf(await tx.execute(sql`
+    WITH stuck AS (
+      SELECT t.id FROM transactions t
+       WHERE t.status = 'executing'
+         AND t.user_id IS NOT NULL
+         AND t.price_cents = 0
+         AND t.is_free_tier = false
+         AND t.solution_slug IS NULL
+         AND t.created_at < ${new Date(now.getTime() - INTERRUPTED_AFTER_MINUTES * 60_000).toISOString()}::timestamptz
+         AND NOT EXISTS (SELECT 1 FROM wallet_reservations r WHERE r.transaction_id = t.id)
+       ORDER BY t.created_at
+       LIMIT ${limit}
+       FOR UPDATE OF t SKIP LOCKED
+    )
+    UPDATE transactions t
+       SET status = 'failed', error = 'The call was interrupted before it finished.', completed_at = NOW()
+      FROM stuck, users u, capabilities c
+     WHERE t.id = stuck.id AND u.id = t.user_id AND c.id = t.capability_id
+    RETURNING t.user_id, t.created_at, u.created_at AS account_created_at, c.is_free_tier AS free_tool, c.price_cents AS list_price
+  `));
+  for (const r of closed) {
+    const calledAt = new Date(r.created_at as string);
+    const counted = isMeteredFreeTool({ isFreeTier: r.free_tool === true, priceCents: Number(r.list_price) })
+      && !freeCallsBeforeStart({ id: String(r.user_id), createdAt: new Date(r.account_created_at as string) }, calledAt);
+    if (counted) await returnAccountFreeCalls(tx, String(r.user_id), freeTierMonth(calledAt).start);
+  }
+  return closed.length;
 }
 
 const euros = (cents: number) => `€${(cents / 100).toFixed(2)}`;

@@ -83,6 +83,7 @@ export const AUTO_TOPUP_MAX_AMOUNT_CENTS = constant("apps/api/src/lib/auto-topup
 const LISTS = "apps/api/src/lib/lists/config.ts";
 export const CHECK_A_LIST_LIVE = constant(LISTS, "CHECK_A_LIST_LIVE") === 1;
 export const LIST_MAX_ROWS = constant(LISTS, "LIST_MAX_ROWS");
+export const LIST_GROUP_SIZE = constant(LISTS, "LIST_GROUP_SIZE");
 export const LIST_MAX_FILE_BYTES = constant(LISTS, "LIST_MAX_FILE_BYTES");
 export const LIST_KEEP_DAYS = constant(LISTS, "LIST_KEEP_DAYS");
 export const LIST_QUOTE_KEEP_HOURS = constant(LISTS, "LIST_QUOTE_KEEP_HOURS");

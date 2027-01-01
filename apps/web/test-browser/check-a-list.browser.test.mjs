@@ -16,7 +16,7 @@ const bundle = await build({ stdin: { contents: `import './src/scripts/check-a-l
 const html = `<!doctype html><html><head><style>[hidden]{display:none!important}</style></head><body>${cards}<script>${bundle.outputFiles[0].text}</script></body></html>`;
 
 const list = (over) => ({
-  id: 'a', check: 'email', status: 'quoted', stop_reason: null, waiting: null, column: { name: 'Email', number: 2 }, rows: 2, rows_to_check: 2, checks: 2,
+  id: 'a', check: 'email', status: 'quoted', stop_reason: null, waiting: null, column: { name: 'Email', number: 2 }, rows: 2, rows_to_check: 2, checks: 2, calls: 2, checks_per_call: 1,
   price_cents: 3, max_total_price_cents: 6, checked: 0, failed: 0, left: 2, charged_cents: 0, created_at: '2027-01-01T10:00:00Z', deleted_after: '2027-01-08T10:00:00Z',
   file_url: null, ...over,
 });

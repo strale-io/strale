@@ -6,6 +6,8 @@
  *    crash before or after the charge, or a list stopped and continued;
  *  - a failed check costs nothing, free monthly calls are used first;
  *  - a list never costs more than the confirmed maximum, and a price rise stops it;
+ *  - a killed call, free or paid, gives back its place and its row, whatever the switch says;
+ *  - the four limits: one list, all lists, one website, the account's own calls per second;
  *  - one running list per account; two accounts share the capacity;
  *  - another account, or another key, cannot see a list;
  *  - deletion clears the file, the values and the calls' content, and keeps the charge;
@@ -35,16 +37,20 @@ if (process.env.DATABASE_URL_TEST) {
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
 
-// The switch, and the email check on a tool of this suite's own, so no seeded tool is touched.
-const live = vi.hoisted(() => ({ on: true, slug: `list-probe-${Math.random().toString(36).slice(2, 10)}` }));
+// The switch, and every check on a tool of this suite's own, so no seeded tool is touched.
+const live = vi.hoisted(() => {
+  const n = Math.random().toString(36).slice(2, 10);
+  return { on: true, slug: `list-probe-${n}`, group: `list-group-${n}`, site: `list-site-${n}` };
+});
 vi.mock("./config.js", async (importOriginal) => {
   const real = await importOriginal<typeof import("./config.js")>();
-  const mine = { ...real.listTool("email")!, slug: live.slug };
+  const mine: Record<string, string> = { "email-validate": live.slug, "email-validate-bulk": live.group, "url-health-check": live.site };
+  const listTools = (c: string) => real.listTools(c).map((t) => ({ ...t, slug: mine[t.slug] ?? t.slug }));
   return {
     ...real,
+    listTools,
     checkAListLive: () => live.on,
-    listTool: (c: string) => (c === "email" ? mine : real.listTool(c)),
-    listToolBySlug: (s: string) => (s === live.slug ? mine : real.listToolBySlug(s)),
+    listToolBySlug: (s: string) => real.LIST_CHECKS.flatMap(listTools).find((t) => t.slug === s) ?? null,
   };
 });
 
@@ -76,12 +82,27 @@ describeMaybe("check a list — real wallet path", () => {
         provenance: { source: "lists-test", fetched_at: new Date().toISOString() },
       };
     });
-    await db.insert(capabilities).values({
-      slug: live.slug, name: "List probe", description: "Seeded by the lists integration test.", category: "validation",
-      inputSchema: { type: "object", properties: { email: { type: "string" } }, required: ["email"] },
-      outputSchema: { type: "object", properties: { format_valid: { type: "boolean" } } },
-      priceCents: PRICE, isActive: true, isFreeTier: false, avgLatencyMs: 50, lifecycleState: "active", visible: true,
+    registerCapability(live.group, async (input) => {
+      const emails = input.emails as string[];
+      ran.push(...emails);
+      if (hold) await hold;
+      if (emails.every((e) => e.startsWith("fail"))) throw new Error("No mail lookup completed");
+      return {
+        output: { results: emails.map((email) => ({ email, format_valid: true, has_mx_records: !email.startsWith("fail"), ...(email.startsWith("fail") ? { mx_checked: false } : {}) })) },
+        provenance: { source: "lists-test", fetched_at: new Date().toISOString() },
+      };
     });
+    registerCapability(live.site, async (input) => {
+      ran.push(String(input.url));
+      if (hold) await hold;
+      return { output: { is_up: true, status_code: 200, final_url: input.url }, provenance: { source: "lists-test", fetched_at: new Date().toISOString() } };
+    });
+    await db.insert(capabilities).values([[live.slug, "email", "string"], [live.group, "emails", "array"], [live.site, "url", "string"]].map(([slug, field, type]) => ({
+      slug: slug!, name: "List probe", description: "Seeded by the lists integration test.", category: "validation",
+      inputSchema: { type: "object", properties: { [field!]: { type } }, required: [field] },
+      outputSchema: { type: "object", properties: {} },
+      priceCents: PRICE, isActive: true, isFreeTier: false, avgLatencyMs: 50, lifecycleState: "active", visible: slug !== live.group,
+    })));
     runner = await import("./runner.js");
     purge = await import("./purge.js");
     ({ app } = await import("../../app.js"));
@@ -93,7 +114,9 @@ describeMaybe("check a list — real wallet path", () => {
     hold = null;
     // Nothing of an earlier test may be claimed by this one.
     if (seeded.length) await db.delete(checkLists).where(inArray(checkLists.userId, seeded));
-    await client`UPDATE capabilities SET price_cents = ${PRICE}, is_free_tier = false WHERE slug = ${live.slug}`;
+    await client`UPDATE capabilities SET price_cents = ${PRICE}, is_free_tier = false WHERE slug IN (${live.slug}, ${live.site})`;
+    // Off sale, so that most tests pay per address.
+    await client`UPDATE capabilities SET price_cents = 15, visible = false WHERE slug = ${live.group}`;
   });
 
   afterAll(async () => {
@@ -106,7 +129,7 @@ describeMaybe("check a list — real wallet path", () => {
     await db.delete(failedRequests).where(inArray(failedRequests.userId, seeded));
     await db.delete(apiKeys).where(inArray(apiKeys.userId, seeded));
     await db.delete(users).where(inArray(users.id, seeded));
-    await db.delete(capabilities).where(eq(capabilities.slug, live.slug));
+    await db.delete(capabilities).where(inArray(capabilities.slug, [live.slug, live.group, live.site]));
     await client.end();
   });
 
@@ -138,7 +161,7 @@ describeMaybe("check a list — real wallet path", () => {
   async function drain(idleTries = 3) {
     for (let idle = 0; idle < idleTries;) {
       const item = await runner.claimNext();
-      if (item) { idle = 0; await runner.runItem(item); } else { idle++; await new Promise((r) => setTimeout(r, 130)); }
+      if (item) { idle = 0; await runner.runCall(item); } else { idle++; await new Promise((r) => setTimeout(r, 130)); }
     }
   }
 
@@ -201,18 +224,19 @@ describeMaybe("check a list — real wallet path", () => {
     const { dispatchToolCall, loadActor } = await import("../monitors/dispatch.js");
     const actor = await loadActor(userId, null);
     if ("problem" in actor) throw new Error(actor.problem);
-    await dispatchToolCall(actor.user, { userId, apiKeyId: null, capabilitySlug: live.slug, inputs: { email: first.value }, maxPriceCents: PRICE, idempotencyKey: runner.itemKey(id, first.position) });
+    await dispatchToolCall(actor.user, { userId, apiKeyId: null, capabilitySlug: live.slug, inputs: { email: first.values[0] }, maxPriceCents: PRICE, idempotencyKey: runner.callKey(id, first.callNo) });
     expect(await balance(userId)).toBe(97);
     // Crash before the call was ever made.
     await new Promise((r) => setTimeout(r, 300));
     const second = (await runner.claimNext())!;
-    expect(second.position).toBe(2);
+    expect(second.callNo).toBe(2);
     await client`UPDATE check_list_items SET claimed_at = now() - interval '5 minutes' WHERE list_id = ${id} AND state = 'running'`;
 
     expect(await runner.recoverStale()).toBe(2);
     expect((await items(id)).map((i) => i.state)).toEqual(["done", "queued", "queued", "queued"]);
     await drain();
-    expect((await items(id)).map((i) => [i.state, i.billedCents])).toEqual(Array(4).fill(["done", PRICE]));
+    expect((await items(id)).map((i) => i.state)).toEqual(Array(4).fill("done"));
+    expect((await call(apiKey, "GET", `/lists/${id}`)).json.list.charged_cents).toBe(4 * PRICE);
     expect(await balance(userId)).toBe(100 - 4 * PRICE);
     expect(await callsOf(userId)).toHaveLength(4);
     expect(ran).toHaveLength(4);
@@ -223,7 +247,7 @@ describeMaybe("check a list — real wallet path", () => {
     const id = (await upload(apiKey, file(3), "&max_total_price_cents=9")).json.list.id as string;
     let release!: () => void;
     hold = new Promise((r) => { release = r; });
-    const running = runner.runItem((await runner.claimNext())!);
+    const running = runner.runCall((await runner.claimNext())!);
     await vi.waitFor(() => expect(ran).toHaveLength(1));
     const stopped = await call(apiKey, "POST", `/lists/${id}/stop`);
     expect(stopped.json.list).toMatchObject({ status: "stopped", stop_reason: "stopped_by_you" });
@@ -267,7 +291,7 @@ describeMaybe("check a list — real wallet path", () => {
     await client`UPDATE capabilities SET is_free_tier = true WHERE slug = ${live.slug}`;
     const { userId, apiKey } = await seedUser(0);
     const quote = await upload(apiKey, file(2));
-    expect(quote.json.list).toMatchObject({ free_checks: 2, expected_max_price_cents: 0, max_total_price_cents: 6 });
+    expect(quote.json.list).toMatchObject({ free_calls: 2, expected_max_price_cents: 0, max_total_price_cents: 6 });
     await call(apiKey, "POST", `/lists/${quote.json.list.id}/start`, JSON.stringify({ max_total_price_cents: 6 }));
     await drain();
     expect((await call(apiKey, "GET", `/lists/${quote.json.list.id}`)).json.list).toMatchObject({ status: "done", checked: 2, charged_cents: 0 });
@@ -389,7 +413,7 @@ describeMaybe("check a list — real wallet path", () => {
         const item = await runner.claimNext(d);
         if (!item) { await new Promise((r) => setTimeout(r, 130)); continue; }
         n++;
-        await runner.runItem(item, d);
+        await runner.runCall(item, d);
       }
       await runner.recoverStale(d);
       await runner.stopOverdue(d);
@@ -410,6 +434,204 @@ describeMaybe("check a list — real wallet path", () => {
     for (const p of params) expect(p instanceof Date || Buffer.isBuffer(p)).toBe(false);
   }, 60_000);
 
+  // ─── Limits. Each of these fails when its limit is taken out of claimNext or runCall. ───
+
+  /** Claim without running: what a runner holds at one moment. */
+  async function claimFor(ms: number) {
+    const got: Array<NonNullable<Awaited<ReturnType<typeof runner.claimNext>>>> = [];
+    for (const end = Date.now() + ms; Date.now() < end;) {
+      const c = await runner.claimNext();
+      if (c) got.push(c); else await new Promise((r) => setTimeout(r, 40));
+    }
+    return got;
+  }
+  const start = async (rows: number, prefix: string) => {
+    const u = await seedUser(1_000);
+    const id = (await upload(u.apiKey, file(rows, prefix), `&max_total_price_cents=${rows * PRICE}`)).json.list.id as string;
+    return { ...u, id };
+  };
+
+  it("gives one list four calls at a time and all lists together eight", async () => {
+    await start(12, "a");
+    expect(await claimFor(2_500)).toHaveLength(4);
+    await start(12, "b");
+    await start(12, "c");
+    const more = await claimFor(3_000);
+    expect(more).toHaveLength(4); // eight in all; without the global limit these two would get eight
+    expect(new Set(more.map((c) => c.userId)).size).toBe(2);
+  }, 60_000);
+
+  it("asks one website one thing at a time and at most once a second, across lists, and lets other sites pass", async () => {
+    const a = await seedUser(1_000);
+    const b = await seedUser(1_000);
+    const sites = (key: string, urls: string[]) =>
+      call(key, "POST", `/lists?check=website&max_total_price_cents=${urls.length * PRICE}`, `Website\n${urls.join("\n")}\n`, { "Content-Type": "text/csv" });
+    expect((await sites(a.apiKey, ["https://big.test/1", "https://www.big.test/2", "https://big.test/3"])).status).toBe(201);
+    expect((await sites(b.apiKey, ["https://shop.big.test/4", "https://small.test/"])).status).toBe(201);
+    const held = await claimFor(2_500);
+    // One of big.test's four pages is out; the other list goes on with its own site.
+    expect(held.map((c) => new URL(c.values[0]!).hostname).sort()).toEqual(["big.test", "small.test"]);
+    for (const c of held) await runner.runCall(c);
+    await client`UPDATE check_list_items SET claimed_at = now() WHERE site = 'big.test' AND state = 'done'`;
+    expect(await claimFor(600)).toEqual([]);
+    expect((await claimFor(1_500)).map((c) => c.values[0])).toHaveLength(1);
+  }, 60_000);
+
+  it("does not use up, or wait for, the account's own calls per second", async () => {
+    const { userId, id } = await start(1, "a");
+    const claimed = (await runner.claimNext())!;
+    const { dispatchToolCall, loadActor } = await import("../monitors/dispatch.js");
+    const actor = await loadActor(userId, null);
+    if ("problem" in actor) throw new Error(actor.problem);
+    const own = () => dispatchToolCall(actor.user, { userId, apiKeyId: null, capabilitySlug: live.slug, inputs: { email: "own@b.test" }, maxPriceCents: PRICE, idempotencyKey: null, dryRun: true });
+    const burst = await Promise.all(Array.from({ length: 14 }, own));
+    expect(burst.some((r) => r.httpStatus === 429)).toBe(true);
+    expect((await runner.runCall(claimed)).kind).toBe("done");
+    expect((await items(id))[0]!.state).toBe("done");
+  }, 60_000);
+
+  it("does not start or continue a priced list the balance cannot cover", async () => {
+    const { userId, apiKey } = await seedUser(8);
+    const id = (await upload(apiKey, file(3))).json.list.id as string;
+    const begin = () => call(apiKey, "POST", `/lists/${id}/start`, JSON.stringify({ max_total_price_cents: 9 }));
+    const poor = await begin();
+    expect([poor.status, poor.json.error_code, poor.json.details]).toMatchObject([402, "insufficient_balance", { required_cents: 9, available_cents: 8 }]);
+    expect((await call(apiKey, "GET", `/lists/${id}`)).json.list.status).toBe("quoted");
+    await client`UPDATE wallets SET balance_cents = 9 WHERE user_id = ${userId}`;
+    expect((await begin()).json.list.status).toBe("running");
+  }, 60_000);
+
+  // ─── A killed process ───
+
+  /** What kill -9 leaves of a free call on its way: a transaction `executing`, no hold, and the row `running`. */
+  async function killed(u: { userId: string; id: string }, calls: number, minutes: number) {
+    const [cap] = await client`SELECT id FROM capabilities WHERE slug = ${live.slug}`;
+    await client`
+      INSERT INTO transactions (user_id, capability_id, status, input, price_cents, idempotency_key, is_free_tier, created_at)
+      SELECT ${u.userId}, ${cap!.id}, 'executing', '{"email":"secret@b.test"}', 0, 'list:' || ${u.id} || ':' || n, false, now() - make_interval(mins => ${minutes})
+      FROM generate_series(1, ${calls}::int) n`;
+    await client`UPDATE check_list_items SET state = 'running', claimed_at = now() - make_interval(mins => ${minutes}) WHERE list_id = ${u.id} AND call_no <= ${calls}`;
+  }
+
+  it("frees the places of killed free calls, ends them, returns the free calls and finishes the lists", async () => {
+    await client`UPDATE capabilities SET is_free_tier = true WHERE slug = ${live.slug}`;
+    const [a, b] = [await start(5, "a"), await start(5, "b")];
+    await killed(a, 4, 3);
+    await killed(b, 4, 3);
+    // Three minutes on, the calls are presumed dead: another customer is not held up by them.
+    const other = await start(1, "c");
+    const next = await claimFor(1_500);
+    expect(next.map((c) => c.userId)).toContain(other.userId);
+    for (const c of next) await runner.runCall(c);
+    expect(await runner.recoverStale()).toBe(0); // still open, so nobody may say how they ended
+
+    const month = `free-tier:month:acct:${a.userId}`;
+    await client`INSERT INTO rate_limit_counters (bucket_key, window_start, count) VALUES (${month}, date_trunc('month', now(), 'UTC'), 4)
+                 ON CONFLICT (bucket_key, window_start) DO UPDATE SET count = 4`;
+    await client`UPDATE transactions SET created_at = now() - interval '20 minutes' WHERE user_id IN (${a.userId}, ${b.userId}) AND status = 'executing'`;
+    const { runReservationReconcilerOnce } = await import("../../jobs/reservation-reconciler.js");
+    expect((await runReservationReconcilerOnce()).freeCallsClosed).toBe(8);
+    expect((await client`SELECT count FROM rate_limit_counters WHERE bucket_key = ${month}`)[0]!.count).toBe(0);
+    expect(await runner.recoverStale()).toBe(8);
+    for (const u of [a, b]) {
+      expect((await call(u.apiKey, "GET", `/lists/${u.id}`)).json.list).toMatchObject({ status: "done", failed: 4, charged_cents: 0 });
+      expect((await items(u.id))[0]!.error).toBe("The call was interrupted before it finished. Not charged.");
+    }
+  }, 60_000);
+
+  it("deletes a file while its calls hang, with the switch off, and the calls' content within a day", async () => {
+    const u = await start(4, "secret");
+    await killed(u, 4, 30);
+    await client`UPDATE check_lists SET expires_at = now() WHERE id = ${u.id}`;
+    live.on = false;
+    const { runCheckListsTickOnce } = await import("../../jobs/check-lists.js");
+    expect(await runCheckListsTickOnce()).toMatchObject({ errors: 0, purge: { deleted: 0, waiting: 1 } });
+    const [l] = await db.select().from(checkLists).where(eq(checkLists.id, u.id));
+    expect(JSON.stringify([l, await items(u.id)])).not.toContain("secret");
+    expect(l!.status).toBe("stopped");
+
+    // Nothing ever ends these calls, and a day later their content goes all the same.
+    await client`UPDATE check_lists SET expires_at = now(), deleted_at = now() - interval '25 hours' WHERE id = ${u.id}`;
+    expect(await runCheckListsTickOnce()).toMatchObject({ errors: 0, purge: { deleted: 1, waiting: 0, callsCleared: 4 } });
+    expect(JSON.stringify(await callsOf(u.userId))).not.toContain("secret");
+  }, 60_000);
+
+  it("finds a call that finished after the list lost track of it: in the total, and when deleting", async () => {
+    const u = await start(2, "secret");
+    let release!: () => void;
+    hold = new Promise((r) => { release = r; });
+    const late = runner.runCall((await runner.claimNext())!);
+    await vi.waitFor(() => expect(ran).toHaveLength(1));
+    // The lease ran out and the row went back before the call had ended.
+    await client`UPDATE check_list_items SET state = 'queued' WHERE list_id = ${u.id}`;
+    await call(u.apiKey, "POST", `/lists/${u.id}/stop`);
+    release();
+    await late;
+    hold = null;
+    expect((await call(u.apiKey, "GET", `/lists/${u.id}`)).json.list).toMatchObject({ checked: 0, left: 2, charged_cents: PRICE });
+    await call(u.apiKey, "POST", `/lists/${u.id}/delete`);
+    await client`UPDATE transactions SET compliance_hash_state = 'complete' WHERE user_id = ${u.userId}`;
+    expect(await purge.purgeExpiredLists()).toMatchObject({ deleted: 1, callsCleared: 1 });
+    expect(JSON.stringify(await callsOf(u.userId))).not.toContain("secret");
+  }, 60_000);
+
+  it("writes nothing to a list deleted while a call was on its way", async () => {
+    const u = await start(2, "secret");
+    const [before, after] = (await claimFor(1_000));
+    await call(u.apiKey, "POST", `/lists/${u.id}/delete`);
+    await runner.runCall(before!);
+    expect(await items(u.id)).toMatchObject([{ state: "failed", cells: null, error: null }, { state: "running", cells: null }]);
+    await purge.purgeExpiredLists();
+    await runner.runCall(after!);
+    for (const i of await items(u.id)) expect(i).toMatchObject({ state: "failed", value: null, cells: null, error: null });
+  }, 60_000);
+
+  it("refuses a repeated upload after the list is gone, for 90 days, and keeps nothing else of it", async () => {
+    const { userId, apiKey } = await seedUser(100);
+    const key = { "Idempotency-Key": "my order for secret-person" };
+    const id = (await upload(apiKey, file(1, "secret"), "&max_total_price_cents=3", key)).json.list.id as string;
+    await drain();
+    await client`UPDATE transactions SET compliance_hash_state = 'complete' WHERE user_id = ${userId}`;
+    await client`UPDATE check_lists SET expires_at = now() WHERE id = ${id}`;
+    await purge.purgeExpiredLists();
+    const again = await upload(apiKey, file(1, "secret"), "&max_total_price_cents=3", key);
+    expect([again.status, again.json.error_code]).toEqual([409, "idempotency_key_reused"]);
+    expect(await balance(userId)).toBe(97);
+    const kept = (await db.select().from(checkLists).where(eq(checkLists.id, id)))[0]!;
+    expect(JSON.stringify(kept)).not.toContain("secret");
+    expect(kept).toMatchObject({ content: null, columnName: null, requestHash: null });
+    expect(await items(id)).toEqual([]);
+    expect(Math.round((kept.expiresAt.getTime() - kept.createdAt.getTime()) / 86_400_000)).toBe(90);
+    await client`UPDATE check_lists SET created_at = now() - interval '91 days', expires_at = now() WHERE id = ${id}`;
+    await purge.purgeExpiredLists();
+    expect(await db.select().from(checkLists).where(eq(checkLists.id, id))).toEqual([]);
+  }, 60_000);
+
+  // ─── Groups ───
+
+  it("takes the cheaper email tool: per address for four, in groups of 100 above that", async () => {
+    await client`UPDATE capabilities SET visible = true WHERE slug = ${live.group}`;
+    const { userId, apiKey } = await seedUser(30);
+    expect((await upload(apiKey, file(4))).json.list).toMatchObject({ capability_slug: live.slug, calls: 4, checks_per_call: 1, max_total_price_cents: 12 });
+    expect((await upload(apiKey, file(100))).json.list).toMatchObject({ checks: 100, calls: 1, checks_per_call: 100, price_cents: 15, max_total_price_cents: 15 });
+    const low = await upload(apiKey, file(150), "&max_total_price_cents=29");
+    expect([low.status, low.json.message]).toEqual([402, "This list can cost up to €0.30 (2 groups of up to 100 at €0.15), which is above your max_total_price_cents of 29. Nothing was run or charged."]);
+
+    // Group one: one address without an answer. Group two: none with one, so it costs nothing.
+    const csv = `Email\nfail-x@b.test\n${Array.from({ length: 99 }, (_, i) => `u${i}@b.test`).join("\n")}\nfail-y@b.test\nfail-z@b.test\n`;
+    const l = (await upload(apiKey, csv, "&max_total_price_cents=30")).json.list;
+    expect([l.status, l.checks, l.calls]).toEqual(["running", 102, 2]);
+    expect(await claimFor(900)).toHaveLength(1); // one group at a time
+    await client`UPDATE check_list_items SET state = 'queued', claimed_at = NULL WHERE list_id = ${l.id}`;
+    await drain();
+    expect((await call(apiKey, "GET", `/lists/${l.id}`)).json.list).toMatchObject({ status: "done", checked: 99, failed: 3, left: 0, charged_cents: 15 });
+    expect(await balance(userId)).toBe(15);
+    const rows = (await call(apiKey, "GET", `/lists/${l.id}/file`)).text.replace(/^\uFEFF/, "").split("\r\n");
+    expect(rows[1]).toMatch(/^fail-x@b\.test,Could not be checked,The domain's mail settings could not be looked up\.,/);
+    expect(rows[2]).toMatch(/^u0@b\.test,Domain accepts email,/);
+    expect(rows[102]).toMatch(/Not charged\./);
+  }, 60_000);
+
   it("refuses what is not one CSV file, and a price too many stored lists", async () => {
     const { userId, apiKey } = await seedUser(100);
     expect((await call(apiKey, "POST", "/lists?check=vat", file(1))).json.message).toContain("email, iban, website");
@@ -417,8 +639,8 @@ describeMaybe("check a list — real wallet path", () => {
     expect((await call(apiKey, "POST", "/lists?check=email", "{}", { "Content-Type": "application/json" })).json.message).toContain("the CSV file itself");
     expect((await upload(apiKey, `Email\n${"x".repeat(1_100_000)}`)).status).toBe(413);
     await client`
-      INSERT INTO check_lists (user_id, capability_slug, delimiter, has_header, column_index, row_count, value_rows, check_count, price_cents, expires_at)
-      SELECT ${userId}, ${live.slug}, ',', true, 0, 1, 1, 1, 3, now() + interval '1 day' FROM generate_series(1, 20)`;
+      INSERT INTO check_lists (user_id, capability_slug, delimiter, has_header, column_index, row_count, value_rows, check_count, per_call, price_cents, expires_at)
+      SELECT ${userId}, ${live.slug}, ',', true, 0, 1, 1, 1, 1, 3, now() + interval '1 day' FROM generate_series(1, 20)`;
     const full = await upload(apiKey, file(1));
     expect([full.status, full.json.message]).toEqual([409, "You have 20 lists stored, which is the most an account can have. Delete one and upload again."]);
   }, 60_000);

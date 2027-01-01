@@ -41,12 +41,15 @@ export function decodeFile(bytes: Uint8Array): Decoded | Problem {
   return { ok: true, text };
 }
 
+/** What a reader takes before it stops. A file of 1 MB can hold half a million rows or cells. */
+export interface Limits { rows: number; columns: number }
+
 /**
  * Split text into records. A quote opens a quoted cell only at the start of a
- * cell, as spreadsheets write them, so `5" pipe` stays as it is. Stops after
- * `maxRecords` when given.
+ * cell, as spreadsheets write them, so `5" pipe` stays as it is. Stops at the
+ * first record or cell past the limits and says which it was.
  */
-export function splitRecords(text: string, delimiter: string, maxRecords = Infinity): { rows: string[][]; openQuoteLine: number | null } {
+export function splitRecords(text: string, delimiter: string, max: Limits): { rows: string[][]; openQuoteLine: number | null; over: keyof Limits | null } {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
@@ -57,7 +60,9 @@ export function splitRecords(text: string, delimiter: string, maxRecords = Infin
   const endCell = () => { row.push(cell); cell = ""; cellStart = true; };
   const endRow = () => { endCell(); rows.push(row); row = []; };
   let i = 0;
-  for (; i < text.length && rows.length < maxRecords; i++) {
+  for (; i < text.length; i++) {
+    if (rows.length >= max.rows) return { rows, openQuoteLine: null, over: "rows" };
+    if (row.length >= max.columns) return { rows, openQuoteLine: null, over: "columns" };
     const ch = text[i]!;
     if (quoted) {
       if (ch === '"') {
@@ -80,19 +85,27 @@ export function splitRecords(text: string, delimiter: string, maxRecords = Infin
       cellStart = false;
     }
   }
-  const atEnd = i >= text.length && rows.length < maxRecords;
-  if (atEnd && (cell !== "" || row.length > 0 || !cellStart)) endRow();
-  return { rows, openQuoteLine: quoted && atEnd ? quoteLine : null };
+  if (cell !== "" || row.length > 0 || !cellStart) {
+    if (row.length >= max.columns) return { rows, openQuoteLine: null, over: "columns" };
+    endRow();
+  }
+  return { rows, openQuoteLine: quoted ? quoteLine : null, over: null };
 }
 
 export const isBlankRow = (row: readonly string[]): boolean => row.every((c) => c.trim() === "");
 
+/** Enough of the file to tell its delimiter by. */
+const SNIFF = { chars: 65_536, rows: 50, columns: Infinity };
+
 /** The delimiter under which the first records agree best on their number of cells. */
 export function sniffDelimiter(text: string): string {
+  const start = text.slice(0, SNIFF.chars);
   let best: string = ",";
   let bestScore = 0;
   for (const d of DELIMITERS) {
-    const rows = splitRecords(text, d, 50).rows.filter((r) => !isBlankRow(r));
+    const rows = splitRecords(start, d, SNIFF).rows.filter((r) => !isBlankRow(r));
+    // The last record may have been cut in two.
+    if (start.length < text.length && rows.length > 1) rows.pop();
     const width = rows[0]?.length ?? 1;
     if (width < 2) continue;
     const share = rows.filter((r) => r.length === width).length / rows.length;
@@ -100,6 +113,14 @@ export function sniffDelimiter(text: string): string {
     if (score > bestScore) { best = d; bestScore = score; }
   }
   return best;
+}
+
+/** Without the blank rows a spreadsheet leaves at the end. Looked for from the end, so a megabyte of them costs nothing more. */
+function withoutTail(text: string, delimiter: string): string {
+  let end = text.length;
+  while (end > 0 && (text[end - 1] === delimiter || text[end - 1]!.trim() === "")) end--;
+  const rest = /\r\n|\n|\r/.exec(text.slice(end));
+  return rest ? text.slice(0, end + rest.index) : text;
 }
 
 export interface Table {
@@ -110,12 +131,13 @@ export interface Table {
   width: number;
 }
 
-export function parseTable(text: string, knownDelimiter?: string): Table | Problem {
+export function parseTable(text: string, max: Limits & { tooMany: Record<keyof Limits, string> }, knownDelimiter?: string): Table | Problem {
   // `sep=;` is a note Excel writes and reads, not a row.
   const sep = /^"?sep=([,;|\t])"?(?:\r\n|\n|\r)/i.exec(text);
   const body = sep ? text.slice(sep[0].length) : text;
   const delimiter = knownDelimiter ?? sep?.[1] ?? sniffDelimiter(body);
-  const { rows, openQuoteLine } = splitRecords(body, delimiter);
+  const { rows, openQuoteLine, over } = splitRecords(withoutTail(body, delimiter), delimiter, max);
+  if (over) return { ok: false, problem: max.tooMany[over] };
   if (openQuoteLine !== null) {
     return { ok: false, problem: `The quotation mark opened on line ${openQuoteLine + (sep ? 1 : 0)} is never closed, so the rows after it cannot be told apart. Fix that cell and upload the file again.` };
   }

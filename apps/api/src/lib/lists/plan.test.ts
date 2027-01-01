@@ -4,13 +4,19 @@
  */
 import { describe, expect, it } from "vitest";
 import { decodeFile, neutraliseFormula, parseTable, writeTable } from "./csv.js";
-import { CHECK_A_LIST_LIVE, LIST_MAX_ROWS, listTool } from "./config.js";
+import { CHECK_A_LIST_LIVE, LIST_MAX_COLUMNS, LIST_MAX_FILE_BYTES, LIST_MAX_ROWS, LIST_MAX_VALUE_CHARS, listToolBySlug, listTools, type ListTool } from "./config.js";
 import { settlementFor } from "./runner.js";
 import { planList, renderList, type ItemAnswer, type ListPlan } from "./plan.js";
 
-const email = listTool("email")!;
-const iban = listTool("iban")!;
-const website = listTool("website")!;
+const [email, emailGroups] = listTools("email") as [ListTool, ListTool];
+const iban = listToolBySlug("iban-validate")!;
+const website = listToolBySlug("url-health-check")!;
+const cellsOf = (tool: ListTool, output: Record<string, unknown>) => (tool.answers(output, ["a@b.se"])[0] as { cells: string[] }).cells;
+const read = (text: string) => {
+  const t = parseTable(text, { rows: 100, columns: 100, tooMany: { rows: "", columns: "" } });
+  if (!t.ok) throw new Error(t.problem);
+  return t.rows;
+};
 const utf8 = (s: string) => new TextEncoder().encode(s);
 
 function textOf(bytes: Uint8Array): string {
@@ -62,8 +68,7 @@ describe("reading a file", () => {
   });
 
   it("keeps quoted line breaks and doubled quotes inside one cell, and names the line of a quote left open", () => {
-    const t = parseTable('a,b\n"x\ny","say ""hi"""\n');
-    expect(t.ok && t.rows[1]).toEqual(["x\ny", 'say "hi"']);
+    expect(read('a,b\n"x\ny","say ""hi"""\n')[1]).toEqual(["x\ny", 'say "hi"']);
     expect(problem('Name,Email\nA,a@b.se\n"B,b@b.se\nC,c@b.se\n')!.problem).toContain("opened on line 3");
   });
 });
@@ -104,8 +109,27 @@ describe("what will be checked", () => {
   it("refuses more rows than the limit and a header alone", () => {
     const rows = (n: number) => `email\n${Array.from({ length: n }, (_, i) => `u${i}@b.se`).join("\n")}`;
     expect(plan(rows(LIST_MAX_ROWS)).values).toHaveLength(LIST_MAX_ROWS);
-    expect(problem(rows(LIST_MAX_ROWS + 1))!.problem).toContain("The file has 1,001 rows. A list can have at most 1,000.");
+    expect(problem(rows(LIST_MAX_ROWS + 1))!.problem).toContain("The file has more than 1,000 rows. A list can have at most 1,000, blank rows included.");
+    // No header, so every line is a row.
+    expect(problem(rows(LIST_MAX_ROWS + 1).slice("email\n".length))!.problem).toContain("more than 1,000 rows");
     expect(problem("Name,Email\n", email, "Email")!.problem).toBe("The file has a header but no rows.");
+  });
+
+  it("counts blank rows between the others, and drops the ones a spreadsheet leaves at the end", () => {
+    const blanks = ",\n".repeat(LIST_MAX_ROWS);
+    expect(problem(`name,email\nA,a@b.se\n${blanks}C,c@d.se\n`)!.problem).toContain("blank rows included");
+    const text = `name,email\r\nA,a@b.se\r\n${blanks.replace(/\n/g, "\r\n")} ,\t\r\n`;
+    const p = plan(text);
+    expect([p.rowCount, p.values]).toEqual([1, ["a@b.se"]]);
+    expect(renderList(text, email, known(p), new Map()).split("\r\n")).toHaveLength(3);
+  });
+
+  it("takes 200 columns and not 201, also in the last row", () => {
+    const wide = (n: number, end: string) => `email${",".repeat(n - 1)}\na@b.se${",x".repeat(n - 1)}${end}`;
+    for (const end of ["", "\n"]) {
+      expect(plan(wide(LIST_MAX_COLUMNS, end)).columnNames).toHaveLength(LIST_MAX_COLUMNS);
+      expect(problem(wide(LIST_MAX_COLUMNS + 1, end))!.problem).toContain("more than 200 columns");
+    }
   });
 
   it("says how many values do not look right, without refusing them", () => {
@@ -119,7 +143,7 @@ describe("the download", () => {
     const p = plan(text);
     const out = renderList(text, email, known(p), new Map<string, ItemAnswer>([
       ["a@b.se", done("Domain accepts email", "", "No", "")],
-      ["p@q.se", { state: "failed", cells: null, error: "The lookup timed out.", checkedAt: null }],
+      ["p@q.se", { state: "failed", cells: null, error: "The lookup timed out. Not charged.", checkedAt: null }],
       ["e@f.se", { state: "queued", cells: null, error: null, checkedAt: null }],
     ]));
     expect(out.startsWith("\uFEFF")).toBe(true);
@@ -147,7 +171,7 @@ describe("the download", () => {
     expect(writeTable([["=HYPERLINK(\"http://x\";\"y\")"]], ",")).toBe("\uFEFF\"'=HYPERLINK(\"\"http://x\"\";\"\"y\"\")\"\r\n");
     const text = "=evil(),email\nx,a@b.se\n";
     const out = renderList(text, email, known(plan(text)), new Map([["a@b.se", done("=cmd()", "", "", "")]]));
-    for (const row of parseTable(out.slice(1)).ok ? (parseTable(out.slice(1)) as { rows: string[][] }).rows : []) {
+    for (const row of read(out.slice(1))) {
       for (const cell of row) expect(cell).not.toMatch(/^[=+\-@]/);
     }
   });
@@ -155,18 +179,67 @@ describe("the download", () => {
 
 describe("the words for an answer", () => {
   it("never says a mailbox exists", () => {
-    expect(email.cells({ format_valid: true, has_mx_records: true, is_disposable: false, is_role_address: true })).toEqual(["Domain accepts email", "", "Yes", ""]);
-    expect(email.cells({ format_valid: false })[0]).toBe("Not valid");
-    expect(email.cells({ format_valid: true, has_mx_records: false, did_you_mean: "a@gmail.com" })).toEqual(["Not valid", "The domain has no mail server.", "No", "a@gmail.com"]);
-    expect(email.cells({ format_valid: true, has_mx_records: true, is_disposable: true })[0]).toBe("Disposable");
+    expect(cellsOf(email, { format_valid: true, has_mx_records: true, is_disposable: false, is_role_address: true })).toEqual(["Domain accepts email", "", "Yes", ""]);
+    expect(cellsOf(email, { format_valid: false })[0]).toBe("Not valid");
+    expect(cellsOf(email, { format_valid: true, has_mx_records: false, did_you_mean: "a@gmail.com" })).toEqual(["Not valid", "The domain has no mail server.", "No", "a@gmail.com"]);
+    expect(cellsOf(email, { format_valid: true, has_mx_records: true, is_disposable: true })[0]).toBe("Disposable");
+    expect(cellsOf(email, { format_valid: true, has_mx_records: false, reason: "The domain states that it accepts no email (null MX)." }).slice(0, 2)).toEqual(["Not valid", "The domain says it accepts no email."]);
+  });
+
+  it("gives each address of a group its own answer, and does not call an unanswered one in a paid group free", () => {
+    const one = { format_valid: true, has_mx_records: true };
+    const output = { results: [{ ...one, email: "c@d.se" }, { ...one, email: "a@b.se", has_mx_records: false, mx_checked: false }] };
+    expect(emailGroups.answers(output, ["a@b.se", "c@d.se", "e@f.se"])).toEqual([
+      { error: "The domain's mail settings could not be looked up." },
+      { cells: ["Domain accepts email", "", "No", ""] },
+      { error: "The domain's mail settings could not be looked up." },
+    ]);
+    expect(emailGroups.input(["a@b.se", "c@d.se"])).toEqual({ emails: ["a@b.se", "c@d.se"] });
   });
   it("says in plain words that nobody answered, and keeps the tool's own words for a bad address", () => {
-    const failed = (error: string) => settlementFor({ httpStatus: 500, body: { error_code: "execution_failed", message: "The capability failed to execute. You were not charged.", details: { error } } }, website);
-    expect(failed("external service unavailable: website a.se: URL did not answer, the site refused the connection; retry later.")).toMatchObject({ kind: "failed", error: "The website did not answer." });
-    expect(failed("Invalid URL format")).toMatchObject({ kind: "failed", error: "Invalid URL format." });
+    const failed = (error: string) => settlementFor({ httpStatus: 500, body: { error_code: "execution_failed", message: "The capability failed to execute. You were not charged.", details: { error } } }, website, ["a.se"]);
+    expect(failed("external service unavailable: website a.se: URL did not answer, the site refused the connection; retry later.")).toMatchObject({ kind: "failed", error: "The website did not answer. Not charged." });
+    expect(failed("Invalid URL format")).toMatchObject({ kind: "failed", error: "Invalid URL format. Not charged." });
   });
 
   it("has a cell for every column", () => {
-    for (const t of [email, iban, website]) expect(t.cells({})).toHaveLength(t.columns.length);
+    for (const t of [email, iban, website]) expect(cellsOf(t, {})).toHaveLength(t.columns.length);
+  });
+
+  it("names one site for every address of it", () => {
+    for (const v of ["example.co.uk", "https://www.example.co.uk/a", "http://shop.example.co.uk:8080"]) expect(website.site(v)).toBe("example.co.uk");
+    expect([website.site("http://192.0.2.1/"), website.site("not a site"), email.site("a@b.se")]).toEqual(["192.0.2.1", null, null]);
+  });
+});
+
+/**
+ * One megabyte can hold half a million rows or cells, and the API does other
+ * customers' work on the same thread. Each of these took between 2 and 110
+ * seconds, or never ended, before the limits were checked while reading.
+ */
+describe("a hostile megabyte", () => {
+  const MB = LIST_MAX_FILE_BYTES;
+  const fill = (unit: string, head = "") => head + unit.repeat(Math.floor((MB - head.length) / unit.length));
+  const header = `email${",c".repeat(LIST_MAX_COLUMNS - 1)}\n`;
+  const files: Array<[string, string, ListTool]> = [
+    ["blank lines under a wide header", fill("\n", `${header}a@b.se\n`), email],
+    ["blank lines between two values", `${fill("\n", `${header}a@b.se\n`).slice(0, -8)}\nc@d.se`, email],
+    ["short rows", fill("a\n", "email\n"), email],
+    ["one row of cells", fill("a,"), email],
+    ["a full table of short web addresses", `${fill(`${"a.bcd,".repeat(LIST_MAX_COLUMNS - 1)}a.bcd\n`)}`, website],
+    ["a full list of one address with a long answer", "a@b.se\n".repeat(LIST_MAX_ROWS), email],
+    ["long addresses that do not end like one", fill(`a@${".".repeat(LIST_MAX_VALUE_CHARS - 5)} x\n`, "email\na@b.se\n"), email],
+    ["one endless address", `email\na@b.se\na@${".".repeat(MB - 30)} x`, email],
+    ["one endless first cell", `${".".repeat(MB - 30)} x,a@b.se`, website],
+    ["one cell of spaces", `email\na@b.se\n"${" ".repeat(MB - 30)}x"`, email],
+    ["quotes", fill('"', "email\na@b.se\n"), email],
+  ];
+  it.each(files)("%s", (_, text, tool) => {
+    const started = performance.now();
+    const p = planList(text, tool);
+    const out = p.ok ? renderList(text, tool, known(p), new Map(p.values.map((v) => [v, done("x".repeat(50_000), "", "", "")]))) : "";
+    const ms = performance.now() - started;
+    expect(ms).toBeLessThan(1_500); // a slow CI machine; 0.3 s here at most
+    expect(out.length).toBeLessThan(6 * MB);
   });
 });

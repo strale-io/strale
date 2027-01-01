@@ -18,7 +18,7 @@
  */
 import { Hono, type Context } from "hono";
 import { apiError } from "../lib/errors.js";
-import { LIST_CHECKS, LIST_MAX_FILE_BYTES, checkAListLive, listTool } from "../lib/lists/config.js";
+import { LIST_CHECKS, LIST_MAX_FILE_BYTES, checkAListLive } from "../lib/lists/config.js";
 import { deleteList, findList, listLists, presentLists, renderFile, startList, stopList, uploadList, type ListRow, type Refusal } from "../lib/lists/service.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
@@ -56,8 +56,8 @@ const wholeCents = (v: unknown): v is number => typeof v === "number" && Number.
 listsRoute.post("/lists", authMiddleware, limit, async (c) => {
   const unknown = Object.keys(c.req.query()).filter((k) => !QUERY.has(k));
   if (unknown.length) return invalid(c, `Unknown query parameter(s): ${unknown.join(", ")}. Use check, column and max_total_price_cents.`);
-  const tool = listTool(c.req.query("check") ?? "");
-  if (!tool) return invalid(c, `Say what to check with ?check=, one of: ${LIST_CHECKS.join(", ")}.`, { allowed: LIST_CHECKS });
+  const check = LIST_CHECKS.find((k) => k === c.req.query("check"));
+  if (!check) return invalid(c, `Say what to check with ?check=, one of: ${LIST_CHECKS.join(", ")}.`, { allowed: LIST_CHECKS });
   const maxRaw = c.req.query("max_total_price_cents");
   const max = maxRaw === undefined ? null : /^\d{1,9}$/.test(maxRaw) ? Number(maxRaw) : NaN;
   if (Number.isNaN(max)) return invalid(c, "max_total_price_cents must be a whole number of euro cents.");
@@ -75,7 +75,7 @@ listsRoute.post("/lists", authMiddleware, limit, async (c) => {
   }
 
   const made = await uploadList(c.get("user"), keyOf(c), {
-    bytes, tool, column: c.req.query("column") ?? null, maxTotalCents: max, idempotencyKey: key,
+    bytes, check, column: c.req.query("column") ?? null, maxTotalCents: max, idempotencyKey: key,
   });
   if (!made.ok) return refused(c, made);
   return c.json({ list: { ...(await present(made.list)), ...made.extra } }, made.replay ? 200 : 201);

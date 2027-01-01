@@ -5,14 +5,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { LIST_MAX_ROWS } from "../src/lib/code-facts.ts";
 import { EXCLUDED_PATHS, STATIC_PATHS } from "../src/lib/sitemap.ts";
-import { canContinue, downloadName, quoteLine, quoteNotes, rowWords, statusWords, type List } from "../src/lib/check-a-list.ts";
+import { canContinue, downloadName, paidFor, quoteLine, quoteNotes, rowWords, statusWords, type List } from "../src/lib/check-a-list.ts";
 
 const web = resolve(import.meta.dirname, "..");
 const list = (over: Partial<List> = {}): List => ({
   id: "x", check: "email", status: "quoted", stop_reason: null, waiting: null, column: { name: "Email", number: 2 },
-  rows: 500, rows_to_check: 500, checks: 500, price_cents: 3, max_total_price_cents: 1500, checked: 0, failed: 0, left: 500,
+  rows: 500, rows_to_check: 500, checks: 500, calls: 500, checks_per_call: 1, price_cents: 3, max_total_price_cents: 1500, checked: 0, failed: 0, left: 500,
   charged_cents: 0, created_at: "2027-01-01T10:00:00.000Z", deleted_after: "2027-01-08T10:00:00.000Z", file_url: null, ...over,
 });
+
+const groups = (over: Partial<List> = {}) => list({ calls: 5, checks_per_call: 100, price_cents: 15, max_total_price_cents: 75, ...over });
 
 test("the page is outside src/pages, in no menu and no sitemap", () => {
   assert.ok(existsSync(resolve(web, "src/switched-off/check-a-list.astro")));
@@ -26,18 +28,20 @@ test("the page is outside src/pages, in no menu and no sitemap", () => {
 
 test("the price line multiplies what is charged, not the rows", () => {
   assert.equal(quoteLine(list()), "500 email addresses × €0.03 = €15.00 at most");
-  assert.equal(quoteLine(list({ check: "iban", checks: 1, price_cents: 5, max_total_price_cents: 5 })), "1 IBAN × €0.05 = €0.05 at most");
+  assert.equal(quoteLine(list({ check: "iban", checks: 1, calls: 1, price_cents: 5, max_total_price_cents: 5 })), "1 IBAN × €0.05 = €0.05 at most");
+  assert.equal(quoteLine(groups()), "500 email addresses, 5 groups × €0.15 = €0.75 at most");
+  assert.equal(quoteLine(groups({ checks: 5, calls: 1, max_total_price_cents: 15 })), "5 email addresses, 1 group × €0.15 = €0.15 at most");
 });
 
 test("the notes say what is skipped, merged, odd and free, and nothing when there is nothing", () => {
   assert.deepEqual(quoteNotes(list()), []);
-  assert.deepEqual(quoteNotes(list({ rows: 503, rows_to_check: 502, checks: 500, unlikely: 1, free_checks: 10, expected_max_price_cents: 1470 })), [
+  assert.deepEqual(quoteNotes(list({ rows: 503, rows_to_check: 502, checks: 500, unlikely: 1, free_calls: 10, expected_max_price_cents: 1470 })), [
     "1 row has an empty cell in this column and will not be checked or charged.",
-    "Some values appear more than once. Each is checked and charged once, and every row gets its answer.",
-    "1 of them does not look like an email address. They are checked and charged like the rest.",
+    "Some values appear more than once. Each is checked once, and every row gets its answer.",
+    "1 of them does not look like an email address. They are checked like the rest.",
     "Your free calls this month cover 10 of them, so you should pay at most €14.70.",
   ]);
-  assert.deepEqual(quoteNotes(list({ free_checks: 500, expected_max_price_cents: 0 })), ["Your free calls this month cover the whole list."]);
+  assert.deepEqual(quoteNotes(list({ free_calls: 500, expected_max_price_cents: 0 })), ["Your free calls this month cover the whole list."]);
 });
 
 test("every state has its own words, and failures are said to be free", () => {
@@ -48,6 +52,12 @@ test("every state has its own words, and failures are said to be free", () => {
   assert.equal(statusWords(list({ status: "running", waiting: { reason: "hourly_limit", until: "" } })).title, "Paused");
   assert.match(statusWords(list({ status: "stopped", stop_reason: "insufficient_balance" })).body, /^Your balance ran out\. Top up, then continue\./);
   assert.match(statusWords(list({ status: "stopped", stop_reason: "a_new_reason" })).body, /^This list stopped\./);
+});
+
+test("an address that could not be checked is called free only where each answer is paid for", () => {
+  assert.match(paidFor(list()), /A row we cannot check costs nothing\./);
+  assert.match(paidFor(groups()), /in groups of up to 100, and you pay per group\. A group costs nothing if none of its addresses could be checked\./);
+  assert.equal(statusWords(groups({ status: "done", checked: 499, failed: 1, left: 0, charged_cents: 75 })).body, "500 of 500 done. 1 could not be checked. Charged: €0.75.");
 });
 
 test("a list continues only where continuing can work", () => {

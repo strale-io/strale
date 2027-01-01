@@ -1798,13 +1798,16 @@ export const jobCallbacks = pgTable(
 // ─── Check a list ───────────────────────────────────────────────────────────
 //
 // A file a buyer uploaded and one row per distinct value in its chosen column.
-// Each row is an ordinary wallet call through POST /v1/do (lib/lists/runner.ts),
-// billed under the key `list:<list>:<position>`, so it can be charged once.
+// Each row, or group of up to `per_call` rows, is an ordinary wallet call through
+// POST /v1/do (lib/lists/runner.ts), billed under the key `list:<list>:<call_no>`,
+// so it can be charged once. What it cost stands on its transaction and nowhere else.
 //
 // `content`, `column_name`, `value`, `cells` and `error` are the customer's
 // own data. They are cleared seven days after upload, or as soon as the buyer
 // deletes the list, and so are the values on the calls' transactions
-// (lib/lists/purge.ts). Nothing is written here while CHECK_A_LIST_LIVE is 0.
+// (lib/lists/purge.ts). A list uploaded with an Idempotency-Key then leaves a row
+// without content, so a late repeat of that upload cannot be charged again.
+// Nothing is written here while CHECK_A_LIST_LIVE is 0.
 export const checkLists = pgTable(
   "check_lists",
   {
@@ -1827,11 +1830,14 @@ export const checkLists = pgTable(
     columnIndex: integer("column_index").notNull(),
     rowCount: integer("row_count").notNull(),
     valueRows: integer("value_rows").notNull(),
-    /** Distinct values: the number of calls, and of rows in check_list_items. */
+    /** Distinct values: the number of rows in check_list_items. */
     checkCount: integer("check_count").notNull(),
-    /** The tool's price when the file was priced; a check never pays more. */
+    /** Most values one call takes. */
+    perCall: integer("per_call").notNull(),
+    /** The tool's price for one call when the file was priced; a call never pays more. */
     priceCents: integer("price_cents").notNull(),
-    idempotencyKey: varchar("idempotency_key", { length: 255 }),
+    /** SHA-256 of the upload's Idempotency-Key. */
+    idempotencyHash: varchar("idempotency_hash", { length: 64 }),
     requestHash: varchar("request_hash", { length: 64 }),
     lastClaimedAt: timestamp("last_claimed_at", { withTimezone: true }),
     startedAt: timestamp("started_at", { withTimezone: true }),
@@ -1844,7 +1850,7 @@ export const checkLists = pgTable(
     index("check_lists_user_idx").on(table.userId, table.createdAt),
     index("check_lists_expiry_idx").on(table.expiresAt),
     uniqueIndex("check_lists_one_running_unique").on(table.userId).where(sql`status = 'running'`),
-    uniqueIndex("check_lists_idempotency_unique").on(table.userId, table.idempotencyKey).where(sql`idempotency_key IS NOT NULL`),
+    uniqueIndex("check_lists_idempotency_unique").on(table.userId, table.idempotencyHash).where(sql`idempotency_hash IS NOT NULL`),
   ],
 );
 
@@ -1853,22 +1859,24 @@ export const checkListItems = pgTable(
   {
     listId: uuid("list_id").notNull().references(() => checkLists.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
+    /** The call that checks it, from 1. */
+    callNo: integer("call_no").notNull(),
     value: text("value"),
+    /** The website the call goes to, so no site gets more than one at a time. */
+    site: varchar("site", { length: 253 }),
     /** queued | running | done | failed */
     state: varchar("state", { length: 16 }).notNull().default("queued"),
     outcome: varchar("outcome", { length: 48 }),
     /** The added cells of the download. */
     cells: jsonb("cells").$type<string[] | null>(),
     error: text("error"),
-    /** What the wallet was charged: the price on success, 0 for a free call or a failure. */
-    billedCents: integer("billed_cents").notNull().default(0),
-    transactionId: uuid("transaction_id"),
     claimedAt: timestamp("claimed_at", { withTimezone: true }),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
   },
   (table) => [
     primaryKey({ name: "check_list_items_pkey", columns: [table.listId, table.position] }),
     index("check_list_items_running_idx").on(table.claimedAt).where(sql`state = 'running'`),
+    index("check_list_items_site_idx").on(table.claimedAt).where(sql`site IS NOT NULL`),
   ],
 );
 

@@ -9,7 +9,7 @@
 import Base from "../layouts/Base.astro";
 import CodeBlock from "../components/CodeBlock.astro";
 import { getSiteData, API_BASE } from "../lib/site-data";
-import { LIST_KEEP_DAYS, LIST_MAX_FILE_BYTES, LIST_MAX_ROWS, LIST_QUOTE_KEEP_HOURS } from "../lib/code-facts";
+import { LIST_GROUP_SIZE, LIST_KEEP_DAYS, LIST_MAX_FILE_BYTES, LIST_MAX_ROWS, LIST_QUOTE_KEEP_HOURS } from "../lib/code-facts";
 import { centsToEur } from "../lib/wallet";
 
 const data = await getSiteData();
@@ -19,13 +19,13 @@ const price = (slug: string) => {
   return centsToEur(tool.price_cents);
 };
 const checks = [
-  { value: "email", slug: "email-validate", name: "Email addresses", tells: "Is it written correctly, does its domain accept email, and is it a temporary or shared address? We ask the domain, not the mailbox, so we cannot say that a mailbox exists." },
+  { value: "email", slug: "email-validate", group: "email-validate-bulk", name: "Email addresses", tells: "Is it written correctly, does its domain accept email, and is it a temporary or shared address? We ask the domain, not the mailbox, so we cannot say that a mailbox exists." },
   { value: "iban", slug: "iban-validate", name: "IBANs", tells: "Are the country, length and check digits right, and what is the bank code? This does not say that the account is open or whose it is." },
   { value: "website", slug: "url-health-check", name: "Websites or domains", tells: "Does the site answer, with which status, and where does the address lead?" },
 ];
 const rows = LIST_MAX_ROWS.toLocaleString("en-GB");
 const mb = LIST_MAX_FILE_BYTES / 1_048_576;
-const curl = `curl "${API_BASE}/v1/lists?check=email&max_total_price_cents=1500" \\
+const curl = `curl "${API_BASE}/v1/lists?check=email&max_total_price_cents=150" \\
   -H "Authorization: Bearer $STRALE_API_KEY" \\
   -H "Content-Type: text/csv" \\
   --data-binary @list.csv`;
@@ -70,14 +70,14 @@ curl "${API_BASE}/v1/lists/LIST_ID/file" -H "Authorization: Bearer $STRALE_API_K
           {checks.map((c, i) => (
             <label class="choice">
               <input type="radio" name="check" value={c.value} checked={i === 0} />
-              <span><strong>{c.name}</strong>, {price(c.slug)} each <span class="t-small muted tells">{c.tells}</span></span>
+              <span><strong>{c.name}</strong>, {price(c.slug)} each{c.group && `, or ${price(c.group)} per ${LIST_GROUP_SIZE} when that costs less`} <span class="t-small muted tells">{c.tells}</span></span>
             </label>
           ))}
         </fieldset>
         <div class="field">
           <label class="field-label" for="list-file">CSV file</label>
           <input class="input file" id="list-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" aria-describedby="list-file-help list-file-error" />
-          <p class="field-help" id="list-file-help">Up to {rows} rows and {mb} MB. In Excel or Google Sheets, save or download the sheet as CSV first.</p>
+          <p class="field-help" id="list-file-help">Up to {rows} rows, blank ones included, and {mb} MB. In Excel or Google Sheets, save or download the sheet as CSV first.</p>
         </div>
         <div class="field" data-column-field hidden>
           <label class="field-label" for="list-column">Column to check</label>
@@ -98,7 +98,7 @@ curl "${API_BASE}/v1/lists/LIST_ID/file" -H "Authorization: Bearer $STRALE_API_K
         <div class="stack" data-quote hidden>
           <p class="t-compact">Column: <strong data-quote-column></strong></p>
           <ul class="t-compact notes" data-quote-notes></ul>
-          <p class="t-compact">You pay for each answer, also when the answer is “not valid”. A row we cannot check costs nothing. You never pay more than the maximum above.</p>
+          <p class="t-compact" data-quote-paid></p>
         </div>
 
         <p class="t-compact" data-running-note hidden>You can close this page. The list keeps running, and you find it here again with the same key.</p>

@@ -23,36 +23,14 @@
  *     An answer for another record type of the domain settles nothing, because
  *     it may have come from the cache.
  */
-import { randomBytes } from "node:crypto";
 import { Resolver } from "node:dns/promises";
 import { remainingCallMs } from "../../lib/call-cost.js";
-import { dnsUnavailable, isDnsNegative, UpstreamUnavailableError } from "../../lib/upstream-result.js";
+import { dnsFailure, isDnsNegative, isNameserverFailure } from "../../lib/upstream-result.js";
 
 const QUERY = { timeout: 2000, tries: 2 };
 export const DNS_ROUND_MS = 6_500;
+/** Kept for the control query of `dnsFailure`, which decides whose failure it was. */
 const CONTROL_MS = 2_500;
-
-/**
- * The control query: a new random label directly under .com, one per check.
- * Nobody has asked for it before, so no cache holds it, and a resolver that has
- * lost its upstream must fail it. The normal answer is NXDOMAIN, which counts.
- *
- * Why .com. Its name servers are among the most dependable there are, and a
- * resolver may not make up the NXDOMAIN itself. In a signed zone it may, from a
- * cached NSEC or NSEC3 range that covers the name (RFC 8198), and random labels
- * under the root or a small zone would soon fall in such a range. .com signs
- * with NSEC3 opt-out (flag 1, seen in its answers 2026-12-23): an opt-out range
- * may hide unsigned delegations, so it does not prove that a name is absent and
- * RFC 8198 does not let a resolver answer from it. The label sits directly
- * under the zone, so no cached NXDOMAIN of a parent covers it either (RFC 8020).
- */
-const controlName = (): string => `${randomBytes(12).toString("hex")}.com`;
-
-/** Codes that a domain's dead or broken nameservers produce at a healthy resolver. */
-const NAMESERVER_CODES = new Set(["ETIMEOUT", "ESERVFAIL"]);
-
-/** The circuit breaker and the failure taxonomy recognise this phrase; keep the three in step. */
-export const NAMESERVERS_SILENT = "the domain's own nameservers gave no answer";
 
 export type DnsQuery = { label: string; run: (resolver: Resolver) => Promise<unknown[]> };
 
@@ -124,27 +102,7 @@ function hasTimeForAnotherRound(): boolean {
 }
 
 async function unanswered(failed: Array<{ label: string; error: unknown }>): Promise<Error> {
-  const { label, error } = failed.find((f) => codeOf(f.error) === "") ?? failed[0]!;
-  const code = codeOf(error);
-  if (failed.every((f) => NAMESERVER_CODES.has(codeOf(f.error))) && (await resolverIsUp())) {
-    return new UpstreamUnavailableError(
-      label,
-      `${NAMESERVERS_SILENT} (${code}). This says nothing about which records the domain has; retry later.`,
-      { code, cause: error, targetFault: true },
-    );
-  }
-  return dnsUnavailable(error, label);
-}
-
-/** NXDOMAIN, NODATA or a record is an answer; a timeout, SERVFAIL or anything else is not. */
-async function resolverIsUp(): Promise<boolean> {
-  let ms: number;
-  try {
-    ms = remainingCallMs(CONTROL_MS);
-  } catch {
-    // degraded-ok: no time left to ask, so nothing shows that our resolver works: the failure counts as ours.
-    return false;
-  }
-  const [control] = await round([{ label: "control", run: (r) => r.resolveNs(controlName()) }], ms);
-  return control!.answered;
+  // A failure that is not the nameservers' decides: it may be ours.
+  const { label, error } = failed.find((f) => codeOf(f.error) === "") ?? failed.find((f) => !isNameserverFailure(f.error)) ?? failed[0]!;
+  return dnsFailure(error, label);
 }
