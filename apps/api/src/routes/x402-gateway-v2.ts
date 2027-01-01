@@ -351,17 +351,22 @@ function usdToUsdcAtomic(usd: number): string {
 
 // ─── Input extraction ───────────────────────────────────────────────────────
 
+const SCALAR_TYPES = ["string", "number", "integer", "boolean"];
+
+/** A property's declared types: JSON Schema allows one name or a list of them. */
+function typesOf(prop: unknown): string[] {
+  return ([] as string[]).concat((prop as { type?: string | string[] } | undefined)?.type ?? []);
+}
+
+/** Whether every input can be sent in a query string. */
 function isSimpleSchema(schema: Record<string, unknown> | null): boolean {
   if (!schema) return true;
   const props = (schema as any).properties;
   if (!props) return true;
-  return Object.values(props).every(
-    (p: any) =>
-      p.type === "string" ||
-      p.type === "number" ||
-      p.type === "integer" ||
-      p.type === "boolean",
-  );
+  return Object.values(props).every((p) => {
+    const types = typesOf(p).filter((t) => t !== "null");
+    return types.length > 0 && types.every((t) => SCALAR_TYPES.includes(t));
+  });
 }
 
 /**
@@ -412,10 +417,12 @@ export async function extractInputs(
   const props = (schema as any).properties ?? {};
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(query)) {
-    const propType = (props[key] as any)?.type;
-    if (propType === "number" || propType === "integer") {
+    const types = typesOf(props[key]);
+    if (types.includes("string")) {
+      result[key] = value; // the text already fits, and keeps a leading zero
+    } else if (types.includes("number") || types.includes("integer")) {
       result[key] = Number(value);
-    } else if (propType === "boolean") {
+    } else if (types.includes("boolean")) {
       result[key] = value === "true" || value === "1";
     } else {
       result[key] = value;
