@@ -110,7 +110,7 @@ describe("skipReason", () => {
   it.each([
     "https://en.wikipedia.org/wiki/HTTP", "https://www.rfc-editor.org/rfc/rfc9110.html", "https://www.iana.org/help/example-domains",
     "https://docs.python.org/3/library/time.html", "https://newsletter.example.com/archive", "https://www.example.com/blog/2026/12/post",
-    "https://time.is/", "https://archive.org/details/x", "https://notnorthdata.com/x", "https://find-and-update.company-information.service.gov.uk/company/1", "https://docs.aws.amazon.com/x", "https://notcnn.com.example/x", "https://example.com/newsroom-software", "https://example.com/blog/log-in-with-a-key",
+    "https://time.is/", "https://archive.org/details/x", "https://notnorthdata.com/x", "https://find-and-update.company-information.service.gov.uk/company/1", "https://docs.aws.amazon.com/x", "https://www.algolia.com/doc/x", "https://notycombinator.com/x", "https://notcnn.com.example/x", "https://example.com/newsroom-software", "https://example.com/blog/log-in-with-a-key",
     // Other companies, whose names are the names of listed sites or begin with them.
     "https://www.newyorker.de/x", "https://www.dnb.no/x", "https://www.kompass.de/x", "https://people.co.uk/x", "https://help.yahoo.com/x", "https://www.pinterestingthings.com/x", "https://forbes.github.io/x",
     "https://www.google.com/amphtml-guide", "https://192.0.2.1/x",
@@ -126,6 +126,8 @@ describe("skipReason", () => {
     ...["www.forbes.fr", "www.vogue.co.uk", "www.businessinsider.de", "www.wired.it", "www.huffingtonpost.co.uk", "www.theguardian.co.uk", "www.elle.se", "qz.com", "theconversation.com", "www.thelocal.se", "www.thelocal.de", "www.tomshardware.com", "9to5mac.com", "www.yahoo.com"].map(h => [`https://${h}/x`, "news_or_magazine"]),
     ...["www.pinterest.de", "www.pinterest.co.uk", "pinterest.com.au", "www.ancestry.co.uk", "www.myheritage.de", "www.whitepages.com.au", "mastodon.online"].map(h => [`https://${h}/x`, "social_or_people_page"]),
     ...["www.glassdoor.co.uk", "www.glassdoor.de", "de.linkedin.cn", "www.creditsafe.fr"].map(h => [`https://${h}/x`, "site_not_allowed"]),
+    // Sites whose terms restrict automated collection.
+    ...["news.ycombinator.com/item?id=1", "www.ycombinator.com/companies/x", "hn.algolia.com/?q=x", "hn.algolia.com/api/v1/items/1"].map(a => [`https://${a}`, "site_not_allowed"]),
     // Services that hand out copies of any page.
     ...["r.jina.ai/https://example.com/x", "translate.google.com/translate?u=https://example.com", "translate.google.de/x", "www.google.com/amp/s/example.com/x", "www.google.co.uk/amp/s/example.com/x",
       "www.bing.com/amp/s/example.com/x", "arquivo.pt/wayback/2010/x", "perma.cc/AB", "webarchive.nationalarchives.gov.uk/ukgwa/x", "wayback.archive-it.org/1/x"].map(a => [`https://${a}`, "site_not_allowed"]),

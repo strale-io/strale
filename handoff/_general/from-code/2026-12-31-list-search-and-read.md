@@ -7,6 +7,7 @@ Our tests never spend money, so this tool can never build the week of test resul
 - The promotion job's other conditions still hold: an earlier takedown, an open circuit breaker or a missing readiness field stops it, also when it comes in while the block is looking.
 - Nobody but the caller sees the pages it read. `apps/api/src/lib/example-output-policy.ts` keeps the tool out of the public example output, which would otherwise show its newest passed answer to anyone, with whatever names and phone numbers the pages hold. A paid check stores a hash of the answer and not the answer.
 - `npm run migrations:check` now fails when two ledger rows have the same id.
+- The tool does not open Hacker News pages, also after a redirect: the site's terms restrict automated collection (`search-page-rules.ts`).
 - The x402 example is the manifest's health check question, which names no person. A caller sees it in the 402 answer and in the 400 after a paid call with wrong input.
 
 Launch, in this order:
