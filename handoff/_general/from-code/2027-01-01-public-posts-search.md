@@ -14,4 +14,4 @@ Branch `claude/open-network-posts`, PR #1541.
 Still open:
 
 1. DQ-61: Petter's yes to passing posts on where the network's terms are silent, and to the personal-data label. Until then `npm run new-tools:check` stops the tool on exactly those points, and the manifest says `checks: pending`.
-2. The tool has not been run against live answers. The fixtures are invented and follow the published formats. The first live run should count how many Mastodon posts are left after the authors who do not allow indexing are taken out: and after posts from other servers are dropped: if few are, the tool is not worth selling as it is.
+2. The tool has not been run against live answers. The fixtures are invented and follow the published formats. The first live run should count how many Mastodon posts are left after the authors who do not allow indexing are taken out and posts from other servers are dropped: if few are, the tool is not worth selling as it is.
