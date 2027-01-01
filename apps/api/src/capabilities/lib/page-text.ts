@@ -1,7 +1,8 @@
 /**
  * The text of a page a search led to, and what the page says about itself: is
  * it news, a person's profile, behind a login or a paywall, or closed to
- * copying. For search-and-read.
+ * copying. For search-and-read, and for url-to-text when its caller asks for
+ * the main content only.
  *
  * It keeps url-to-text's idea of text (no scripts, styles, navigation or
  * footer; blocks on their own lines), read in one pass over the HTML, because
@@ -73,7 +74,7 @@ export const asksNotToBeCopied = (rule: string | null) => rule !== null && OPT_O
 const isSpace = (c: number) => c === 0x20 || c === 0x0a || c === 0x09 || c === 0x0d || c === 0x0c;
 const isLetter = (c: number) => (c >= 0x41 && c <= 0x5a) || (c >= 0x61 && c <= 0x7a);
 const GT = 0x3e, SLASH = 0x2f, EQUALS = 0x3d;
-const WANTED = new Set(["type", "name", "property", "content", "itemtype", "typeof", "itemprop", "href", "role", "hidden", "style"]);
+const WANTED = new Set(["type", "name", "property", "content", "itemtype", "typeof", "itemprop", "href", "role", "hidden", "style", "hreflang"]);
 const MAX_VALUE_CHARS = 500;
 
 /** Does this "<" begin a tag or a comment? One that does not is text. */
@@ -136,13 +137,13 @@ const BETWEEN = "\ud800";
 const MAX_REFERENCES = 20_000;
 
 /** Decode character references. Only the references go through the parser, each once: a whole page would hold the thread. */
-function decode(raw: string): string {
-  const found = [...new Set(raw.match(REFERENCE))].slice(0, MAX_REFERENCES);
+export function decode(raw: string, references: RegExp = REFERENCE): string {
+  const found = [...new Set(raw.match(references))].slice(0, MAX_REFERENCES);
   if (found.length === 0) return raw;
   const node = parseFragment(shortReferences(found.join(BETWEEN))).childNodes[0] as DefaultTreeAdapterMap["textNode"];
   const values = node.value.split(BETWEEN);
   const decoded = new Map(found.map((reference, i) => [reference, values[i]!]));
-  return raw.replace(REFERENCE, reference => decoded.get(reference) ?? reference);
+  return raw.replace(references, reference => decoded.get(reference) ?? reference);
 }
 
 /**
@@ -181,7 +182,33 @@ function judgeMetas(page: PageText, metas: Map<string, string>): void {
     || (metas.get("og:type") === "article" && metas.has("article:published_time") && metas.has("article:section"));
 }
 
-export function readPageText(html: string): PageText {
+export interface ReadOptions {
+  /** Read the whole page, whatever it says about itself: the caller named this page. */
+  whole?: boolean;
+  /** Write headings, lists, links, code and table rows as Markdown. Links are made absolute against this address. */
+  markdownFrom?: string;
+}
+
+const HEADING = /^h[1-6]$/;
+/** Elements with an empty line around them in Markdown, which otherwise joins two lines into one paragraph. */
+const SPACED = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "blockquote", "table", "ul", "ol", "dl", "figure"]);
+/** A reference with its semicolon. Without one, "&copy=" in an address or a line of code is not a reference. */
+export const CLOSED_REFERENCE = /&(?:#(?:x[\da-f]+|\d+)|[a-z][a-z\d]{1,30});/gi;
+
+/** What a heading's link to itself shows. */
+const ANCHOR_SIGN = /^[¶#§]$/;
+
+/** A link target for Markdown, written as HTML because the finished text is decoded once more: "" for one within the page, null for one that leads nowhere. */
+function linkTarget(href: string | undefined, base: string): string | null {
+  const target = href ? decode(href, CLOSED_REFERENCE).trim() : "";
+  if (target.startsWith("#")) return "";
+  if (target === "" || target.length >= MAX_VALUE_CHARS || !URL.canParse(target, base)) return null;
+  const url = new URL(target, base);
+  return /^(?:https?|mailto):$/.test(url.protocol) ? url.href.replaceAll("(", "%28").replaceAll(")", "%29").replaceAll("&", "&amp;") : null;
+}
+
+export function readPageText(html: string, options: ReadOptions = {}): PageText {
+  const markdown = options.markdownFrom !== undefined;
   const page: PageText = { title: null, text: "", news: false, profile: false, paywall: false, optOut: false, password: false };
   const metas = new Map<string, string>();
   const pieces: string[] = [];
@@ -193,21 +220,127 @@ export function readPageText(html: string): PageText {
   let mainFrom = -1;
   let mainTo = -1;
   let pre = 0;
+  /** Markdown only: is a code block open? */
+  let fenced = false;
+  /** Markdown only: where the last heading or list mark was written. What follows stays on its line. */
+  let markAt = -2;
   let inLink = false;
   const push = (text: string) => { pieces.push(text); linked.push(inLink); };
+  const cutTo = (length: number) => {
+    if (length < pieces.length) pieces.length = linked.length = length;
+    if (markAt >= pieces.length) markAt = -2;
+  };
 
   /** Is the text so far empty, or does it end in a space or a new line? */
   const atSpace = () => { const last = pieces[pieces.length - 1]; return last === undefined || last.endsWith(" ") || last.endsWith("\n"); };
+  /** Markdown only: open lists, with the number of the last item in a numbered one, and where the open link's text began. */
+  const lists: { ordered: boolean; item: number }[] = [];
+  let link: { at: number; target: string } | null = null;
+  const pushMark = (mark: string) => { markAt = pieces.length; push(mark); };
   const addText = (from: number, to: number) => {
     if (to <= from) return;
     let text = html.slice(from, to);
     if (pre === 0) {
       text = text.replace(/\s+/g, " ");
       if (atSpace()) text = text.trimStart();
+    } else if (fenced && pieces[pieces.length - 2] === "```" && pieces[pieces.length - 1] === "\n") {
+      // HTML drops a line break right after <pre>.
+      text = text.replace(/^\r?\n/, "");
     }
     if (text) push(text);
   };
-  const newLine = () => { if (pieces.length > 0 && pieces[pieces.length - 1] !== "\n") push("\n"); };
+  const newLine = (spaced = false) => {
+    // An empty last cell, or a heading or list mark that nothing followed.
+    if (markdown && pre === 0 && (pieces[pieces.length - 1] === " | " || markAt === pieces.length - 1)) {
+      cutTo(pieces.length - 1);
+    }
+    const last = pieces[pieces.length - 1];
+    if (last === undefined || last === "\n\n") return;
+    if (last !== "\n") push(spaced ? "\n\n" : "\n");
+    else if (spaced) pieces[pieces.length - 1] = "\n\n";
+  };
+  const closeLink = () => {
+    if (!link || link.at > pieces.length) { link = null; return; }
+    const { at, target } = link;
+    link = null;
+    const all = pieces.slice(at).join("");
+    const before = all.slice(0, all.length - all.trimStart().length);
+    const after = all.slice(all.trimEnd().length);
+    const mark = /^#{1,6} /.exec(all.trim())?.[0] ?? "";
+    const text = all.trim().slice(mark.length);
+    if (text === "") return;
+    if (target === "") {
+      if (ANCHOR_SIGN.test(text)) { cutTo(at); if (after) push(after); }
+      return;
+    }
+    if (text.includes("\n")) { newLine(); push(`<${target}>`); newLine(); return; }
+    const inHeading = headingAt > at;
+    cutTo(at);
+    for (const piece of [before, mark, `[${text}](${target})`, after]) if (piece) { pieces.push(piece); linked.push(true); }
+    if (inHeading) headingAt = at + (before ? 1 : 0);
+  };
+  /**
+   * The open list item, and where a link to the page in another language
+   * began and ended in it. An item that holds nothing else is left out:
+   * Wikipedia puts hundreds of them between a page's heading and its text.
+   */
+  let item: { at: number; from: number; to: number } | null = null;
+  const leaveOutTranslation = (tag: Tag, closing: boolean) => {
+    if (tag.name === "li") {
+      if (closing && item && item.to !== -1 && item.to <= pieces.length
+        && /^[-\d.\s]*$/.test(pieces.slice(item.at, item.from).join("")) && pieces.slice(item.to).join("").trim() === "") {
+        cutTo(item.at);
+      }
+      item = closing ? null : { at: pieces.length, from: -1, to: -1 };
+    } else if (tag.name === "a" && item) {
+      if (!closing && item.from === -1 && tag.attrs.has("hreflang")) item.from = pieces.length;
+      else if (closing && item.from !== -1 && item.to === -1) item.to = pieces.length;
+    }
+  };
+  /** The Markdown that stands for this tag. True when the tag also decided its own line. */
+  const writeMark = (tag: Tag, closing: boolean): boolean => {
+    const { name } = tag;
+    if (name === "a") {
+      closeLink();
+      const target = closing || pre > 0 ? null : linkTarget(tag.attrs.get("href"), options.markdownFrom!);
+      if (target !== null) link = { at: pieces.length, target };
+      return false;
+    }
+    if (name === "code" && pre === 0) { push("`"); return false; }
+    if (name === "ul" || name === "ol") {
+      if (closing) lists.pop(); else lists.push({ ordered: name === "ol", item: 0 });
+      newLine(lists.length === (closing ? 0 : 1));
+      return true;
+    }
+    if (name === "pre") {
+      if (fenced !== closing || pre > 1) return true;
+      fenced = !closing;
+      const code = pieces[pieces.length - 1];
+      if (closing && code?.trim()) pieces[pieces.length - 1] = code.trimEnd();
+      newLine(!closing);
+      push("```");
+      newLine(closing);
+      return true;
+    }
+    if (closing) return false;
+    if (HEADING.test(name)) { newLine(true); pushMark(`${"#".repeat(Number(name[1]))} `); return true; }
+    if (name === "li") {
+      newLine();
+      const list = lists[lists.length - 1];
+      if (list) list.item++;
+      pushMark(`${"  ".repeat(Math.min(Math.max(lists.length - 1, 0), 10))}${list?.ordered ? `${list.item}.` : "-"} `);
+      return true;
+    }
+    if (name === "td" || name === "th") {
+      const last = pieces[pieces.length - 1];
+      if (last === undefined || last.endsWith("\n")) return true;
+      pieces[pieces.length - 1] = last.trimEnd();
+      push(" | ");
+      return true;
+    }
+    // A paragraph right after a mark belongs to its line.
+    return BLOCKS.has(name) && markAt === pieces.length - 1;
+  };
   const enter = (name: string, from: number) => {
     const starts = open.get(name);
     if (starts) starts.push(from); else open.set(name, [from]);
@@ -216,7 +349,7 @@ export function readPageText(html: string): PageText {
   const leave = (name: string) => {
     const from = open.get(name)?.pop() ?? -1;
     if (from === -1) return;
-    pieces.length = linked.length = Math.min(pieces.length, from);
+    cutTo(from);
     if (headingAt >= from) headingAt = -1;
     if (mainFrom >= from) mainFrom = mainTo = -1;
     newLine();
@@ -260,8 +393,11 @@ export function readPageText(html: string): PageText {
       if (!closing && mainFrom === -1) mainFrom = pieces.length;
       else if (closing && mainFrom !== -1 && mainTo === -1) mainTo = pieces.length;
     }
-    if (BLOCKS.has(tag.name)) newLine();
+    if (options.whole && !closing) leaveOutTranslation(tag, closing);
+    if (markdown && writeMark(tag, closing)) { /* the line is decided */ }
+    else if (BLOCKS.has(tag.name)) newLine(markdown && SPACED.has(tag.name) && lists.length === 0);
     else if (tag.name === "td" || tag.name === "th") { if (!atSpace()) push(" "); }
+    if (options.whole && closing) leaveOutTranslation(tag, closing);
     if (!NEVER_HIDDEN.has(tag.name) && !RAW_TEXT.has(tag.name)) {
       if (closing) leave(tag.name);
       else {
@@ -308,7 +444,7 @@ export function readPageText(html: string): PageText {
       }
       pos = stop;
     }
-    if (html.length > READ_WHOLE_CHARS && (page.news || page.profile || page.paywall || page.optOut)) return page;
+    if (!options.whole && html.length > READ_WHOLE_CHARS && (page.news || page.profile || page.paywall || page.optOut)) return page;
   }
 
   /** The text from one piece to another, without a menu that comes before the page's heading. */

@@ -6,6 +6,8 @@ import { MAX_FETCHED_HTML_BYTES, readBodyWithLimit } from "../lib/resource-limit
 import { validateUrl } from "../lib/url-validator.js";
 import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
+import { decodePage } from "./lib/page-charset.js";
+import { CLOSED_REFERENCE, decode, plainText, readPageText } from "./lib/page-text.js";
 import { readPdfText } from "./lib/pdf-text.js";
 import { blockContent, htmlLang, metaDescriptionContent, removeBlocks, replaceTags } from "./lib/strip-tags.js";
 
@@ -30,8 +32,60 @@ const PDF_START_RE = /^(?:\xef\xbb\xbf)?[\0\t\n\f\r ]*%PDF-/;
 /** PDF readers look for that start in the first kilobyte. */
 const PDF_START_BYTES = 1024;
 
+/** The text returned by one call. The rest is asked for with `start`. */
+const MAX_TEXT_CHARS = 50_000;
+
+/** "text" is the whole page, menus included: what this tool has always returned. The other two leave out what surrounds the content. */
+const FORMATS = ["text", "main_text", "markdown"] as const;
+type Format = (typeof FORMATS)[number];
+
+function formatOf(value: unknown): Format {
+  if (value === undefined || value === null || value === "") return "text";
+  const wanted = typeof value === "string" ? value.trim().toLowerCase() : "";
+  const format = FORMATS.find(known => known === (wanted === "md" ? "markdown" : wanted));
+  if (format) return format;
+  throw inputRefusal(
+    `'format' must be one of: ${FORMATS.join(", ")}.`,
+    "format",
+    "Send 'format' as text (the whole page), main_text (the main content) or markdown (the main content as Markdown), or leave it out for text.",
+  );
+}
+
+function startOf(value: unknown): number {
+  if (value === undefined || value === null || value === "") return 0;
+  const start = typeof value === "number" || typeof value === "string" ? Number(value) : NaN;
+  if (Number.isSafeInteger(start) && start >= 0) return start;
+  throw inputRefusal(
+    "'start' must be a whole number, 0 or higher.",
+    "start",
+    "Send 'start' as the next_start of the answer before, or leave it out to read from the beginning.",
+  );
+}
+
+/** One call's part of a page's text, and where the next one begins. */
+function partOf(text: string, start: number) {
+  if (start > 0 && start >= text.length) {
+    throw inputRefusal(
+      `'start' is past the end: the text of this page has ${text.length} characters.`,
+      "start",
+      `Send 'start' as a number below ${text.length}, or leave it out to read from the beginning.`,
+    );
+  }
+  let end = Math.min(start + MAX_TEXT_CHARS, text.length);
+  // Never between the two halves of one character.
+  if (end < text.length && /[\uD800-\uDBFF]/.test(text[end - 1]!)) end--;
+  const truncated = end < text.length;
+  return { text: storable(text.slice(start, end)), truncated, total_characters: text.length, next_start: truncated ? end : null };
+}
+
+/** Is this body a web page, and not JSON, Markdown or another text file? Servers leave the type out or get it wrong, so the body counts too. */
+const isMarkup = (contentType: string, body: string) =>
+  contentType === "" || /html|xml/i.test(contentType) || /^\s*<(?:!doctype|html|head|body|\?xml)/i.test(body);
+
 // Lightweight text extraction — HTTP GET only, no Browserless
 registerCapability("url-to-text", async (input: CapabilityInput) => {
+  const format = formatOf(input.format);
+  const start = startOf(input.start);
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
@@ -86,9 +140,16 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
   });
   // Servers also send PDFs as text/plain, octet-stream or with no type at all.
   if (typedAsPdf || PDF_START_RE.test(body.subarray(0, PDF_START_BYTES).toString("latin1"))) {
+    if (start > 0) {
+      throw inputRefusal(
+        "'start' works for web pages and text documents; this URL returns a PDF, of which the first 50,000 characters are read.",
+        "start",
+        "Leave 'start' out for a PDF, or use document-ocr to read up to 50 pages.",
+      );
+    }
     return pdfResult(body, fullUrl);
   }
-  const raw = new TextDecoder("utf-8").decode(body);
+  const raw = decodePage(body, response.headers.get("content-type") ?? "").html;
   // U+0000 is valid in a JS string and not storable in a Postgres text or
   // jsonb value: one NUL in the output fails the write for the whole call.
   const withoutNuls = raw.replaceAll("\u0000", "");
@@ -110,16 +171,11 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
 
   const language = htmlLang(html)?.trim() ?? null;
 
-  // Strip to text
-  let text = html;
-  for (const tag of ["script", "style", "nav", "footer"]) text = removeBlocks(text, tag);
-  text = replaceTags(text, /<\/?(p|div|tr|td|th|li|h[1-6]|dt|dd|section|br|hr)[^>]*>/gi, "\n");
-  text = replaceTags(text, /<[^>]+>/g, " ");
-  text = tidy(decodeEntities(text)).slice(0, 50000);
+  const part = partOf(format === "text" ? wholeText(html) : mainText(html, contentType, format, response.url || fullUrl), start);
 
   return {
     output: {
-      text: storable(text),
+      ...part,
       title: storable(title),
       meta_description: metaDescription === null ? null : storable(metaDescription),
       language,
@@ -128,6 +184,21 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
     provenance: { source: "http-get", fetched_at: new Date().toISOString() },
   };
 });
+
+/** All the text of the page, menus included. */
+function wholeText(html: string): string {
+  let text = html;
+  for (const tag of ["script", "style", "nav", "footer"]) text = removeBlocks(text, tag);
+  text = replaceTags(text, /<\/?(p|div|tr|td|th|li|h[1-6]|dt|dd|section|br|hr)[^>]*>/gi, "\n");
+  text = replaceTags(text, /<[^>]+>/g, " ");
+  return tidy(decodeEntities(text));
+}
+
+/** The page's main content. A body that is not a web page is its own main content, as it stands. */
+function mainText(body: string, contentType: string, format: Format, address: string): string {
+  if (!isMarkup(contentType, body)) return plainText(body).text;
+  return readPageText(body, { whole: true, ...(format === "markdown" ? { markdownFrom: address } : {}) }).text;
+}
 
 /** The text layer of a PDF, with how much of the document it covers. */
 async function pdfResult(body: Buffer, url: string) {
@@ -164,9 +235,16 @@ function storable(s: string): string {
   return s.replace(/\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
 }
 
+/**
+ * Only references with their semicolon: this tool also reads JSON and plain
+ * text, where "&copy=" is part of an address. A character written as the two
+ * numbers of its surrogate pair is put together here; the HTML standard would
+ * make two question marks of it.
+ */
 function decodeEntities(s: string): string {
-  return s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-    .replace(/\u00a0/g, " ");
+  const joined = s.replace(/&#(\d{1,5});/g, (reference, digits: string) => {
+    const code = Number(digits);
+    return code === 0 || (code >= 0xd800 && code <= 0xdfff) ? String.fromCharCode(code) : reference;
+  });
+  return decode(joined, CLOSED_REFERENCE).replace(/\u00a0/g, " ").replaceAll("\uFEFF", "");
 }

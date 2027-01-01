@@ -133,3 +133,65 @@ describe("skipReason", () => {
     ["https://example.com/wp-login.php", "login_or_paywall"], ["https://user:pw@example.com/", "login_or_paywall"], ["mailto:a@example.com", "not_a_web_page"], ["not an address", "not_a_web_page"],
   ])("does not open %s", (url, reason) => { expect(skipReason(url)).toBe(reason); });
 });
+
+describe("readPageText as Markdown", () => {
+  const md = (html: string) => readPageText(html, { whole: true, markdownFrom: "https://example.com/docs/page" }).text;
+
+  it("writes headings, paragraphs, lists and code", () => {
+    expect(md(`<h1><a href="#top">Title</a><a href="#top">¶</a></h1><div>Lead</div><p>One
+      two.</p><h2></h2><h3><div>Sub</div></h3><ul><li><p>a</p></li><li></li><li>b<ol><li>x</li><li>y</li></ol></li></ul><p>Use <code>npm ci</code>.</p><pre><code>
+if (a) {
+  b("&lt;p&gt;");
+}
+</code></pre><p>End</p>`)).toBe([
+      "# Title", "", "Lead", "", "One two.", "", "### Sub", "", "- a", "- b", "  1. x", "  2. y", "",
+      "Use `npm ci`.", "", "```", "if (a) {", '  b("<p>");', "}", "```", "", "End",
+    ].join("\n"));
+  });
+
+  it("makes links absolute, and keeps only those that lead somewhere", () => {
+    expect(md('<p>See <a href="../a (1)?x=1&copy=2&amp;y=3">the page</a>, <a href="#note">1</a>, <a href="javascript:go()">go</a>, <a href="mailto:a@b.example">mail</a> and <a href="/img"><img src="x"></a>end.</p>'))
+      .toBe("See [the page](https://example.com/a%20%281%29?x=1&copy=2&y=3), 1, go, [mail](mailto:a@b.example) and end.");
+  });
+
+  it("puts a link around a heading's words, and the address of a card below it", () => {
+    expect(md('<a href="/a"><h2>News</h2></a><a href="/b"><h3>Card</h3><p>Words</p></a>'))
+      .toBe("## [News](https://example.com/a)\n\n### Card\n\nWords\n\n<https://example.com/b>");
+  });
+
+  it("separates table cells, and leaves no mark for an empty last one", () => {
+    expect(md("<table><tr><th>Name</th><th>Price</th></tr><tr><td>A </td><td></td><td>2</td></tr><tr><td>B</td><td></td></tr></table>"))
+      .toBe("Name | Price\nA | | 2\nB");
+  });
+
+  it("keeps a list number that is the page's own text", () => {
+    expect(md("<table><tr><td>1.</td></tr><tr><td>First</td></tr></table>")).toBe("1.\nFirst");
+  });
+
+  it("is not held up by hostile markup", () => {
+    const started = performance.now();
+    for (const unit of ["<a href=x>", "<li><a hreflang=x href=x>", "<ul>", "<pre>", "<a href=x><h1>", "<td>", "<code>", "</a>", "&a;"]) {
+      md(unit.repeat(200_000));
+      md(`<a href=x><pre>${" ".repeat(500_000)}x</pre></a>`);
+    }
+    expect(performance.now() - started).toBeLessThan(15_000);
+  });
+});
+
+describe("readPageText for a page the caller named", () => {
+  const translations = '<h1>Stockholm</h1><ul><li><a hreflang="ab" href="/ab">Аԥсшәа</a></li> <li class="x"><a hreflang="fi" href="/fi">Tukholma</a> </li></ul>';
+
+  it("leaves out the list of the same page in other languages, and no other link with a language", () => {
+    const body = `${translations}<ul><li>See <a hreflang="fr" href="/fr">the French law</a></li><li><a hreflang="fr" href="/fr">The law</a>, in French</li></ul>`;
+    expect(readPageText(body, { whole: true }).text).toBe("Stockholm\nSee the French law\nThe law, in French");
+    expect(readPageText(body, { whole: true, markdownFrom: "https://example.com/" }).text)
+      .toBe("# Stockholm\n\n- See [the French law](https://example.com/fr)\n- [The law](https://example.com/fr), in French");
+    expect(readPageText(translations).text).toBe("Stockholm\nАԥсшәа\nTukholma");
+  });
+
+  it("reads a long page to its end, whatever it says about itself", () => {
+    const long = `<meta property="og:type" content="profile"><p>${"word ".repeat(30_000)}</p>`;
+    expect(readPageText(long).text).toBe("");
+    expect(readPageText(long, { whole: true }).text).toHaveLength(149_999);
+  });
+});

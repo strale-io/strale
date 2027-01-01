@@ -3,7 +3,7 @@
 
 slug: url-to-text
 name: "URL to Text"
-description: "Get the text of a web page or a PDF quickly, without rendering JavaScript. Suits most content sites. A scanned PDF is refused."
+description: "Read a web page or PDF as text, or a page's main content as clean text or Markdown. Fast: no browser, so text added by JavaScript is not seen."
 category: web-scraping
 cost_class: free_unlimited
 quota_window: none
@@ -17,26 +17,52 @@ input_schema:
     url:
       type: string
       description: URL of the web page, text document or PDF to extract text from
+    format:
+      type: string
+      enum: [text, main_text, markdown]
+      description: >-
+        "text" (default) is all the text of the page, menus included. "main_text" is the main content only, as plain
+        text. "markdown" is the main content with its headings, lists, links, code blocks and table rows. A PDF always
+        comes as plain text.
+    start:
+      type: integer
+      minimum: 0
+      description: >-
+        Character to start from, for a page longer than the 50,000 characters one call returns. Send the next_start of
+        the answer before. Not for a PDF.
 output_schema:
   type: object
   example:
-    url: https://strale.dev
-    text: Strale — Trust and Quality Infrastructure for AI Agents
-    title: Strale — Trust and Quality Infrastructure for AI Agents
-    language: en
-    meta_description: Company data, compliance checks, financial validation. Structured JSON with audit trails on every call.
+    url: https://example.com
+    text: This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.
+    title: Example Domain
+    language: null
+    meta_description: null
+    truncated: false
+    total_characters: 156
+    next_start: null
   properties:
     text:
       type: string
+      description: At most 50,000 characters
+    url:
+      type: string
+      description: The address that was read
+    total_characters:
+      type: integer
+      description: Characters in the whole text of the web page. Left out for a PDF.
+    next_start:
+      type: [integer, "null"]
+      description: Send this as 'start' to get the next part; null when there is none. Left out for a PDF.
     title:
       type: string
     language:
-      type: string
+      type: [string, "null"]
     meta_description:
-      type: string
+      type: [string, "null"]
     source_type:
       type: string
-      description: '"pdf" when the URL returned a PDF. This and the fields below are left out for a web page.'
+      description: '"pdf" when the URL returned a PDF. This and the page counts below are left out for a web page.'
     page_count:
       type: integer
       description: Pages in the PDF
@@ -51,7 +77,7 @@ output_schema:
       description: Pages read on which some or all of the text is known to be missing, undecodable or out of order
     truncated:
       type: boolean
-      description: True when the text is known not to cover the whole PDF, because of the limits or an incomplete page
+      description: True when there is more text than this. For a web page, next_start gets the rest. For a PDF, the limits or an incomplete page left some out.
 data_source: HTTP fetch, then HTML to plain text or the text layer of a PDF
 data_source_type: api
 transparency_tag: algorithmic
@@ -113,15 +139,32 @@ output_field_reliability:
   pages_read: rare
   pages_without_text: rare
   pages_incomplete: rare
-  truncated: rare
+  truncated: guaranteed
+  total_characters: common
+  next_start: common
 limitations:
-  - title: Text includes navigation and page boilerplate
+  - title: The default format includes menus and other page boilerplate
     text: >-
-      Extracts text from the rendered page — navigation, footers, and boilerplate content are included alongside main
-      content
+      Without a format, all the text of the page is returned, menus and repeated parts included. The
+      formats main_text and markdown leave out what the page marks as navigation, footer, buttons or
+      hidden, and keep to its main part when it names one. A page that marks none of this keeps some
+      of it, and a part a page marks wrongly can be missing.
     category: coverage
     severity: info
-    workaround: Use url-to-markdown for cleaner output that better separates main content from page chrome
+    workaround: Send format as main_text or markdown, or use url-to-markdown, which also renders pages built with JavaScript
+  - title: JavaScript is not run
+    text: >-
+      The page is read as the server sends it. Text that a script adds afterwards is missing, and a
+      page built entirely by JavaScript gives little or no text.
+    category: coverage
+    severity: info
+    workaround: Use url-to-markdown, which renders such pages in a browser
+  - title: A long page comes in parts, each read anew
+    text: >-
+      One call returns at most 50,000 characters. Each further part is a new call that fetches the
+      page again, so a page that changed in between can repeat or skip some text.
+    category: coverage
+    severity: info
   - title: Pages are limited to 16 MiB of HTML
     text: >-
       Pages with more than 16 MiB of HTML are refused with a caller_input error naming the input
