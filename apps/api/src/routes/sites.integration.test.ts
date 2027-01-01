@@ -173,6 +173,9 @@ describeMaybe("looking after websites against a real database", () => {
       await tick(); // not due yet
       expect(mails).toEqual([]);
 
+      expect((await call(a.key, "GET", `/v1/sites/${id}`)).body.site).toMatchObject({
+        status: "up", summary: "shop.test failed its last check and is checked again before we call it down. It answered with an error (HTTP 503).",
+      });
       await wait(id, 1);
       await tick();
       expect(await read(id)).toMatchObject({ status: "down", lastReason: "It answered with an error (HTTP 503)." });

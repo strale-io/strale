@@ -50,6 +50,7 @@ function sentence(site: CareSite, state: State, plan: Entitlement | null): strin
     return plan ? `${name} is not checked: the plan covers ${plan.limits.maxSites} websites.` : `${name} is not checked: there is no paid plan.`;
   }
   if (site.problem) return `${name} could not be checked: ${site.problem}`;
+  if (state !== "down" && site.failingSince) return `${name} failed its last check and is checked again before we call it down. ${site.lastReason ?? ""}`.trim();
   if (state === "waiting") return `${name} has not been checked yet.`;
   if (state === "up") return `${name} is up. Last checked ${utc(site.lastCheckedAt!)}.`;
   return `${name} is down since ${utc(site.statusSince!)}. ${site.lastReason ?? ""}`.trim();
