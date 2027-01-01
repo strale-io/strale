@@ -29,7 +29,11 @@ import { plansMode, plansSwitch } from "../lib/plans/config.js";
 import { runSiteCareTick } from "../lib/site-care/checks.js";
 
 export const PAID_MONITORS_JOB = "paid-monitors";
-const TICK_INTERVAL_MS = 60_000;
+/**
+ * Every look of the coordinator, which is once a minute. It counts the interval
+ * from the end of a run, so a whole minute here would skip every other look.
+ */
+const TICK_INTERVAL_MS = 50_000;
 const TICK_BUDGET_MS = 25_000;
 /**
  * Longer than a whole tick: the run phase (TICK_BUDGET_MS to start runs, plus

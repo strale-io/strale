@@ -169,7 +169,7 @@ describeMaybe("looking after websites against a real database", () => {
       await tick();
       const first = await read(id);
       expect(first.status).toBe("up");
-      expect(first.nextCheckAt.getTime() - Date.now()).toBeLessThan(61_000);
+      expect(first.nextCheckAt.getTime() - Date.now()).toBeLessThan(50_000);
       await tick(); // not due yet
       expect(mails).toEqual([]);
 

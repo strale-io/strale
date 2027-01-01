@@ -236,7 +236,8 @@ async function recordChecks(db: Db, sites: ClaimedSite[], verdicts: Verdict[]): 
         failing_since = a.new_failing_since,
         last_checked_at = now(), last_status_code = a.code, last_response_ms = a.ms, last_reason = a.reason, problem = NULL,
         -- A first failure is looked at again at the next tick, whatever the site's own interval.
-        next_check_at = CASE WHEN a.kind = 'down' AND a.new_status <> 'down' THEN LEAST(s.next_check_at, now() + interval '1 minute') ELSE s.next_check_at END,
+        -- Due a little before it: a whole minute from now is just after the tick, and waits for the one that follows.
+        next_check_at = CASE WHEN a.kind = 'down' AND a.new_status <> 'down' THEN LEAST(s.next_check_at, now() + ${SECOND_CHECK_AFTER}) ELSE s.next_check_at END,
         day = ${TODAY},
         day_checks = 1 + CASE WHEN a.same_day THEN s.day_checks ELSE 0 END,
         day_watched_seconds = a.passed + CASE WHEN a.same_day THEN s.day_watched_seconds ELSE 0 END,

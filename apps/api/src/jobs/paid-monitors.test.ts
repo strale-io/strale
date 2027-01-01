@@ -62,6 +62,8 @@ describe("paid-monitors heartbeat", () => {
     const { started } = await boot(undefined);
     expect(started).toBe(true);
     expect(registered.jobs.map((j) => j.name)).toEqual([ID]);
+    // The coordinator looks once a minute and counts from the end of a run: 60 s would run every other minute.
+    expect(registered.jobs[0]!.intervalMs).toBeLessThan(55_000);
   });
 
   it("starts nothing for a plans switch that does not parse", async () => {
