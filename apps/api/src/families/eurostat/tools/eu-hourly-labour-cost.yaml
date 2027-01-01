@@ -1,0 +1,44 @@
+slug: eu-hourly-labour-cost
+engine: eurostat@2
+name: EU Hourly Labour Cost
+question: What does an hour of work cost employers in this country?
+price_cents: 3
+search_tags: [labour cost per hour worked, hourly labour cost by country, employers cost of work in Europe, labour cost levels by economic activity]
+config:
+  dataset: lc_lci_lev
+  place: country
+  period: year
+  fixed: {unit: EUR, lcstruct: D1_D4_MD5}
+  choice:
+    name: economic_activity
+    dimension: nace_r2
+    default: B-S_X_O
+    options: [B-S_X_O, C, F]
+limitations:
+  - title: The survey basis does not cover small businesses
+    text: The labour cost levels are based on a four-yearly survey of enterprises or local units with 10 or more employees, and an extrapolation based on the quarterly Labour Cost Index. The index covers all units; the survey does not cover small businesses.
+    category: coverage
+    severity: warning
+    source_says:
+      - The labour cost levels are based on the latest Labour Cost Survey (currently 2016) and an extrapolation based on the quarterly Labour Cost Index (LCI).
+      - The Labour Cost Survey is a four-yearly survey that collects levels of labour costs at a very detailed level.
+      - Statistical unit The statistical unit can be the enterprise or the local unit, with 10 or more employees.
+      - Although the labour cost indices cover all units in the NACE sections considered, the basis from the labour cost survey does not cover small businesses.
+  - title: The figure does not include vocational training or recruitment costs
+    text: The labour costs include employee compensation, but not vocational training costs or other expenditure such as recruitment costs and spending on working clothes.
+    category: coverage
+    severity: info
+    source_says:
+      - Statistical concepts and definitions In the context of the Labour Cost Index, Labour Costs are defined as core expenditure borne by employers for the purpose of employing staff.
+      - They include employee compensation, with wages and salaries in cash and in kind, employers' social security contributions and employment taxes regarded as labour costs minus any subsidies received, but not vocational training costs or other expenditure such as recruitment costs and spending on working clothes (by contrast with multiannual and annual labour cost data).
+known_answers:
+  - input: {country: SE, year: 2025}
+    expect: {value: 43.1, unit: EUR per hour worked, period: "2025", place_name: Sweden, note: null}
+    seen_at: &rows https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/lc_lci_lev/A.EUR.D1_D4_MD5.B-S_X_O+C+F.SE+PL+LU?format=SDMX-CSV&startPeriod=2024
+  - input: {country: Poland, year: 2024, economic_activity: C}
+    expect: {value: 15.5, unit: EUR per hour worked, period: "2024", place_name: Poland, note: null}
+    seen_at: *rows
+  - input: {country: LU, year: 2025, economic_activity: F}
+    expect: {value: 37, unit: EUR per hour worked, period: "2025", place_name: Luxembourg, note: null}
+    seen_at: *rows
+not_found: {input: {country: SE, year: 1990}}
