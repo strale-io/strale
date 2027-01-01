@@ -1,4 +1,5 @@
 import { captureX402RecordingFailure } from "../lib/x402-recording.js";
+import { confirmedEnd } from "../lib/do/late-call.js";
 import { assertNoFilesOffAsyncPath } from "../lib/jobs/files.js";
 import { settleX402Execution } from "../lib/x402-settle.js";
 import { validateDispatchInput } from "../lib/input-validation.js";
@@ -1101,9 +1102,11 @@ async function recordX402Transaction(args: RecordX402Args): Promise<string | nul
   const db = getDb();
   try {
     const values = x402Record(args);
-    const [row] = args.claimId
-      ? await db.update(transactions).set(values).where(and(eq(transactions.id, args.claimId),
-          eq(transactions.status, "executing"))).returning({ id: transactions.id })
+    const claimId = args.claimId;
+    // `confirmedEnd` gives null for a claim that was finished although its write reported an error.
+    const [row] = claimId
+      ? await confirmedEnd(db, claimId, values.completedAt, () => db.update(transactions).set(values).where(and(eq(transactions.id, claimId),
+          eq(transactions.status, "executing"))).returning({ id: transactions.id })) ?? [{ id: claimId }]
       : await db.insert(transactions).values(values).returning({ id: transactions.id });
     // No open claim left to finish: fine if the reconciler recorded this very
     // payment with its answer while the request was held up, lost in any other case.

@@ -5,7 +5,7 @@ import { inputForPersistence } from "./never-persist-inputs.js";
 import { outputForPersistence } from "./not-kept-outputs.js";
 import { sliceStorable, toStorableJson } from "./storable-json.js";
 
-/** Preserve a paid result when its terminal record cannot be written. */
+/** Preserve a paid result when its terminal record cannot be written. The caller has looked first whether it was (lib/do/late-call.ts confirmedEnd). */
 export async function captureX402RecordingFailure<T extends {
   settlementId?: string;
   capabilityId: string | null;

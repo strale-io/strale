@@ -12,7 +12,7 @@ import { pgErrorCode } from "../lib/db-error.js";
 import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
 import { apiError } from "../lib/errors.js";
 import { shouldExecuteAsync } from "../lib/execution-routing.js";
-import { logWarn } from "../lib/log.js";
+import { logError, logWarn } from "../lib/log.js";
 import { matchCapability } from "../lib/matching.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { consumeKeyUnits } from "../lib/rate-limit.js";
@@ -273,12 +273,23 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
   }
 
   // ── 9. Run, settle per item, answer in input order ─────────────────────
-  const results = await runBatch({
-    c, db, user, capability, executor,
-    outputSchema: (capability.outputSchema ?? {}) as Record<string, unknown>,
-    itemTimeoutMs, inputs: objectInputs, reservationIds: reserved.reservationIds, batchId: reserved.batchId,
-  });
-  const balance = (await walletService.readBalance(db, user.id)) ?? 0;
+  let results: BatchItemResult[];
+  let balance: number;
+  try {
+    results = await runBatch({
+      c, db, user, capability, executor,
+      outputSchema: (capability.outputSchema ?? {}) as Record<string, unknown>,
+      itemTimeoutMs, inputs: objectInputs, reservationIds: reserved.reservationIds, batchId: reserved.batchId,
+    });
+    balance = (await walletService.readBalance(db, user.id)) ?? 0;
+  } catch (err) {
+    logError("batch-outcome-unknown", err, { batch_id: reserved.batchId });
+    const fix = idempotencyKey
+      ? "Send the batch again with the same inputs and Idempotency-Key. That reads what was recorded and does not run or charge the batch again."
+      : "Check GET /v1/transactions before you send these inputs again.";
+    return c.json(apiError("internal_error", "We could not confirm how every item in this batch ended, so we do not know yet what you were charged.",
+      { batch_id: reserved.batchId, retryable: false, fix, next_step: fix }), 500);
+  }
   const response = batchBody({
     batchId: reserved.batchId, slug: capability.slug, unitPriceCents: capability.priceCents,
     quotedTotalCents: quoted, results, walletBalanceCents: balance, replay: false,

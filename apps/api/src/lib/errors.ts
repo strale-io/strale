@@ -27,11 +27,13 @@ export type ErrorCode =
   | "locked"
   | "token_expired"
   | "legacy_token_sunset"
-  // F-B-022: solution executed successfully but the phase-2 transaction
-  // UPDATE failed. Wallet has been refunded. Distinct from execution_failed
-  // so callers can retry the same inputs safely (execution happened; only
-  // the record did not).
+  // The call ran, but its answer could not be given: it was closed first, or it
+  // finished and the answer was lost. The message says whether it was charged
+  // (lib/do/late-call.ts recordedEnd).
   | "transaction_finalization_failed"
+  // Nobody could say how the call ended (lib/do/late-call.ts outcomeUnknown), or
+  // an error nobody handled (app.ts).
+  | "internal_error"
   // WP6: an Idempotency-Key was reused for DIFFERENT work. Distinct from
   // invalid_request because the request itself is well-formed — the fault is
   // in the key's reuse, and the caller can fix it by issuing a new one.
@@ -150,6 +152,7 @@ export function recoveryDetails(
         ...(Array.isArray(fields) ? { required_fields: fields } : {}) };
       break;
     }
+    case "internal_error":
     case "locked":
     case "below_quality_threshold":
     case "migration_failed":
