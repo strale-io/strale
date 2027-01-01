@@ -49,7 +49,7 @@
   "rules": [
     "Free capabilities that work without an API key, within a monthly per-IP allowance, include: email-validate, iban-validate, dns-lookup, url-to-markdown, json-repair",
     "To validate an IBAN for free: POST https://api.strale.io/v1/do?src=context7 with body {\"capability_slug\": \"iban-validate\", \"inputs\": {\"iban\": \"DE89370400440532013000\"}}",
-    "To validate an email for free: POST https://api.strale.io/v1/do?src=context7 with body {\"capability_slug\": \"email-validate\", \"inputs\": {\"email\": \"user@example.com\"}}",
+    "To validate an email for free: POST https://api.strale.io/v1/do?src=context7 with body {\"capability_slug\": \"email-validate\", \"inputs\": {\"email\": \"hello@strale.io\"}}",
     "Never hardcode API keys in frontend code \u2014 use environment variables. Free-tier capabilities need no API key at all.",
     "Always validate IBANs and emails server-side, never in client/frontend code",
     "For paid capabilities, store the API key in STRALE_API_KEY environment variable",

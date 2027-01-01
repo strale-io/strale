@@ -195,7 +195,7 @@ Agent: strale_execute(slug: "kyb-essentials-uk", inputs: { company_number: "0044
 
 After connecting, ask your agent:
 
-- "Use Strale to validate the email hello@example.com"
+- "Use Strale to validate the email hello@strale.io"
 - "Use Strale to check the DNS records for github.com"
 - "Search Strale for KYB solutions"
 - "Run a KYB check on a UK company"

@@ -19,7 +19,8 @@ function toApi(req, res) {
     res.writeHead(answer.statusCode, answer.headers);
     answer.pipe(res);
   });
-  upstream.on("error", () => res.writeHead(502).end());
+  // The API answers a body that is too large before it has read it, then closes: that answer stands.
+  upstream.on("error", () => res.headersSent || res.writeHead(502).end());
   req.pipe(upstream);
 }
 

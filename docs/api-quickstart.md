@@ -11,7 +11,7 @@ With an API key the same number of calls a month is free per account, shared by 
 ```bash
 curl -X POST https://api.strale.io/v1/do \
   -H "Content-Type: application/json" \
-  -d '{"capability_slug": "email-validate", "inputs": {"email": "user@example.com"}}'
+  -d '{"capability_slug": "email-validate", "inputs": {"email": "hello@strale.io"}}'
 ```
 
 ### Validate an IBAN

@@ -1,7 +1,8 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import * as dns from "node:dns/promises";
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { dnsUnavailable, fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { dnsFailure } from "./lib/bounded-dns.js";
+import { fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { safeFetch } from "../lib/safe-fetch.js";
 import { getRdapBase, lookupRdapDomain } from "../lib/rdap/domain.js";
 
@@ -167,7 +168,7 @@ async function isDomainAvailable(domain: string, ext: string): Promise<DomainAva
     }
   }
   if (code === "ENODATA") return { available: false, registeredWithoutDns: false };
-  throw dnsUnavailable(lookup.reason, `DNS A-record query for the ${ext} name`);
+  throw await dnsFailure(lookup.reason, `DNS A-record query for the ${ext} name`);
 }
 
 /**

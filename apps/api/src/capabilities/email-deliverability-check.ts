@@ -3,7 +3,8 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import dns, { Resolver } from "node:dns/promises";
 import { log } from "../lib/log.js";
 import { requireHost, toBareHost } from "../lib/target-input.js";
-import { dnsOrEmpty, UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { dnsOrEmpty } from "./lib/bounded-dns.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 // F-0-006 Bucket C: pure DNS resolution (MX, SPF, DMARC records) on the
 // user's email domain. No HTTP fetch, no socket to the resolved IP.
@@ -55,7 +56,7 @@ async function isListed(ip: string): Promise<boolean> {
   const timer = setTimeout(() => resolver.cancel(), DNSBL_TOTAL_MS);
   let answers: string[];
   try {
-    answers = await dnsOrEmpty(() => resolver.resolve4(`${ip.split(".").reverse().join(".")}.${DNSBL}`), `DNSBL ${DNSBL} query`);
+    answers = await dnsOrEmpty(() => resolver.resolve4(`${ip.split(".").reverse().join(".")}.${DNSBL}`), `DNSBL ${DNSBL} query`, "ours");
   } finally {
     clearTimeout(timer);
   }

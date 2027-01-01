@@ -40,6 +40,7 @@ const EXEMPT: Record<string, string> = {
     "30s tick loop — restart costs one tick. Its 10-minute full stuck-deferred sweep is timed " +
     "in memory, but runs on the first working tick after boot, so a restart only brings it forward",
   "async-jobs.ts": "60s tick loop (job callbacks, file purge) — restart costs one tick",
+  "check-lists.ts": "60s tick loop (checked lists: recovery and deletion) — restart costs one tick",
   "auto-topup.ts": "60s tick loop (auto top-up charges) — restart costs one tick",
   "uk-tender-list.ts":
     "5-minute tick loop that keeps a list in this process's memory (heartbeat uk-tender-list) — a restart loses the " +
