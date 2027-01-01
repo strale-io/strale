@@ -298,6 +298,17 @@ def test_omitted_optional_fields_are_not_sent_as_null():
 
 
 @responses.activate
+def test_null_is_sent_only_for_a_required_field_that_takes_it():
+    responses.post(f"{BASE}/v1/do", json={"result": {"transaction_id": "tx_1", "status": "completed", "output": {}}})
+    tool = capability_tool(
+        {"type": "object", "properties": {"state": {"type": ["string", "null"]}, "note": {"type": ["string", "null"]}}, "required": ["state"]},
+        api_key="sk_test_fixture",
+    )
+    tool.invoke({"state": None, "note": None})
+    assert json.loads(responses.calls[-1].request.body)["inputs"] == {"state": None}
+
+
+@responses.activate
 def test_per_capability_timeout_gives_the_key():
     responses.post(f"{BASE}/v1/do", body=requests.Timeout("read timed out"))
     tool = capability_tool({"type": "object", "properties": {"company_number": {"type": "string"}}}, api_key="sk_test_fixture")

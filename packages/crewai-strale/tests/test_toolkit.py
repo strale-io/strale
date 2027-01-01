@@ -4,6 +4,7 @@ import json
 import os
 
 import pytest
+from pydantic import ValidationError
 
 from crewai_strale import StraleToolkit, StraleTool, StraleSearchTool, StraleBalanceTool
 
@@ -81,3 +82,28 @@ class TestErrorHandling:
         tool = next(t for t in tools if t.name == "vat-format-validate")
         result_str = tool.run(vat_number="SE556703748501")
         assert "error" in result_str.lower() or "unauthorized" in result_str.lower()
+
+
+def test_a_field_with_a_list_of_types_loads_and_takes_each_of_them(monkeypatch):
+    fields = {"number": ["integer", "string"], "note": ["string", "null"], "other": []}
+    cap = {
+        "slug": "several-types",
+        "name": "Several types",
+        "description": "d",
+        "category": "validation",
+        "price_cents": 2,
+        "input_schema": {
+            "type": "object",
+            "properties": {name: {"type": kinds} for name, kinds in fields.items()},
+            "required": ["number", "note"],
+        },
+    }
+    monkeypatch.setattr(StraleToolkit, "_get_capabilities", lambda self: [cap])
+    tools = StraleToolkit(api_key="sk_test_x", base_url="http://127.0.0.1:9").get_tools()
+    schema = next(t for t in tools if t.name == "several-types").args_schema
+
+    assert schema(number=628, note="n").number == 628
+    assert schema(number="0628", note=None, other=[1]).model_dump(exclude_none=True) == {"number": "0628", "other": [1]}
+    for wrong in ({"number": [628], "note": "n"}, {"number": None, "note": "n"}, {"number": 628}):
+        with pytest.raises(ValidationError):
+            schema(**wrong)
