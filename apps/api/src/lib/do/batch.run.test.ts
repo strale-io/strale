@@ -75,6 +75,12 @@ describe("page-speed-test in a batch", () => {
   });
 });
 
+it("local-business-search runs one item at a time, as one caller may", async () => {
+  expect(batchLimits("local-business-search", 50_000)).toEqual({ concurrency: 1, minStartMs: 20_000, maxItems: 2 });
+  await run("local-business-search", 3);
+  expect(most).toBe(1);
+});
+
 it("any other tool runs as before", async () => {
   expect(batchLimits("vat-validate", 30_000)).toEqual({ concurrency: BATCH_CONCURRENCY, minStartMs: 5_000, maxItems: BATCH_MAX_ITEMS });
   await run("vat-validate", 12);

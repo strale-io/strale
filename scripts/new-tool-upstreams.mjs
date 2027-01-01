@@ -16,6 +16,7 @@
  * requests whose address is not written in the code (`open`). It lists what
  * neither file can see.
  */
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 import ts from "typescript";
@@ -64,9 +65,30 @@ export const NOT_REQUESTED = {
   "https://data.gov.hk/en/terms-and-conditions": "names the terms of the data returned; requests go to data.cr.gov.hk",
   "https://data.gov.hk/en-data/dataset/": "names the dataset the data is from; requests go to data.cr.gov.hk",
   "https://www.openstreetmap.org/copyright": "attribution OpenStreetMap requires",
+  "https://www.geoapify.com/": "attribution Geoapify requires; requests go to api-eu.geoapify.com",
+  "https://cdla.dev/permissive-2-0/": "names the licence of the data returned",
+  "https://www.apache.org/licenses/LICENSE-2.0": "names the licence of the data returned",
+  "https://docs.overturemaps.org/attribution/": "attribution Overture Maps asks for; requests go to its public bucket",
   "https://console.anthropic.com/settings/billing": "tells the operator where to add credit, in lib/anthropic-client.ts",
   "https://serper.dev/": "where the price of a search was read, in lib/call-cost.ts; requests go to google.serper.dev",
 };
+/**
+ * Files that may start a program, because it is always the same file of ours:
+ * { the file: { starts, sha256 of the file's text } }. Judging from the code
+ * what a file can start was tried and missed cases, so the exact text a
+ * reviewer read is what is allowed: after any edit the file is refused like any
+ * other, until a reviewer has read it again and updated the hash. Keep such a
+ * file to the one call. The walk goes into the file it starts as if it were
+ * imported, so its hosts need terms records like any other.
+ */
+export const OWN_WORKERS = {
+  // DuckDB over Overture's open place data, in its own process to keep its memory out of the API's.
+  "apps/api/src/capabilities/lib/overture-places/start-worker.ts": {
+    starts: "apps/api/src/capabilities/lib/overture-places/worker.ts",
+    sha256: "5901c6d5fe89bda2f950d7e1c942e08f71f0b8153c2f3bd9066066a149606f8f",
+  },
+};
+export const textHash = text => createHash("sha256").update(text.replace(/\r\n/g, "\n")).digest("hex");
 const NETWORK_MODULES = /^(?:node:)?(?:dns|dns\/promises|net|tls|http|https|http2|dgram)$|^(?:undici|ws|whoiser|axios|got|node-fetch)$/;
 /** Every URL in a piece of text whose host is written out. */
 const urlsIn = text => [...text.matchAll(URLS)].map(([url, host]) => ({ host: host.replace(/\.$/, "").toLowerCase(), url })).filter(u => HOST.test(u.host));
@@ -190,6 +212,7 @@ export function upstreamsOf(slug, index) {
     for (const specifier of file.imports) {
       if (SDK_HOSTS[specifier]) { add(SDK_HOSTS[specifier], `https://${SDK_HOSTS[specifier]}/`, path); network = true; }
       if (NETWORK_MODULES.test(specifier)) network = true;
+      if (/^(?:node:)?child_process$/.test(specifier) && OWN_WORKERS[path]?.sha256 === textHash(file.tree.text)) { walk(OWN_WORKERS[path].starts); continue; }
       if (!specifier.startsWith(".")) { imports.push({ specifier, file: path }); continue; }
       // TypeScript is imported under the name it compiles to: ./x.js is x.ts, ./x.mjs is x.mts.
       const target = [specifier.replace(/\.(m?)js$/, ".$1ts"), specifier].map(s => posix.join(dirname(path), s))

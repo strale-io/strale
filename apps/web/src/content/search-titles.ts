@@ -152,6 +152,7 @@ export const TOOL_TITLES: Record<string, SearchTitle | null> = {
   "nordic-statistics": ["Nordic Statistics API", "Sweden, Norway and Finland"],
   "paper-details": ["Scholarly Paper API", "authors, citations, abstract by DOI"],
   "places-search": ["Places Search API", "businesses near a point, with address"],
+  "local-business-search": ["Local Business Search API", "phone, website and address by town"],
   "port-lookup": ["Port Lookup API", "UN/LOCODE, coordinates and time zone"],
   "postal-code-lookup": ["Postal Code Lookup API", "city and region by ZIP code"],
   "public-holiday-lookup": ["Next Public Holiday API", "upcoming holidays by country"],

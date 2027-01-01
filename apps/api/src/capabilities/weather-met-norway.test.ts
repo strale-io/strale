@@ -28,7 +28,8 @@ import {
   truncateCoordinate,
 } from "./lib/met-norway.js";
 import { TIME_ZONE_TILES_MAX, timeZoneAt, timeZoneTilesForTest } from "./lib/time-zone-at.js";
-import { clearPlaceCacheForTest } from "./weather-lookup.js";
+import "./weather-lookup.js";
+import { clearPlaceCacheForTest } from "./lib/place-resolver.js";
 
 const exec = getDirectExecutor("weather-lookup")!;
 const HOUR = 3_600_000;

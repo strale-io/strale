@@ -58,3 +58,5 @@ tools:
     needs: [strale-capabilities]
   - slug: website-popularity
     needs: [strale-capabilities]
+  - slug: local-business-search
+    needs: [strale-capabilities]

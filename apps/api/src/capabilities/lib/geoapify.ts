@@ -1,6 +1,7 @@
 /**
  * Geoapify forward geocoding, shared by address-geocode, address-validate and
- * (place names only, through geoapifyPlaces) weather-lookup.
+ * (place names only, through geoapifyPlaces) weather-lookup and
+ * local-business-search.
  *
  * Why: both tools called the public OSMF Nominatim instance, whose usage
  * policy forbids "Reselling of geocoding results ... API resellers", and

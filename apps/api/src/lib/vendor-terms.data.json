@@ -376,17 +376,21 @@
       "overturemaps-us-west-2.s3.us-west-2.amazonaws.com"
     ],
     "capabilities": [
-      "places-search"
+      "places-search",
+      "local-business-search"
     ],
     "resale": "permitted",
     "terms_url": "https://docs.overturemaps.org/attribution/",
-    "accessed": "2026-10-29",
-    "how_read": "Read docs.overturemaps.org/attribution/ and docs.overturemaps.org/guides/places/ and the CDLA-Permissive-2.0 text at cdla.dev/permissive-2-0/ through the web reader, and checked the per-row sources[].license values in release 2026-10-21.0 with DuckDB. Data is read anonymously from the public AWS Open Data bucket; no account or terms click-through exists.",
+    "accessed": "2027-01-01",
+    "deciding_quote": "A Data Recipient may use, modify, and share the Data made available by Data Provider(s) under this agreement if that Data Recipient follows the terms of this agreement.",
+    "how_read": "Read 2026-10-29 and again 2027-01-01 (all three pages, HTTP 200). deciding_quote is CDLA-Permissive-2.0 §1.1. Read docs.overturemaps.org/attribution/ and docs.overturemaps.org/guides/places/ and the CDLA-Permissive-2.0 text at cdla.dev/permissive-2-0/ through the web reader, and checked the per-row sources[].license values in release 2026-10-21.0 with DuckDB. Data is read anonymously from the public AWS Open Data bucket; no account or terms click-through exists.",
     "findings": [
-      "Places guide: 'Places is published under the CDLA Permissive 2.0 and Apache 2.0 licenses, depending on the source.' and 'It contains no OpenStreetMap data.' So no ODbL share-alike applies to places rows.",
+      "Places guide, 2027-01-01: 'The theme is published under the CDLA Permissive 2.0 and Apache 2.0 licenses. It contains no OpenStreetMap data and carries none of the share-alike obligations of the Open Database License (ODbL)'. On 2026-10-29 it read: 'Places is published under the CDLA Permissive 2.0 and Apache 2.0 licenses, depending on the source.' and 'It contains no OpenStreetMap data.' So no ODbL share-alike applies to places rows.",
       "Attribution page, places: Meta, Microsoft, PinMeTo, Krick, RenderSEO, DAC, BrightQuery, Birdeye, Uberall, OpenTravel Alliance: 'Data from [provider]. Available under CDLA Permissive 2.0.' Foursquare: 'Copyright 2024 Foursquare Labs, Inc. All rights reserved. Available under Apache 2.0.' (with NOTICE.txt). AllThePlaces: CC0 1.0.",
       "CDLA-Permissive-2.0 §1.1 permits use, modification and sharing; §2.1 conditions sharing on making 'the text of this agreement' available with the shared Data; §3.1 puts no restriction on Results; no share-alike. Apache-2.0 §4 requires a copy of the licence and the NOTICE with redistribution.",
-      "places-search returns, per row, every source dataset behind it with its licence (sources[] is per property, and most rows merge two or three datasets), Overture's attribution line per returned source, the licence-text URLs and, for Apache-2.0, the NOTICE link (Overture's attribution page); a row with any source under another licence is withheld. Emails and social handles in the data are not returned."
+      "places-search returns, per row, every source dataset behind it with its licence (sources[] is per property, and most rows merge two or three datasets), Overture's attribution line per returned source, the licence-text URLs and, for Apache-2.0, the NOTICE link (Overture's attribution page); a row with any source under another licence is withheld. places-search returns no emails or social handles.",
+      "local-business-search (2027-01-01) returns the same licence and credit lines. It also returns social links, and an email only when it is a general mailbox such as info@ or spells the business's own name with its trade; anything else is left out and counted.",
+      "The attribution page's Foursquare line now ends 'Foursquare data was transformed to the Overture schema. Changed: 2026-03-18.' Foursquare's own copy of its places needs an account or a click-through, so it is not used; its rows come through Overture."
     ],
     "decision_ref": "DEC-20261023-A (preferred lane: licensed open data); portfolio plan 2.5 under DEC-20261024-B; docs/research/2026-10-29-open-places-data-licences.md",
     "basis": "published_terms"
@@ -703,12 +707,14 @@
     "capabilities": [
       "address-geocode",
       "address-validate",
-      "weather-lookup"
+      "weather-lookup",
+      "local-business-search"
     ],
     "resale": "permitted",
     "terms_url": "https://www.geoapify.com/terms-and-conditions/",
     "accessed": "2026-12-21",
-    "how_read": "Read the Terms and Conditions page and the Pricing page (https://www.geoapify.com/pricing/) on 2026-12-21 through a page-to-text fetch; the quotes below are from those pages.",
+    "deciding_quote": "Yes. Returning our results per call to your paying customers, as you describe, is allowed. No written agreement or partner plan is needed.",
+    "how_read": "deciding_quote is from Geoapify's written reply of 2026-12-22, archived in docs/operations/vendor-permissions/2026-12-22-geoapify.md. Read the Terms and Conditions page and the Pricing page (https://www.geoapify.com/pricing/) on 2026-12-21 through a page-to-text fetch; the quotes below are from those pages.",
     "findings": [
       "Operator: 'KEPTAGO LTD', 'registered at N. Nikolaidi & T. Kolokotroni, 8011 Paphos, Cyprus'.",
       "Pricing FAQ: 'You can use the Free plan for commercial websites, apps, and business projects, including in production', provided you 'provide the required Geoapify and data-source attribution'. Free plan: '3,000 credits / day', 'Up to 5 requests/second'.",
@@ -716,7 +722,8 @@
       "Terms grant a 'non-exclusive, non-transferable, non-sublicensable license to use and access our services' and say nothing about reselling results per call inside another API, or about storing them. Written confirmation was requested (docs/company/OUTBOX.yaml geoapify-resale-confirmation).",
       "Geoapify replied in writing on 2026-12-22 (co-founder, cc info@geoapify.com): per-call resale to paying customers as described is allowed with no written agreement, starting on the Free plan within its limits; the JSON attribution field meets the Free-plan requirement; keeping results 90 days or longer is fine with the attribution kept. Archived in docs/operations/vendor-permissions/2026-12-22-geoapify.md. Petter accepted it on 2026-12-22 by setting GEOAPIFY_API_KEY in Railway (DQ-49 item 2); his words are archived in docs/operations/vendor-permissions/2026-12-22-geoapify-cobalt-acceptance.md.",
       "On 2026-12-22 Petter approved moving both tools to Geoapify's EU endpoint, api-eu.geoapify.com, which https://www.geoapify.com/maps-geocoding-routing-apis-gdpr-compliant-application/ (read 2026-12-22) describes as its 'EU-focused service-processing configuration', and says the same key, path, parameters and response handling 'generally continue to apply'. The page says the endpoint choice covers processing within Geoapify's service boundary and does not control the Internet route; Strale's server runs in the US, so this is not end-to-end EU residency.",
-      "2026-12-23: weather-lookup resolves place names through the same endpoint, key and free-plan allowance (type=locality, one credit a request, at most five requests a call). The written permission covers per-call results to paying customers with the attribution on every answer, which weather-lookup returns in its attribution field whenever Geoapify was asked. Coordinates make no Geoapify call."
+      "2026-12-23: weather-lookup resolves place names through the same endpoint, key and free-plan allowance (type=locality, one credit a request, at most five requests a call). The written permission covers per-call results to paying customers with the attribution on every answer, which weather-lookup returns in its attribution field whenever Geoapify was asked. Coordinates make no Geoapify call.",
+      "2027-01-01: local-business-search finds a named town through the same function and allowance, and returns the same attribution on those answers. What it sells is the business list from Overture Maps; from Geoapify it returns only the town's name and the edges of the area searched."
     ],
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49 (written yes received 2026-12-22, accepted by Petter 2026-12-22 by setting the key); docs/company/OUTBOX.yaml geoapify-resale-confirmation",
     "basis": "written_permission",
