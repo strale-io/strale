@@ -540,3 +540,17 @@ threads:
     follow_up_by: 2027-01-08
     status: awaiting_reply
     note: Confirmed in Sent Items, 13:37 CET.
+  - id: edgaze-workflow-studio
+    to: "Edgaze (founder); address in the petter@strale.io mailbox"
+    subject: "RE: their partnership mail of 2027-01-01"
+    asked: >-
+      Edgaze, a marketplace for AI workflows, wants Strale's tools in its Workflow Studio, with every call
+      billed to one Edgaze account. Draft reply: yes at the normal price from a prepaid balance, each tool
+      confirmed in writing before they build on it, credit "Data via Strale" with a link, and they support
+      their own users.
+    unblocks: A partner channel where many buyers reach Strale through one account
+    sent: null
+    sent_by: petter
+    follow_up_by: null
+    status: draft
+    note: Arrived 2027-01-01 16:24 CET in Junk Email. Drafted in petter@strale.io's Outlook the same day; Petter sends (DEC-20261221-A).
