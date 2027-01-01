@@ -1,5 +1,5 @@
 /**
- * Child-process side of places-search: DuckDB over the Overture Maps places
+ * Child-process side of places-search and local-business-search: DuckDB over the Overture Maps places
  * GeoParquet release on its public S3 bucket (AWS Open Data, anonymous reads).
  * The parent names the release and its files (shared.ts resolvePlacesRelease);
  * DuckDB reads only byte ranges of those files.
@@ -19,8 +19,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
+import { commonFields, queryBusinessRows } from "./rows.js";
 import {
   PLACE_FILE_URL,
+  type BusinessQuery,
+  type BusinessResult,
   type PlacesQuery,
   type PlacesRelease,
   type PlacesResult,
@@ -154,27 +157,9 @@ async function search(r: PlacesRelease, q: PlacesQuery): Promise<PlacesResult> {
     release,
     files_scanned: targets.length,
     rows: rows.map((r) => {
-      const a = (r.address ?? {}) as Record<string, string | null>;
       return {
-        id: String(r.id),
-        name: String(r.name),
-        category: (r.basic_category as string | null) ?? null,
-        taxonomy: (r.taxonomy_primary as string | null) ?? null,
-        brand: (r.brand as string | null) ?? null,
-        address: {
-          freeform: a.freeform ?? null,
-          locality: a.locality ?? null,
-          postcode: a.postcode ?? null,
-          region: a.region ?? null,
-          country: a.country ?? null,
-        },
-        latitude: Number(r.lat),
-        longitude: Number(r.lon),
+        ...commonFields(r),
         distance_m: Math.round(Number(r.distance_m)),
-        confidence: r.confidence == null ? null : Math.round(Number(r.confidence) * 1000) / 1000,
-        operating_status: (r.operating_status as string | null) ?? null,
-        phones: (r.phones as string[] | null) ?? [],
-        websites: (r.websites as string[] | null) ?? [],
         sources: ((r.row_sources as { dataset: string | null; license: string | null }[] | null) ?? [])
           .map((x) => ({ dataset: x.dataset ?? "unknown", license: x.license ?? null }))
           .sort((a, b) => (a.dataset + (a.license ?? "")).localeCompare(b.dataset + (b.license ?? ""))),
@@ -183,15 +168,36 @@ async function search(r: PlacesRelease, q: PlacesQuery): Promise<PlacesResult> {
   };
 }
 
+/** Row groups are fetched side by side, one per thread: a large town reads 80 of them (2 threads 16 s, 4 threads 8 s). */
+const BUSINESS_THREADS = 4;
+
+async function businesses(r: PlacesRelease, q: BusinessQuery): Promise<BusinessResult> {
+  const { release, files } = await ensureIndex(r);
+  const { west: w, east: e, south: s, north: n } = q.box;
+  const targets = filesFor(files, { w, e, s, n });
+  if (targets.length === 0) return { release, total: 0, withheld_unknown_license: 0, rows: [] };
+
+  const c = await connection();
+  await c.run(`SET parquet_metadata_cache=true; SET threads=${BUSINESS_THREADS};`);
+  try {
+    const list = targets.map((u) => `'${u}'`).join(",");
+    return { release, ...(await queryBusinessRows(c, `read_parquet([${list}])`, q)) };
+  } finally {
+    await c.run("SET threads=2;");
+  }
+}
+
 /** Above this resident size the worker retires after replying; the next call forks a fresh one. */
 const RSS_CAP_BYTES = 450 * 1024 * 1024;
 
 process.on("message", async (msg: WorkerRequest) => {
   let reply: WorkerResponse;
   try {
-    const result = await search(msg.release, msg.query);
+    const { job } = msg;
+    const result = job.kind === "search" ? await search(msg.release, job.query) : await businesses(msg.release, job.query);
     reply = { id: msg.id, ok: true, result, retire: process.memoryUsage().rss > RSS_CAP_BYTES };
   } catch (err) {
+    // degraded-ok: the parent gets ok:false with the message and rejects the call with it, unbilled (client.ts runOne).
     const error = err instanceof Error ? err.message : String(err);
     reply = { id: msg.id, ok: false, error, retire: process.memoryUsage().rss > RSS_CAP_BYTES };
   }

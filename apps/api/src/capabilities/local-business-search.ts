@@ -1,0 +1,268 @@
+import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.js";
+import { registerCapability, type CapabilityInput } from "./index.js";
+import { GEOAPIFY_ATTRIBUTION } from "./lib/geoapify.js";
+import { businessEmail } from "./lib/local-business/business-email.js";
+import { matchBusinessType } from "./lib/local-business/business-types.js";
+import {
+  LICENSE_NOTICE_URLS,
+  LICENSE_TEXT_URLS,
+  OVERTURE_ATTRIBUTION_URL,
+  attributionLine,
+} from "./lib/overture-places/attribution.js";
+import { queryBusinesses } from "./lib/overture-places/client.js";
+import type { BusinessQuery, BusinessRow, GeoBox } from "./lib/overture-places/shared.js";
+import { matchedPlace, resolvePlace, type GeoHit } from "./lib/place-resolver.js";
+
+// Businesses of one kind, or one brand, in a town or around a point, from the
+// same open place data as places-search (Overture Maps, read by the shared
+// worker). places-search answers "what is near this point"; this lists a kind
+// of business over a town, page by page, with the ways to get in touch.
+
+const MAX_LIMIT = 50;
+const MAX_PAGE = 1_000;
+const DEFAULT_RADIUS_M = 3_000;
+const MIN_RADIUS_M = 100;
+const MAX_RADIUS_M = 25_000;
+/** The widest area one call reads, each way: about 10 s in the densest cities. */
+const MAX_SIDE_KM = 50;
+/** Around a place the geocoder gives no usable box for, each way. */
+const DEFAULT_SIDE_KM = 10;
+const KM_PER_DEGREE = 111.32;
+
+const text = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.replace(/\s+/g, " ").trim() : null);
+const firstText = (...values: unknown[]): string | null => values.map(text).find((v) => v !== null) ?? null;
+const given = (v: unknown): boolean => v !== undefined && v !== null && !(typeof v === "string" && v.trim() === "");
+
+/** The number given, `fallback` when none was, null when it is not a number. */
+function numberOr<T>(v: unknown, fallback: T): number | T | null {
+  if (!given(v)) return fallback;
+  const n = typeof v === "number" || typeof v === "string" ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : null;
+}
+
+/** A whole number from 1 to `max`, `fallback` when none was given, null otherwise. */
+function wholeNumber(v: unknown, fallback: number, max: number): number | null {
+  const n = numberOr(v, fallback);
+  return n !== null && Number.isInteger(n) && n >= 1 && n <= max ? n : null;
+}
+
+const kmPerLonDegree = (latitude: number) => KM_PER_DEGREE * Math.max(Math.cos((latitude * Math.PI) / 180), 0.01);
+
+const boxAround = (latitude: number, longitude: number, halfSideKm: number): GeoBox => ({
+  south: latitude - halfSideKm / KM_PER_DEGREE,
+  north: latitude + halfSideKm / KM_PER_DEGREE,
+  west: longitude - halfSideKm / kmPerLonDegree(latitude),
+  east: longitude + halfSideKm / kmPerLonDegree(latitude),
+});
+
+const roundedBox = (box: GeoBox): GeoBox => ({
+  south: Number(box.south.toFixed(4)), north: Number(box.north.toFixed(4)),
+  west: Number(box.west.toFixed(4)), east: Number(box.east.toFixed(4)),
+});
+
+/** The box to search for a place the caller named, and whether it is only the middle of a larger one. */
+export function areaOf(place: GeoHit): { box: GeoBox; clipped: boolean } {
+  const { latitude, longitude, box } = place;
+  const sides = box && [(box.north - box.south) * KM_PER_DEGREE, (box.east - box.west) * kmPerLonDegree(latitude)];
+  if (!box || !sides || Math.min(...sides) < 1) return { box: boxAround(latitude, longitude, DEFAULT_SIDE_KM / 2), clipped: false };
+  if (Math.max(...sides) <= MAX_SIDE_KM) return { box, clipped: false };
+  if (["country", "state", "county"].includes(place.level ?? "")) {
+    throw inputRefusal(
+      `'location' must be a town, city or smaller area: ${place.name} is too large for one search.`,
+      "location",
+      "Send 'location' as a town or city in it, or send 'latitude', 'longitude' and 'radius_m'.",
+    );
+  }
+  const middle = boxAround(latitude, longitude, MAX_SIDE_KM / 2);
+  return {
+    box: {
+      south: Math.max(box.south, middle.south), north: Math.min(box.north, middle.north),
+      west: Math.max(box.west, middle.west), east: Math.min(box.east, middle.east),
+    },
+    clipped: true,
+  };
+}
+
+async function findLocation(location: string): Promise<GeoHit> {
+  try {
+    return await resolvePlace(location);
+  } catch (err) {
+    // The shared resolver names weather-lookup's field.
+    if (err instanceof CapabilityRefusalError && err.details?.field === "city") {
+      throw new CapabilityRefusalError(err.message, { ...err.details, field: "location" });
+    }
+    throw err;
+  }
+}
+
+/** Pages of a business; a link to a person's own profile is not one. */
+const PERSONAL_PROFILE = /linkedin\.com\/(?:in|pub)\/|facebook\.com\/(?:people\/|profile\.php)/i;
+
+function socialLinks(links: string[]): string[] {
+  return [...new Set(links.map((link) => link.trim()).filter((link) => /^https?:\/\/[^\s/]+\.[^\s/]+\/\S+$/i.test(link) && !PERSONAL_PROFILE.test(link)))];
+}
+
+/** The day the source of the row itself last changed it; sources that only added a detail do not count. */
+function sourceDate(row: BusinessRow): string | null {
+  const days = (base: boolean) => row.sources.filter((s) => s.base === base && s.updated).map((s) => s.updated!.slice(0, 10)).sort();
+  return days(true).at(-1) ?? null;
+}
+
+function toBusiness(row: BusinessRow) {
+  const sources = new Map(row.sources.map((s) => [`${s.dataset}|${s.license}`, { dataset: s.dataset, license: s.license as string }]));
+  const places = [row.address.locality, row.address.region];
+  return {
+    name: row.name,
+    category: row.taxonomy ?? row.category,
+    address: row.address,
+    latitude: Number(row.latitude.toFixed(6)),
+    longitude: Number(row.longitude.toFixed(6)),
+    distance_m: row.distance_m,
+    phone: row.phones[0] ?? null,
+    website: row.websites[0] ?? null,
+    email: row.emails.map((e) => businessEmail(e, { name: row.name, places })).find((e) => e !== null) ?? null,
+    social_links: socialLinks(row.socials),
+    brand: row.brand,
+    confidence: row.confidence,
+    temporarily_closed: row.operating_status === "temporarily_closed",
+    sources: [...sources.values()].sort((a, b) => a.dataset.localeCompare(b.dataset)),
+    source_date: sourceDate(row),
+    overture_id: row.id,
+  };
+}
+
+const plain = (s: string): string => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
+
+registerCapability("local-business-search", async (input: CapabilityInput) => {
+  const businessType = firstText(input.business_type, input.category, input.query);
+  const brand = text(input.brand);
+  if (!businessType && !brand) {
+    throw inputRefusal("'business_type' is required, or a 'brand'.", "business_type", "Send 'business_type' as a kind of business in English, such as dentist or Italian restaurant, or 'brand' as a chain's name.");
+  }
+  const badLength = (value: string | null) => value !== null && (value.length < 2 || value.length > 80);
+  if (badLength(businessType)) throw inputRefusal("'business_type' must be 2 to 80 characters.", "business_type", "Send 'business_type' as 2 to 80 characters, such as dentist.");
+  if (badLength(brand)) throw inputRefusal("'brand' must be 2 to 80 characters.", "brand", "Send 'brand' as 2 to 80 characters, such as Starbucks.");
+  let categories: string[] | null = null;
+  if (businessType) {
+    const match = matchBusinessType(businessType);
+    if (!match.ids) {
+      const closest = match.suggestions.length ? ` Closest kinds: ${match.suggestions.map((id) => id.replace(/_/g, " ")).join(", ")}.` : "";
+      throw inputRefusal(
+        `'business_type' must be ${match.tooMany ? "narrower: many kinds match" : "a kind of business we know: nothing matches"} "${businessType}".${closest}`,
+        "business_type",
+        "Send 'business_type' as one kind of business in English, such as dentist, plumber or Italian restaurant, without the place.",
+      );
+    }
+    categories = [...match.ids];
+  }
+  const limit = wholeNumber(input.limit, MAX_LIMIT, MAX_LIMIT);
+  if (limit === null) throw inputRefusal("'limit' must be a whole number from 1 to 50.", "limit", "Send 'limit' as a whole number from 1 to 50, or leave it out for 50.");
+  const page = wholeNumber(input.page, 1, MAX_PAGE);
+  if (page === null) throw inputRefusal("'page' must be a whole number from 1 to 1000.", "page", "Send 'page' as a whole number from 1 to 1000, or leave it out for 1.");
+
+  const location = firstText(input.location, input.city, input.place);
+  const latitudeIn = input.latitude ?? input.lat;
+  const longitudeIn = input.longitude ?? input.lon ?? input.lng;
+  let circle: BusinessQuery["circle"] = null;
+  let box: GeoBox;
+  let area: Record<string, unknown>;
+  let where: string;
+  const areaNotes: string[] = [];
+  if (given(latitudeIn) || given(longitudeIn)) {
+    const latitude = numberOr(latitudeIn, null);
+    const longitude = numberOr(longitudeIn, null);
+    if (latitude === null || Math.abs(latitude) > 90) {
+      throw inputRefusal("'latitude' must be a number from -90 to 90.", "latitude", "Send 'latitude' and 'longitude' in decimal degrees.");
+    }
+    if (longitude === null || Math.abs(longitude) > 180) {
+      throw inputRefusal("'longitude' must be a number from -180 to 180.", "longitude", "Send 'latitude' and 'longitude' in decimal degrees.");
+    }
+    const radius_m = numberOr(input.radius_m ?? input.radius, DEFAULT_RADIUS_M);
+    if (radius_m === null || radius_m < MIN_RADIUS_M || radius_m > MAX_RADIUS_M) {
+      throw inputRefusal(`'radius_m' must be from ${MIN_RADIUS_M} to ${MAX_RADIUS_M} metres.`, "radius_m", "Send 'radius_m' as metres from 100 to 25000, or leave it out for 3000.");
+    }
+    circle = { latitude, longitude, radius_m };
+    box = boxAround(latitude, longitude, radius_m / 1000);
+    area = { kind: "circle", latitude, longitude, radius_m };
+    where = `within ${radius_m} m of ${latitude}, ${longitude}`;
+    if (location) areaNotes.push("Coordinates were given, so 'location' was not used.");
+  } else {
+    if (!location) {
+      throw inputRefusal("'location' is required, or 'latitude' and 'longitude'.", "location", "Send 'location' as a town or city with its country, such as Gothenburg, Sweden, or send 'latitude' and 'longitude'.");
+    }
+    if (location.length > 200) {
+      throw inputRefusal("'location' must be 200 characters or fewer.", "location", "Send 'location' as a town or city with its country, such as Gothenburg, Sweden.");
+    }
+    const place = await findLocation(location);
+    const found = areaOf(place);
+    box = found.box;
+    const { name, region, country } = matchedPlace(place);
+    area = { kind: "place", name, region, country, box: roundedBox(box), only_the_middle: found.clipped };
+    where = `in ${[name, country].filter(Boolean).join(", ")}`;
+    areaNotes.push(found.clipped
+      ? `${name} is larger than one search covers, so only the middle ${MAX_SIDE_KM} by ${MAX_SIDE_KM} km was searched. Use coordinates for the rest.`
+      : `The search covers a rectangle around ${name}, so it can include places just outside it.`);
+  }
+
+  const result = await queryBusinesses({
+    box, circle, categories, brand: brand && plain(brand), licenses: Object.keys(LICENSE_TEXT_URLS), limit, offset: (page - 1) * limit,
+  });
+  const asked = [brand, businessType].filter(Boolean).join(", ");
+  if (result.total === 0) {
+    throw new CapabilityRefusalError(
+      `Businesses not found: the data has none for "${asked}" ${where}. It is not a complete register, so this does not mean there are none.`,
+      { field: businessType ? "business_type" : "brand", fix: "Try a wider area, a broader kind of business, or a nearby town." },
+    );
+  }
+  const pages = Math.ceil(result.total / limit);
+  if (page > pages) {
+    throw inputRefusal(`'page' must be from 1 to ${pages} for this search: it has ${result.total} businesses, ${limit} to a page.`, "page", "Send 'page' as a number no higher than the last page, or leave it out for the first.");
+  }
+
+  const businesses = result.rows.map(toBusiness);
+  const emailsLeftOut = result.rows.filter((row, i) => row.emails.length > 0 && businesses[i].email === null).length;
+  const overtureCredits = [...new Set(businesses.flatMap((b) => b.sources.map((s) => attributionLine(s.dataset, s.license))))];
+  const attribution = circle ? overtureCredits : [...overtureCredits, `Search area: ${GEOAPIFY_ATTRIBUTION}`];
+  const licenses = [...new Set(businesses.flatMap((b) => b.sources.map((s) => s.license)))].sort().map((id) => ({
+    id,
+    text_url: LICENSE_TEXT_URLS[id],
+    ...(LICENSE_NOTICE_URLS[id] ? { notice_url: LICENSE_NOTICE_URLS[id] } : {}),
+  }));
+
+  return {
+    output: {
+      businesses,
+      returned: businesses.length,
+      total_matches: result.total,
+      page,
+      pages,
+      next_page: page < pages ? page + 1 : null,
+      search: { business_type: businessType, categories, brand, area },
+      filled_on_this_page: {
+        phone: businesses.filter((b) => b.phone).length,
+        website: businesses.filter((b) => b.website).length,
+        email: businesses.filter((b) => b.email).length,
+        social_links: businesses.filter((b) => b.social_links.length > 0).length,
+      },
+      emails_left_out: emailsLeftOut,
+      withheld_unknown_license: result.withheld_unknown_license,
+      notes: [
+        ...areaNotes,
+        "This is open place data, not a complete register: some businesses are missing, and some listed may have moved or closed. An empty field means the source has nothing there.",
+        ...(emailsLeftOut ? [`${emailsLeftOut} email address(es) on this page could belong to a person rather than the business, so they were left out.`] : []),
+      ],
+      overture_release: result.release,
+      attribution,
+      licenses,
+    },
+    provenance: {
+      source: "overture-maps-places",
+      fetched_at: new Date().toISOString(),
+      dataset_release: result.release,
+      source_url: `s3://overturemaps-us-west-2/release/${result.release}/theme=places/type=place/`,
+      attribution,
+      attribution_url: OVERTURE_ATTRIBUTION_URL,
+      licenses,
+    },
+  };
+});

@@ -1,11 +1,20 @@
 /**
- * Parent side of places-search: forks ./worker on first use, sends it one
+ * Parent side of places-search and local-business-search: forks ./worker on first use, sends it one
  * query at a time, and stops it after IDLE_MS without calls so its DuckDB
  * memory is released (see worker.ts for why it is a separate process).
  */
 import { fork, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { resolvePlacesRelease, type PlacesQuery, type PlacesRelease, type PlacesResult, type WorkerResponse } from "./shared.js";
+import {
+  resolvePlacesRelease,
+  type BusinessQuery,
+  type BusinessResult,
+  type PlacesQuery,
+  type PlacesRelease,
+  type PlacesResult,
+  type WorkerRequest,
+  type WorkerResponse,
+} from "./shared.js";
 
 const IDLE_MS = 120_000;
 /** Covers a cold start (extension load, release index) plus the query. */
@@ -62,11 +71,11 @@ function worker(): ChildProcess {
   return c;
 }
 
-function runOne(placesRelease: PlacesRelease, query: PlacesQuery): Promise<PlacesResult> {
+function runOne<T extends PlacesResult | BusinessResult>(placesRelease: PlacesRelease, job: WorkerRequest["job"]): Promise<T> {
   if (idleTimer) clearTimeout(idleTimer);
   const c = worker();
   const id = nextId++;
-  return new Promise<PlacesResult>((resolve, reject) => {
+  return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => {
       cleanup();
       // A stuck query holds the worker; restart it rather than queue behind it.
@@ -79,7 +88,7 @@ function runOne(placesRelease: PlacesRelease, query: PlacesQuery): Promise<Place
       // instead of racing its exit.
       if (msg.retire && child === c) child = null;
       cleanup();
-      if (msg.ok) resolve(msg.result);
+      if (msg.ok) resolve(msg.result as T);
       else reject(new Error(`Overture places query failed: ${msg.error}`));
     };
     const onExit = (code: number | null) => {
@@ -104,7 +113,7 @@ function runOne(placesRelease: PlacesRelease, query: PlacesQuery): Promise<Place
     c.on("message", onMessage);
     c.on("exit", onExit);
     c.on("error", onError);
-    c.send({ id, release: placesRelease, query }, (err) => {
+    c.send({ id, release: placesRelease, job } satisfies WorkerRequest, (err) => {
       if (err) onError(err);
     });
   });
@@ -115,7 +124,7 @@ function runOne(placesRelease: PlacesRelease, query: PlacesQuery): Promise<Place
  * process. The queue is short and its waits are bounded, so a burst is refused
  * quickly rather than leaving work running for callers that have gone.
  */
-export function queryPlaces(query: PlacesQuery): Promise<PlacesResult> {
+function enqueue<T extends PlacesResult | BusinessResult>(job: WorkerRequest["job"]): Promise<T> {
   if (queued >= MAX_QUEUED) {
     return Promise.reject(new Error("Overture places search is rate limited: too many searches queued; retry in a few seconds"));
   }
@@ -126,10 +135,18 @@ export function queryPlaces(query: PlacesQuery): Promise<PlacesResult> {
     if (Date.now() - enqueuedAt > MAX_QUEUE_WAIT_MS) {
       throw new Error("Overture places search is rate limited: the search waited too long in the queue; retry in a few seconds");
     }
-    return runOne(await currentRelease(), query);
+    return runOne<T>(await currentRelease(), job);
   });
   chain = run.catch(() => undefined);
   return run;
+}
+
+export function queryPlaces(query: PlacesQuery): Promise<PlacesResult> {
+  return enqueue({ kind: "search", query });
+}
+
+export function queryBusinesses(query: BusinessQuery): Promise<BusinessResult> {
+  return enqueue({ kind: "businesses", query });
 }
 
 /** Test hook: stop the worker now. */

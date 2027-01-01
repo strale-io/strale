@@ -266,6 +266,10 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
     value: { ndc: "0003-0894", limit: 1 },
     reason: "A public product code (Eliquis), already quoted in the input schema description. The tool is labelled for personal data because a few manufacturers are named after a person; the code names no one.",
   },
+  "local-business-search": {
+    value: { business_type: "dentist", location: "Gothenburg, Sweden" },
+    reason: "A kind of business and a city, both already quoted in the input schema description. The tool is labelled for personal data because some businesses are one person; the sample names no firm and no person.",
+  },
 };
 
 const PLACEHOLDER_VALUE = /^\s*(?:test|string|example|foo|xxx|value|placeholder)\s*$/i;

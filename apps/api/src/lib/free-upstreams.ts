@@ -150,6 +150,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   // Bundled data held by Strale.
   "license-compatibility-check": "bundled SPDX data",
   "places-search": "Overture Maps open data",
+  "local-business-search": "Overture Maps open data and Geoapify (free plan)",
   // A single fetch of a URL or host the caller named (Browserless and LLM steps are metered separately).
   "accessibility-audit": "the caller's URL",
   "api-health-check": "the caller's URL",

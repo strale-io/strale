@@ -11,7 +11,7 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 67 (65 topics with a current answer, 1 historical).
+Total files: 68 (66 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
@@ -56,6 +56,7 @@ Total files: 67 (65 topics with a current answer, 1 historical).
 | kyckr-evaluation | [2026-05-07-kyckr-evaluation.md](2026-05-07-kyckr-evaluation.md) | Is Kyckr a viable primary fallback or parallel gap-closer for Strale's registry and UBO data, given its published terms? | 2026-05-07 | 0 |
 | litigation-bankruptcy-data-sources | [2026-04-28-litigation-bankruptcy-data-sources.md](2026-04-28-litigation-bankruptcy-data-sources.md) | Which litigation and bankruptcy data vendors can supply a Tier-2-compliant, PAYG leg for Payee Assurance v1.1? | 2026-04-28 | 0 |
 | live-registry-coverage-audit | [2026-05-06-live-registry-coverage-audit.md](2026-05-06-live-registry-coverage-audit.md) | Do Strale's 16 live European registry capabilities return a working, manifest-conformant response against a known-good test entity? | 2026-05-06 | 0 |
+| local-business-search-measurements | [2027-01-01-local-business-search-measurements.md](2027-01-01-local-business-search-measurements.md) | Is open place data full enough, and fast enough to read, to sell "dentists in Gothenburg with phone, website, email and social links" for EUR 0.05 a call, and do the licences still allow it? | 2027-01-01 | 0 |
 | lu-registry-build-path | [2026-05-07-lu-registry-build-path.md](2026-05-07-lu-registry-build-path.md) | What is the build path for Luxembourg's LBR company registry, given no free API and a paid enterprise-only tier? | 2026-05-07 | 0 |
 | mt-registry-build-path | [2026-05-06-mt-registry-build-path.md](2026-05-06-mt-registry-build-path.md) | What is the build path for Malta's company registry now that the Malta Business Registry has launched paid API packages? | 2026-05-06 | 0 |
 | nl-registry-build-path-verify | [2026-05-07-nl-registry-build-path-verify.md](2026-05-07-nl-registry-build-path-verify.md) | Does the chosen NL registry data path (Company.info) still hold up under a fresh technical-viability probe, compared against the KVK direct API? | 2026-05-07 | 0 |

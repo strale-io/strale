@@ -1,4 +1,4 @@
-/** Types and release discovery shared by the places-search worker and its client. */
+/** Types and release discovery shared by the places worker and its client (places-search, local-business-search). */
 import { readTextWithLimit } from "../../../lib/resource-limits.js";
 
 export const OVERTURE_BUCKET_HTTPS = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com";
@@ -42,6 +42,44 @@ export interface PlacesResult {
   rows: PlacesRow[];
 }
 
+export interface GeoBox {
+  west: number;
+  east: number;
+  south: number;
+  north: number;
+}
+
+/** One page of the businesses of some kind in an area (local-business-search). */
+export interface BusinessQuery {
+  box: GeoBox;
+  /** When given, only places within the circle, nearest first. */
+  circle: { latitude: number; longitude: number; radius_m: number } | null;
+  /** Category ids, any of which counts; null for every kind. */
+  categories: string[] | null;
+  /** In lower case without accents; matches the brand, or a name that is or starts with it. */
+  brand: string | null;
+  /** Licences a row may carry; a row with a source under any other is left out and counted. */
+  licenses: string[];
+  limit: number;
+  offset: number;
+}
+
+export interface BusinessRow extends Omit<PlacesRow, "distance_m" | "sources"> {
+  distance_m: number | null;
+  emails: string[];
+  socials: string[];
+  /** `updated`: when the source last changed the row, as it says; `base`: the source the row itself comes from. */
+  sources: { dataset: string; license: string | null; updated: string | null; base: boolean }[];
+}
+
+export interface BusinessResult {
+  release: string;
+  /** Every match, on this page or not. */
+  total: number;
+  withheld_unknown_license: number;
+  rows: BusinessRow[];
+}
+
 export interface PlacesRelease {
   release: string;
   /** s3:// URLs of the release's place files, each matching PLACE_FILE_URL. */
@@ -51,12 +89,12 @@ export interface PlacesRelease {
 export interface WorkerRequest {
   id: number;
   release: PlacesRelease;
-  query: PlacesQuery;
+  job: { kind: "search"; query: PlacesQuery } | { kind: "businesses"; query: BusinessQuery };
 }
 
 /** `retire`: the worker passed its memory cap and exits after this reply. */
 export type WorkerResponse =
-  | { id: number; ok: true; result: PlacesResult; retire: boolean }
+  | { id: number; ok: true; result: PlacesResult | BusinessResult; retire: boolean }
   | { id: number; ok: false; error: string; retire: boolean };
 
 /** Release ids (e.g. "2026-10-21.0") on the bucket, newest first. */

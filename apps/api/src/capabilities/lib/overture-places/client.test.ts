@@ -29,7 +29,7 @@ vi.mock("./shared.js", async (orig) => ({
   resolvePlacesRelease: async () => ({ release: "2026-10-21.0", files: ["s3://x"] }),
 }));
 
-const { queryPlaces, stopPlacesWorker } = await import("./client.js");
+const { queryBusinesses, queryPlaces, stopPlacesWorker } = await import("./client.js");
 const q = { latitude: 59, longitude: 18, radius_m: 100, query: null, category: null, limit: 1 };
 const ok = (req: WorkerRequest, retire = false): WorkerResponse =>
   ({ id: req.id, ok: true, result: { release: req.release.release, files_scanned: 1, rows: [] }, retire });
@@ -43,6 +43,14 @@ describe("places worker client", () => {
     await queryPlaces(q);
     expect(children).toHaveLength(1);
     expect(children[0].sent[0].release.release).toBe("2026-10-21.0");
+  });
+
+  it("sends both tools' searches to the same worker, one at a time", async () => {
+    respond = (req) => ok(req);
+    const business = { box: { west: 11, east: 12, south: 57, north: 58 }, circle: null, categories: ["hotel"], brand: null, licenses: [], limit: 1, offset: 0 };
+    await Promise.all([queryPlaces(q), queryBusinesses(business)]);
+    expect(children).toHaveLength(1);
+    expect(children[0].sent.map((m) => m.job)).toEqual([{ kind: "search", query: q }, { kind: "businesses", query: business }]);
   });
 
   it("forks a fresh worker after one retires, instead of sending into its exit", async () => {

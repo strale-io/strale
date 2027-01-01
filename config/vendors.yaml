@@ -2337,6 +2337,10 @@ vendors:
         date: 2026-10-29
         decision: unknown
         reason: "Resale permitted: the places theme contains no OpenStreetMap data and each row is CDLA-Permissive-2.0, Apache-2.0 or CC0-1.0, none share-alike. Read anonymously from the public AWS Open Data bucket (no account). Serves places-search."
+      - state: active
+        date: 2027-01-01
+        decision: unknown
+        reason: "Terms read again, resale still permitted. Also the source of local-business-search, which is not onboarded yet; measurements in docs/research/2027-01-01-local-business-search-measurements.md."
     reevaluation_triggers:
       - kind: licensing
         condition: A release adds a places source under a licence other than CDLA-Permissive-2.0, Apache-2.0 or CC0-1.0 (places-search withholds such rows and counts them), or the places theme starts carrying OpenStreetMap-derived data.
