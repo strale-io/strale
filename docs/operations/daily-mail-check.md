@@ -13,8 +13,14 @@ On the Railway service `strale-mail-check`, `MAIL_CHECK_ENABLED`:
 
 - `true`: on. Anything else, or nothing: off.
 - To stop it at once: set it to `false`, or tell any Strale session "stop the mail check".
-- To take its access away completely as well: remove the app "Strale mail check" under
-  <https://myapplications.microsoft.com>, or delete the app registration made below.
+- To take its access away completely as well: open <https://entra.microsoft.com> → **Entra ID** →
+  **App registrations** → **Strale mail check** → **Delete**, tick the box if there is one, and tap
+  **Delete** again. This works whoever gave the consent. From then on the job gets no new access.
+  What it already holds runs out by itself, normally within an hour and a half, so set the switch to
+  `false` as well.
+- Microsoft's own list, <https://myapps.microsoft.com> → the app's **…** → **Manage your application** →
+  **Revoke permissions**, works only for consent you gave for yourself, as in step 6 below. It cannot take
+  back consent given for the whole organisation. Deleting the registration is the sure way.
 
 ## What the founder does once (about ten minutes, on a phone)
 
@@ -33,14 +39,15 @@ Nothing here is a password or a secret. Use the Strale mail account when asked t
    **Directory (tenant) ID**. Copy both and paste them to the Strale session.
 5. On the same page: **API permissions** → **Add a permission** → **Microsoft Graph** →
    **Delegated permissions** → search `Mail.ReadWrite` → tick it → **Add permissions**.
-   Do not tick `Mail.Send`. The job refuses to run if it gets that right.
-6. Tap **Grant admin consent** → **Yes**. You should see a green tick beside `Mail.ReadWrite`.
+   Do not tick `Mail.Send`. The job stops if it is ever given the right to send.
+   Do not tap **Grant admin consent** either: that would allow the app for everyone in the organisation.
 
 **Part 2: sign in once**
 
-7. When the session says it is ready, a mail called **Mail check: please sign in** arrives. Open the
-   link in it, sign in, and tap **Accept**. Microsoft says the app can read and write your mail.
-8. You should see a page that says **Thank you**. The first summary follows within a few minutes.
+6. When the session says it is ready, a mail called **Mail check: please sign in** arrives. Open the
+   link in it, sign in, and tap **Accept**. Microsoft says the app can read and write your mail. If there
+   is a box **Consent on behalf of your organization**, leave it empty: then it is for your mailbox only.
+7. You should see a page that says **Thank you**. The first summary follows within a few minutes.
 
 That sign-in renews itself every day. A new one is needed only if it is taken away, for example by
 a password change, or if the job has been off for about 90 days. Then the same mail comes again.
@@ -61,9 +68,20 @@ the API first: its start creates the four tables.
 - Saves a draft only to the person who wrote. Code checks each one: links only to our own public pages,
   amounts and numbers only from our public facts or the mail, no meetings, promises, terms, customers or
   long dashes. A draft that fails is thrown away and the mail goes on the founder's list.
+  **The list of forbidden phrases is not complete and cannot be.** A promise can always be worded in a way it
+  does not know, and a stranger's mail can try to bring that about. The real control is that the founder reads
+  every draft before sending it.
 - Mails the summary: drafts, mails to decide on with a suggestion, and every skipped mail with a reason.
-  Strale's own automatic mails are counted per sender.
-- With nothing new, or only Strale's own automatic mails, it says nothing, except one line a week.
+  Strale's own automatic mails are listed by sender and subject, with a count.
+- Lists any other mail that says it comes from our own domain apart from the rest, because a sender can be
+  forged. No draft is written for those. The automatic senders it knows are `noreply@` and the daily digest.
+- Sends a summary on every day with mail, also when all of it is Strale's own. With no new mail at all it
+  says nothing, except one line a week. Its own summary from the day before does not count as new mail, or
+  there would be one every day for ever. It is listed whenever a summary goes out.
+- If Microsoft gives an error for one mail, the others are still handled, and the run is done again an hour
+  later. If that mail fails again, it is listed as "could not be read" and not tried again. If that happens
+  to most of the day's mails there is an alert as well. When five more mails fail than work, it counts as an
+  outage: an alert, no summary, and everything is tried again until it works.
 
 Replies use the public facts (`/v1/platform/facts`) and the website's `llms.txt`, nothing else. A question
 they do not answer goes on the founder's list.
@@ -106,10 +124,14 @@ Alerts carry a code and nothing from a mail:
 | `sign_in_not_done` | The sign-in link was not used in time | Use the link in the newest mail |
 | `sign_in_mail_not_sent`, `summary_not_sent` | Resend did not accept our mail | Look at Resend |
 | `sign_in_can_send_mail` | The app was given `Mail.Send` | Remove that permission in Entra |
-| `sign_in_lacks_mail_access` | `Mail.ReadWrite` is missing | Part 1, steps 5 and 6 |
+| `sign_in_lacks_mail_access` | `Mail.ReadWrite` is missing | Part 1, step 5, then sign in again |
+| `sign_in_answer_incomplete` | Microsoft's sign-in answer had no lasting sign-in | Wait for the next run; look deeper if it lasts |
 | `sign_in_other_account` | Someone signed in with another account | Use the link with the right one |
 | `sign_in_invalid_client` | Microsoft expects a secret | In the app: **Authentication** → **Allow public client flows** → Yes |
 | `mailbox_http_…`, `mailbox_unreachable`, `sign_in_unreachable` | Microsoft did not answer as expected | Wait for the next run; look deeper if it lasts |
+| `mailbox_answer_too_large`, `mailbox_answer_unreadable` | A list or thread from Microsoft was over 8 MB, or not in the expected form | Wait for the next run; look deeper if it lasts. One mail that is too large is only listed |
+| `draft_not_confirmed` | Outlook answered, but not with a draft | Look for a draft in Outlook; the next run continues |
+| `mailbox_request_not_allowed` | Our own closed list refused a request, for example a next-page link to another address | Look at the code before running it again |
 | `ai_unavailable` | The AI provider did not answer, or its account is out of credit | Look at the AI account |
 | `public_facts_unavailable` | The API or website did not answer | Look at those |
 | `spend_not_countable`, `unexpected_…` | Our database or code | Look at the service's log |
@@ -128,7 +150,9 @@ Alerts carry a code and nothing from a mail:
 - That the registration page takes our `https` address under **Public client/native**. Microsoft's
   documentation allows `https` there. If the page refuses it: register without one, then **Authentication** →
   **Add a platform** → **Mobile and desktop applications** → paste it as the custom address.
-- That the founder's account may register apps and grant consent. It needs an administrator role.
+- That the founder's account is an administrator. Microsoft's usual setting lets only an administrator allow
+  `Mail.ReadWrite`, also for their own mailbox. If the sign-in page says **Need admin approval**, the account
+  is not one: stop there and tell the session.
 - That Entra lets you in without an Azure subscription. Microsoft's guide lists one as needed.
 - The exact button names on a phone.
 - How good the drafts are. It was tested with stand-ins only, never with the real mailbox or the real AI.
@@ -141,4 +165,8 @@ Alerts carry a code and nothing from a mail:
 - <https://learn.microsoft.com/entra/identity-platform/v2-oauth2-auth-code-flow>
 - <https://learn.microsoft.com/entra/identity-platform/refresh-tokens>
 - <https://learn.microsoft.com/graph/api/message-createreply>
+- <https://learn.microsoft.com/entra/identity/enterprise-apps/manage-app-consent-policies>: who may allow `Mail.ReadWrite`
+- <https://learn.microsoft.com/entra/identity-platform/application-consent-experience>: the organisation box is off unless ticked
+- <https://learn.microsoft.com/entra/identity-platform/howto-remove-app>, and Microsoft's support page on
+  editing or revoking permissions in the My Apps portal: how to stop it
 - <https://docs.railway.com/cron-jobs>, <https://docs.railway.com/pricing>

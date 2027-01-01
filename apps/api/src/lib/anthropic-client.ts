@@ -100,16 +100,33 @@ export interface AiAllowance {
 
 const TOOLS_ALLOWANCE: AiAllowance = { assertAllowed: () => assertAiSpendAllowed(), record: (model, usage) => recordAiSpend(model, usage) };
 
+let toolsAllowanceOpen = true;
+
+/**
+ * For a process whose AI calls are paid by an allowance of their own (the daily
+ * mail check). From here on `createAnthropicClient` refuses, so a call that forgot
+ * to bring its allowance fails instead of passing that allowance's limit unseen.
+ */
+export function closeToolsAllowance(): void {
+  toolsAllowanceOpen = false;
+}
+
+/** The client for everything that is paid by the tools' shared daily allowance. */
+export function createAnthropicClient(options: ConstructorParameters<typeof Anthropic>[0] = {}): Anthropic {
+  if (!toolsAllowanceOpen) throw new Error("This process may not use the tools' AI allowance; use createAnthropicClientPaidBy");
+  return createAnthropicClientPaidBy(TOOLS_ALLOWANCE, options);
+}
+
 /** SDK retries are ALWAYS off. The sole retry layer is lib/retry.ts around
  * the executor (one transient retry); standalone callers make one attempt.
  * This factory instruments every nonstreaming Messages response before parsing.
  *
- * `allowance` is who pays. Everything uses the tools' shared daily one; the daily
- * mail check has its own, so neither can use up the other's.
+ * `allowance` is who pays, and there is no default: the daily mail check has its
+ * own, so neither it nor the tools can use up the other's.
  */
-export function createAnthropicClient(
+export function createAnthropicClientPaidBy(
+  allowance: AiAllowance,
   options: ConstructorParameters<typeof Anthropic>[0] = {},
-  allowance: AiAllowance = TOOLS_ALLOWANCE,
 ): Anthropic {
   const client = new Anthropic({ ...options, timeout: remainingCallMs(options?.timeout ?? 30_000), maxRetries: 0 });
   const create = client.messages.create.bind(client.messages);

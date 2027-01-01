@@ -5,7 +5,8 @@ Intent: read the company mailbox every day and save reply drafts, without depend
   the sign-in (`routes/mail-check.ts`) and an hourly look at whether the job still finishes (`jobs/mail-check-watch.ts`).
 - **Off** until the service exists and `MAIL_CHECK_ENABLED` is `true` on it. Nothing on Railway has been created.
 - **Never sends:** `mailbox.ts` has a closed list of requests, and the job stops if its sign-in may send mail.
-- **AI client:** `createAnthropicClient` takes an optional second argument, who pays. Without it nothing changes.
+- **AI client:** `createAnthropicClientPaidBy(allowance)` is for a caller with its own allowance. The mail-check job shuts the
+  tools' allowance (`closeToolsAllowance`), so a call there without its own is refused. For the tools nothing changes.
 - **Tested** against stand-ins for Microsoft and the AI, and a real local database. Never against the real ones.
 
 Left, in this order: review and merge; founder steps, part 1 in `docs/operations/daily-mail-check.md`; create the service as

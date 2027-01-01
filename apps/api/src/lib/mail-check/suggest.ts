@@ -8,7 +8,7 @@
 import { randomBytes } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import { MODELS } from "../models.js";
-import { createAnthropicClient, isAnthropicCreditExhaustedError, type AiAllowance } from "../anthropic-client.js";
+import { createAnthropicClientPaidBy, isAnthropicCreditExhaustedError, type AiAllowance } from "../anthropic-client.js";
 import { MailCheckError } from "./config.js";
 import { checkReply, signed, summaryLine, visibleText } from "./reply-rules.js";
 import { CallAllowance, worstCaseMicroEur, type SpendStore } from "./spend.js";
@@ -72,7 +72,7 @@ export type Suggestion =
 
 export type Ask = (params: Anthropic.Messages.MessageCreateParamsNonStreaming, allowance: AiAllowance) => Promise<Anthropic.Messages.Message>;
 
-const askModel: Ask = (params, allowance) => createAnthropicClient({ timeout: 90_000 }, allowance).messages.create(params);
+const askModel: Ask = (params, allowance) => createAnthropicClientPaidBy(allowance, { timeout: 90_000 }).messages.create(params);
 
 /** AI trouble that concerns every mail, not this one: the run stops and tries again later. */
 function outage(err: unknown): boolean {

@@ -8,7 +8,7 @@ import { MailCheckKeys, type MailCheckConfig } from "../lib/mail-check/config.js
 import { openMailbox } from "../lib/mail-check/mailbox.js";
 import type { RunDeps } from "../lib/mail-check/run.js";
 import { redeemCode, renewTokens } from "../lib/mail-check/sign-in.js";
-import type { MailCheckStore, MessageState } from "../lib/mail-check/store.js";
+import type { MailCheckStore, MarkedState, MessageState } from "../lib/mail-check/store.js";
 import { suggest, type Ask } from "../lib/mail-check/suggest.js";
 
 export const OWNER = "owner@strale.example";
@@ -32,6 +32,8 @@ export interface FakeMail {
   subject?: string;
   text?: string;
   at: string;
+  /** What the sender's own clock said. */
+  sentAt?: string;
   isDraft?: boolean;
   hasAttachments?: boolean;
 }
@@ -103,7 +105,7 @@ export class FakeGraph {
 
   private shape = (m: FakeMail) => ({
     id: m.id, conversationId: m.conversationId, from: person(m.from, m.name), subject: m.subject, isDraft: m.isDraft ?? false,
-    hasAttachments: m.hasAttachments ?? false, receivedDateTime: m.at, sentDateTime: m.at, createdDateTime: m.at,
+    hasAttachments: m.hasAttachments ?? false, receivedDateTime: m.at, sentDateTime: m.sentAt ?? m.at, createdDateTime: m.at,
     toRecipients: (m.to ?? []).map((a) => person(a)), ccRecipients: (m.cc ?? []).map((a) => person(a)), bccRecipients: [],
     replyTo: (m.replyTo ?? []).map((a) => person(a)),
   });
@@ -135,7 +137,7 @@ export class MemoryStore implements MailCheckStore {
   async readThrough() { return this.runs.filter((r) => r.status === "ok").at(-1)?.readThrough ?? null; }
   async lastSummaryAt() { return this.runs.filter((r) => r.summaryAt).at(-1)?.summaryAt ?? null; }
   async messages(keys: string[]) { return new Map([...this.known].filter(([k]) => keys.includes(k)).map(([k, v]) => [k, { ...v }])); }
-  async mark(key: string, state: "drafting" | "drafted") { this.known.set(key, { state, reported: this.known.get(key)?.reported ?? false }); }
+  async mark(key: string, state: MarkedState) { this.known.set(key, { state, reported: this.known.get(key)?.reported ?? false }); }
   async markReported(keys: string[]) { for (const k of keys) this.known.set(k, { state: this.known.get(k)?.state ?? "listed", reported: true }); }
   async token() { return this.sealed; }
   async saveToken(sealed: string | null) { this.sealed = sealed; }

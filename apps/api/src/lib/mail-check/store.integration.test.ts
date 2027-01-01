@@ -67,9 +67,9 @@ describeMaybe("the mail check's tables", () => {
     await store.mark("a", "drafting");
     await store.mark("a", "drafted");
     await store.markReported(["a", "b"]);
-    await store.mark("c", "drafting");
+    await store.mark("c", "unread");
     expect(Object.fromEntries(await store.messages(["a", "b", "c", "d"]))).toEqual({
-      a: { state: "drafted", reported: true }, b: { state: "listed", reported: true }, c: { state: "drafting", reported: false },
+      a: { state: "drafted", reported: true }, b: { state: "listed", reported: true }, c: { state: "unread", reported: false },
     });
     await client`UPDATE mail_check_messages SET reported_at = now() - interval '91 days' WHERE message_key = 'a'`;
     await store.cleanUp();

@@ -11,6 +11,8 @@ import type { SpendStore } from "./spend.js";
 const CUT_OFF_AFTER = "15 minutes";
 
 export interface RunResult { readThrough: string; drafts: number; decisions: number; skipped: number; summarySent: boolean }
+/** `unread`: Microsoft gave an error for this one mail. */
+export type MarkedState = "drafting" | "drafted" | "unread";
 export interface MessageState { state: string; reported: boolean }
 
 export interface MailCheckStore extends SpendStore {
@@ -25,7 +27,7 @@ export interface MailCheckStore extends SpendStore {
   readThrough(): Promise<string | null>;
   lastSummaryAt(): Promise<string | null>;
   messages(keys: string[]): Promise<Map<string, MessageState>>;
-  mark(key: string, state: "drafting" | "drafted"): Promise<void>;
+  mark(key: string, state: MarkedState): Promise<void>;
   markReported(keys: string[]): Promise<void>;
   token(): Promise<string | null>;
   saveToken(sealed: string | null): Promise<void>;

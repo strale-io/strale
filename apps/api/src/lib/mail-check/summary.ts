@@ -12,7 +12,8 @@ import { MAX_BODY_CHARS } from "./mailbox.js";
 import { stockholm } from "./config.js";
 
 export interface Listed {
-  outcome: "draft" | "decision" | "skipped";
+  /** `claimed`: it says it comes from our own domain, and we know no reason why it should. */
+  outcome: "draft" | "decision" | "skipped" | "claimed";
   /** Name and address, already made safe. */
   who: string;
   subject: string;
@@ -23,11 +24,13 @@ export interface Listed {
   cut: boolean;
 }
 
+/** Strale's own automatic mails with the same sender and subject. */
+export interface Automatic { who: string; subject: string; count: number }
+
 export interface SummaryInput {
   at: Date;
   listed: Listed[];
-  /** Our own automatic mails, grouped: who sent them and how many. */
-  own: Array<{ who: string; count: number }>;
+  automatic: Automatic[];
   /** More mail was waiting than one run reads. */
   more: boolean;
   limitReached: boolean;
@@ -35,11 +38,11 @@ export interface SummaryInput {
 
 export function buildSummary(input: SummaryInput): { subject: string; text: string } {
   const of = (outcome: Listed["outcome"]) => input.listed.filter((m) => m.outcome === outcome);
-  const [drafts, decisions, skipped] = [of("draft"), of("decision"), of("skipped")];
+  const [drafts, decisions, skipped, claimed] = [of("draft"), of("decision"), of("skipped"), of("claimed")];
   const line = (m: Listed) =>
     `- ${m.who}${m.junk ? " (was in Junk)" : ""}, "${m.subject}": ${m.line}${m.recommendation ? `\n  Suggestion: ${m.recommendation}` : ""}`;
   const section = (title: string, rows: string[]) => (rows.length ? [`${title}\n${rows.join("\n")}`] : []);
-  const ownCount = input.own.reduce((sum, o) => sum + o.count, 0);
+  const automaticCount = input.automatic.reduce((sum, a) => sum + a.count, 0);
   const cut = input.listed.filter((m) => m.cut).length;
   const attached = input.listed.filter((m) => m.hasAttachments).length;
 
@@ -53,14 +56,15 @@ export function buildSummary(input: SummaryInput): { subject: string; text: stri
 
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   return {
-    subject: `Mail check: ${count(drafts.length, "draft", "drafts")}, ${decisions.length} for you to decide, ${skipped.length + ownCount} skipped`,
+    subject: `Mail check: ${count(drafts.length, "draft", "drafts")}, ${decisions.length} for you to decide, ${skipped.length + claimed.length + automaticCount} skipped`,
     text: [
       `Mail check, ${stockholm(input.at).day} ${stockholm(input.at).time}. Nothing has been sent.`,
       ...section(`DRAFTS WRITTEN (${drafts.length}). Read, change and send them in Outlook.`, drafts.map(line)),
       ...section(`FOR YOU TO DECIDE (${decisions.length}). No draft was written.`, decisions.map(line)),
-      ...section(`SKIPPED (${skipped.length + ownCount})`, [
+      ...section(`FROM OUR OWN DOMAIN, BUT NOT AUTOMATIC (${claimed.length}). The sender can be forged. Trust these only if you know them.`, claimed.map(line)),
+      ...section(`SKIPPED (${skipped.length + automaticCount})`, [
         ...skipped.map(line),
-        ...input.own.map((o) => `- ${o.who}, ${count(o.count, "mail", "mails")}: sent by Strale itself.`),
+        ...input.automatic.map((a) => `- ${a.who}, "${a.subject}"${a.count > 1 ? `, ${a.count} mails` : ""}: one of Strale's own automatic mails.`),
       ]),
       `Good to know\n${notes.join("\n")}`,
     ].join("\n\n"),
@@ -69,7 +73,7 @@ export function buildSummary(input: SummaryInput): { subject: string; text: stri
 
 export const quietSummary = {
   subject: "Mail check: nothing new",
-  text: "The daily mail check is running. No new mail has needed anything since the last summary.",
+  text: "The daily mail check is running. No new mail has arrived since the last summary.",
 };
 
 export function signInMail(url: string, hours: number): { subject: string; text: string } {
@@ -78,7 +82,8 @@ export function signInMail(url: string, hours: number): { subject: string; text:
     text: [
       "The daily mail check needs you to sign in to the mailbox once.",
       `Open this link on your phone and sign in with your Strale mail account:\n${url}`,
-      "Microsoft shows its own page and asks whether the app may read and write your mail. It cannot send mail. Say yes.",
+      "Microsoft shows its own page and asks whether the app may read and write your mail. It cannot send mail. Tap Accept.",
+      "If there is a box called \"Consent on behalf of your organization\", leave it empty. This is for your mailbox only.",
       `The link works once, for ${hours} hours. If it has run out, a new one comes with the next run.`,
       "Not sure this is real? Do nothing. No harm is done by waiting.",
     ].join("\n\n"),

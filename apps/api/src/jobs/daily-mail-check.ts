@@ -7,6 +7,7 @@
  * are second tries. Setup, cost and the stop switch: docs/operations/daily-mail-check.md.
  */
 import { alertOnce } from "../lib/alert-once.js";
+import { closeToolsAllowance } from "../lib/anthropic-client.js";
 import { log } from "../lib/log.js";
 import { errorCode, readMailCheckSettings } from "../lib/mail-check/config.js";
 import { publicFacts } from "../lib/mail-check/facts.js";
@@ -24,6 +25,8 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     process.exit(1);
   });
 }
+
+closeToolsAllowance(); // every AI call here counts against the EUR 10 or is refused
 
 const outcome = await runMailCheck({
   settings: readMailCheckSettings(),

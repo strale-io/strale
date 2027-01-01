@@ -36,6 +36,7 @@ export interface ThreadMessage {
   id: string;
   fromAddress: string;
   isDraft: boolean;
+  /** By our mailbox's clock: when it arrived, or when a draft was made. Never the sender's clock. */
   at: string;
 }
 
@@ -179,14 +180,14 @@ export function openMailbox(accessToken: string, deps: { fetch?: typeof fetch; s
       const { rows, more } = await pages("/messages", {
         $filter: `conversationId eq '${conversationId.replaceAll("'", "''")}'`,
         $top: "50",
-        $select: "id,from,isDraft,receivedDateTime,sentDateTime,createdDateTime",
+        $select: "id,from,isDraft,receivedDateTime,createdDateTime",
       }, 200);
       if (more) return null;
       return rows.map((m) => ({
         id: String(m.id),
         fromAddress: addressOf(m.from),
         isDraft: m.isDraft === true,
-        at: String((m.isDraft === true ? m.createdDateTime : m.sentDateTime) ?? m.receivedDateTime ?? ""),
+        at: String((m.isDraft === true ? m.createdDateTime : null) ?? m.receivedDateTime ?? ""),
       }));
     },
 
@@ -210,7 +211,8 @@ export function openMailbox(accessToken: string, deps: { fetch?: typeof fetch; s
       const id = String(draft.id ?? "");
       if (draft.isDraft !== true || !id) throw new MailCheckError("draft_not_confirmed");
       draftsMadeHere.add(id);
-      return { id, recipientsCorrect: correct(draft) || correct(await correctRecipients(id, only)) };
+      // The draft exists from here on, so a failed correction is a warning, never "no draft".
+      return { id, recipientsCorrect: correct(draft) || correct(await correctRecipients(id, only).catch((): Json => ({}))) };
     },
   };
 

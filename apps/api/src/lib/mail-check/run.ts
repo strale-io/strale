@@ -14,7 +14,7 @@ import { summaryLine } from "./reply-rules.js";
 import { hashState, makeSignInLink, type Tokens } from "./sign-in.js";
 import type { MailCheckStore } from "./store.js";
 import type { MailToJudge, Suggestion } from "./suggest.js";
-import { buildSummary, quietSummary, signInMail, type Listed, type SendToOwner } from "./summary.js";
+import { buildSummary, quietSummary, signInMail, type Automatic, type Listed, type SendToOwner } from "./summary.js";
 
 export const MAX_MAILS_PER_RUN = 150;
 const MAX_LISTED_PER_FOLDER = 400;
@@ -25,6 +25,12 @@ const QUIET_SIGN_OF_LIFE_MS = 7 * 86_400_000;
 const EARLIEST_HOUR = 7;
 const SIGN_IN_HOURS = 10;
 const ALERT_COOLDOWN_MS = 20 * 3_600_000;
+/** Our own last summary arrives in the mailbox too, around the time it was noted as sent. */
+const SUMMARY_ARRIVES_MS = { before: 10 * 60_000, after: 2 * 3_600_000 };
+/** This many more mails that failed than mails that worked: Microsoft is in trouble, not a mail. */
+const OUTAGE_LEAD = 5;
+/** Trouble that can belong to one mail. A lost sign-in, a limit or our own database concerns them all. */
+const ONE_MAIL = /^(?:mailbox_(?:http_(?!401|403|408|429)\d{3}|unreachable|answer_too_large|answer_unreadable|request_not_allowed)|draft_not_confirmed)$/;
 
 export interface RunDeps {
   settings: MailCheckSettings;
@@ -105,55 +111,101 @@ async function check(deps: RunDeps, config: MailCheckConfig, run: number): Promi
 
   const domain = config.mailbox.slice(config.mailbox.indexOf("@"));
   const isOurs = (address: string) => address.endsWith(domain);
+  /** The two senders our systems use towards this mailbox. A sender can be forged, so these are listed too. */
+  const isAutomatic = (mail: MailHeader) => mail.folder === "inbox"
+    && (mail.fromAddress === `noreply${domain}` || (mail.fromAddress === config.mailbox && mail.fromName === "Strale Digest"));
   const sent = batch.length ? await mailbox.sentSince(since) : [];
+  const lastSummary = await store.lastSummaryAt();
   const listed: Listed[] = [];
-  const own = new Map<string, number>();
+  const automatic = new Map<string, Automatic>();
+  let automaticNews = 0;
+  let summarySeen = false;
   let limitReached = false;
+  /** Mails that were read and dealt with, mails that failed, and what those that fail for the first time said. */
+  let worked = 0;
+  let failed = 0;
+  let newTrouble: unknown = null;
 
   for (const mail of batch) {
     await store.beat(run);
-    if (isOurs(mail.fromAddress) && mail.folder === "inbox") {
-      own.set(mail.fromAddress, (own.get(mail.fromAddress) ?? 0) + 1);
+    const about = {
+      who: who(mail), subject: summaryLine(mail.subject, 80) || "no subject", junk: mail.folder === "junkemail",
+      hasAttachments: mail.hasAttachments, cut: false,
+    };
+    if (isAutomatic(mail)) {
+      const group = `${about.who}\n${about.subject}`;
+      automatic.set(group, { who: about.who, subject: about.subject, count: (automatic.get(group)?.count ?? 0) + 1 });
+      // Or each summary would be the next day's news, for ever.
+      if (!summarySeen && isLastSummary(mail, lastSummary)) summarySeen = true;
+      else automaticNews++;
       continue;
     }
-    const result = await handle(mail);
-    listed.push({
-      who: who(mail), subject: summaryLine(mail.subject, 80) || "no subject", junk: mail.folder === "junkemail",
-      hasAttachments: mail.hasAttachments, cut: false, ...result,
+    if (isOurs(mail.fromAddress)) {
+      listed.push({ ...about, outcome: "claimed", line: mail.folder === "junkemail" ? "Outlook put it in Junk, so it may be forged." : "It is not one of our automatic mails." });
+      continue;
+    }
+    const progress = { read: false, marked: false };
+    try {
+      listed.push({ ...about, ...(await handle(mail, progress)) });
+      if (progress.read) worked++;
+    } catch (err) {
+      const code = errorCode(err);
+      if (!ONE_MAIL.test(code)) throw err;
+      log.warn({ label: "mail-check-one-mail-failed", code }, "mail-check-one-mail-failed");
+      if (++failed - worked >= OUTAGE_LEAD) throw err;
+      if (!progress.marked) await store.mark(keyOf(mail), "unread");
+      if (["unread", "drafting"].includes(seen.get(keyOf(mail))?.state ?? "")) {
+        listed.push({
+          ...about, outcome: "decision", line: "It could not be read: Microsoft gave an error for it in two runs.",
+          recommendation: "Open it yourself. It is not tried again.",
+        });
+      } else newTrouble ??= err;
+    }
+  }
+  // The next run tries again. Drafts already saved are found in their threads, and nothing counts as listed yet.
+  if (newTrouble) throw newTrouble;
+
+  const more = stops.length > 0;
+  const quietTooLong = !lastSummary || startedAt.getTime() - Date.parse(lastSummary) >= QUIET_SIGN_OF_LIFE_MS;
+  const news = listed.length > 0 || automaticNews > 0 || more;
+  const summary = news
+    ? buildSummary({ at: startedAt, listed, automatic: [...automatic.values()], more, limitReached })
+    : quietTooLong ? quietSummary : null;
+  if (summary && !(await send(summary))) throw new MailCheckError("summary_not_sent");
+  if (failed > worked) {
+    await deps.alert("mail-check-unread", ALERT_COOLDOWN_MS, {
+      severity: "warning",
+      subject: "The daily mail check could not read most of today's mail",
+      body: `Microsoft gave an error for ${failed} of the ${failed + worked} mails it tried, in two runs. They are listed in today's summary as not read. Open them yourself.`,
     });
   }
 
-  const more = stops.length > 0;
-  const lastSummary = await store.lastSummaryAt();
-  const quietTooLong = !lastSummary || startedAt.getTime() - Date.parse(lastSummary) >= QUIET_SIGN_OF_LIFE_MS;
-  const news = listed.length > 0 || more;
-  const summary = news
-    ? buildSummary({ at: startedAt, listed, own: [...own].map(([who, count]) => ({ who, count })), more, limitReached })
-    : quietTooLong ? quietSummary : null;
-  if (summary && !(await send(summary))) throw new MailCheckError("summary_not_sent");
-
   await store.markReported(batch.map(keyOf));
   const count = (outcome: Listed["outcome"]) => listed.filter((m) => m.outcome === outcome).length;
-  const counts = { drafts: count("draft"), decisions: count("decision"), skipped: count("skipped") + batch.length - listed.length };
+  const counts = { drafts: count("draft"), decisions: count("decision"), skipped: batch.length - count("draft") - count("decision") };
   await store.finish(run, { readThrough, ...counts, summarySent: summary !== null });
   await store.cleanUp();
   log.info({ label: "mail-check-done", ...counts, more, limit_reached: limitReached }, "mail-check-done");
 
   type Result = Pick<Listed, "outcome" | "line"> & Partial<Pick<Listed, "recommendation" | "cut">>;
 
-  async function handle(mail: MailHeader): Promise<Result> {
+  async function handle(mail: MailHeader, progress: { read: boolean; marked: boolean }): Promise<Result> {
     const skip = (line: string): Result => ({ outcome: "skipped", line });
     const decide = (line: string, recommendation: string): Result => ({ outcome: "decision", line, recommendation });
     if (!mail.fromAddress) return skip("It has no sender.");
-    if (isOurs(mail.fromAddress)) return skip("It claims to come from our own address but landed in Junk.");
 
     const key = keyOf(mail);
     const earlier = seen.get(key)?.state;
     const later = (at: string) => Date.parse(at) > Date.parse(mail.receivedAt);
-    const thread = mail.conversationId ? await mailbox.thread(mail.conversationId) : [];
+    const thread = mail.conversationId ? (await mailbox.thread(mail.conversationId))?.filter((m) => m.id !== mail.id) : [];
     if (wroteLater(sent, mail) || thread?.some((m) => !m.isDraft && isOurs(m.fromAddress) && later(m.at))) return skip("Already answered.");
     if (thread?.some((m) => m.isDraft && later(m.at))) {
-      return earlier ? { outcome: "draft", line: "The draft was written in a run that stopped halfway." } : skip("There is already a draft in this thread.");
+      if (earlier !== "drafting" && earlier !== "drafted") return skip("There is already a draft in this thread.");
+      progress.read = true; // in that earlier run
+      return {
+        outcome: "draft", line: "The draft was written in a run that stopped halfway.",
+        ...(earlier === "drafting" ? { recommendation: "Check who it goes to before you send it." } : {}),
+      };
     }
     if (earlier === "drafted") return skip("A draft was written earlier and is no longer in the thread.");
     if (!thread) return decide("The thread is too long to check for earlier answers.", "Open it yourself.");
@@ -165,6 +217,7 @@ async function check(deps: RunDeps, config: MailCheckConfig, run: number): Promi
     try {
       const body = await mailbox.text(mail.id);
       cut = body.cut;
+      progress.read = true;
       suggestion = await deps.suggest({
         fromName: mail.fromName, fromAddress: mail.fromAddress, subject: mail.subject, text: body.text, cut,
         hasAttachments: mail.hasAttachments, mayReply: !mail.replyToOther && !NO_REPLY.test(mail.fromAddress),
@@ -187,6 +240,7 @@ async function check(deps: RunDeps, config: MailCheckConfig, run: number): Promi
     if (suggestion.category === "decision") return { ...decide(suggestion.reason, suggestion.recommendation), cut };
 
     await store.mark(key, "drafting");
+    progress.marked = true;
     try {
       const draft = await mailbox.createReplyDraft(mail.id, mail.fromAddress, suggestion.reply);
       await store.mark(key, "drafted");
@@ -195,7 +249,10 @@ async function check(deps: RunDeps, config: MailCheckConfig, run: number): Promi
         ...(draft.recipientsCorrect ? {} : { recommendation: "Check who it goes to before you send it: Outlook added someone." }),
       };
     } catch (err) {
-      if (!/^mailbox_http_4(?!01|03|08|29)\d\d$/.test(errorCode(err))) throw err;
+      if (!/^mailbox_http_4(?!01|03|08|29)\d\d$/.test(errorCode(err))) {
+        progress.read = false;
+        throw err;
+      }
       return { ...decide(suggestion.reason, "Answer it yourself. Outlook did not accept the draft."), cut };
     }
   }
@@ -205,6 +262,11 @@ const NO_REPLY = /^(?:[^@]*[._+-])?(?:no[._-]?reply|do[._-]?not[._-]?reply|maile
 
 function wroteLater(sent: SentMail[], mail: MailHeader): boolean {
   return sent.some((s) => s.to.includes(mail.fromAddress) && Date.parse(s.at) > Date.parse(mail.receivedAt));
+}
+
+function isLastSummary(mail: MailHeader, lastSummary: string | null): boolean {
+  const late = lastSummary ? Date.parse(mail.receivedAt) - Date.parse(lastSummary) : NaN;
+  return mail.subject.startsWith("Mail check: ") && late >= -SUMMARY_ARRIVES_MS.before && late <= SUMMARY_ARRIVES_MS.after;
 }
 
 function who(mail: MailHeader): string {

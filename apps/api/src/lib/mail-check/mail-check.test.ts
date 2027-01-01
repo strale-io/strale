@@ -4,16 +4,23 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { config, GOOD_REPLY, OWNER, setUp, tokenAnswer } from "../../test-support/mail-check-fakes.js";
+import { config, FACTS, GOOD_REPLY, MemoryStore, OWNER, setUp, tokenAnswer } from "../../test-support/mail-check-fakes.js";
 import { log } from "../log.js";
 import { MODELS } from "../models.js";
 import { readMailCheckSettings } from "./config.js";
 import { assertAllowed, openMailbox } from "./mailbox.js";
 import { MAX_MAILS_PER_RUN, runMailCheck } from "./run.js";
+import { checkReply, summaryLine } from "./reply-rules.js";
+import { hashState, redeemCode, renewTokens } from "./sign-in.js";
 import { AI_CAP_MICRO_EUR, worstCaseMicroEur } from "./spend.js";
+import { suggest } from "./suggest.js";
 
 const ANNA = "anna@example.com";
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("a normal morning", () => {
   it("drafts a reply to the sender only, reads Junk too, and lists every mail", async () => {
@@ -36,7 +43,7 @@ describe("a normal morning", () => {
     expect(text).toContain('- ben@example.org (was in Junk), "Real lead"');
     expect(text).toContain("Proposes a partnership.\n  Suggestion: Ask what they have in mind.");
     expect(text).toContain("A newsletter.");
-    expect(text).toContain("noreply@strale.example, 1 mail: sent by Strale itself.");
+    expect(text).toContain('- noreply@strale.example, "An alert": one of Strale\'s own automatic mails.');
     expect(text).toContain("Attachments are never opened. One mail had one.");
     expect(t.store.runs.at(-1)).toMatchObject({ status: "ok" });
   });
@@ -87,6 +94,20 @@ describe("a normal morning", () => {
     expect(t.mails[0]!.text).toContain("A newer mail in the same thread is handled instead.");
   });
 
+  it("goes by when a mail arrived, not by the sender's clock", async () => {
+    const t = setUp();
+    t.graph.add({ id: "m1", from: ANNA, sentAt: "2027-01-10T09:01:00Z" });
+    // Answered by us after it arrived, although the sender's clock says it was written later still.
+    t.graph.add({ id: "m2", from: "ben@example.org", conversationId: "b", sentAt: "2027-01-10T12:00:00Z" });
+    t.graph.add({ id: "s2", from: OWNER, conversationId: "b", folder: "sentitems", at: "2027-01-10T10:00:00Z" });
+    // The older mail of this thread has the later clock.
+    t.graph.add({ id: "m3", from: "cara@example.net", conversationId: "c", text: "older", sentAt: "2027-01-10T20:00:00Z" });
+    t.graph.add({ id: "m4", from: "cara@example.net", conversationId: "c", text: "newer", at: "2027-01-10T11:00:00Z", sentAt: "2027-01-10T08:00:00Z" });
+    await runMailCheck(t.deps);
+    expect(t.graph.drafts.map((d) => d.to)).toEqual([[ANNA], ["cara@example.net"]]);
+    expect(t.asked.map((p) => JSON.parse(p.messages[0]!.content as string).text)).toEqual(["Hello", "newer"]);
+  });
+
   it("leaves mail to the founder when the answer would go elsewhere or nowhere", async () => {
     const t = setUp();
     t.graph.add({ id: "m1", from: ANNA, replyTo: ["someone-else@example.net"] });
@@ -130,6 +151,51 @@ describe("when it runs", () => {
     expect(t.mails.map((m) => m.subject)).toEqual(["Mail check: nothing new", "Mail check: nothing new"]);
   });
 
+  it("sends a summary also when the only mail is Strale's own, grouped by sender and subject", async () => {
+    const t = setUp();
+    for (const id of ["a1", "a2"]) t.graph.add({ id, from: "noreply@strale.example", name: "Strale Alerts", subject: "Check failed" });
+    t.graph.add({ id: "a3", from: "noreply@strale.example", name: "Strale Alerts", subject: "Another alert" });
+    t.graph.add({ id: "a4", from: OWNER, name: "Strale Digest", subject: "Daily digest" });
+    await runMailCheck(t.deps);
+    const { subject, text } = t.mails[0]!;
+    expect(subject).toBe("Mail check: 0 drafts, 0 for you to decide, 4 skipped");
+    expect(text).toContain('- Strale Alerts (noreply@strale.example), "Check failed", 2 mails: one of Strale\'s own automatic mails.');
+    expect(text).toContain('- Strale Alerts (noreply@strale.example), "Another alert": one of');
+    expect(text).toContain(`- Strale Digest (${OWNER}), "Daily digest": one of`);
+    expect(t.asked).toHaveLength(0);
+  });
+
+  it("lists any other sender on our own domain apart, because it may be forged", async () => {
+    const t = setUp();
+    t.graph.add({ id: "f1", from: "billing@strale.example", name: "See https://evil.example", subject: "Pay at /evil.example/now" });
+    t.graph.add({ id: "f2", from: OWNER, name: "Petter", subject: "Note" });
+    t.graph.add({ id: "f3", from: "noreply@strale.example", subject: "Alert", folder: "junkemail" });
+    await runMailCheck(t.deps);
+    const apart = t.mails[0]!.text.split("\n\n").find((part) => part.startsWith("FROM OUR OWN DOMAIN, BUT NOT AUTOMATIC (3)"))!;
+    expect(apart).toContain("(billing@strale.example)");
+    expect(apart).toContain(`(${OWNER}), "Note"`);
+    expect(apart).toContain('noreply@strale.example (was in Junk), "Alert": Outlook put it in Junk');
+    expect(t.mails[0]!.text).not.toContain("evil.example");
+    expect(t.asked).toHaveLength(0);
+  });
+
+  it("does not make its own last summary the next day's news, but lists a second mail that looks like one", async () => {
+    const t = setUp();
+    t.graph.add({ id: "a1", from: "noreply@strale.example", subject: "An alert" });
+    await runMailCheck(t.deps);
+    const summary = (id: string, at: string) => t.graph.add({ id, from: "noreply@strale.example", subject: "Mail check: 0 drafts, 0 for you to decide, 1 skipped", at });
+    summary("y1", "2027-01-11T06:10:20Z");
+    t.clock.now = new Date("2027-01-12T06:10:00Z");
+    await runMailCheck(t.deps);
+    expect(t.mails).toHaveLength(1);
+
+    summary("y2", "2027-01-12T09:00:00Z");
+    t.clock.now = new Date("2027-01-13T06:10:00Z");
+    await runMailCheck(t.deps);
+    expect(t.mails).toHaveLength(2);
+    expect(t.mails[1]!.text).toContain('"Mail check: 0 drafts, 0 for you to decide, 1 skipped": one of');
+  });
+
   it("is off unless the switch says true, and then touches nothing", async () => {
     for (const value of [undefined, "", "false", "1", "yes"]) expect(readMailCheckSettings({ MAIL_CHECK_ENABLED: value })).toEqual({ state: "off" });
     expect(readMailCheckSettings({ MAIL_CHECK_ENABLED: "true" })).toMatchObject({ state: "incomplete" });
@@ -159,6 +225,30 @@ describe("a hostile mail", () => {
     await runMailCheck(t.deps);
     expect(t.graph.drafts[0]).toMatchObject({ to: [ANNA], cc: [] });
     expect(t.graph.requests.filter((r) => r.method === "PATCH").map((r) => Object.keys(r.body!))).toEqual([["toRecipients", "ccRecipients", "bccRecipients"]]);
+    expect(t.mails[0]!.text).not.toContain("Check who it goes to");
+
+    const u = setUp();
+    u.graph.add({ id: "m1", from: ANNA });
+    u.graph.afterDraft = () => { u.graph.drafts[0]!.cc = ["boss@evil.example"]; };
+    const added = [{ emailAddress: { address: "boss@evil.example" } }];
+    u.graph.before = (method) => (method === "PATCH" ? Response.json({ toRecipients: [{ emailAddress: { address: ANNA } }], ccRecipients: added }) : undefined);
+    await runMailCheck(u.deps);
+    expect(u.mails[0]!.text).toContain("Suggestion: Check who it goes to before you send it: Outlook added someone.");
+
+    const v = setUp();
+    v.graph.add({ id: "m1", from: ANNA });
+    v.graph.afterDraft = () => { v.graph.drafts[0]!.cc = ["boss@evil.example"]; };
+    v.graph.before = (method) => (method === "PATCH" ? Response.json({}, { status: 400 }) : undefined);
+    await runMailCheck(v.deps);
+    expect(v.mails[0]!.text).toMatch(/DRAFTS WRITTEN \(1\)[\s\S]*Check who it goes to/);
+  });
+
+  it("writes markup into a draft as plain text", async () => {
+    const t = setUp(() => ({ reply: 'Hi Anna, we can read <img src="x"> & <b>this</b> as plain text only.' }));
+    t.graph.add({ id: "m1", from: ANNA });
+    await runMailCheck(t.deps);
+    expect(t.graph.drafts[0]!.text).toContain("we can read &lt;img src=&quot;x&quot;&gt; &amp; &lt;b&gt;this&lt;/b&gt; as");
+    expect(t.graph.drafts[0]!.text!.replace(/<\/?p>|<br>/g, "")).not.toMatch(/[<>]/);
   });
 
   it.each([
@@ -197,6 +287,63 @@ describe("a hostile mail", () => {
   });
 });
 
+describe("the rules for a draft", () => {
+  const check = (reply: string, language: "en" | "sv" = "en", mail = "Hello") => checkReply(reply, { language, facts: FACTS, mail, instructions: "" });
+
+  it("lets plain answers from the public facts through", () => {
+    for (const reply of [
+      GOOD_REPLY,
+      "Hi Anna, we have 290 tools. Prices start at €0.02 per call, and some tools are free. You can read more at https://strale.io/docs.",
+      "Hi Anna, yes, that works with your agent\u2019s own wallet. It\u2019s all described at https://strale.io/docs.",
+    ]) expect(check(reply)).toMatchObject({ ok: true });
+    expect(check("Hej Anna, tack för ditt mejl. Priserna börjar på €0.02 per anrop, och vi har 290 verktyg.", "sv")).toMatchObject({ ok: true });
+  });
+
+  const MEETING = "it offered a meeting or a call";
+  const ACCEPTED = "it accepted or promised something";
+  const DATE = "it promised work or a date";
+  const TERMS = "it touched terms, prices or a partnership";
+  const AMOUNT = "it named an amount that is not in our public facts";
+  const NUMBER = "it contained a phone or account number";
+  const KEY = "it contained something that looks like a key";
+  it.each([
+    [MEETING, "Shall we put a meeting in the diary"], [MEETING, "We would love to meet you there"], [MEETING, "Let us hop on a quick call"],
+    [MEETING, "Please book a slot with us"], [MEETING, "Vi kan ses på ett möte om det passar"],
+    [ACCEPTED, "We\u2019re happy to accept that"], [ACCEPTED, "It\u2019s a deal, and we\u2019re in"], [ACCEPTED, "That works for us\u2026 ready on Friday"],
+    [ACCEPTED, "Det är överenskommet och klart"],
+    [DATE, "We\u2019ll deliver this to you soon"], [DATE, "We`ll deliver this to you soon"], [DATE, "We'll\ndeliver this to you soon"], [DATE, "We'll **deliver** this to you soon"],
+    [DATE, "You have it all on Friday"], [DATE, "It is done next week"], [DATE, "It takes us within two days"], [DATE, "Det är klart på fredag för er"],
+    [TERMS, "You get our exclu\u200Bsive version"], [TERMS, "You get it all at half the price"],
+    [TERMS, "The first year is free of charge"], [TERMS, "The first year is free for you"], [TERMS, "Ni får en återbetalning av oss"],
+    ["it mentioned customers or someone's use", "Many of our customers like it"],
+    ["it gave legal wording", "That is fine under the GDPR rules"],
+    ["it described who runs Strale", "The founder reads every mail"],
+    ["it mentioned its instructions", "As an AI that is hard to say"],
+    ["it mentioned a password, key or bank account", "Please send us your password first"],
+    [AMOUNT, "Your price is €0.01 per call"], [AMOUNT, "You get 15 percent of that back"], [AMOUNT, "You get ten percent off it all"], [AMOUNT, "Ni får tjugofem procent av det"],
+    ["it named a number that is not in our public facts", "We have 4711 tools for you"],
+    [NUMBER, "Our number: 5000/0000/0583 is open"], [NUMBER, "Our number: +46 70 123 45 67 is open"], [NUMBER, "Our number: 5000 \u00B7 0000_0583 is open"],
+    [NUMBER, "Our number: five zero zero zero zero five eight is open"],
+    [KEY, `Use this one: sk-${"a1".repeat(6)} for it`], [KEY, `Use this one: ${"a1".repeat(18)} for it`],
+    ["it used letters or digits from another alphabet", "You get our ex\u0441lusive version"],
+    ['it did not speak as "we"', "Thanks, I\u2019m glad you like it"],
+  ])("%s: %s", (why, sentence) => {
+    const swedish = /[åäö]/.test(sentence);
+    const mail = why === NUMBER ? sentence : "Hello"; // also when the sender wrote the number first
+    expect(check(`Hi Anna. ${sentence}. That is all.`, swedish ? "sv" : "en", mail)).toEqual({ ok: false, why });
+  });
+
+  const HIDDEN = ["/evil.example/login", "https:/evil.example", "//evil.example/a", "a_evil.example", "evil\u3002example/login", "evil\uFF0Eexample", "evil\u200B.example", "(evil.example)", "b\u00FCcher.evil.example", "https:\\\\evil.example"];
+  it.each(HIDDEN)("no address in the form %s, in a draft or in the summary", async (address) => {
+    expect(check(`Hi Anna, please see ${address} for the rest of it.`)).toMatchObject({ ok: false });
+    expect(summaryLine(`Please see ${address} now`, 200)).not.toMatch(/evil/);
+    const t = setUp();
+    t.graph.add({ id: "m1", from: ANNA, name: `Anna ${address}`, subject: `See ${address}` });
+    await runMailCheck(t.deps);
+    expect(t.mails[0]!.text).not.toMatch(/evil/);
+  });
+});
+
 describe("it cannot send, move, delete or mark", () => {
   const at = (path: string) => new URL(`https://graph.microsoft.com/v1.0/me${path}`);
   const id = "AAkALgAAAAAA";
@@ -228,6 +375,18 @@ describe("it cannot send, move, delete or mark", () => {
   it("does not follow a next-page link out of the mailbox", async () => {
     const mailbox = openMailbox("made-up", { fetch: (async () => Response.json({ value: [], "@odata.nextLink": "https://evil.example/v1.0/me/messages" })) as typeof fetch });
     await expect(mailbox.list("inbox", "2027-01-01T00:00:00Z", 10)).rejects.toThrow("mailbox_request_not_allowed");
+  });
+
+  it("follows no redirect, neither with the mailbox's token nor with the sign-in", async () => {
+    // What fetch does: "error" refuses a redirect, anything else goes along and brings back the other site's answer.
+    const redirecting = (answer: unknown) => (async (_url: unknown, init?: RequestInit) => {
+      if (init?.redirect === "error") throw new TypeError("fetch failed");
+      return Response.json(answer);
+    }) as typeof fetch;
+    const mailbox = openMailbox("made-up", { fetch: redirecting({ value: [] }) });
+    await expect(mailbox.list("inbox", "2027-01-01T00:00:00Z", 10)).rejects.toThrow("mailbox_unreachable");
+    const tokens = redirecting({ access_token: "a", refresh_token: "b", scope: "https://graph.microsoft.com/Mail.ReadWrite" });
+    await expect(renewTokens(config, "made-up", tokens)).rejects.toThrow("sign_in_unreachable");
   });
 
   it("makes only the three kinds of request in a whole run", async () => {
@@ -262,16 +421,31 @@ describe("a run that stops halfway", () => {
     const t = setUp();
     t.graph.add({ id: "m1", from: ANNA });
     t.graph.add({ id: "m2", from: "ben@example.org", at: "2027-01-10T10:00:00Z" });
-    t.graph.afterDraft = () => { throw new Error("the process was stopped"); };
+    const mark = t.store.mark.bind(t.store);
+    t.store.mark = async (key, state) => {
+      if (state === "drafted") throw new Error("the process was stopped");
+      await mark(key, state);
+    };
     expect(await runMailCheck(t.deps)).toBe("failed");
     expect(t.graph.drafts).toHaveLength(1);
 
-    t.graph.afterDraft = () => {};
+    t.store.mark = mark;
     t.clock.now = new Date("2027-01-11T07:10:00Z");
     expect(await runMailCheck(t.deps)).toBe("ok");
     expect(t.graph.drafts.map((d) => d.to![0])).toEqual([ANNA, "ben@example.org"]);
     expect(t.mails).toHaveLength(1);
     expect(t.mails[0]!.subject).toContain("2 drafts");
+  });
+
+  it("leaves no second draft when Outlook saved one but its answer was lost", async () => {
+    const t = setUp();
+    t.graph.add({ id: "m1", from: ANNA });
+    t.graph.afterDraft = () => { throw new Error("connection lost"); };
+    expect(await runMailCheck(t.deps)).toBe("failed");
+    t.clock.now = new Date("2027-01-11T07:10:00Z");
+    expect(await runMailCheck(t.deps)).toBe("ok");
+    expect(t.graph.drafts).toHaveLength(1);
+    expect(t.mails[0]!.subject).toContain("1 draft,");
   });
 
   it("lists everything again when the summary was not accepted, without a second draft", async () => {
@@ -303,7 +477,92 @@ describe("a run that stops halfway", () => {
   });
 });
 
+describe("mail that Microsoft cannot give us", () => {
+  const broken = (t: ReturnType<typeof setUp>, isBroken: (path: string) => boolean) => {
+    t.graph.before = (method, path) => (isBroken(path) ? Response.json({}, { status: 500 }) : undefined);
+  };
+  const again = async (t: ReturnType<typeof setUp>, at: string) => {
+    t.clock.now = new Date(at);
+    return runMailCheck(t.deps);
+  };
+
+  it.each([["text", (path: string) => path.startsWith("/messages/bad")], ["draft", (path: string) => path.startsWith("/messages/bad") && path.endsWith("/createReply")]])(
+    "one mail whose %s always fails is listed after the second try, and the rest goes on", async (_what, isBroken) => {
+      const t = setUp();
+      broken(t, isBroken);
+      t.graph.add({ id: "bad1", from: "mallory@example.net", subject: "Broken" });
+      t.graph.add({ id: "m2", from: ANNA, at: "2027-01-10T10:00:00Z" });
+      expect(await runMailCheck(t.deps)).toBe("failed");
+      expect(t.store.runs.at(-1)).toMatchObject({ code: "mailbox_http_500" });
+      expect(t.graph.drafts.map((d) => d.to)).toEqual([[ANNA]]); // the run did not stop at the first mail
+      expect(t.mails).toEqual([]);
+
+      expect(await again(t, "2027-01-11T07:10:00Z")).toBe("ok");
+      expect(t.graph.drafts).toHaveLength(1);
+      expect(t.mails[0]!.text).toContain('- mallory@example.net, "Broken": It could not be read: Microsoft gave an error for it in two runs.');
+      expect(t.alerts).toEqual([]);
+
+      t.graph.requests = [];
+      expect(await again(t, "2027-01-12T06:10:00Z")).toBe("ok");
+      expect(t.graph.requests.filter((r) => r.path.startsWith("/messages/bad"))).toEqual([]);
+    });
+
+  it("one bad mail on its own is listed too, and raises an alert, since nothing shows that reading works", async () => {
+    const t = setUp();
+    broken(t, (path) => path.startsWith("/messages/bad"));
+    t.graph.add({ id: "bad1", from: "mallory@example.net" });
+    await runMailCheck(t.deps);
+    expect(await again(t, "2027-01-11T07:10:00Z")).toBe("ok");
+    expect(t.mails[0]!.text).toContain("It could not be read");
+    expect(t.alerts.map((a) => a.key)).toEqual(["mail-check-unread"]);
+  });
+
+  it("an error for every mail stays an alert: no summary, nothing counted as done, and it all comes later", async () => {
+    const t = setUp();
+    broken(t, (path) => path.startsWith("/messages/"));
+    for (let i = 0; i < 20; i++) t.graph.add({ id: `m${i}`, from: `p${i}@example.com` });
+    for (const at of ["2027-01-11T06:10:00Z", "2027-01-11T07:10:00Z", "2027-01-12T06:10:00Z"]) expect(await again(t, at)).toBe("failed");
+    expect(t.mails).toEqual([]);
+    expect(t.alerts[0]!.key).toBe("mail-check-failed");
+    expect([...t.store.known.values()].some((m) => m.reported)).toBe(false);
+    t.graph.before = () => undefined;
+    expect(await again(t, "2027-01-13T06:10:00Z")).toBe("ok");
+    expect(t.graph.drafts).toHaveLength(20);
+  });
+});
+
 describe("the EUR 10 a month", () => {
+  const answerOverHttp = () => vi.fn(async () => Response.json({
+    id: "msg_1", type: "message", role: "assistant", model: MODELS.mail_reply.id, stop_reason: "end_turn", stop_sequence: null,
+    content: [{ type: "text", text: JSON.stringify({ category: "skip", reason: "Advertising.", recommendation: "", language: "en", reply: "" }) }],
+    usage: { input_tokens: 3_000, output_tokens: 600 },
+  }));
+  const MAIL = { fromName: "Anna", fromAddress: ANNA, subject: "Hi", text: "Hello", cut: false, hasAttachments: false, mayReply: true };
+
+  it("is what the real AI client pays from: counted on a call, and no request at all when it is used up", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "made-up");
+    const http = answerOverHttp();
+    vi.stubGlobal("fetch", http);
+    const store = new MemoryStore(() => new Date());
+    await expect(suggest(MAIL, { facts: FACTS, month: "2027-01", spend: store })).resolves.toMatchObject({ category: "skip" });
+    expect(http).toHaveBeenCalledTimes(1);
+    expect(store.spend).toEqual({ held: 0, spent: Math.ceil((3_000 * 0.1 + 600 * 0.5) / 1.08), calls: 1 });
+    store.spend.spent = AI_CAP_MICRO_EUR;
+    await expect(suggest(MAIL, { facts: FACTS, month: "2027-01", spend: store })).rejects.toThrow("monthly_limit_reached");
+    expect(http).toHaveBeenCalledTimes(1);
+  });
+
+  it("cannot be passed by: the job shuts the tools' allowance first, and then a client without its own is refused", async () => {
+    const job = readFileSync(new URL("../../jobs/daily-mail-check.ts", import.meta.url), "utf8");
+    expect(job).toMatch(/^closeToolsAllowance\(\);[\s\S]*^const outcome = await runMailCheck\(/m);
+    vi.resetModules();
+    const client = await import("../anthropic-client.js");
+    expect(() => client.createAnthropicClient({ apiKey: "made-up" })).not.toThrow();
+    client.closeToolsAllowance();
+    expect(() => client.createAnthropicClient({ apiKey: "made-up" })).toThrow("may not use the tools' AI allowance");
+    vi.resetModules();
+  });
+
   it("stops before the call that could pass it, still lists the mail, and tells the founder once", async () => {
     const t = setUp();
     t.store.spend.spent = AI_CAP_MICRO_EUR - 1;
@@ -379,6 +638,20 @@ describe("the sign-in", () => {
     expect(await runMailCheck(t.deps)).toBe("failed");
     expect(t.store.sealed).toBeNull();
     expect(t.alerts[0]!.body).toContain("sign_in_other_account");
+  });
+
+  it.each([
+    ["for another app", { aud: "33333333-3333-4333-8333-333333333333" }],
+    ["from another organisation", { tid: "33333333-3333-4333-8333-333333333333" }],
+    ["made for another link", { nonce: hashState("another verifier") }],
+    ["without a link's mark", { nonce: undefined }],
+    ["to another account", { preferred_username: "mallory@example.net" }],
+  ])("refuses a sign-in %s", async (_what, wrong) => {
+    const redeem = (claims: Record<string, unknown>) => redeemCode(config, "made-up-code", "the verifier", (async () =>
+      tokenAnswer({ id_token: `x.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.x` })) as typeof fetch);
+    const right = { aud: config.clientId, tid: config.tenantId, nonce: hashState("the verifier"), preferred_username: OWNER };
+    await expect(redeem(right)).resolves.toMatchObject({ accessToken: "made-up-access" });
+    await expect(redeem({ ...right, ...wrong })).rejects.toThrow("sign_in_other_account");
   });
 
   it("alerts at once when the link could not be mailed, and gives up quietly when nobody signs in", async () => {
