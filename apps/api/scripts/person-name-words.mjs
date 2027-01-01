@@ -27,11 +27,13 @@ const lib = fileURLToPath(new URL("../src/capabilities/lib/", import.meta.url));
 
 // ─── What person-name.ts already knows ───────────────────────────────────────
 const code = readFileSync(join(lib, "person-name.ts"), "utf8");
-const given = new Set([.../const GIVEN_NAMES = new Set\(\(\n([\s\S]*?)\n\)/.exec(code)[1].matchAll(/"([^"]*)"/g)].map(m => m[1]).join("").split(" "));
-const long = [...given].filter(name => name.length >= 4);
+const list = name => [...new RegExp(`const ${name} = \\(\n([\\s\\S]*?)\n\\)`).exec(code)[1].matchAll(/"([^"]*)"/g)].map(m => m[1]).join("").split(" ");
+const common4 = list("COMMON_NAMES"), nordicAndTurkish = list("NORDIC_AND_TURKISH_NAMES");
+const given = new Set([...common4, ...nordicAndTurkish]);
+const long = [...common4.filter(name => name.length >= 4), ...nordicAndTurkish.filter(name => name.length >= 5)];
 const SAINT = /(?:^| )(?:saint|san|santa|santo|sao|st) /;
 
-const plain = word => word.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/ø/g, "o").replace(/ł/g, "l").replace(/ı/g, "i");
+const plain = word => word.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/ø/g, "o").replace(/ł/g, "l").replace(/ı/g, "i").replace(/ð/g, "d").replace(/þ/g, "th").replace(/æ/g, "ae");
 const split = text => plain(text ?? "").split(/[^\p{L}]+/u).filter(Boolean);
 const rests = word => long.filter(name => word.length >= name.length + 3)
   .flatMap(name => [...(word.startsWith(name) ? [word.slice(name.length)] : []), ...(word.endsWith(name) ? [word.slice(0, -name.length)] : [])]);
@@ -117,7 +119,7 @@ const named = new Set([...scowl(["english-proper-names"], 50).keys()].map(plain)
 for (const { properties: p } of JSON.parse(readFileSync(join(folder, "places.geojson"), "utf8")).features) {
   for (const name of [p.name, p.nameascii]) {
     const one = split(name).join("");
-    add(one, p.pop_max >= 200_000 || named.has(one));
+    add(one, p.pop_max >= 50_000 || named.has(one));
     if (p.pop_max >= 100_000) phrase(split(name));
   }
   const country = split(p.adm0name);

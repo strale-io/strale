@@ -143,10 +143,10 @@ limitations:
   - title: Not for looking up people
     text: >-
       Handles, email addresses and text that reads as a person's name are refused as a topic, and using the tool to follow
-      a private person is not allowed, also where the check misses the name. It knows about 750 common first names. It
-      misses rarer first names, which are most names in some languages; first names that are also everyday words or places,
+      a private person is not allowed, also where the check misses the name. It knows about 1,500 common first names. It
+      misses the others, which are most names in some languages, such as Vietnamese; first names that are also everyday words or places,
       such as Grace, Mark and Jordan; a surname on its own or with an initial; a few surnames that are ordinary words; names
-      that are split up, misspelt or written with digits or look-alike letters; some names written as one word; and names in other alphabets than the Latin one.
+      that are split up, misspelt or written with digits or look-alike letters; short names written as one word; and names in other alphabets than the Latin one.
     category: legal
     severity: warning
   - title: People can be mentioned in the posts

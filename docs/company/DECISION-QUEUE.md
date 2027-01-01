@@ -14,38 +14,35 @@ fill the expanded panel.
 
 ## OPEN
 
-**DQ-61** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **the new tool for public posts is built and hidden; two questions before it can be sold: is your rule enough where the network says nothing about resale, and may it carry the personal-data label**
+**DQ-61** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **the new tool for public posts is built and hidden; may we sell it although the network says nothing about resale, and with a label that covers opinions, health and faith**
 
-*What is established (2027-01-01):*
-- `public-posts-search` (proposed at €0.03) returns recent Mastodon posts that carry a hashtag. This version reads Mastodon only, not Bluesky. The source is free and needs no account.
-- The server we read, mastodon.social, allows automated reading: "Anyone, or any computer, might access your Content". It does not say whether a paid service may pass posts on, and the writers keep their rights.
-- Your rule (DEC-20270101-D) says such posts "may be returned per call". Our gate for new tools still asks for terms that permit resale, so it stops this tool.
-- mastodon.social also says "You are not allowed to use the contents of this website for LLM training", and bars AI companies' crawlers. Our answer passes the ban on to the customer. We cannot check that they follow it.
-- The answers hold posts and handles of people. We keep neither. A new kind of personal data needs your yes.
-- We have not measured how many posts a search returns. Only writers who allow indexing are included, so it can be few. We count before launch.
+*What it does:* `public-posts-search` (proposed at €0.03) returns recent posts with a hashtag, written on one Mastodon server, mastodon.social. Posts from other servers are dropped, because we have not read their terms. We keep no posts and no names of writers.
 
-*Your rule forbids searching for a private person. The check is not watertight:*
-- It refuses a topic when one of about 750 common first names stands beside a word that could be a surname.
-- Tested on made-up pairs of first names and surnames from 23 languages, it refused 98 of 100 when it knew the first name. Over all first names, rare ones included, it refused only 31 of 100.
-- These get through:
-  - rarer first names
-  - 113 first names that are also everyday words or places, with a surname: Grace, Mark, Jordan
-  - a surname alone, or an initial with a surname
-  - a few surnames that are ordinary words
-  - a name that is split up or misspelt, or has digits in place of letters
-  - a very short first name written as one word with the surname (timtestsson)
-  - look-alike letters, and names in other alphabets
-- Such a search finds posts that carry the name as a hashtag, not the person's own list of posts.
-- It also refuses some ordinary topics: 13 of 200 in our test, such as Harry Potter and Harley Davidson. Those calls are free.
+*Question 1, resale:*
+- **Reading is allowed.** The server's robots.txt, the file that tells programs what they may read, leaves these pages open to any reader (read 2027-01-01). That is our best evidence. The terms only warn users that "any computer" might read their posts.
+- **Resale is not mentioned,** and the writers keep their rights. Your rule (DEC-20270101-D) says such posts "may be returned per call". Our gate for new tools still asks for terms that permit resale, so it stops this tool.
+- The server forbids using its content to train AI models. Our answer tells the customer so, but we cannot check.
+
+*Question 2, the label:* name, behaviour and special-category (opinions, health, faith). People write about such things, and the tool cannot tell which posts do. Posts can also mention other people, who did not choose to be there. Whether we may pass on what a post says about somebody else's health or faith is a legal question we have not settled.
+
+*If a writer objects:* they email compliance@strale.io. You add them to a hidden list in Railway with a small script, and their posts are left out from then on. Copies that customers already have stay with them.
+
+*Your rule forbids searching for a private person. Our check misses some:*
+- It knows about 1,500 common first names. When one stands beside a possible surname, it refused 97 of 100 in our test. Counting all first names from 23 languages, it refused 37 of 100.
+- It misses first names not on the list (most Vietnamese and Indian ones, for instance), first names that are also everyday words (Grace, Mark), surnames alone or with an initial, a few surnames that are ordinary words, short names written as one word, misspelt or split names, digits for letters, and other alphabets.
+- Such a search finds posts with the name as a hashtag, not the person's own posts.
+- It also refuses some ordinary topics, such as Harry Potter: 13 of 200 in our test. Those calls are free.
+
+*Not known:* how many posts a search returns. It can be few. We count before launch.
 
 *The options:*
-1. Yes to both: the rule is enough for mastodon.social, and the tool carries the label "name, behaviour".
+1. Yes to both: sell it for mastodon.social, with that label.
 2. Ask mastodon.social in writing first. A session drafts it and you send it.
 3. Leave the tool hidden.
 
-*My recommendation:* option 1. Your rule names Mastodon servers that allow it, reading is openly allowed, writers who do not want to be indexed are left out, and no posts are stored. You would be accepting the gaps in the name check listed above.
+*My recommendation:* option 1. Your rule names Mastodon servers that allow it, reading is open, writers can stay out, and we store no posts. You would be accepting the gaps in the name check and the open question about people mentioned in posts.
 
-*Consequence:* with option 1 a session records your yes, counts the posts live and launches the tool after review. The network or a writer could still object, and we would then stop. With options 2 and 3 the tool stays hidden.
+*Consequence:* with option 1 a session records your yes, counts the posts live and launches the tool after review. The server or a writer could still object, and we would then stop. With options 2 and 3 it stays hidden.
 
 **DQ-60** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **our Hacker News search is on sale, and the site's owner has terms that forbid commercial use of it; ask them in writing, or take the tool off sale**
 

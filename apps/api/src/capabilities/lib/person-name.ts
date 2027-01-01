@@ -10,7 +10,7 @@ import lists from "./person-name-words.data.json" with { type: "json" };
  * music" pass and "Christian Testsson" does not. An ordinary word that is also
  * a surname, such as "church" or "king", counts as a surname.
  *
- * What it misses: rarer given names, names that are everyday words or places
+ * What it misses: given names not on the lists, names that are everyday words or places
  * (Austin, Mark, Grace; left out because they would refuse more stories than
  * people), a surname alone or one that is an ordinary word ("Anna Music"),
  * split or misspelt names, "timdoe", digits for letters and other alphabets
@@ -21,7 +21,7 @@ import lists from "./person-name-words.data.json" with { type: "json" };
  * The word lists are built by apps/api/scripts/person-name-words.mjs, which
  * names their sources and licences.
  */
-const GIVEN_NAMES = new Set((
+const COMMON_NAMES = (
   "aaron abdul abdullah abigail adam adrian adriana agnes agnieszka ahmed ahmet aiden aino aisha alain alan albert alberto aldo alejandro aleksandr " +
   "aleksandra alessandro alessia alex alexander alexandra alexandre alexey ali alice alicia aline alison alvaro amanda amina amir amit amy ana ananya " +
   "anastasia anders andre andrea andreas andrei andrew andrey andrzej angela angelo anil anita anja anjali anna anne anneke annie anthony antoine " +
@@ -58,7 +58,47 @@ const GIVEN_NAMES = new Set((
   "tim timothy tina tobias tom tomas tomasz tommy tony torsten tracy trevor tyler ulf ulrich ursula uwe valentina valeria valerie vanessa veronica " +
   "veronique vijay viktor viktoria vincent vincenzo vladimir volker volodymyr walter wendy werner wilhelm wilhelmina willem william winston wolfgang " +
   "xavier yasmin youssef yuki yulia yusuf yves yvonne zachary zahra zainab zdenek zehra zeynep zoe zofia zoltan"
-).split(" "));
+).split(" ");
+/**
+ * More first names from Sweden, Denmark, Norway, Finland, Iceland and Turkey: those that at least 60, 50, 60, 60, 10 and 40
+ * people from there carry on Wikidata (CC0), read on 2027-01-01. Left out, as above, are names that are also everyday
+ * words, in English or at home (Liv, Stig, Onni, Deniz, Barış).
+ */
+const NORDIC_AND_TURKISH_NAMES = (
+  "aage aarne aarno aaro abdulkadir abdulkerim abdurrahman adem adnan agneta agnete agust ahti aimo ake aki akif aksel akseli albin aleksanteri aleksi " +
+  "alfred algot allan alma alper alperen altan andri ann anneli anni annika annikki anssi antero antti anu arda ari arif arild arja armas arnar arni arnt " +
+  "aron arto arttu arvi arvid arzu asa ase asger asim asko asta atakan atilla atli audur augusta aulis avni axel ayca aydin ayhan aykut ayla aylin " +
+  "aysegul aysel aysun aziz bahadir baldur banu baran barbro basak batuhan bekir benedikt berat berk berkay berna bertil betul birger birgir birkir birna " +
+  "birsen bjarki bjarni bjorgvin bodil borge borje britta bror bryndis brynjar bugra bulent burcin burcu burhan busra cagatay cagla caglar cagri cahit " +
+  "canan caner cansu carina carolina celal cem cemal cemil cengiz cenk ceren cetin cevat cevdet christer cigdem cihan coskun cuneyt dagur damla demet " +
+  "derya didem dilara dogan dogukan dursun duygu ebru ece ecem eda edda edvard eero eetu eeva efe egil eija eila einar eino eirik eirikur ekrem elina " +
+  "elis elof elsa emel emelie emilia emin emirhan emmi emrah ender enes engin enis ensio enver eray ercan erdal erdem erdinc erdogan eren ergun erhan " +
+  "erkan erkki erla erland erling erol ersin ertan ertugrul esat esin esko espen esra ethem evert evren eyup ezgi fahrettin fahri faik faruk fatih fehmi " +
+  "ferhat feridun ferit fevzi filip filiz finn flemming folke frida fridrik fuat funda furkan fusun galip gamze gerda gert gertrud gisli gizem gokce " +
+  "gokhan gorkem gosta gote gozde greta gudjon gudmundur gudni gudrun gulsah gunnel gurkan gustaf haci hakki halil halit halla halldor halldora " +
+  "hallgrimur haluk halvor hamdi hamit hampus hande hanna hannele hannes hannu harald haraldur harri harun haukur haydar hayri hedvig heikki helene helge " +
+  "helgi heli helle helmer hikmet hildur hilkka hilmar hilmi hjalmar hjalti hordur hulda hulya husnu ihsan ilhan ilker ilkka ilknur ilmari ilona ilpo " +
+  "ilyas inga ingeborg ingegerd ingi ingibjorg ingvar inkeri irem irfan ismet ismo ivar izzet jaakko jaana jakobina jalmari janne jari jarkko jarmo jarno " +
+  "jenni jere jesse johann jon jona joni joona joonas jorgen jorma jorn jouko jouni juhana juhani juho julius jussi juuso jyrki kaan kaare kaarina kaarle " +
+  "kaarlo kadir kaija kaisa kaj kajsa kalervo kalevi kalle kamil kari karolina katariina kati katja katri kauko kaya kazim keijo kemal kenan kerem kerim " +
+  "kerttu kimmo kirsi kirsti kjartan klas koray krister kristian kristiina kristin kristinn kristjan kubilay kubra kustaa kyosti larus lasse lassi lauri " +
+  "leena levent leyla liisa lina linus lotta lotte ludvig lutfi maarit mahir mahmut maija margit margret mari marita marja marjatta marjo markku marte " +
+  "martine martti mathias mathilda matias matilda mauno mauri mauritz mehmed melih melike melis meltem meral merete merja mert merve mesut metin mia " +
+  "miika miikka mika mikkel mikko minna mirja mithat moa mogens muammer muge muhammed muhammet muharrem muhittin munir musa mutlu muzaffer naci nazan " +
+  "nazli necati necdet necmettin nedim nejat neslihan nesrin nevzat niels nihat niilo niina niko nilgun nilufer niyazi noora nurcan nurettin nuri nusret " +
+  "oguz oguzhan oiva okan oktay ola olafur olav olavi ole olle olli oluf omer onder orhan orn orri oskari osmo ossi outi ove oya ozan ozcan ozge ozgur " +
+  "ozkan ozlem paavo paivi panu pasi patrik pauli peder pehr pelin pentti pernille pertti petter petteri petur pia pinar pirjo pirkko pontus poul preben " +
+  "ragnar ragnheidur rahmi raija raimo rannveig rauno recep refik reidar reijo reino remzi ridvan rifat riikka riitta riku risto ritva riza roald saara " +
+  "sabahattin sabri sadik sahin sait sakari sakir salih samet sami samuli sanna santeri sebnem seda sedat selahattin selcuk selen selim selin selma sema " +
+  "semih semra senol seppo serap sercan serdar serhat serkan serpil servet sevim sevket sevki sibel sigfus signe sigridur sigrun sigurd sigurdur simo " +
+  "sinan sinem sinikka sirkka sirpa sixten snorri solveig soner staffan steen steinunn sten stina sture suat sukru sule suleyman sulo sune sureyya " +
+  "susanna suvi svante sveinn svend sverre tage taha tahir tahsin taner tapani tapio tarik tarja tauno tayfun teemu teoman teppo terhi tero teuvo tevfik " +
+  "thordur thorir thorsteinn thorunn thorvaldur tiina timo tolga tomi tommi tonje torben torbjorn tord tove troels trond truls tryggvi tugba tugce tuija " +
+  "tulay tuncay tuomas tuomo turan ture turgay turgut turhan tuula tuulikki ugur ulas ulku ulla ulrika umit unal unnur urho utku vaino valtteri vedat " +
+  "veijo veikko vesa veysel vigdis viggo vilhelm vilhjalmur vilho viljo ville volkan yakup yalcin yasar yasemin yasin yavuz yesim yigit yilmaz ylva yngve " +
+  "yrjo yucel yuksel yunus zeki zerrin ziya"
+).split(" ");
+const GIVEN_NAMES = new Set([...COMMON_NAMES, ...NORDIC_AND_TURKISH_NAMES]);
 
 const TITLES = new Set(["dr", "mr", "mrs", "ms", "miss", "prof", "professor", "sir", "herr", "frau", "monsieur", "madame"]);
 
@@ -80,12 +120,13 @@ const SAINT = new Set(["saint", "san", "santa", "santo", "sao", "st"]);
 /** Other places and companies of two words or more that hold a given name, but do not begin with one: "rio de janeiro", "hbo max". */
 const PLACES = new Set(lists.places);
 const LONGEST_PLACE = Math.max(...lists.places.map(place => place.split(" ").length));
-const LONG_GIVEN_NAMES = [...GIVEN_NAMES].filter(name => name.length >= 4);
+/** The names looked for inside a longer word. The second list starts at five letters: "tage" and "anni" end and begin too many words. */
+const LONG_GIVEN_NAMES = [...COMMON_NAMES.filter(name => name.length >= 4), ...NORDIC_AND_TURKISH_NAMES.filter(name => name.length >= 5)];
 /** "Carlsberg", "Jamestown", "Annapolis": what stands after a given name in the name of a town. "Annaberg" has no s and can be a person. */
 const TOWN_ENDING = /^(?:s(?:berg|borg|burg|burgh|dorf|hafen|hamn)|s?(?:town|ville|polis))$/;
 
 /** Letters with their accents taken off, in small letters: "JÜRGEN" gives "jurgen", and "Paweł" gives "pawel". */
-const plain = (word: string) => word.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/ø/g, "o").replace(/ł/g, "l").replace(/ı/g, "i");
+const plain = (word: string) => word.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/ø/g, "o").replace(/ł/g, "l").replace(/ı/g, "i").replace(/ð/g, "d").replace(/þ/g, "th").replace(/æ/g, "ae");
 
 /** The words of a text, with "JaneDoe" read as two and "Jane's" as "jane". */
 export function nameWords(text: string): string[] {
