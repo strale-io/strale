@@ -4,8 +4,8 @@ Intent: correct what the first weekly listings check found wrong in our own text
   `swedish-company-data` or `kyb-essentials-se`, which are off sale. The capabilities catalogue is regenerated from the live list.
 - **The places outside** change only when a package is released or somebody edits them. The list with ready texts is with the
   coordinator, not in the repository.
-- **Also off the Swedish tool:** the suggestions after a free call, the Zapier app's company lookup (GB, NO and FI now), the
-  Cursor guide and the smoke test for bundles. The home page port and the guides that name it are hidden by the website itself
+- **Also off the Swedish tool:** the suggestions after a free call, the Cursor guide and the smoke test for bundles. The Zapier
+  app and the n8n node still offer SE in code: a test keeps the two equal, and the lookup may come back. The home page port and the guides that name it are hidden by the website itself
   while the tool is off sale, so they are left for its return.
 - **The check:** a "not found" page is unread, not right, also when only its heading says so; a refusal halfway through a search or a list of articles reaches a
   person; a cut line is always valid text; the "did not run" notice is taken off also when GitHub trimmed it; the issue puts

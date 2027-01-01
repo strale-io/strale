@@ -23,11 +23,14 @@ Potential name matches do not establish identity or determine whether to pay.
 
 | Action | Inputs | Mapped tool(s) |
 |---|---|---|
-| Look Up a Company | Country, registration number or company name | `uk-company-data`, `norwegian-company-data`, `finnish-company-data` (one fixed tool per country, GB, NO and FI; each takes a number or a name) |
+| Look Up a Company | Country, registration number or company name | `uk-company-data`, `swedish-company-data`, `norwegian-company-data`, `finnish-company-data` (one fixed tool per country; name lookup in GB, NO and FI, SE requires a number) |
 | Check an EU VAT Number | EU VAT number including country prefix | `vat-validate` |
 | Check an IBAN | IBAN | `iban-validate` |
 | Check an Email Address | Email address | `email-validate` |
 | Screen a Name | Person’s name, optional country context and birth date | `sanctions-check` then `pep-check` |
+
+The Swedish lookup, `swedish-company-data`, is off sale for now, so choosing SE
+returns an error and is not charged. The choice stays for when it is back.
 
 All five actions are visible. Company lookup, VAT, IBAN and email are the
 general business checks; name screening is one action of five. Listing
