@@ -154,6 +154,17 @@ describe("translate and long texts", () => {
     }
   });
 
+  it("keeps a full answer to a text of only emoji under the price too, at 3 tokens an emoji", async () => {
+    const price = MODEL_PRICES.capability_default;
+    const text = "😀".repeat(MAX / 2); // an emoji is two characters long
+    reply("hello");
+    await run({ text });
+    const maxTokens = messagesCreate.mock.calls[0][0].max_tokens;
+    const dollars = ((500 + (MAX / 2) * 3) * price.input + maxTokens * price.output) / 1e6;
+    expect(dollars).toBeLessThan(0.05 * EUR_USD_RATE);
+    expect(maxTokens).toBeGreaterThanOrEqual(4000);
+  });
+
   it.each([["Chinese", "漢"], ["Japanese", "の"], ["Korean", "한"]])(
     "refuses %s text that clearly cannot fit before the model runs, and says how much to send",
     async (_label, char) => {

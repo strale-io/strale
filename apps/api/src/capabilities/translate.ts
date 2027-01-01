@@ -16,6 +16,8 @@ const MAX_COST_MICRO_USD = 50_500;
 
 /** Characters that need about a token each: Indic, Thai, Chinese, Japanese, Korean and others, and typographic spaces and signs. */
 const DENSE_RE = /[\u0900-\u1dff\u2000-\u{10ffff}]/gu;
+/** Emoji and rare letters: two characters long in `text.length`, and up to 3 tokens. */
+const WIDE_RE = /[\u{10000}-\u{10ffff}]/gu;
 const CJK_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
 /** Advice for Chinese, Japanese and Korean: at up to 0.9 tokens a character this fits in TRANSLATE_MAX_TOKENS. */
 const CJK_ADVISED_CHARS = 6000;
@@ -26,11 +28,12 @@ const count = (text: string, re: RegExp) => text.match(re)?.length ?? 0;
 /**
  * Output tokens we can pay for with this text, so that input and output
  * together stay under MAX_COST_MICRO_USD. The input is estimated high:
- * 2 characters a token, 1.5 tokens for a dense character, 500 for the instructions.
+ * 2 characters a token, 1.5 tokens for a dense character, 3 for an emoji, 500 for the instructions.
  */
 function affordableTokens(text: string): number {
-  const dense = count(text, DENSE_RE);
-  const inputTokens = 500 + (text.length - dense) / 2 + dense * 1.5;
+  const wide = count(text, WIDE_RE);
+  const dense = count(text, DENSE_RE) - wide;
+  const inputTokens = 500 + (text.length - dense - wide * 2) / 2 + dense * 1.5 + wide * 3;
   const price = MODEL_PRICES.capability_default; // USD per million tokens
   return Math.floor((MAX_COST_MICRO_USD - inputTokens * price.input) / price.output);
 }
