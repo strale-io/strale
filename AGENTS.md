@@ -28,25 +28,23 @@ flagship (DEC-20261023-B).
    Never commit or push to it directly. Pushing a feature branch is routine backup.
 2. **Know whose decision it is** (`docs/company/CHARTER.md`, DEC-20260815-A).
    - **You decide:** every technical question. Never ask Petter to settle one.
-   - **Petter's standing yes covers:** merging your own reviewed work once the gates
-     pass, turning services on or off, prices within €0.02–€1.00, refunds, retries,
-     quarantine, promotion, delisting (never a service that earns money), and spending
-     within €50 a week.
-   - **It also covers adding a new tool** (DEC-20261223-A) when the source is official or
-     licensed and its checked terms allow resale, it has relevant tests, the website shows
-     it, and its external text and description are updated (or listed as waiting for a
-     release). It costs at least €0.02 and more than a call costs us, with no upper limit,
-     and brings no new fixed cost. `npm run new-tools:check` must pass. Free tools and tools
-     that fetch a page or host the caller names still need Petter's yes. What else stays Petter's:
-     `docs/strategy/2026-12-23-new-tools-standing-approval.md`.
-   - **Only Petter decides:** spending beyond that or any new recurring cost; anything
-     legally binding, vendor and licence commitments included; switching off something that
-     earns money; one-way or outward-facing public acts (publishing packages, directory
-     submissions, vendor contact, social posts); prices outside the band (those new
-     tools excepted); new public claims; any change to a claim a regulator would read,
-     weakening or withdrawing it included; new capabilities outside an approved plan or
-     DEC-20261223-A; compliance data services under DEC-20260428-B; legal or grey-zone
-     judgment. DEC-20261027-B and DEC-20261027-C grant limited exceptions.
+   - **Petter's standing yes covers nine areas** (DEC-20270101-A), each with limits you must
+     read first in `docs/strategy/2027-01-01-standing-permissions.md`: reviewed changes going
+     live; adding, improving, pausing and removing tools; known personal-data labels; pages,
+     guides and listings; corrections that make a promise smaller; prices; partner rewards;
+     new versions of published packages; small trials. Refunds, retries, quarantine and
+     spending within €50 a week are also covered. Some items need a 72-hour notice to Petter;
+     that page says which. `npm run new-tools:check` must pass for a new tool.
+   - **Only Petter decides:** signatures, new accounts, terms to accept and identity checks;
+     any new fixed cost and spending above €50 a week; mail in Petter's name; Terms and
+     Privacy text beyond corrections; new uses of customer data; sanctions, ownership and
+     bad-press services (DEC-20260428-B); stronger promises; anything legally binding or
+     unclear; free tools; ending for good something that earns money; widening that page.
+     DEC-20261027-B and DEC-20261027-C grant limited exceptions.
+   - **One wrong charge, leaked secret or exposed personal detail** stops new work in that
+     area until it is fixed and Petter knows. If Petter writes "stop" and an area, stop there.
+   - **Nothing may depend on one Claude account** (DEC-20270101-B): clocks and checks run on
+     our server or GitHub Actions.
    - **If you have investigated and it is still unclear whose decision it is, it is his.**
      Treat it as `approval_required`; silence is never a yes. The charter and the decisions win over this summary.
    - Being right is not permission. An `approval_required` item stays in his queue until
