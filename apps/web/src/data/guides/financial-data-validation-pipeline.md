@@ -1,6 +1,6 @@
 ---
 slug: financial-data-validation-pipeline
-title: "How do I build a payment-details validation pipeline with an AI agent?"
+title: "Payment details validation in Python: IBAN, SWIFT and VAT"
 description: "Combine IBAN, SWIFT and VAT checks as tools in a Pydantic AI agent that validates payment details. Code included."
 group: payments
 framework: "Pydantic AI"

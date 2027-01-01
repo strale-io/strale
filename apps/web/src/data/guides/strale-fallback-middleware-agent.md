@@ -1,6 +1,6 @@
 ---
 slug: strale-fallback-middleware-agent
-title: "How do I add an automatic API fallback to an AI agent?"
+title: "API fallback in Python: call a second source when one fails"
 description: "Wrap a primary data source in a try/except and call a Strale tool when it fails, tagging the result so you can see how often. Code included."
 group: agents
 framework: "Python SDK"

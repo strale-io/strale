@@ -1,6 +1,6 @@
 ---
 slug: mcp-server-claude-code-setup
-title: "How do I add the Strale MCP server to Claude Code?"
+title: "Add the Strale MCP server to Claude Code"
 description: "One command adds Strale as an MCP server in Claude Code. Free tools work without a key."
 group: agents
 framework: "MCP"

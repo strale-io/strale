@@ -1,6 +1,6 @@
 ---
 slug: company-verification-multiple-countries
-title: "How do I verify companies in several countries with one agent?"
+title: "Look up companies in several countries in Python"
 description: "Route a company lookup to the right country's Strale tool from a Pydantic AI agent, using an explicit country-to-tool map. Code included."
 group: companies
 framework: "Pydantic AI"
