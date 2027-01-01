@@ -1,6 +1,6 @@
 ---
 // Privacy Policy (SITE-STRUCTURE.md page 17). It is a legal notice of
-// Moonlighter AB, so any change to it is Petter's (latest: DEC-20270101-H, DEC-20270102-A).
+// Moonlighter AB, so any change to it is Petter's (latest: DEC-20270102-C).
 // The two retention periods are read, not typed:
 //   audit-record retention        facts.static.retention_days_default
 //   longest configurable period   facts.static.retention_days_max_configurable
@@ -115,9 +115,9 @@ const maxPeriod = formatPeriod(maxDays);
       <p>
         We share personal data only with categories of recipients necessary
         to operate the Service: cloud hosting and database providers, payment
-        processors, AI inference providers (for AI-assisted capabilities),
-        and the upstream data sources required to fulfil a capability call
-        (e.g. national company registries, sanctions data providers).
+        processors, AI inference providers (for AI-assisted capabilities and
+        for mail sent to us), email providers, and the upstream data sources
+        required to fulfil a capability call (e.g. national company registries, sanctions data providers).
       </p>
       <p>
         Each recipient is bound by an appropriate contract (data processing
@@ -197,7 +197,7 @@ const maxPeriod = formatPeriod(maxDays);
             <tr>
               <td>Microsoft</td>
               <td>Host of our mailbox</td>
-              <td>EU</td>
+              <td>EU or US</td>
               <td>Mail sent to us and our replies</td>
             </tr>
             <tr>
@@ -208,9 +208,9 @@ const maxPeriod = formatPeriod(maxDays);
             </tr>
             <tr>
               <td>Anthropic Claude (Claude Code)</td>
-              <td>Internal development tooling — not customer-facing</td>
+              <td>Internal tooling for development, support and our mail</td>
               <td>US</td>
-              <td>No customer data</td>
+              <td>Mail sent to us, and account, usage and call details when we look into a problem or review how the Service is used</td>
             </tr>
           </tbody>
         </table>

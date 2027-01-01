@@ -7,7 +7,7 @@ Intent: put the approved text about mail on the Privacy page, so that the daily 
   start of the job, so it also works when the check is off or keeps failing
   (`store.ts`, `run.ts` in `apps/api/src/lib/mail-check/`).
 - **Decisions recorded:** DEC-20270101-F (website monitoring plans), G (speech to text), H (the text about mail),
-  DEC-20270102-A (the notice text).
+  DEC-20270102-A (the notice text), DEC-20270102-C (three corrected entries in section 4).
 
-Left: Petter's answer on the sentences on the same page that the pull request lists as out of date; then his sign-in, the
+Left: the other sentences on the same page that the pull request lists as out of date; then his sign-in, the
 by-hand checks in `docs/operations/daily-mail-check.md` and the switch.

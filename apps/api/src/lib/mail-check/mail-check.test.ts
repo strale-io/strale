@@ -223,7 +223,7 @@ describe("when it runs", () => {
     ["is off", (t) => { t.deps.settings = { state: "off" }; }, "off"],
     ["has incomplete settings", (t) => { t.deps.settings = { state: "incomplete", missing: ["MAIL_CHECK_KEY"] }; }, "failed"],
     ["lost its sign-in", (t) => { t.store.sealed = null; t.world.sendWorks = false; }, "failed"],
-    ["cannot send the summary", (t) => { t.graph.add({ id: "m1" }); t.world.sendWorks = false; }, "failed"],
+    ["cannot send the summary", (t) => { t.graph.add({ id: "m1", from: ANNA }); t.world.sendWorks = false; }, "failed"],
     ["cannot read the public facts", (t) => { t.deps.facts = async () => { throw new Error("no answer"); }; }, "failed"],
   ])("removes what is older than 90 days also when it %s", async (_name, arrange, outcome) => {
     const t = setUp();
@@ -234,7 +234,7 @@ describe("when it runs", () => {
 
   it("goes on when that removal fails", async () => {
     const t = setUp();
-    t.graph.add({ id: "m1" });
+    t.graph.add({ id: "m1", from: ANNA });
     t.store.cleanUpError = new Error("made-up database trouble");
     expect(await runMailCheck(t.deps)).toBe("ok");
     expect(t.store.cleanUps).toBe(1);
