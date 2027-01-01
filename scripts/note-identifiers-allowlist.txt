@@ -1,4 +1,4 @@
-# Identifiers that may appear in docs/, handoff/ and archive/, read by
+# Identifiers that may appear in the notes, read by
 # scripts/check-note-identifiers.mjs. One per line: <value> :: <reason>.
 #
 # Only three things belong here: a published contact at a supplier, register or
@@ -21,6 +21,13 @@ hello@stripe.io :: our own test sign-up, no such mailbox
 2e3d9f92-2301-48f8-96cf-cab285451c70 :: internal test account
 374b977e :: the system account, shortened
 374b977e-42d9-432a-ac72-fd0893a24a45 :: the system account
+69.46.46.35 :: our API's host at Railway
+66.33.22.240 :: our API's host at Railway
+76.76.21.21 :: Vercel's shared address, where a site of ours pointed
+188.114.96.1 :: Cloudflare's shared address, where our old domain pointed
+188.114.97.1 :: Cloudflare's shared address, where our old domain pointed
+85a8e902040a39ef :: hash of our own test session's address
+5655be4a99042882 :: hash of our own test session's address
 
 # Public contracts and wallets
 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 :: USDC on Base
@@ -108,3 +115,10 @@ test@google.com :: example
 test@tempmail.com :: example
 victim@corp.com :: example
 x@y.com :: example
+93.184.216.34 :: example.com's address
+139.15.177.136 :: public DNS record of bosch.com, in a stored example answer
+172.32.0.1 :: test input just outside a private range
+100.128.0.1 :: test input just outside a shared range
+192.0.3.1 :: test input just outside a documentation range
+1.27.2.3 :: a package version, not an address
+4.1.24.10 :: a rule number, not an address

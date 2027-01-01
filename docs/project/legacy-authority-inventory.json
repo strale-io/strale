@@ -665,7 +665,6 @@
         "scripts/handoff/regenerate-indexes.test.mjs",
         "scripts/m2-closure-register-lib.mjs",
         "scripts/m2-closure-register.test.mjs",
-        "scripts/note-identifiers-allowlist.txt",
         "scripts/production-watch/classify.mjs",
         "scripts/production-watch/watch.test.mjs",
         "scripts/program-tracks.test.mjs",

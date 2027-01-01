@@ -707,9 +707,10 @@ jobs:
       # this fast path. That tradeoff is named explicitly in the PR body
       # rather than silently accepted; see "anything left open" there.
       - run: node apps/api/scripts/check-pii.mjs --strict
-      # Notes are public too: no email address, wallet address, payer key or
-      # account id in docs/, handoff/ or archive/ unless it is on the reviewed
-      # list (scripts/note-identifiers-allowlist.txt). Always runs, since a
+      # Notes are public too: no email or IP address, wallet, payment,
+      # payer key or account id in docs/, handoff/, archive/, design/,
+      # apps/api/docs/ or the root files unless it is on the reviewed list
+      # (scripts/note-identifiers-allowlist.txt). Always runs, since a
       # docs-only PR is exactly what can add one.
       - run: npm run notes:check
       - run: npm run notes:test
