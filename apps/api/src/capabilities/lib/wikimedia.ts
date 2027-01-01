@@ -1,4 +1,4 @@
-import { ResultCache } from "./result-cache.js";
+import { ResultCache, type CacheHit } from "./result-cache.js";
 import { readJsonWithLimit } from "../../lib/resource-limits.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
 import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../../lib/upstream-result.js";
@@ -20,8 +20,8 @@ const REQUEST_TIMEOUT_MS = 4_000;
 /** A paid call has 15 seconds in all: what has not been sent by now is not sent. */
 const CALL_BUDGET_MS = 10_000;
 const RATE_LIMIT_PAUSE_MS = 60_000;
-/** After a 503 or a busy search that names no time. Their rule is at least five seconds. */
-const BUSY_PAUSE_MS = 5_000;
+/** Their rule is at least five seconds, so a shorter Retry-After waits that long as well. */
+const MIN_PAUSE_MS = 5_000;
 const MAX_PAUSE_MS = 60 * 60_000;
 
 /** Replies by address, a 404 included; never a failure. A large one is some 100 KB. */
@@ -44,7 +44,7 @@ function pause(response: Response, otherwiseMs: number): void {
   const retryAfter = response.headers.get("retry-after");
   const seconds = Number(retryAfter);
   const ms = retryAfter && Number.isFinite(seconds) ? seconds * 1000 : Date.parse(retryAfter ?? "") - Date.now();
-  pausedUntil = Date.now() + (ms > 0 ? Math.min(ms, MAX_PAUSE_MS) : otherwiseMs);
+  pausedUntil = Date.now() + (ms > 0 ? Math.min(Math.max(ms, MIN_PAUSE_MS), MAX_PAUSE_MS) : otherwiseMs);
 }
 
 interface ApiError {
@@ -56,6 +56,8 @@ export class WikimediaCall {
   private readonly lastSend = Date.now() + CALL_BUDGET_MS;
   /** When the oldest reply this call uses was read, in ms. */
   readAt = Date.now();
+  /** When the last reply asked for was read, in ms. */
+  lastReadAt = 0;
 
   constructor(private readonly label: string) {}
 
@@ -64,19 +66,32 @@ export class WikimediaCall {
     return new UpstreamUnavailableError(this.label, `${why} Try again in ${seconds} seconds.`, { code: "not_sent", retryable: false, ownBudget: true });
   }
 
-  /** The reply as JSON, or null for a 404. A reply that only holds an error is a failure, whatever its status. */
-  async ask<T>(url: string): Promise<T | null> {
-    const hit = kept.get(url);
-    if (hit) {
-      this.readAt = Math.min(this.readAt, hit.cachedAt);
-      return hit.value as T | null;
+  /**
+   * The reply as JSON, or null for a 404. A reply that only holds an error is a
+   * failure, whatever its status. A kept reply read before `notBefore` is read again.
+   */
+  async ask<T>(url: string, notBefore = 0): Promise<T | null> {
+    const fromKept = (): Pick<CacheHit<unknown>, "value" | "cachedAt"> | null => {
+      const hit = kept.get(url);
+      return hit && hit.cachedAt >= notBefore ? hit : null;
+    };
+    let reply = fromKept();
+    if (!reply) {
+      // Looked up again when its turn comes: a call ahead in the line may have asked the same.
+      const turn = line.then(async () => {
+        const hit = fromKept();
+        if (hit) return hit;
+        const value = await this.send<T>(url);
+        kept.set(url, value);
+        return { value, cachedAt: Date.now() };
+      });
+      // The caller gets this request's failure; the next in line goes on either way.
+      line = Promise.allSettled([turn]);
+      reply = await turn;
     }
-    const turn = line.then(() => this.send<T>(url));
-    // The caller gets this request's failure; the next in line goes on either way.
-    line = Promise.allSettled([turn]);
-    const reply = await turn;
-    kept.set(url, reply);
-    return reply;
+    this.lastReadAt = reply.cachedAt;
+    this.readAt = Math.min(this.readAt, reply.cachedAt);
+    return reply.value as T | null;
   }
 
   private async send<T>(url: string): Promise<T | null> {
@@ -96,7 +111,7 @@ export class WikimediaCall {
         return null;
       }
       if (response.status === 429 || response.status === 503) {
-        pause(response, response.status === 429 ? RATE_LIMIT_PAUSE_MS : BUSY_PAUSE_MS);
+        pause(response, response.status === 429 ? RATE_LIMIT_PAUSE_MS : MIN_PAUSE_MS);
         await response.body?.cancel();
         // Not retried within the call: we have just been asked to wait.
         const code = `HTTP ${response.status}`;
@@ -106,7 +121,7 @@ export class WikimediaCall {
       const reply = await readJsonWithLimit<T & ApiError>(response);
       if (reply?.error) {
         const code = String(reply.error.code).slice(0, 60);
-        const wait = code === "ratelimited" ? RATE_LIMIT_PAUSE_MS : code.includes("too-busy") ? BUSY_PAUSE_MS : 0;
+        const wait = code === "ratelimited" ? RATE_LIMIT_PAUSE_MS : code.includes("too-busy") ? MIN_PAUSE_MS : 0;
         if (wait) pause(response, wait);
         throw new UpstreamUnavailableError(this.label, `it answered with an error (${code}); retry shortly.`, { code: "api_error", retryable: !wait });
       }

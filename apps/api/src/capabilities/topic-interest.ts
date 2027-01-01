@@ -32,8 +32,10 @@ const YEAR = { daily: 364, monthly: 12 };
 const DAY = 86_400_000;
 /** A month is asked for once this many days have passed since it ended. */
 const MONTH_WAIT_DAYS = 3;
-/** Figures of days this recent can still be on their way. An empty day before that was a day without readers. */
+/** Figures of days this recent can still be on their way. */
 const LATE_DAYS = 14;
+/** From about here Wikimedia counts automated traffic that does not name itself apart from people's (its task T251827). */
+const FILTER_MONTH = "2020-05";
 /** Less than this either way is called steady. */
 const STEADY_PERCENT = 10;
 const MAX_SUGGESTIONS = 3;
@@ -202,13 +204,14 @@ interface ViewsReply {
 }
 
 /** Views per period. A period without a row had none; a 404 means none at all in these dates. */
-async function readViews(call: WikimediaCall, q: Query, article: string, from: string): Promise<Map<string, number>> {
+async function readViews(call: WikimediaCall, q: Query, article: string, from: string, notBefore = 0): Promise<Map<string, number>> {
   // A month is the sum of its days between these two, so the last one must be there.
   const lastDay = lastDayOf(q.end, q.granularity);
   const stamp = (day: string) => `${day.padEnd(10, "-01").replaceAll("-", "")}00`;
   const title = encodeURIComponent(article.replaceAll(" ", "_"));
   const reply = await call.ask<ViewsReply>(
     `https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/${q.language}.wikipedia/all-access/user/${title}/${q.granularity}/${stamp(from)}/${stamp(lastDay)}`,
+    notBefore,
   );
   if (reply === null) return new Map();
   const rows = (reply.items ?? []).map((row) => {
@@ -252,31 +255,18 @@ function describe(views: Map<string, number>, periods: string[], g: Granularity)
   };
 }
 
-/**
- * The dates to report. Wikimedia sends nothing both for a late day and for a
- * day without readers, so recent days at the end that are empty for every
- * topic are left off, and data_through shows it. Empty when nothing is in yet.
- */
-function reportedPeriods(q: Query, all: Map<string, number>[]): string[] {
-  const periods = periodsBetween(q.start, q.end, q.granularity);
-  let length = periods.length;
-  while (length > 0 && isRecent(periods[length - 1], q.granularity) && !all.some((v) => v.get(periods[length - 1]))) length--;
-  return periods.slice(0, length);
-}
-
 /** The last day of a period. */
 const lastDayOf = (period: string, g: Granularity) => (g === "daily" ? period : shift(`${shift(period, 1, "monthly")}-01`, -1, "daily"));
-const isRecent = (period: string, g: Granularity) => Date.parse(lastDayOf(period, g)) >= Date.now() - LATE_DAYS * DAY;
 
-/** A month is added up from the days that are in, so its last day must be. */
-async function lastMonthIsWhole(call: WikimediaCall, q: Query, articles: string[]): Promise<boolean> {
-  if (!isRecent(q.end, "monthly")) return true;
-  const day = lastDayOf(q.end, "monthly");
-  for (const article of articles) {
-    const views = await readViews(call, { ...q, granularity: "daily", start: day, end: day }, article, day);
-    if (views.get(day)) return true;
-  }
-  return false;
+/**
+ * The newest day Wikimedia has figures for. It sends nothing both for a day
+ * that is late and for a day without readers, so this asks about an article
+ * that thousands of people open every day.
+ */
+async function newestDayIn(call: WikimediaCall): Promise<string> {
+  const [start, end] = [LATE_DAYS, 1].map((days) => iso(Date.now() - days * DAY, "daily"));
+  const views = await readViews(call, { topics: [], language: "en", granularity: "daily", start, end }, "Coffee", start);
+  return [...views].filter(([, n]) => n > 0).map(([day]) => day).sort().at(-1) ?? shift(start, -1, "daily");
 }
 
 const EMPTY = {
@@ -309,17 +299,24 @@ registerCapability("topic-interest", async (input: CapabilityInput) => {
 
   const first = iso(Date.parse(FIRST_DAY), g);
   const yearBefore = shift(q.start, -YEAR[g], g);
-  const views = new Map<string, Map<string, number>>();
-  for (const article of articles) views.set(article, await readViews(call, q, article, yearBefore < first ? q.start : yearBefore));
-
-  const periods = reportedPeriods(q, [...views.values()]);
-  if (g === "monthly" && periods.at(-1) === q.end && !(await lastMonthIsWhole(call, q, articles))) periods.pop();
-  // Read before these dates and not in them: the figures are late, and the dates are fine.
-  if (periods.length === 0 && [...views.values()].some((v) => sum([...v.values()]) > 0)) {
-    throw new UpstreamUnavailableError(LABEL, `it has no figures for these articles from ${q.start} on, and the newest days can come in late. Try again in a day, or ask for earlier dates.`, { code: "figures_late", retryable: false });
+  const from = yearBefore < first ? q.start : yearBefore;
+  let periods = periodsBetween(q.start, q.end, g);
+  let notBefore = 0;
+  if (Date.parse(lastDayOf(q.end, g)) >= Date.now() - LATE_DAYS * DAY) {
+    const newest = await newestDayIn(call);
+    // Figures kept since before that could miss a day it counts as in.
+    notBefore = call.lastReadAt;
+    // A month is added up from the days that are in, so its last day must be.
+    periods = periods.filter((p) => lastDayOf(p, g) <= newest);
+    if (periods.length === 0) {
+      throw new UpstreamUnavailableError(LABEL, `it has no figures yet from ${q.start} on. Try again in a day, or ask for earlier dates.`, { code: "figures_late", retryable: false });
+    }
   }
+  const views = new Map<string, Map<string, number>>();
+  for (const article of articles) views.set(article, await readViews(call, q, article, from, notBefore));
+
   if (!periods.some((p) => [...views.values()].some((v) => v.get(p)))) {
-    throw inputRefusal("'start_date' must leave dates in which these articles were read, and there are no views on record.", "start_date", "Send 'start_date' and 'end_date' for a period after the article was written.");
+    throw inputRefusal("'start_date' must leave dates in which these articles were read, and there are no views on record.", "start_date", "Send 'start_date' and 'end_date' for a longer period, after the article was written.");
   }
   const described = new Map(articles.map((a) => [a, describe(views.get(a)!, periods, g)]));
   const all = sum([...described.values()].map((d) => d.total_views));
@@ -344,7 +341,11 @@ registerCapability("topic-interest", async (input: CapabilityInput) => {
   const moved = top.change_percent === null ? "" : `, ${signed(top.change_percent)} from the first half of the period to the second`;
   const summary =
     `${articles.length > 1 ? `Most read of ${articles.length}: ` : ""}"${top.article}" had ${top.total_views.toLocaleString("en-US")} views in the ${edition(q.language)} ` +
-    `from ${periods[0]} to ${periods[periods.length - 1]}, about ${Math.round(top.average_views).toLocaleString("en-US")} a ${unit}${moved}.`;
+    `from ${periods[0]} to ${periods[periods.length - 1]}, about ${Math.round(top.average_views).toLocaleString("en-US")} a ${unit}${moved}.` +
+    (moved && q.start < FILTER_MONTH && periods[periods.length - 1] >= FILTER_MONTH ? " Part of that change can be a filter that Wikimedia added in May 2020." : "");
+  const note = from < FILTER_MONTH
+    ? "Until about May 2020 Wikimedia counted automated traffic that does not name itself as readers, so figures from before then can be too high. A fall from before that month to after it can be the filter and not the readers."
+    : null;
 
   return {
     output: {
@@ -355,7 +356,8 @@ registerCapability("topic-interest", async (input: CapabilityInput) => {
       start: periods[0],
       data_through: periods[periods.length - 1],
       topics,
-      source: "Wikimedia page view data, CC0 1.0. Views by people; known bots and automated traffic are left out. Wikimedia does not endorse this service.",
+      note,
+      source: "Wikimedia page view data, CC0 1.0. Known bots are left out, and since May 2020 other automated traffic as well. Wikimedia does not endorse this service.",
       licence_url: "https://creativecommons.org/publicdomain/zero/1.0/",
     },
     provenance: {
