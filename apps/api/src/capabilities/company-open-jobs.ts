@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { InputShapeError, readBoundedInt } from "../lib/capability-input.js";
 import { toBareHost, toFetchUrl } from "../lib/target-input.js";
 import { parse } from "tldts";
@@ -35,6 +36,8 @@ const MAX_GROUPS = 50;
 const MIN_MENTIONS = 0.5;
 
 const SUPPORTED = "Greenhouse, Ashby or Recruitee";
+const SEND_RIGHT_BOARD = "Send the address of the company's own job board as 'company'.";
+const RIGHT_BOARD_OR_DOMAIN = "Send the board's address as 'company' if it is the right one. Otherwise send the company's domain.";
 const SEND_ADDRESS = "Send the company's name instead, or its job-board address: open the company's careers page, follow one job, and send that address if it is on greenhouse.io, ashbyhq.com or recruitee.com.";
 
 /**
@@ -154,9 +157,11 @@ function webAddressOf(company: string): string | null {
 async function byWebsite(address: string, signal: AbortSignal): Promise<Found> {
   const host = new URL(address).hostname;
   const search = await findBoardOnSite(address, signal);
+  const unsure = "The company's open jobs may be on another board";
   if (search.boards.length === 0) {
-    if (search.otherSystem) throw unsupported(search.otherSystem, host);
+    if (search.elsewhere) throw unsupported(search.elsewhere, host);
     if (search.failure) throw search.failure;
+    if (search.aside) throw notFound(`${search.aside.foundOn} links to ${boardUrl(search.aside.board)}, but not as the site's own careers link, so it may be another company's`, SEND_RIGHT_BOARD);
     const pages = search.pagesRead === 0 ? `${host} did not answer with a web page`
       : search.pagesRead === 1 ? `the one page read at ${host} does not lead to one on ${SUPPORTED}`
       : `none of the ${search.pagesRead} pages read at ${host} leads to one on ${SUPPORTED}`;
@@ -165,12 +170,20 @@ async function byWebsite(address: string, signal: AbortSignal): Promise<Found> {
       SEND_ADDRESS,
     );
   }
+  if (search.elsewhere) {
+    throw notFound(`${host} leads to ${search.boards.slice(0, 5).map(boardUrl).join(", ")} and also to ${search.elsewhere}, which this tool does not read, so which of them holds the company's own jobs is not certain`, SEND_RIGHT_BOARD);
+  }
   if (search.boards.length > 1) throw several(`${search.foundOn} leads to more than one job board.`, search.boards);
+  // The page that would settle it may answer next time.
+  if (search.onlyNamed && search.failure instanceof UpstreamUnavailableError && search.failure.retryable) throw search.failure;
   const board = await readBoard(search.boards[0]!, signal);
   if (!board) throw notFound(`${search.foundOn} leads to the job board ${boardUrl(search.boards[0]!)}, which is not public or no longer exists`, SEND_ADDRESS);
+  if (search.onlyNamed && !board.jobs.length) {
+    throw notFound(`${search.foundOn} names the job board ${boardUrl(board)}, but no link about jobs leads there and it is empty. ${unsure}`, SEND_RIGHT_BOARD);
+  }
   // A page can lead to a talent pool while the jobs themselves are on another board.
   if (board.jobs.length > 0 && !board.jobs.some(isJob)) {
-    throw notFound(`${search.foundOn} leads to ${boardUrl(board)}, which holds only talent pools or open applications. The company's open jobs may be on another board`, SEND_ADDRESS);
+    throw notFound(`${search.foundOn} leads to ${boardUrl(board)}, which holds only talent pools or open applications. ${unsure}`, SEND_ADDRESS);
   }
   const foundSite = new URL(search.foundOn!).hostname;
   return {
@@ -185,7 +198,9 @@ const LEGAL_FORM = /[\s,]+(?:inc|incorporated|corp|corporation|co|company|ltd|li
 
 function withoutLegalForm(name: string): string {
   let plain = name.trim();
-  for (let shorter = plain.replace(LEGAL_FORM, ""); shorter && shorter !== plain; shorter = plain.replace(LEGAL_FORM, "")) plain = shorter;
+  // "Tiffany & Co." is "Tiffany", not "Tiffany &".
+  const cut = (value: string) => value.replace(LEGAL_FORM, "").replace(/\s*(?:&|\+|\band)$/i, "");
+  while (LEGAL_FORM.test(plain) && cut(plain)) plain = cut(plain);
   return plain;
 }
 
@@ -220,8 +235,8 @@ async function byName(name: string, signal: AbortSignal): Promise<Found> {
   if (unclear.length) {
     if (named.length) throw several(`more than one job board could belong to a company called ${name}.`, [...named, ...unclear]);
     throw notFound(
-      `${boardUrl(unclear[0]!)} exists, but ${name} is also an ordinary word, so its adverts cannot confirm whose board it is`,
-      "If that is the right board, send its address as 'company'. Otherwise send the company's domain.",
+      `${boardUrl(unclear[0]!)} exists, but ${name} is also a word, place or tool that any company's adverts can name, so its adverts cannot confirm whose board it is`,
+      RIGHT_BOARD_OR_DOMAIN,
     );
   }
   if (named.length > 1) throw several(`more than one job board belongs to a company called ${name}.`, named);
@@ -238,7 +253,7 @@ async function byName(name: string, signal: AbortSignal): Promise<Found> {
     const other = boards[0]!;
     throw notFound(
       `nothing confirms a board as that of ${name}. ${boardUrl(other)} exists, but ${!other.jobs.some(isJob) ? "it lists no open jobs, so whose it is could not be checked" : other.companyName ? `it belongs to ${other.companyName}` : "its adverts do not name this company"}`,
-      "If that is the right board, send its address as 'company'. Otherwise send the company's domain.",
+      RIGHT_BOARD_OR_DOMAIN,
     );
   }
   throw notFound(

@@ -21,8 +21,8 @@ import { discardBody } from "../../lib/safe-fetch.js";
 import { fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "../../lib/upstream-result.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
 import { resolveCountryAlpha2 } from "./iso-3166.js";
-import { countriesIn } from "./job-places.js";
-import { ORDINARY_WORDS } from "./ordinary-words.js";
+import { countriesIn, isPlace } from "./job-places.js";
+import { ADVERT_TERMS, ORDINARY_WORDS } from "./ordinary-words.js";
 
 export const SYSTEMS = ["greenhouse", "ashby", "recruitee"] as const;
 export type System = (typeof SYSTEMS)[number];
@@ -120,14 +120,40 @@ const OTHER_SYSTEMS: Array<[RegExp, string]> = [
   [/(^|\.)jobvite\.com$/, "Jobvite"],
   [/(^|\.)successfactors\.(?:com|eu)$/, "SuccessFactors"],
   [/(^|\.)taleo\.net$/, "Taleo"],
+  // A customer's own address on these; the makers' own websites are not job boards.
+  [/^ats\.rippling\.com$/, "Rippling"],
+  [/^jobs\.gem\.com$/, "Gem"],
+  [/^recruiting\.paylocity\.com$/, "Paylocity"],
+  [/^recruiting\d*\.ultipro\.com$/, "UKG"],
+  [/^(?!www\.)[^.]+\.breezy\.hr$/, "Breezy"],
+  [/^(?!www\.)[^.]+\.applytojob\.com$/, "JazzHR"],
+  [/^(?!www\.)[^.]+\.pinpointhq\.com$/, "Pinpoint"],
+  [/^(?!www\.)[^.]+\.softgarden\.io$/, "softgarden"],
+  [/^(?!www\.)[^.]+\.homerun\.co$/, "Homerun"],
 ];
 export const otherSystem = (host: string): string | null => OTHER_SYSTEMS.find(([pattern]) => pattern.test(host))?.[1] ?? null;
 
+/** The three systems' own job-board hosts, also where an address on them names no board. */
+export const isBoardHost = (host: string): boolean => /^(?:(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io|boards-api\.greenhouse\.io|(?:jobs|api)\.ashbyhq\.com)$/.test(host);
+
+/** A page's source with the addresses in scripts and in other addresses ("?u=https%3A%2F%2F…") written plainly. */
+const plainSource = (html: string) => html.replace(/\\u002f|\\\//gi, "/").replace(/&amp;|\\u0026/gi, "&")
+  .replace(/https?%(?:25)?3A%(?:25)?2F%(?:25)?2F[\w.%~-]*/gi, (encoded) => ` ${encoded.replace(/%25/g, "%").replace(/%3A/gi, ":").replace(/%2F/gi, "/").replace(/%3F/gi, "?").replace(/%3D/gi, "=").replace(/%26/g, "&")} `);
+
+/** A system this tool does not read, named in a page's source by an address of a customer's board ("jobs.lever.co"). */
+export function otherSystemInSource(html: string): string | null {
+  for (const [, host] of plainSource(html).matchAll(/\/\/((?!www\.)(?:[a-z0-9-]+\.){2,}[a-z]{2,})(?![\w.-])/gi)) {
+    const system = otherSystem(host!.toLowerCase());
+    if (system) return system;
+  }
+  return null;
+}
+
 /** Board addresses written anywhere in a page's source: links, frames, scripts and the data they hold. */
 export function boardsInSource(html: string): BoardAddress[] {
-  const source = html.replace(/\\u002f|\\\//gi, "/").replace(/&amp;|\\u0026/gi, "&");
+  const source = plainSource(html);
   const found: BoardAddress[] = [];
-  const pattern = /\b(?:(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io|boards-api\.greenhouse\.io|jobs\.ashbyhq\.com|api\.ashbyhq\.com|[a-z0-9][a-z0-9-]{0,62}\.recruitee\.com)(?:[/?][^\s"'<>\\)`]{0,300})?/gi;
+  const pattern = /(?<![\w%-])(?:(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io|boards-api\.greenhouse\.io|jobs\.ashbyhq\.com|api\.ashbyhq\.com|[a-z0-9][a-z0-9-]{0,62}\.recruitee\.com)(?:[/?][^\s"'<>\\)`]{0,300})?/gi;
   for (const [address] of source.matchAll(pattern)) {
     const board = parseBoardAddress(`https://${address}`);
     if (board) found.push(board);
@@ -145,13 +171,21 @@ const EMAIL = /[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}/gi;
 /** A plus sign or ten digits: "2026-2027" and a requisition number stay. */
 const PHONE = /(?:\+\d|\b\d)(?:[\s().-]{0,2}\d){9,14}\b|\+\d(?:[\s().-]{0,2}\d){6,8}\b/g;
 
-/** Dates and months, kept apart so that "01.09.2026-31.08.2027" is not read as a phone number. */
-const DATE = /((?<!\d)(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[0-2])[./-](?:19|20)\d{2}(?!\d)|(?<!\d)(?:19|20)\d{2}[./-](?:0?[1-9]|1[0-2])(?:[./-](?:0?[1-9]|[12]\d|3[01]))?(?!\d)|(?<!\d)(?:0?[1-9]|1[0-2])[./-](?:19|20)\d{2}(?!\d))/;
+/** Dates, months and pay ranges, kept apart so that "01.09.2026-31.08.2027" and "50000-60000" are not read as phone numbers. */
+const DAY = "(?:0?[1-9]|[12]\\d|3[01])", MONTH = "(?:0?[1-9]|1[0-2])", YEAR = "(?:19|20)\\d{2}";
+const SHORT_DATE = `${DAY}[./]${MONTH}[./]\\d{2}`;
+const ROUND = "[1-9](?:\\d{0,2}(?:[ .,']\\d{3})+|\\d{3,6})(?<=00)";
+const NOT_A_PHONE = new RegExp(`((?<!\\d)(?:${[
+  `${DAY}[./-]${MONTH}[./-]${YEAR}`, `${YEAR}[./-]${MONTH}(?:[./-]${DAY})?`, `${MONTH}[./-]${YEAR}`, `${SHORT_DATE}\\s?[-–]\\s?${SHORT_DATE}`,
+].join("|")})(?!\\d)|(?<![+\\d]|\\d[\\s().-])${ROUND}\\s?[-–]\\s?${ROUND}(?![\\s().-]?\\d))`);
+
+const withoutContacts = (value: string): string =>
+  value.replace(EMAIL, "[contact removed]").split(NOT_A_PHONE).map((part, i) => (i % 2 ? part : part.replace(PHONE, "[contact removed]"))).join("");
+const holdsContact = (value: unknown): boolean => typeof value === "string" && withoutContacts(value) !== value;
 
 function text(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const withoutPhones = value.replace(EMAIL, "[contact removed]").split(DATE).map((part, i) => (i % 2 ? part : part.replace(PHONE, "[contact removed]"))).join("");
-  const clean = withoutPhones.replace(/\s+/g, " ").trim();
+  const clean = withoutContacts(value).replace(/\s+/g, " ").trim();
   return clean ? clean.slice(0, 300) : null;
 }
 
@@ -238,7 +272,8 @@ async function greenhouse(token: string, signal: AbortSignal): Promise<Board | n
       if (jobs.has(row.id)) continue;
       companyName ??= text(row.company_name);
       const title = text(row.title);
-      const url = webAddress(row.absolute_url);
+      // A link can repeat the title. When that held a contact, the board's own address of the job is used: it has only the number.
+      const url = holdsContact(row.title) && /^\d+$/.test(String(row.id)) ? `${boardUrl({ system: "greenhouse", token })}/jobs/${row.id}` : webAddress(row.absolute_url);
       const place = isRow(row.location) ? text(row.location.name) : null;
       jobs.set(row.id, title && url ? {
         title, team, sub_team: null,
@@ -297,9 +332,12 @@ async function ashby(token: string, signal: AbortSignal): Promise<Board | null> 
   const adverts = listed.map((row) => (typeof row.descriptionPlain === "string" ? row.descriptionPlain : ""));
   return {
     system: "ashby", token, companyName: null, jobs: complete(jobs, label),
-    mentions: (name) => mentionsIn(adverts, name),
+    mentions: (name) => mentionsIn(adverts, name, jobs.flatMap((job) => (job ? [job] : []))),
   };
 }
+
+/** What follows a tool or language in a title: "Python Developer", "SAP Solutions Consultant". */
+const WORKS_WITH = /^(?:\S+ )?(?:developer|engineer|programmer|consultant|administrator|admin|architect|specialist|expert|analyst)s?\b/;
 
 /** A word starts with a capital, or holds one or a digit, as "iRobot" and "n8n" do. */
 const isNameLike = (word: string) => /[\p{Lu}\p{N}]/u.test(word);
@@ -307,11 +345,12 @@ const isNameLike = (word: string) => /[\p{Lu}\p{N}]/u.test(word);
 /**
  * How adverts write a name. Ashby gives no company name, so this is the only
  * evidence, and "Scale", "Remote" or "Ramp" is in many companies' adverts. A
- * name counts where its first and last word look like a name. One that is an
- * ordinary word, by the list or because these adverts also write it without a
- * capital, proves nothing.
+ * name counts where its first and last word look like a name. It proves nothing
+ * when it is an ordinary word, by the list or because these adverts also write
+ * it without a capital, when it is a place ("Berlin"), or when it is something
+ * people work with ("Python"), by the list or because a title here says so.
  */
-export function mentionsIn(adverts: string[], name: string): Mentions {
+export function mentionsIn(adverts: string[], name: string, jobs: Array<Pick<Job, "title" | "locations">> = []): Mentions {
   const words = name.split(/\s+/).filter(Boolean);
   if (!adverts.length || !words.length) return NO_MENTIONS;
   // Not inside a longer word, an address or a handle: "figma" in www.figma.com is no lower-case use.
@@ -326,7 +365,12 @@ export function mentionsIn(adverts: string[], name: string): Mentions {
     }
     if (inThis) named++;
   }
-  return { share: named / adverts.length, ordinaryWord: lowerCase || (words.length === 1 && ORDINARY_WORDS.has(words[0]!.toLowerCase())) };
+  const plain = words.join(" ").toLowerCase();
+  const wordsIn = (value: string) => ` ${value.toLowerCase().replace(/[^\p{L}\p{N}+#.]+/gu, " ").trim()} `;
+  const asked = wordsIn(name).trim();
+  const inWork = jobs.some((job) => job.locations.some((place) => wordsIn(place).includes(` ${asked} `))
+    || wordsIn(job.title).split(` ${asked} `).slice(1).some((after) => WORKS_WITH.test(after)));
+  return { share: named / adverts.length, ordinaryWord: lowerCase || inWork || ORDINARY_WORDS.has(plain) || ADVERT_TERMS.has(plain) || isPlace(name) };
 }
 
 function recruiteeType(code: unknown): string | null {
@@ -344,6 +388,20 @@ function recruiteeSalary(value: unknown): Salary | null {
   return min === null && max === null ? null : { min, max, currency: text(value.currency), period: text(value.period) };
 }
 
+/** The advert's address repeats its title. Where that holds a contact, the link opens the company's careers site instead. */
+function recruiteeLink(row: Row): string | null {
+  const url = webAddress(row.careers_url);
+  if (!url) return null;
+  const { origin, pathname } = new URL(url);
+  let path = pathname;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    // degraded-ok: a broken percent sign; the path is checked as it is written.
+  }
+  return holdsContact(row.title) || holdsContact(path) ? origin : url;
+}
+
 async function recruitee(token: string, signal: AbortSignal): Promise<Board | null> {
   // The token is part of the host name here.
   if (!/^[a-z0-9][a-z0-9-]{0,62}$/i.test(token)) return null;
@@ -354,7 +412,7 @@ async function recruitee(token: string, signal: AbortSignal): Promise<Board | nu
   const offers = rows(body.offers);
   const jobs = offers.map((row): Job | null => {
     const title = text(row.title);
-    const url = webAddress(row.careers_url);
+    const url = recruiteeLink(row);
     if (!title || !url) return null;
     const sites = rows(row.locations).length ? rows(row.locations) : [row];
     return {

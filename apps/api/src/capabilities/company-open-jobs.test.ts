@@ -32,7 +32,9 @@ import { getDirectExecutor } from "./index.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { findBoardOnSite } from "./lib/careers-page.js";
 import { boardsInSource, mentionsIn, parseBoardAddress } from "./lib/job-boards.js";
+import { resolveCountryAlpha2 } from "./lib/iso-3166.js";
 import { countriesIn } from "./lib/job-places.js";
+import { US_STATES } from "./lib/us-states.js";
 
 interface OutJob { title: string; team: string | null; sub_team: string | null; locations: string[]; countries: string[]; workplace: string; employment_type: string | null; salary: { min: number | null; max: number | null; currency: string | null; period: string | null } | null; published_at: string | null; updated_at: string | null; url: string }
 interface Out {
@@ -151,6 +153,25 @@ describe("[success] reading a board", () => {
     expect(JSON.stringify(result)).not.toMatch(/mailbox|job\.x1|anna@|123 4567|Long text|More text/);
   });
 
+  it.each([
+    ["Planner (bel Anna 020-123 4567)", "https://examplerobotics.recruitee.com/o/planner-bel-anna-020-123-4567", "https://examplerobotics.recruitee.com"],
+    ["Planner", "https://jobs.example.com/o/planner-bel-anna-020-123-4567", "https://jobs.example.com"],
+    ["Planner, anna@example.com", "https://examplerobotics.recruitee.com/o/planner-anna-example-com", "https://examplerobotics.recruitee.com"],
+    ["Planner 2026-2027", "https://examplerobotics.recruitee.com/o/planner-2026-2027", "https://examplerobotics.recruitee.com/o/planner-2026-2027"],
+  ])("gives no contact through a Recruitee link: %s", async (title, careers_url, link) => {
+    on(RECRUITEE("examplerobotics"), json({ offers: [offer(title, { careers_url })] }));
+    expect((await run({ company: "examplerobotics.recruitee.com" })).jobs[0]!.url).toBe(link);
+  });
+
+  it("gives no contact through a Greenhouse link to the company's own site", async () => {
+    on(GREENHOUSE("examplerobotics"), json(ghBoard({ Engineering: [
+      ghJob("Planner, call 020 123 45 678", "Berlin", { id: 4012345008, absolute_url: "https://example.com/jobs/planner-call-020-123-45-678" }),
+      ghJob("Engineer", "Berlin", { id: 4012345009, absolute_url: "https://example.com/jobs/4012345009?gh_jid=4012345009" }),
+    ] })));
+    const links = (await run({ company: "https://boards.greenhouse.io/examplerobotics" })).jobs.map((j) => j.url).sort();
+    expect(links).toEqual(["https://boards.greenhouse.io/examplerobotics/jobs/4012345008", "https://example.com/jobs/4012345009?gh_jid=4012345009"]);
+  });
+
   it("filters by country, team and keyword, and keeps the company's whole total beside the matches", async () => {
     on(GREENHOUSE("examplerobotics"), json(ghBoard({
       "Product Engineering": [ghJob("Senior Robot Engineer", "Berlin, Germany"), ghJob("Robot Engineer", "Paris, France")],
@@ -193,6 +214,11 @@ describe("[success] reading a board", () => {
     ["Trainee 09.2026 - 08.2027", "Trainee 09.2026 - 08.2027"],
     ["Intern 2026-09-01/2027-08-31, call 020 123 45 678", "Intern 2026-09-01/2027-08-31, call [contact removed]"],
     ["Driver +46 70 123 45 67", "Driver [contact removed]"],
+    ["Driver 50000-60000 SEK", "Driver 50000-60000 SEK"],
+    ["Driver 50 000 - 60 000 kr", "Driver 50 000 - 60 000 kr"],
+    ["Intern 01.09.26-31.08.27", "Intern 01.09.26-31.08.27"],
+    ["Cook 12345-678900", "Cook [contact removed]"],
+    ["Cook 01.09.26.31.08", "Cook [contact removed]"],
     ["Cook, ask Anna at anna@example.com", "Cook, ask Anna at [contact removed]"],
   ])("the title %s is returned as %s", async (title, shown) => {
     on(GREENHOUSE("examplerobotics"), json(ghBoard({ Engineering: [ghJob(title, "Berlin")] })));
@@ -229,13 +255,13 @@ describe("[success] finding the board by name", () => {
     expect((await run({ company: "example robotics" })).board.system).toBe("Ashby");
   });
 
-  it.each(["Scale", "Remote", "Ramp", "Notion", "Linear", "ramp, Inc."])("refuses %s on Ashby: an ordinary word in an advert is no name", async (name) => {
+  it.each(["Scale", "Remote", "Ramp", "Notion", "Linear", "ramp, Inc.", "Berlin", "Python", "Germany", "Salesforce"])("refuses %s on Ashby: an ordinary word in an advert is no name", async (name) => {
     const token = plainName(name);
     const word = `${token[0]!.toUpperCase()}${token.slice(1)}`;
     on(ASHBY(token), json({ jobs: [ashbyJob("Engineer", { descriptionPlain: `${word} your career with Cheese Ltd.` })] }));
     const err = await failure({ company: name });
     expect(isCapabilityRefusal(err)).toBe(true);
-    expect(err.message).toContain("is also an ordinary word, so its adverts cannot confirm whose board it is");
+    expect(err.message).toContain("is also a word, place or tool that any company's adverts can name, so its adverts cannot confirm whose board it is");
     expect(isUserInputError(err.message)).toBe(true);
   });
 
@@ -396,6 +422,104 @@ describe("[success] finding the board on the company's website", () => {
     } finally { timeout.mockRestore(); }
   }, 2_000);
 
+  const CUSTOMER = `<a href="https://jobs.ashbyhq.com/acme">Our customer Acme is hiring: see open roles</a>`;
+  const withAcme = () => on(ASHBY("acme"), json({ jobs: [ashbyJob("Acme Engineer")] }));
+
+  it.each([
+    ["a card", CUSTOMER],
+    ["a short link", `<h3>Our customer Acme</h3><a href="https://jobs.ashbyhq.com/acme">See open roles</a>`],
+    ["a link with Acme's name", `<a href="https://jobs.ashbyhq.com/acme">Jobs at Acme</a>`],
+  ])("follows the site's own careers link and not %s to a customer's board", async (_name, card) => {
+    on("https://example.com", html(`${card}<a href="/careers">Careers</a>`));
+    on("https://example.com/careers", html(`<a href="https://boards.greenhouse.io/examplerobotics">View open roles</a>`));
+    on(GREENHOUSE("examplerobotics"), json(ONE)); withAcme();
+    expect((await run({ company: "example.com" })).board).toMatchObject({ url: "https://boards.greenhouse.io/examplerobotics", found_on: "https://example.com/careers" });
+    // The careers page names no board: the customer's is still no answer.
+    on("https://example.com/careers", html("<p>Write to us.</p>"));
+    asked = [];
+    const err = await failure({ company: "example.com" });
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(err.message).toContain("https://example.com links to https://jobs.ashbyhq.com/acme, but not as the site's own careers link");
+    expect(pagesAsked()).toContain("https://example.com/careers");
+    expect(boardsAsked()).toEqual([]);
+  });
+
+  it("does not answer with a board that only a card on the home page, or a page behind a card, links to", async () => {
+    on("https://example.com", html(CUSTOMER)); withAcme();
+    expect((await failure({ company: "example.com" })).message).toContain("so it may be another company's");
+    on("https://example.com", html(`<a href="/acme">What our largest customer says about finding people for its jobs</a>`));
+    on("https://example.com/acme", html(`<a href="https://jobs.ashbyhq.com/acme">See open roles</a>`));
+    expect((await failure({ company: "example.com" })).message).toContain("so it may be another company's");
+    on("https://example.com/acme", redirect("https://jobs.ashbyhq.com/acme"));
+    expect((await failure({ company: "example.com" })).message).toContain("so it may be another company's");
+    expect(boardsAsked()).toEqual([]);
+  });
+
+  const SISTER = `<p>Our sister company Acme: jobs.ashbyhq.com/acme</p>`;
+  const OLD_SCRIPT = `<script src="https://boards.greenhouse.io/embed/job_board/js?for=examplerobotics"></script>`;
+  it.each([
+    ["links to Lever and names a sister company's board", `<a href="https://jobs.lever.co/example">View open roles</a>${SISTER}`, "Lever"],
+    ["links to Lever and keeps an old Greenhouse script", `<a href="https://jobs.lever.co/example">View open roles</a>${OLD_SCRIPT}`, "Lever"],
+    ["links to Lever and to a board", `<a href="https://jobs.lever.co/example">View open roles</a><a href="https://jobs.ashbyhq.com/acme">Open roles</a>`, "Lever"],
+    ["lists jobs on Lever one by one", `<a href="https://jobs.lever.co/example/1">Robot Engineer</a>${SISTER}`, "Lever"],
+    ["loads its jobs from Lever", `<script>fetch("https:\\/\\/api.lever.co\\/v0\\/postings\\/example")</script>${SISTER}`, "Lever"],
+    ["links to Rippling", `<a href="https://ats.rippling.com/example/jobs">View open roles</a>${OLD_SCRIPT}`, "Rippling"],
+    ["links to a host nobody here knows", `<a href="https://example-jobs.example.net/">View open roles</a>${OLD_SCRIPT}`, "example-jobs.example.net"],
+  ])("refuses when a careers page %s", async (_name, page, elsewhere) => {
+    on("https://example.com", html(`<a href="/careers">Careers</a>`));
+    on("https://example.com/careers", html(page));
+    on(GREENHOUSE("examplerobotics"), json(ghBoard({ Engineering: [] }))); withAcme();
+    const err = await failure({ company: "example.com" });
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(isUserInputError(err.message)).toBe(true);
+    expect(err.message).toContain(`and also to ${elsewhere}, which this tool does not read`);
+    expect(boardsAsked()).toEqual([]);
+  });
+
+  it("follows the links about jobs on a careers page before it trusts a board that is only named there", async () => {
+    on("https://example.com", html(`<a href="/careers">Careers</a>`));
+    on("https://example.com/careers", html(`${SISTER}<a href="/careers/open">View open roles</a>`));
+    on("https://example.com/careers/open", html(`<a href="https://jobs.lever.co/example">All jobs</a>`)); withAcme();
+    expect((await failure({ company: "example.com" })).message).toContain("and also to Lever");
+    on("https://example.com/careers/open", html("down", 503));
+    expect(await failure({ company: "example.com" })).toBeInstanceOf(UpstreamUnavailableError);
+    expect(boardsAsked()).toEqual([]);
+  });
+
+  it("is not put off by LinkedIn, or by a job link that is not there", async () => {
+    on("https://example.com", html(`<a href="/careers">Careers</a>`));
+    on("https://example.com/careers", html(`${OLD_SCRIPT}<a href="https://www.linkedin.com/company/example/jobs">See open roles on LinkedIn</a><a href="/careers/gone">Open roles</a>`));
+    on(GREENHOUSE("examplerobotics"), json(ONE));
+    expect((await run({ company: "example.com" })).open_jobs).toBe(1);
+  });
+
+  it("refuses an empty board that only the page's source names, and answers zero for one the careers link leads to", async () => {
+    on("https://example.com", html(`<a href="/careers">Careers</a>`));
+    on("https://example.com/careers", html(OLD_SCRIPT));
+    on(GREENHOUSE("examplerobotics"), json(ghBoard({ Engineering: [] })));
+    const err = await failure({ company: "example.com" });
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(err.message).toContain("no link about jobs leads there and it is empty");
+    on("https://example.com/careers", html(`<a href="https://boards.greenhouse.io/examplerobotics">View open roles</a>`));
+    expect((await run({ company: "example.com" })).open_jobs).toBe(0);
+  });
+
+  it.each([["a guessed address", "<p>Hello</p>", "/careers", "/jobs"], ["a careers link", `<a href="/join-us">Join us</a><a href="/company/jobs">All jobs at our company</a>`, "/join-us", "/company/jobs"]])("stops at a refusal on %s", async (_name, home, refused, other) => {
+    on("https://example.com", html(home));
+    on(`https://example.com${refused}`, html("no", 403));
+    on(`https://example.com${other}`, html(`<a href="https://boards.greenhouse.io/examplerobotics">Open roles</a>`));
+    on(GREENHOUSE("examplerobotics"), json(ONE));
+    expect(isCapabilityRefusal(await failure({ company: "example.com" }))).toBe(true);
+    expect(pagesAsked()).toEqual(["https://example.com", `https://example.com${refused}`]);
+  });
+
+  it.each(["https://boards.greenhouse.io/", "https://ats.rippling.com/example/jobs"])("does not open %s when a careers link redirects there", async (address) => {
+    on("https://example.com", html(`<a href="/careers">Careers</a>`));
+    on("https://example.com/careers", redirect(address));
+    expect(isCapabilityRefusal(await failure({ company: "example.com" }))).toBe(true);
+    expect(asked.filter((url) => /greenhouse|rippling/.test(url))).toEqual([]);
+  });
+
   it("never follows a careers link to another site", async () => {
     on("https://example.com", html(`<a href="https://example.org/careers">Careers</a>`));
     expect((await failure({ company: "example.com" })).message).toContain("No confident job board match");
@@ -547,7 +671,13 @@ describe("addresses, names and places", () => {
     expect(boardsInSource(String.raw`{"url":"https:\/\/jobs.ashbyhq.com\/figment\/1","b":"https:\u002f\u002fjobs.ashbyhq.com\u002ffigment"}`)).toEqual([{ system: "ashby", token: "figment" }]);
   });
 
-  it.each([["Stripe, Inc.", "stripe"], ["N26 GmbH", "n26"], ["Procter & Gamble Co.", "procter and gamble"], ["Nestlé S.A.", "nestle"], ["SE", "se"]])("%s is compared as %s", (name, plain) => expect(plainName(name)).toBe(plain));
+  it("finds a board in an encoded address, and no company in the encoding itself", () => {
+    expect(boardsInSource(`<a href="/go?u=https%3A%2F%2Fexamplerobotics.recruitee.com%2Fo%2Fone&x=1">`)).toEqual([{ system: "recruitee", token: "examplerobotics" }]);
+    expect(boardsInSource(`<a href="/go?u=https%253A%252F%252Fjobs.ashbyhq.com%252Facme&x=1">`)).toEqual([{ system: "ashby", token: "acme" }]);
+    expect(boardsInSource(`%2F%2Fexamplerobotics.recruitee.com`)).toEqual([]);
+  });
+
+  it.each([["Tiffany & Co.", "tiffany"], ["Stripe, Inc.", "stripe"], ["N26 GmbH", "n26"], ["Procter & Gamble Co.", "procter and gamble"], ["Nestlé S.A.", "nestle"], ["SE", "se"]])("%s is compared as %s", (name, plain) => expect(plainName(name)).toBe(plain));
 
   it.each([
     ["Berlin", ["DE"]], ["San Francisco, CA", ["US"]], ["Toronto, ON", ["CA"]], ["Remote - US", ["US"]], ["Dublin or London", ["GB", "IE"]], ["Leipzig, DE", ["DE"]], ["Paris, Texas", ["US"]],
@@ -555,6 +685,10 @@ describe("addresses, names and places", () => {
     ["London, UK, Germany", ["DE", "GB"]], ["Georgia, US", ["US"]], ["Cuba, MO", ["US"]], ["Lebanon, NH", ["US"]], ["Los Angeles, CA, US", ["US"]], ["Singapore, Singapore", ["SG"]],
     ["Chisinau, MD", ["MD"]], ["Tirana, AL", ["AL"]], ["Podgorica, ME", ["ME"]], ["Tunis, TN", ["TN"]], ["Casablanca, MA", ["MA"]], ["Jakarta, ID", ["ID"]],
     ["Baltimore, MD", ["US"]], ["Boston, MA", ["US"]], ["Nashville, TN", ["US"]], ["Athens, GA", ["US"]], ["Boise, ID", ["US"]],
+    ["Cali, CO", ["CO"]], ["Cartagena, CO", ["CO"]], ["Cordoba, AR", ["AR"]], ["Córdoba, AR", ["AR"]], ["Netanya, IL", ["IL"]], ["Bali, ID", ["ID"]], ["Fes, MA", ["MA"]], ["Mosta, MT", ["MT"]], ["Perth, WA", ["AU"]],
+    ["Boulder, CO", ["US"]], ["Bentonville, AR", ["US"]], ["Evanston, IL", ["US"]], ["Cambridge, MA", ["US"]], ["Bozeman, MT", ["US"]], ["Seattle, WA", ["US"]], ["Greater Boston, MA", ["US"]], ["Building 5, Cupertino, CA", ["US"]], ["Smalltown, TX", ["US"]],
+    ["Ontario, CA", ["US"]], ["London, Ontario, CA", ["CA"]], ["Batumi, Georgia", ["GE"]], ["Atlanta, Georgia", ["US"]], ["Remote, CO", []], ["Remote - GA", []], ["Villa Nueva, Georgia", []],
+    ...Object.keys(US_STATES).filter((code) => resolveCountryAlpha2(code)).map((code): [string, string[]] => [`Smalltown, ${code}`, []]),
     ["Springfield, DE", []], ["Georgia", []], ["CA", []], ["N/A", []], ["EMEA", []], ["", []],
   ])("%s lies in %j", (place, countries) => expect(countriesIn(place).sort()).toEqual(countries));
 });
@@ -570,6 +704,15 @@ describe("a company name in adverts", () => {
     ["Ramp", "Ramp up fast", 1, true],
     ["Figment", "Figments and Figment2 are others", 0, false],
   ])("%s in %j", (name, advert, share, ordinaryWord) => expect(mentionsIn([advert], name)).toEqual({ share, ordinaryWord }));
+
+  it("is no evidence when the board's own jobs are in a place or work with a tool of that name", () => {
+    const advert = ["Figment is great"];
+    const job = (title: string, place = "Berlin") => [{ title, locations: [place] }];
+    expect(mentionsIn(advert, "Figment", job("Robot Engineer")).ordinaryWord).toBe(false);
+    expect(mentionsIn(advert, "Figment", job("Partner at Figment")).ordinaryWord).toBe(false);
+    expect(mentionsIn(advert, "Figment", job("Senior Figment Developer")).ordinaryWord).toBe(true);
+    expect(mentionsIn(advert, "Figment", job("Seller", "Figment, Germany")).ordinaryWord).toBe(true);
+  });
 });
 
 describe("[success] an answer Greenhouse gave on 2027-01-01", () => {

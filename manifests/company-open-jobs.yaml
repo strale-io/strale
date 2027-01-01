@@ -10,7 +10,7 @@ search_tags:
   - greenhouse ashby recruitee jobs
   - careers page jobs
 category: data-extraction
-# The three job-board systems publish these addresses for anyone: no key, no account, no charge.
+# No key, no account and no charge. What the three systems say about use by others is in DQ-57.
 cost_class: free_unlimited
 quota_window: none
 price_cents: 5
@@ -147,7 +147,7 @@ output_schema:
           salary: { type: [object, "null"], description: "min, max, currency and period (year, month, week, day or hour), when the company publishes one range." }
           published_at: { type: [string, "null"] }
           updated_at: { type: [string, "null"], description: "Null on Ashby, which does not give it." }
-          url: { type: string, description: "The original advert." }
+          url: { type: string, description: "The original advert, or the board when the advert's own address holds contact details." }
     notes: { type: array, items: { type: string }, description: "What this answer does not cover." }
     attribution: { type: string }
     read_at: { type: string, description: "ISO 8601 time the board was read." }
@@ -158,8 +158,10 @@ freshness_category: live-fetch
 maintenance_class: free-stable-api
 # Facts about jobs. The advert text, recruiter mailboxes and application forms are not passed on, and an email address
 # and most phone numbers typed into a title, team or place are taken out. A person's name typed there is not recognised
-# and stays, so this label is an open question in DQ-57.
-processes_personal_data: false
+# and stays, as a name in a headline does in company-news. DQ-57 asks the founder to confirm this label.
+processes_personal_data: true
+personal_data_categories:
+  - name
 geography: global
 gdpr_art_22_classification: data_lookup
 test_fixtures:
@@ -220,9 +222,11 @@ limitations:
     workaround: Send the company's name, or the address of its job board.
   - title: A website can lead to another company's board
     text: >-
-      From a domain, the board is the one the company's careers pages lead to. Articles and portfolio pages are skipped,
-      but a page can still name another company's board. A domain that now leads to another site, for example after a
-      takeover, gives the jobs listed there. The answer then says so and names the page.
+      From a domain, the board is the one the company's own careers link leads to. A board in a customer story or card is
+      not used. When the careers pages lead both to a board and to a system this tool does not read, or only name an
+      empty board, the call is refused and not charged. A page can still lead to another company's board, and a domain
+      that now leads to another site, for example after a takeover, gives the jobs listed there. The answer names the
+      page.
     category: accuracy
     severity: warning
     workaround: Check board.url and board.found_on, or send the address of the job board.
@@ -230,7 +234,8 @@ limitations:
     text: >-
       From a name, a board is used only when the board gives that company name, or on Ashby when at least half of its
       adverts write it with a capital letter. That does not rule out another company with the same name. An Ashby board
-      for a name that is also an ordinary word, such as Ramp or Notion, is refused and not charged.
+      for a name that is also a common word, a place or a well-known tool, such as Ramp, Berlin or Python, is refused and
+      not charged.
     category: accuracy
     severity: warning
     workaround: Check board.url, or send the company's domain.
@@ -244,14 +249,16 @@ limitations:
   - title: Country is read from the place the company wrote
     text: >-
       Greenhouse gives places as free text. A place that does not settle a country, such as "EMEA" or "Remote", is
-      counted in country_unknown_count, and a country filter leaves that job out.
+      counted in country_unknown_count, and a country filter leaves that job out. So is a city the tool does not know,
+      written with two letters that can be a US state or a country, such as "Smalltown, CO".
     category: accuracy
     severity: info
   - title: No advert text or contact fields
     text: >-
       The answer holds facts about each job and a link to the original advert. The advert's text and the board's contact
       fields are not returned. Email addresses and most phone numbers typed into a title, team or place are removed. A
-      person's name typed there stays.
+      person's name typed there stays. A link can repeat the words of the title; when those hold a phone number or email
+      address, the link opens the job board or careers site instead of the advert.
     category: coverage
     severity: info
 
@@ -264,4 +271,4 @@ data_access:
   acquisition_method: vendor_api
   upstream_vendor: "Greenhouse, Ashby or Recruitee"
   checks: pending
-  checks_note: "Pending (2027-01-01): each system documents a public address for a company's published jobs, without a key, and none says whether a paid service may pass the answers on (apps/api/src/lib/vendor-terms.ts). A call makes one board request for a board address, one for a domain, and at most six for a name (two spellings on three systems). After a timeout or server error the platform may run the whole call once more, so these can double. A rate limit from a job board ends the call, stops the other systems and is not tried again. No crawling and nothing kept. For a domain, at most four pages of the company's own website are read, each with up to three redirects, through safeFetch as customer_directed_fetch: honest user agent, robots.txt, the blocklist, stop at a block. A redirect to a job board is not opened."
+  checks_note: "Pending (2027-01-01): each system documents a public address for a company's published jobs, without a key, and none says whether a paid service may pass the answers on (apps/api/src/lib/vendor-terms.ts). A call makes one board request for a board address, one for a domain, and at most six for a name (two spellings on three systems). After a timeout or server error the platform may run the whole call once more, so these can double. A rate limit from a job board ends the call, stops the other systems and is not tried again. No crawling and nothing kept. For a domain, at most four pages of the company's own website are read, each with up to three redirects, through safeFetch as customer_directed_fetch: honest user agent, robots.txt, the blocklist, stop at a block. A redirect to a job-board system the tool knows is not opened; any other redirect counts as part of the website."

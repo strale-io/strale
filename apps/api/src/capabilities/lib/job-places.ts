@@ -3,12 +3,13 @@
  *
  * Job boards give a place as free text ("San Francisco, CA • New York, NY",
  * "Remote - US", "Berlin"). A country is returned only when the text settles
- * it. Two letters after a city can be a US state or a country ("Leipzig, DE",
- * "Dover, DE"), so the ones seen both ways on job boards need a known city,
- * and are otherwise left open. A job
- * whose country stays open is counted as such, never guessed.
+ * it. Two letters after a city can be a US state or a country ("Dover, DE" and
+ * "Leipzig, DE"). For every such code the city must be known (state-codes.ts),
+ * and the country is otherwise left open. A job whose country stays open is
+ * counted as such, never guessed.
  */
 import { COUNTRIES, resolveCountryAlpha2, resolveCountryName } from "./iso-3166.js";
+import { countryOfCityAndCode, GEORGIAN_CITIES } from "./state-codes.js";
 import { US_STATES } from "./us-states.js";
 
 const fold = (text: string) =>
@@ -66,39 +67,59 @@ const PROVINCES: Record<string, string> = {
   nsw: "AU", vic: "AU", qld: "AU", "new south wales": "AU", queensland: "AU",
 };
 
-/** US state codes that boards also use as the country: "Leipzig, DE", "Jaipur, IN", "Netanya, IL", "Cali, CO". */
-const STATE_OR_COUNTRY = new Set(["DE", "IN", "IL", "CO", "AR", "CA"]);
-/** Of those, the ones read as the state when the city is not known: the foreign reading is rare on boards. */
-const USUALLY_STATE = new Set(["CA", "CO", "IL", "AR"]);
+/** "Greater Boston", "Denver Metro Area" and "Downtown Chicago" are the city for this purpose. */
+const cityName = (part: string) => fold(part).replace(/^(?:greater|downtown|metro) /, "").replace(/ (?:metro(?:politan)?(?: area)?|area|hq|office)$/, "");
+
+/** On its own, or after "Remote", a code that is also a US state says too little. Boards do use DE and IN for the country. */
+const CLEAR_ALONE = new Set(["DE", "IN"]);
+
+/** The country of "City, XX", where XX is two capital letters. Null when it is not settled. */
+function countryOfCode(before: string[], code: string): string | null {
+  const ownCountry = resolveCountryAlpha2(code);
+  if (!before.length) return code in US_STATES && ownCountry && !CLEAR_ALONE.has(code) ? null : ownCountry ?? PROVINCES[code.toLowerCase()] ?? null;
+  // "London, Ontario, CA" is Canada, and "Ontario, CA" is a city in California.
+  if (before.length > 1 && ownCountry && before.slice(1).some((part) => Object.hasOwn(PROVINCES, fold(part)) && PROVINCES[fold(part)] === ownCountry)) return ownCountry;
+  // The part next to the code first: "Building 5, Boulder, CO".
+  for (const part of before.map(cityName).reverse()) {
+    const country = countryOfCityAndCode(part, code);
+    if (country) return country;
+    // "Chisinau, MD" is Moldova; "Vienna, VA" is settled by the pair above.
+    if (ownCountry && CITY_COUNTRY.get(part) === ownCountry) return ownCountry;
+  }
+  if (code in US_STATES) return ownCountry ? null : "US";
+  return ownCountry ?? PROVINCES[code.toLowerCase()] ?? null;
+}
 
 /** One place such as "Paris, France". Null when its country is not settled. */
 function countryOfPlace(place: string): string | null {
   const parts = place.split(",").map((p) => p.trim()).filter(Boolean);
   const last = parts.at(-1);
   if (!last) return null;
-  const city = parts.length > 1 ? CITY_COUNTRY.get(fold(parts[0]!)) ?? null : null;
+  const before = parts.slice(0, -1);
 
-  if (/^[A-Z]{2}$/.test(last) && !CITY_COUNTRY.has(fold(last))) {
-    if (parts.length > 1 && last in US_STATES) {
-      // "Chisinau, MD" is Moldova and "Baltimore, MD" is Maryland.
-      if (city === last) return last;
-      if (!STATE_OR_COUNTRY.has(last)) return "US";
-      return city === "US" || USUALLY_STATE.has(last) ? "US" : null;
-    }
-    // On its own CA is as often California as Canada.
-    if (last === "CA" && parts.length === 1) return null;
-    return resolveCountryAlpha2(last) ?? PROVINCES[last.toLowerCase()] ?? null;
-  }
+  if (/^[A-Z]{2}$/.test(last) && !CITY_COUNTRY.has(fold(last))) return countryOfCode(before, last);
   if (/^[A-Z]{3}$/.test(last)) return resolveCountryAlpha2(last) ?? PROVINCES[last.toLowerCase()] ?? CITY_COUNTRY.get(fold(last)) ?? null;
 
   const name = fold(last);
   // Georgia is a country and a US state.
-  if (name === "georgia") return parts.length === 1 ? null : city === "GE" ? "GE" : "US";
+  if (name === "georgia") {
+    const cities = before.map(cityName);
+    if (cities.some((city) => GEORGIAN_CITIES.has(city))) return "GE";
+    return before.some((part) => /^(?:US|USA)$/.test(part) || resolveCountryName(part) === "US") || cities.some((city) => countryOfCityAndCode(city, "GA") === "US") ? "US" : null;
+  }
   const country = resolveCountryName(last);
   if (country) return country;
   if (US_STATE_NAMES.has(name) && (parts.length > 1 || !CITY_COUNTRY.has(name))) return "US";
   return (Object.hasOwn(PROVINCES, name) ? PROVINCES[name]! : null) ?? CITY_COUNTRY.get(name) ?? null;
 }
+
+const REGIONS = new Set(["europe", "asia", "africa", "north america", "south america", "latin america", "middle east", "scandinavia", "bay area"]);
+
+/** Whether a name is a place: a known city, state, country or part of the world. */
+export const isPlace = (name: string): boolean => {
+  const plain = fold(name);
+  return CITY_COUNTRY.has(plain) || SHARED_CAPITALS.has(plain) || US_STATE_NAMES.has(plain) || REGIONS.has(plain) || (plain.length > 3 && Object.hasOwn(PROVINCES, plain)) || resolveCountryName(name) !== null;
+};
 
 const SEPARATORS = /\s*[•;|/]\s*|\s+(?:or|and|&)\s+/i;
 const WORK_MODE = /\b(?:fully\s+)?(?:remote|hybrid|on-?site|in-?office|anywhere)\b(?:\s+(?:in|within|from))?/gi;

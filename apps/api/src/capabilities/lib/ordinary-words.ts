@@ -108,3 +108,20 @@ warehouse warm warp wash watch water watershed wave wax way wealth weave web wed
 when whisper whistle white whole wide wild will willow win wind window wing winter wire wise wish with within wolf wonder wood word
 work workshop world worth worthy wow wrap wren write yard year yellow yes yield yoga young your youth zebra zen zenith zero zest zone zoom
 `.trim().split(/\s+/));
+
+/**
+ * What adverts of any company name with a capital: languages and tools people
+ * work with, spoken languages, days, months and common short forms.
+ */
+export const ADVERT_TERMS: ReadonlySet<string> = new Set([
+  ...`python java javascript typescript ruby rails rust golang go swift kotlin scala php perl haskell elixir erlang clojure julia matlab fortran cobol lua dart
+react angular vue svelte node node.js nodejs next.js django flask fastapi spring laravel symfony dotnet .net c c++ c# r sql nosql graphql rest html css sass webpack
+kubernetes k8s docker terraform ansible jenkins linux unix windows macos ios android git github gitlab bash helm prometheus grafana nginx
+postgres postgresql mysql mariadb mongodb redis kafka spark hadoop hive airflow dbt elasticsearch cassandra rabbitmq snowflake databricks bigquery redshift
+pandas numpy pytorch tensorflow keras jupyter aws azure gcp salesforce hubspot sap oracle jira confluence excel powerpoint word office tableau looker figma photoshop
+google microsoft amazon apple linkedin slack zoom saas paas api apis sdk ai ml llm nlp gpt iot erp crm seo sem kpi okr b2b b2c devops mlops fintech
+english german french spanish italian portuguese dutch swedish danish norwegian finnish polish czech hungarian romanian greek turkish russian ukrainian arabic hebrew hindi mandarin chinese japanese korean
+monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter
+europe european asia african africa american america emea apac latam dach nordics benelux mena uk usa us eu gmbh inc ltd llc ceo cto cfo coo cpo hr it pr qa ux ui rd mba phd bsc msc gdpr soc iso agile scrum kanban lean bachelor master degree university`.split(/\s+/),
+  "google cloud", "machine learning", "artificial intelligence", "data science", "north america", "south america", "latin america", "middle east", "open source", "human resources", "computer science", "customer success", "product management", "silicon valley", "bay area",
+]);

@@ -6,7 +6,7 @@
  * customer-directed page read: Strale's own user agent, robots.txt of each
  * host, the blocklist, and a stop at a refusal, login, rate limit or challenge
  * page. A redirect is followed one step at a time, and not to a job-board
- * system: its address is the answer. Nothing on a page is kept but the address
+ * system this tool knows: its address is the answer. Nothing on a page is kept but the address
  * of a board.
  */
 import { getDomain } from "tldts";
@@ -17,7 +17,7 @@ import { assertNotBlockStatus, isSiteWideBlock } from "../../lib/site-access.js"
 import { targetUnavailable, UpstreamUnavailableError } from "../../lib/upstream-result.js";
 import { UrlValidationError } from "../../lib/url-validator.js";
 import { livePage, openTags, textOf } from "./html-tags.js";
-import { boardsInSource, otherSystem, parseBoardAddress, uniqueBoards, type BoardAddress } from "./job-boards.js";
+import { boardsInSource, isBoardHost, otherSystem, otherSystemInSource, parseBoardAddress, uniqueBoards, type BoardAddress } from "./job-boards.js";
 import { decodePage } from "./page-charset.js";
 
 const MAX_PAGES = 4;
@@ -35,17 +35,25 @@ const ARTICLE_WORDS = 5;
 /** A link with a longer text is a card or a headline, not a menu entry. */
 const MENU_TEXT = 40;
 
+/** Sites that copy adverts from everywhere. A link to one does not say where a company's own board is. */
+const JOB_SITES = /(?:^|\.)(?:linkedin|glassdoor|indeed|xing|stepstone|wellfound|ycombinator|workatastartup|welcometothejungle|builtin|facebook|instagram|youtube|twitter|x|google)\.[a-z.]+$/i;
+
 export interface BoardSearch {
+  /** The boards the site's own careers link or careers page leads to. */
   boards: BoardAddress[];
   /** The page that led to them. */
   foundOn: string | null;
   /** True when that page is on another site than the one asked for. */
   otherSite: boolean;
-  /** A job-board system the site leads to that this tool does not read. */
-  otherSystem: string | null;
+  /** True when no link about jobs leads to the boards: they are only named in the page, such as by an old script. */
+  onlyNamed: boolean;
+  /** Where the site's links about jobs lead instead, or as well: a system this tool does not read, or another host. */
+  elsewhere: string | null;
+  /** A board in a card, headline or side link. It may be a customer's or partner's, so it is no answer. */
+  aside: { board: BoardAddress; foundOn: string } | null;
   /** Pages that answered. An address that was tried and is not there is not one. */
   pagesRead: number;
-  /** A careers page that did not answer, so that "no board" is not certain. */
+  /** A careers page that did not answer, so that what was found is not certain. */
   failure: unknown;
 }
 
@@ -54,7 +62,7 @@ const siteOf = (host: string) => getDomain(host, { allowPrivateDomains: true }) 
 /** A page, or the job-board address a redirect points to, with the last address before it. */
 type Read = { kind: "page"; html: string; url: string } | { kind: "board"; address: string; from: string };
 
-const isBoardSystem = (url: string) => parseBoardAddress(url) !== null || otherSystem(new URL(url).hostname) !== null;
+const isBoardSystem = (url: string) => isBoardHost(new URL(url).hostname) || parseBoardAddress(url) !== null || otherSystem(new URL(url).hostname) !== null;
 
 async function readPage(start: string, signal: AbortSignal): Promise<Read | null> {
   let url = start;
@@ -111,11 +119,12 @@ function linksOf(html: string, pageUrl: string): Link[] {
 }
 
 /**
- * `start` is the page the caller named. A board is taken from it only through
- * a link that speaks of jobs, because a home page can name other companies'
- * boards. On a careers page reached through a short link or at its usual
- * address, any mention counts. Articles and portfolio pages are not opened:
- * the boards they name are other companies'.
+ * `start` is the page the caller named. The site's own careers pages decide.
+ * On them a short link about jobs leads to the board; a board that is only
+ * named there counts when nothing points elsewhere. A home page can link to
+ * other companies' boards, so there only a plain "Careers" link counts, or any
+ * short link about jobs when the site has no careers page of its own. Articles
+ * and portfolio pages are not opened: the boards they name are other companies'.
  */
 export async function findBoardOnSite(start: string, signal: AbortSignal): Promise<BoardSearch> {
   const limited = AbortSignal.any([signal, AbortSignal.timeout(SITE_TIME_MS)]);
@@ -135,12 +144,21 @@ function withDeadline<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
 }
 
 async function search(start: string, signal: AbortSignal): Promise<BoardSearch> {
-  const result: BoardSearch = { boards: [], foundOn: null, otherSite: false, otherSystem: null, pagesRead: 0, failure: null };
   const askedSite = siteOf(new URL(start).hostname);
   // A company that moved to a new domain has its careers pages there.
   const sites = new Set([askedSite]);
-  const found = (boards: BoardAddress[], foundOn: string): BoardSearch =>
-    ({ ...result, boards, foundOn, otherSite: siteOf(new URL(foundOn).hostname) !== askedSite });
+  const linked: BoardAddress[] = [], named: BoardAddress[] = [];
+  let linkedOn: string | null = null, namedOn: string | null = null;
+  let linkedOther: string | null = null, namedOther: string | null = null;
+  let aside: BoardSearch["aside"] = null, failure: unknown = null, pagesRead = 0;
+  const answer = (): BoardSearch => {
+    const onlyNamed = linked.length === 0 && named.length > 0;
+    const foundOn = linkedOn ?? namedOn;
+    return {
+      boards: uniqueBoards([...linked, ...named]), foundOn, otherSite: foundOn !== null && siteOf(new URL(foundOn).hostname) !== askedSite,
+      onlyNamed, elsewhere: linkedOther ?? (onlyNamed ? namedOther : null), aside, pagesRead, failure,
+    };
+  };
   const read = new Set<string>();
   const startUrl = new URL(start);
   const queue: Array<{ url: string; careers: boolean; guess: boolean }> = [{ url: start, careers: isCareers(startUrl, "") && !namesOthers(startUrl, ""), guess: false }];
@@ -157,44 +175,65 @@ async function search(start: string, signal: AbortSignal): Promise<BoardSearch> 
       // degraded-ok: a guessed address that is not there says nothing; any other failure is kept in `failure`, which the caller throws when nothing was found.
       // The page the caller named, or a site that refuses us: that is the answer.
       if (first || isSiteWideBlock(err) || signal.aborted) throw err;
-      if (!(next.guess && err instanceof UpstreamUnavailableError && !err.retryable)) result.failure ??= err;
+      if (!(next.guess && err instanceof UpstreamUnavailableError && !err.retryable)) failure ??= err;
       continue;
     }
     if (!page) continue;
     if (page.kind === "board") {
       const board = parseBoardAddress(page.address);
-      if (board) return found([board], page.from);
-      return { ...result, otherSystem: otherSystem(new URL(page.address).hostname) };
+      if (!first && !next.careers) {
+        if (board) aside ??= { board, foundOn: page.from };
+        continue;
+      }
+      if (board) { linked.push(board); linkedOn ??= page.from; }
+      else linkedOther ??= otherSystem(new URL(page.address).hostname);
+      if (board || linkedOther) return answer();
+      continue;
     }
     const landed = new URL(page.url);
     // Sent back to a page already read, such as the home page.
     if (!first && landed.href !== new URL(next.url).href && read.has(landed.href)) continue;
     read.add(landed.href);
-    result.pagesRead++;
+    pagesRead++;
     if (first) sites.add(siteOf(landed.hostname));
     const careers = next.careers && !(next.guess && !isCareers(landed, "")) && !PORTFOLIO.test(titleOf(page.html)) && !namesOthers(landed, "");
     const jobLinks = linksOf(page.html, page.url).filter((l) => isCareers(new URL(l.url), l.text) || (careers && OPENINGS.test(l.text)))
       .filter((l) => !namesOthers(new URL(l.url), l.text));
-    const boards = uniqueBoards([
-      ...jobLinks.flatMap((l) => parseBoardAddress(l.url) ?? []),
-      ...(careers ? boardsInSource(page.html) : []),
-    ]);
-    if (boards.length) return found(boards, page.url);
-    result.otherSystem = jobLinks.map((l) => otherSystem(new URL(l.url).hostname)).find(Boolean) ?? null;
-    if (result.otherSystem) return result;
+    const isOnSite = (l: Link) => sites.has(siteOf(new URL(l.url).hostname)) && !isBoardSystem(l.url);
+    const onSite = jobLinks.filter((l) => isOnSite(l) && !read.has(l.url)).sort((a, b) => rank(a) - rank(b));
+    const menu = onSite.filter(isShort);
 
-    const onSite = jobLinks.filter((l) => sites.has(siteOf(new URL(l.url).hostname)) && !read.has(l.url)).sort((a, b) => rank(a) - rank(b));
-    const menu = onSite.filter((l) => l.text.length <= MENU_TEXT);
+    for (const link of jobLinks.filter((l) => !isOnSite(l))) {
+      const url = new URL(link.url);
+      const board = parseBoardAddress(link.url);
+      const other = otherSystem(url.hostname);
+      const leads = isShort(link) && (careers || ((first || next.careers) && (isLabel(link.text) || !menu.length)));
+      if (board && leads) { linked.push(board); linkedOn ??= page.url; }
+      else if (board && !careers) aside ??= { board, foundOn: page.url };
+      else if (other && leads) linkedOther ??= other;
+      else if (careers && !board && (other || (isShort(link) && OPENINGS.test(link.text) && !isBoardSystem(link.url) && !JOB_SITES.test(url.hostname)))) namedOther ??= other ?? url.hostname;
+    }
+    if (careers) {
+      const inSource = boardsInSource(page.html);
+      if (inSource.length) { named.push(...inSource); namedOn ??= page.url; }
+      namedOther ??= otherSystemInSource(page.html);
+    }
+    if (linked.length || linkedOther) return answer();
+
+    // A board that is only named may be an old script or a sister company's: the links about jobs are still followed.
     for (const link of menu.slice(0, 2).reverse()) queue.unshift({ url: link.url, careers: true, guess: false });
     if (first && !careers && !menu.length) {
       for (const path of ["/careers", "/jobs"]) queue.push({ url: new URL(path, page.url).href, careers: true, guess: true });
     }
-    // A card or headline may still lead to the careers page, but what its page names needs a link about jobs.
-    for (const link of onSite.filter((l) => l.text.length > MENU_TEXT).slice(0, 1)) queue.push({ url: link.url, careers: false, guess: false });
+    // A card or headline may still lead to the careers page. A board found there is no answer by itself.
+    for (const link of onSite.filter((l) => !isShort(l)).slice(0, 1)) queue.push({ url: link.url, careers: false, guess: false });
   }
-  return result;
+  return answer();
 }
 
+const isShort = (link: Link) => link.text.length <= MENU_TEXT;
+/** "Careers" or "We're hiring" and nothing else, so not "Jobs at Acme" or "See open roles". */
+const isLabel = (text: string) => speaksOfJobs(text) && !/\p{L}/u.test(text.replace(/\bwe(?:['’]re| are)\b/i, "").replace(CAREERS, ""));
 const titleOf = (html: string) => textOf(openTags(livePage(html), "title")[0]?.inner() ?? "", " ");
 const wordsOf = (url: URL) => decodedPath(url).replace(/[/_]/g, " ");
 const speaksOfJobs = (text: string) => CAREERS.test(text.replace(/\bsteve[ -]jobs\b/gi, " "));

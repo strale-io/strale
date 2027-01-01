@@ -22,7 +22,15 @@ Nothing in the code calls them. An address on one of them gets a free refusal th
 
 20 well-known companies, by domain: seven found (Figma, Linear, Notion, OpenAI, Cloudflare, Ramp, N26). Six more by name: Stripe, Airbnb, Databricks, Datadog, Discord, Coinbase. GitLab's site leads to a board that holds only a talent pool, which is a free failure. Spotify, Microsoft, IKEA, Netflix, Klarna and Reddit were not found by domain and not tried by name.
 
-The board can be another company's: a site can name one, or a domain can lead to a new owner's site. Articles and portfolio pages are skipped, and the answer names the page and asks the caller to check. On Ashby a name that is an ordinary word is refused, because its adverts are the only evidence there (`apps/api/src/capabilities/lib/ordinary-words.ts`).
+The board can be another company's: a site can name one, or a domain can lead to a new owner's site. Rules in `apps/api/src/capabilities/lib/careers-page.ts`:
+
+- The site's own careers link comes first. On a home page only a plain "Careers" link straight to a board counts, or a short link about jobs when the site has no careers page.
+- A board in a card, headline or customer story is never the answer. If nothing else is found, the free refusal names it.
+- Links that lead both to a board and to a system the tool does not read are a free refusal.
+- A board that is only named in the page's source counts when nothing points elsewhere, and never when it is empty.
+- Every answer names the page and asks the caller to check.
+
+On Ashby a name that is a common word, a place or a well-known tool is refused, because its adverts are the only evidence there (`lib/ordinary-words.ts`). "City, CO" and other codes that are both a US state and a country give a country only when the city is in `lib/state-codes.ts` or the city table.
 
 ## Requests per call
 
@@ -32,6 +40,6 @@ Greenhouse also has job pages on `job-boards.eu.greenhouse.io`. The one tried th
 
 ## After a yes
 
-1. DQ-57 also asks which personal-data label the tool gets, because a name typed into a job title stays. Set `processes_personal_data` to the answer. Then set `data_access.checks: recorded`, and record the founder's acceptance in the three terms records the way `vendor-terms.ts` asks.
+1. DQ-57 also asks the founder to confirm the personal-data label, which is prepared as yes, for names, because a name typed into a job title stays. Change the manifest if the answer is different. Then set `data_access.checks: recorded`, and record the founder's acceptance in the three terms records the way `vendor-terms.ts` asks.
 2. Onboard it hidden through the normal pipeline, run the known answer in production, and call it once by name, by domain and by board address.
 3. Add the three systems to the weekly source checks if it starts to sell.
