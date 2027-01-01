@@ -128,7 +128,7 @@ test_fixtures:
         reliability: common
         value: string
   health_check_input:
-    url: https://strale.dev
+    url: https://example.com
 output_field_reliability:
   text: guaranteed
   title: guaranteed
