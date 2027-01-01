@@ -2,11 +2,12 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { createPublicClient, http, namehash, type Hex } from "viem";
 import { mainnet } from "viem/chains";
 import { normalize } from "viem/ens";
+import { createEnsGateway, type EnsGateway } from "../lib/ens-gateway.js";
 import { ethRpcFailure, getEthRpcEndpoints, isContractAnswer, NO_LICENSED_ETH_RPC, rpcEndpointHost } from "../lib/eth-rpc-endpoints.js";
 
-// F-0-006 Bucket D: ENS resolution uses viem's RPC against the hardcoded
-// Ethereum mainnet endpoint pool in lib/eth-rpc-endpoints.ts. User input
-// is the ENS name, not the network target. No SSRF surface.
+// F-0-006 Bucket D: the input is an ENS name. The RPC endpoint is fixed
+// (lib/eth-rpc-endpoints.ts). A name that keeps its records offchain names its
+// own gateway, which is asked through safeFetch (lib/ens-gateway.ts).
 
 // ENS Registry and Public Resolver addresses on mainnet
 const ENS_REGISTRY = "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e" as const;
@@ -27,9 +28,10 @@ const resolverAbi = [
     outputs: [{ name: "", type: "string" }] },
 ] as const;
 
-function makeClient(rpcUrl: string) {
+function makeClient(rpcUrl: string, gateway: EnsGateway) {
   return createPublicClient({
     chain: mainnet,
+    ccipRead: gateway.ccipRead,
     // No transport retry: viem would wait out a provider's Retry-After up
     // to three times, hanging a 429 for minutes. The call fails unbilled
     // instead, and the next endpoint, if any, is tried (promise-audit T1
@@ -57,12 +59,13 @@ registerCapability("ens-resolve", async (input: CapabilityInput) => {
 
   const endpoints = getEthRpcEndpoints();
   if (endpoints.length === 0) throw new Error(NO_LICENSED_ETH_RPC);
+  const gateway = createEnsGateway();
   let lastError: unknown;
   for (let i = 0; i < endpoints.length; i++) {
     const rpcUrl = endpoints[i];
     const isLast = i === endpoints.length - 1;
     try {
-      const client = makeClient(rpcUrl);
+      const client = makeClient(rpcUrl, gateway);
 
       // Step 1: Get the resolver for this name from ENS Registry
       const resolverAddr = await client.readContract({
