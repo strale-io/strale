@@ -44,7 +44,7 @@ input_schema:
         reversible harm), 3 (unlikely to cause harm)
     limit:
       type: integer
-      description: "Recalls to return, 1-50, newest report first. Default: 10"
+      description: "Most recalls to return, newest report first. Default: 10. A number above 50 returns 50. total_results counts every match."
 output_schema:
   type: object
   example:
