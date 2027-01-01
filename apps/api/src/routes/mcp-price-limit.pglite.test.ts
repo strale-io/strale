@@ -2,7 +2,7 @@
  * What a call through the hosted MCP server costs, from the MCP request to the
  * wallet: the real /mcp routes, catalogue, POST /v1/do and bundle route on a
  * database with the real schema. Only the tool's own answer is a stand-in.
- * With no maximum the ceiling is the price in the catalogue the server loaded;
+ * With no maximum the ceiling is the price in the catalogue the server holds;
  * a maximum that is set is respected, and a refused call is not charged.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -39,7 +39,7 @@ const { solutionsRoute } = await import("./solutions.js");
 const { solutionExecuteRoute } = await import("./solution-execute.js");
 
 const ran = vi.fn();
-for (const slug of ["test-dear", "test-repriced", "test-late"]) {
+for (const slug of ["test-dear", "test-repriced", "test-late", "test-raised"]) {
   registerCapability(slug, async () => {
     ran();
     return { output: { ok: true }, provenance: { source: "register.example", fetched_at: "2026-12-24T10:00:00.000Z" } };
@@ -81,7 +81,7 @@ const search = async (query: string) =>
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "strale_search", arguments: { query, category: "compliance" } } }),
-  })).text()).match(/^data: (.*)$/m)![1]).result.content[0].text).results as { slug: string; price_cents: number; price_formatted: string }[];
+  })).text()).match(/^data: (.*)$/m)![1]).result.content[0].text).results as { slug: string; price_cents: number; price_formatted: string; max_price_cents?: number }[];
 
 beforeAll(async () => {
   pg = await realSchemaDb();
@@ -97,6 +97,7 @@ beforeAll(async () => {
   });
   await tool("test-dear", 300);
   await tool("test-repriced", 300);
+  await tool("test-raised", 300);
   const { rows: [bundle] } = await pg.query<{ id: string }>(
     `INSERT INTO solutions (slug, name, description, category, price_cents, component_sum_cents, value_tier, maintenance_level,
                             geography, input_schema, example_input, example_output, is_active)
@@ -177,6 +178,32 @@ describe("price limit of a call through the hosted MCP server", { timeout: 60_00
     expect(await spent()).toBe(0);
     expect((await call("test-repriced", { max_price_cents: 350 })).error).toBe(false);
     expect(await spent()).toBe(350);
+  });
+
+  // The limit without a maximum is the price at that moment, so only sending the
+  // price the search showed protects a caller when the server has restarted since.
+  it("a price raised after the search, with a restart in between, is refused and uncharged when the seen price is sent", async () => {
+    const seen = (await search("test raised")).find((r) => r.slug === "test-raised");
+    expect(seen).toMatchObject({ price_cents: 300, max_price_cents: 300 });
+    await pg.query(`UPDATE capabilities SET price_cents = 900 WHERE slug = 'test-raised'`);
+    vi.resetModules();
+    const fresh = (await import("./capabilities.js")).capabilitiesRoute;
+    const restartedApi = new Hono<AppEnv>().route("/v1/capabilities", fresh).route("/", app);
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      const { pathname, search: query } = new URL(url);
+      return restartedApi.request(pathname + query, init);
+    });
+    const restarted = new Hono().route("/mcp", (await import("./mcp.js")).mcpRoute);
+
+    const refused = await call("test-raised", { max_price_cents: seen?.max_price_cents }, "/mcp", restarted);
+    expect(refused.error).toBe(true);
+    expect(refused.text).toContain("costs €9.00 (900 cents) which exceeds your max_price_cents of 300");
+    expect(ran).not.toHaveBeenCalled();
+    expect(await spent()).toBe(0);
+
+    // The restarted server holds the new price, and that is the limit when none is sent.
+    expect((await call("test-raised", {}, "/mcp", restarted)).error).toBe(false);
+    expect(await spent()).toBe(900);
   });
 
   it("a tool whose price the server does not know is refused and uncharged, and the answer names the price", async () => {

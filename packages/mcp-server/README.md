@@ -124,7 +124,7 @@ off is not offered.
 |----------|----------|---------|-------------|
 | `STRALE_API_KEY` | Yes (for execution) | — | Your Strale API key |
 | `STRALE_BASE_URL` | No | `https://api.strale.io` | API base URL |
-| `STRALE_MAX_PRICE_CENTS` | No | none | The most one call may cost, in EUR cents, when the call sends no `max_price_cents` of its own. Without it, the limit is the tool's listed price. Versions up to and including 0.3.1 use `200` (€2.00) when it is not set. A free tool past your monthly free calls is charged under it only when the value is something other than `200` |
+| `STRALE_MAX_PRICE_CENTS` | No | none | The most one call may cost, in EUR cents, when the call sends no `max_price_cents` of its own. Without it, the limit is the tool's listed price at the moment of the call. Versions up to and including 0.3.1 use `200` (€2.00) when it is not set. In later versions, a free tool past your monthly free calls is charged under it only when the value is something other than `200`. Write whole cents: later versions refuse paid calls that send no maximum when the value is anything else, such as `2.50` |
 
 ## Available Tools
 
@@ -180,7 +180,7 @@ Strale offers available solutions that chain multiple capabilities:
 - **KYB Complete** (available countries) — Full compliance: registry, PEP, adverse media, digital presence + risk narrative. From €2.50.
 - **Invoice Verify** (available countries) — Fraud detection: company verify, payment validation, sender analysis + risk narrative. From €2.50.
 
-The exact price differs by country; `strale_search` returns it in `price_cents`. A call never costs more than that listed price, or than `max_price_cents` when you set it. Versions up to and including 0.3.1 refuse a bundle that costs more than €2.00 until `max_price_cents` is set to its price or more.
+The exact price differs by country; `strale_search` returns it in `price_cents`. Send that price as `max_price_cents`: if the price has gone up since, the call is refused and nothing is charged. Without it, the limit is the listed price at the moment of the call. Versions up to and including 0.3.1 refuse a bundle that costs more than €2.00 until `max_price_cents` is set to its price or more.
 
 ```
 Agent: strale_search(query: "kyb essentials united kingdom")

@@ -80,7 +80,8 @@ that same `Authorization` header.
 Optional env vars: `STRALE_BASE_URL` (default `https://api.strale.io`),
 `STRALE_MAX_PRICE_CENTS` (the most a call may cost, in EUR cents, when it
 sends no `max_price_cents` of its own. Version 0.3.1 and older use `200`,
-EUR 2.00, when it is not set. Later versions use the tool's listed price).
+EUR 2.00, when it is not set. Later versions use the tool's listed price at
+the moment of the call).
 
 ## Verify it's connected
 

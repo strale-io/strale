@@ -116,6 +116,11 @@ export interface StraleClientOptions {
    */
   maxPriceSetByUser?: boolean;
   /**
+   * Loads the catalogue again, for a server that loads it only at start
+   * (stdio). Tried by a call that finds no catalogue loaded.
+   */
+  reloadCatalogue?: () => Promise<{ capabilities: Capability[]; solutions: Solution[] }>;
+  /**
    * The API's monthly limit on an account's free calls is switched off: the
    * texts then say that free tools are free with an API key.
    */
@@ -382,29 +387,46 @@ export const maxPriceChosen = (value: string | undefined): boolean =>
 
 /**
  * The limit per call in STRALE_MAX_PRICE_CENTS, or undefined when none is set.
- * NaN for a value that is not a number: executeCapability then refuses to pay,
+ * NaN for anything but whole digits ("2.50" is not 2 cents): executeCapability then refuses to pay,
  * because somebody wanted a limit and we do not know which.
  */
-export const operatorMaxPrice = (value: string | undefined): number | undefined =>
-  value?.trim() ? parseInt(value, 10) : undefined;
+export const operatorMaxPrice = (value: string | undefined): number | undefined => {
+  const limit = value?.trim();
+  if (!limit) return undefined;
+  return /^\d+$/.test(limit) ? Number(limit) : NaN;
+};
 
 const euros = (cents: number): string => `€${(cents / 100).toFixed(2)}`;
 
 /** From this price on, the tool texts ask the agent to tell its user the price before the call. */
 const TELL_PRICE_FROM_CENTS = 100;
 
-const PRICE_FIRST_CONNECTOR =
-  `Search results show each tool's price (price_cents). For a price of ${euros(TELL_PRICE_FROM_CENTS)} or more, tell the user the price before running the tool.`;
-const PRICE_FIRST =
-  `Read its price (price_cents) in the strale_search result before you run it, and when that is ${euros(TELL_PRICE_FROM_CENTS)} or more, tell your user the price first.`;
+type OperatorLimit = Pick<StraleClientOptions, "maxPriceCents">;
+
+/**
+ * Asks the agent to send the price it saw as its maximum. Without that, the
+ * limit is the price in the list the server holds when the call runs, and a
+ * price raised since the search is paid. A limit set by whoever runs the server
+ * must not be passed this way, because the caller's own maximum wins over it.
+ */
+const sendSeenPrice = (opts: OperatorLimit): string =>
+  "For a paid tool, send the price you saw as max_price_cents: if the price has gone up since, the call is refused and nothing is charged." +
+  (opts.maxPriceCents !== undefined && opts.maxPriceCents >= 1
+    ? ` Ask the user before you send more than ${opts.maxPriceCents} (${euros(opts.maxPriceCents)}), the limit set by whoever runs this server.`
+    : "");
+
+const priceFirst = (opts: StraleClientOptions): string =>
+  opts.connector
+    ? `Search results show each tool's price (price_cents). ${sendSeenPrice(opts)} For a price of ${euros(TELL_PRICE_FROM_CENTS)} or more, tell the user the price before running the tool.`
+    : `Read its price (price_cents) in the strale_search result before you run it. ${sendSeenPrice(opts)} When the price is ${euros(TELL_PRICE_FROM_CENTS)} or more, tell your user first.`;
 
 /** The input that limits what one paid call may cost. */
-export function maxPriceInputText(opts: Pick<StraleClientOptions, "maxPriceCents">): string {
-  return "The most this call may cost, in EUR cents. If the tool costs more, it is refused and nothing is charged. " +
+export function maxPriceInputText(opts: OperatorLimit): string {
+  return "The most this call may cost, in EUR cents. If the tool costs more, it is refused and nothing is charged. For a paid tool, send the price you saw. " +
     (opts.maxPriceCents === undefined
-      ? "Left out, the limit is the tool's listed price."
+      ? "Left out, the limit is the tool's listed price at the moment of the call."
       : opts.maxPriceCents >= 1
-        ? `Left out, the limit is ${opts.maxPriceCents} (${euros(opts.maxPriceCents)}), set by whoever runs this server.`
+        ? `Left out, the limit is ${opts.maxPriceCents} (${euros(opts.maxPriceCents)}), set by whoever runs this server. Ask the user before you send more than that.`
         : "Needed for paid tools, because the limit set on this server cannot be read.");
 }
 
@@ -417,8 +439,8 @@ interface PriceLimit {
 /**
  * The most a call may cost. The caller's own maximum wins, then the limit of
  * whoever runs the server. With neither, it is the price in the catalogue this
- * server loaded, so a call never costs more than the list shows. Without a
- * known price it is below every price, and the API then refuses the call
+ * server holds at that moment, which may be higher than the price the caller
+ * saw earlier: sendSeenPrice covers that. Without a known price it is below every price, and the API then refuses the call
  * uncharged and names the price.
  */
 function priceLimit(
@@ -426,7 +448,8 @@ function priceLimit(
   call: { callerMax?: number; isFreeTool: boolean; listedPriceCents?: number | null },
 ): PriceLimit {
   if (call.callerMax !== undefined) return { cents: call.callerMax, from: "caller" };
-  if (call.isFreeTool && !(opts.apiKey && opts.maxPriceSetByUser)) return { cents: FREE_ONLY_MAX_PRICE_CENTS, from: "free" };
+  // A limit that cannot be read allows no paying, and a free call needs none.
+  if (call.isFreeTool && !(opts.apiKey && opts.maxPriceSetByUser && (opts.maxPriceCents ?? 0) >= 1)) return { cents: FREE_ONLY_MAX_PRICE_CENTS, from: "free" };
   if (opts.maxPriceCents !== undefined) return { cents: opts.maxPriceCents, from: "server" };
   const listed = call.listedPriceCents;
   return typeof listed === "number" && listed >= 1
@@ -1014,7 +1037,7 @@ function searchPricing(
   type: "capability" | "solution",
   priceCents: number | null,
   isFreeTier?: boolean,
-  opts: AccountLimitOptions = {},
+  opts: AccountLimitOptions & OperatorLimit = {},
 ) {
   // MCP search shows each single tool's catalogue price (DEC-20261219-A for
   // the connector, extended to every MCP entry point by Petter on
@@ -1031,6 +1054,13 @@ function searchPricing(
     price_cents,
     price_formatted,
     price: price_formatted, // Compatibility alias for existing MCP consumers.
+    // The same price under the name strale_execute takes it by, for a paid tool.
+    // Not for a free one: there a maximum agrees to pay once the free calls are
+    // used up. Nor above the operator's limit, which it would override.
+    ...(price_cents !== null && price_cents >= 1 && isFreeTier !== true &&
+      !(opts.maxPriceCents !== undefined && price_cents > opts.maxPriceCents)
+      ? { max_price_cents: price_cents }
+      : {}),
     ...(type === "capability" ? { is_free_tier: isFreeTier === true } : {}),
     ...(type === "capability" && isFreeTier === true ? { price_note: accountLimitText(opts, FREE_TOOL_PRICE_NOTE, FREE_TOOL_PRICE_NOTE_LIMIT_OFF) } : {}),
   };
@@ -1065,6 +1095,27 @@ export function registerStraleTools(
     capabilities = capabilities.filter((c) => !isConnectorExcluded(c.slug, c.category));
     solutions = solutions.filter((s) => !isConnectorExcluded(s.slug, s.category));
   }
+
+  // A catalogue that failed to load at start leaves every price unknown, so
+  // every paid call without a maximum would be refused until a restart.
+  const reloadIfEmpty = async (): Promise<void> => {
+    if (!opts.reloadCatalogue || allCapabilities.length > 0 || allSolutions.length > 0) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const loaded = await Promise.race([
+        opts.reloadCatalogue(),
+        new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("no answer in 5 s")), 5000); }),
+      ]);
+      // Another call may have filled it meanwhile.
+      if (allCapabilities.length > 0 || allSolutions.length > 0) return;
+      allCapabilities.push(...loaded.capabilities);
+      allSolutions.push(...loaded.solutions);
+    } catch (err) {
+      console.error("[strale-mcp] The catalogue could still not be loaded:", err instanceof Error ? err.message : err);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
 
   // The Claude Directory's content check reads ToolAnnotations.title, and the
   // MCP SDK serializes the top-level title and the annotations separately, so
@@ -1179,7 +1230,7 @@ export function registerStraleTools(
               free_tools: "The tools above run without a connected account, within a monthly free allowance (GET /v1/platform/facts, static.free_tier_monthly_limit). " +
                 accountLimitText(opts, "With a connected account the allowance is per account, and each call after it costs the tool's price.", "With a connected account they have no monthly limit."),
               paid_tools: `Paid tools are priced per call in EUR and debit your Strale wallet. ${CONNECT_ACCOUNT_FIX}`,
-              find_tools: "The catalogue search finds tools by keyword and lists each one's inputs and price per call in EUR. Each run's result shows the price charged, which never exceeds max_price_cents or, when that is left out, the listed price.",
+              find_tools: "The catalogue search finds tools by keyword and lists each one's inputs and price per call in EUR. Each run's result shows the price charged, which never exceeds max_price_cents or, when that is left out, the listed price at that moment.",
             }, null, 2),
           }],
         };
@@ -1226,8 +1277,8 @@ export function registerStraleTools(
       title: "Run a Strale tool",
       annotations: ann("Run a Strale tool", { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }),
       description: opts.connector
-        ? `Runs one Strale tool by its slug with the given inputs. Returns the tool's output, latency, price charged and data source. Some tools are free within a monthly allowance, ${accountLimitText(opts, "with or without an account; when a connected account has used its allowance, each further call costs the tool's price and needs max_price_cents.", "and without a monthly limit with a connected account.")} Charges go to the connected Strale account's wallet. ${PRICE_FIRST_CONNECTOR}`
-        : `Executes a Strale capability by slug and returns the result. Use this when you need to perform any verification, validation, lookup, or data extraction from the capability registry. Inputs follow the capability's own schema, which strale_search lists; the API is documented at https://strale.io/docs. Call strale_search first to find the right slug and required input fields. Returns a result object with the capability output, latency, price charged, and data provenance. Several capabilities are free without an API key (monthly per-IP allowance; see GET /v1/platform/facts, static.free_tier_monthly_limit) — strale_search reports which. ${accountLimitText(opts, "With an API key they are free within the same allowance per account; each call after that costs the listed price and needs max_price_cents.", "With an API key they have no monthly limit.")} Paid capabilities debit from the wallet — check strale_balance first for high-value calls. ${PRICE_FIRST}`,
+        ? `Runs one Strale tool by its slug with the given inputs. Returns the tool's output, latency, price charged and data source. Some tools are free within a monthly allowance, ${accountLimitText(opts, "with or without an account; when a connected account has used its allowance, each further call costs the tool's price and needs max_price_cents.", "and without a monthly limit with a connected account.")} Charges go to the connected Strale account's wallet. ${priceFirst(opts)}`
+        : `Executes a Strale capability by slug and returns the result. Use this when you need to perform any verification, validation, lookup, or data extraction from the capability registry. Inputs follow the capability's own schema, which strale_search lists; the API is documented at https://strale.io/docs. Call strale_search first to find the right slug and required input fields. Returns a result object with the capability output, latency, price charged, and data provenance. Several capabilities are free without an API key (monthly per-IP allowance; see GET /v1/platform/facts, static.free_tier_monthly_limit) — strale_search reports which. ${accountLimitText(opts, "With an API key they are free within the same allowance per account; each call after that costs the listed price and needs max_price_cents.", "With an API key they have no monthly limit.")} Paid capabilities debit from the wallet — check strale_balance first for high-value calls. ${priceFirst(opts)}`,
       inputSchema: z.object({
         slug: z
           .string()
@@ -1254,6 +1305,7 @@ export function registerStraleTools(
       }),
     },
     async ({ slug, inputs, max_price_cents, idempotency_key }, extra) => {
+      await reloadIfEmpty();
       if (excludedSolutionSlugs.has(slug)) {
         return toolError(JSON.stringify({ error: `'${slug}' is not available in this connector.`, details: { fix: CONNECTOR_UNAVAILABLE_FIX } }));
       }
@@ -1338,8 +1390,8 @@ export function registerStraleTools(
       title: "Search tools and bundles",
       annotations: ann("Search tools and bundles", { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }),
       description: opts.connector
-        ? `Searches the Strale capability registry by keyword, category, or natural language query. Returns matching tools and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. price_cents is null when the price is unknown; null does not mean free. For tools, is_free_tier marks ${accountLimitText(opts, "those that are free within a monthly allowance: per IP without an account, per connected account otherwise. After that a connected account pays the listed price per call.", "free tools: within a monthly per-IP allowance without an account, without a monthly limit with a connected one.")} No account needed to search.`
-        : `Searches the Strale capability registry by keyword, category, or natural language query. Returns matching capabilities and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. price_cents is null when the price is unknown; null does not mean free. For capabilities, is_free_tier marks ${accountLimitText(opts, "those that are free within a monthly allowance: per IP without an API key, per account with one. After that a call with an API key costs the listed price.", "the free ones: within a monthly per-IP allowance without an API key, without a monthly limit with one.")} No API key required to search.`,
+        ? `Searches the Strale capability registry by keyword, category, or natural language query. Returns matching tools and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. max_price_cents, on paid results, is that price again, ready to send with strale_execute. price_cents is null when the price is unknown; null does not mean free. For tools, is_free_tier marks ${accountLimitText(opts, "those that are free within a monthly allowance: per IP without an account, per connected account otherwise. After that a connected account pays the listed price per call.", "free tools: within a monthly per-IP allowance without an account, without a monthly limit with a connected one.")} No account needed to search.`
+        : `Searches the Strale capability registry by keyword, category, or natural language query. Returns matching capabilities and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. max_price_cents, on paid results, is that price again, ready to send with strale_execute. price_cents is null when the price is unknown; null does not mean free. For capabilities, is_free_tier marks ${accountLimitText(opts, "those that are free within a monthly allowance: per IP without an API key, per account with one. After that a call with an API key costs the listed price.", "the free ones: within a monthly per-IP allowance without an API key, without a monthly limit with one.")} No API key required to search.`,
       inputSchema: z.object({
         query: z
           .string()
@@ -1361,6 +1413,7 @@ export function registerStraleTools(
       }),
     },
     async ({ query, category, offset }) => {
+      await reloadIfEmpty();
       const skip = offset ?? 0;
       // The typeahead endpoint trims a query and reads its first 200 characters; both
       // paths do. Half an emoji, left by the cut or sent that way, cannot be put in a URL.
@@ -1512,7 +1565,7 @@ export function registerStraleTools(
           name: s.name,
           description: s.description,
           category: s.category,
-          ...searchPricing("solution", s.price_cents),
+          ...searchPricing("solution", s.price_cents, undefined, opts),
           geography: s.geography,
           step_count: s.step_count,
           capabilities: s.capabilities,

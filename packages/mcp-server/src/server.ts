@@ -45,11 +45,12 @@ async function main() {
   // Fetch capabilities and solutions
   let capabilities: Awaited<ReturnType<typeof fetchCapabilities>> = [];
   let solutions: Awaited<ReturnType<typeof fetchSolutions>> = [];
+  const loadCatalogue = async () => {
+    const [caps, sols] = await Promise.all([fetchCapabilities(STRALE_BASE_URL), fetchSolutions(STRALE_BASE_URL)]);
+    return { capabilities: caps, solutions: sols };
+  };
   try {
-    [capabilities, solutions] = await Promise.all([
-      fetchCapabilities(STRALE_BASE_URL),
-      fetchSolutions(STRALE_BASE_URL),
-    ]);
+    ({ capabilities, solutions } = await loadCatalogue());
     console.error(
       `[strale-mcp] Loaded ${capabilities.length} capabilities, ${solutions.length} solutions from ${STRALE_BASE_URL}`,
     );
@@ -70,6 +71,7 @@ async function main() {
     maxPriceSetByUser: maxPriceChosen(process.env.STRALE_MAX_PRICE_CENTS),
     version: PKG_VERSION,
     lostAnswers: createLostAnswers(),
+    reloadCatalogue: loadCatalogue,
   });
 
   // Connect via stdio

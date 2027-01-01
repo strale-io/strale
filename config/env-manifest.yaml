@@ -1161,7 +1161,7 @@
     - .env
     - workflow
 - name: STRALE_MAX_PRICE_CENTS
-  purpose: The most one MCP call may cost, in EUR cents, when the call sends no max_price_cents of its own. Leave it empty for no such limit; a call is then held to the tool's listed price.
+  purpose: The most one MCP call may cost, in EUR cents, when the call sends no max_price_cents of its own. Leave it empty for no such limit; a call is then held to the tool's listed price at that moment. Whole digits only.
   provider: internal
   holder: petter
   cost_class: none

@@ -12,13 +12,14 @@ import { fileURLToPath } from 'node:url';
 const SERVER = fileURLToPath(new URL('../dist/server.js', import.meta.url));
 
 /** `hang` lists path prefixes that never answer. */
-async function fakeApi(t, { hang = [] } = {}) {
+async function fakeApi(t, { hang = [], failFirst = 0 } = {}) {
   const seen = [];
   const limits = [];
   const server = http.createServer((req, res) => {
     const path = req.url.split('?')[0];
     seen.push(`${req.method} ${path}`);
     if (hang.some((p) => path.startsWith(p))) return;
+    if (path === '/v1/capabilities' && failFirst-- > 0) { res.writeHead(503); res.end(); return; }
     if (path === '/v1/do') req.on('data', (d) => limits.push(JSON.parse(d).max_price_cents));
     const body = path === '/v1/capabilities'
       ? { capabilities: [{ slug: 'vat-validate', name: 'VAT', description: 'Check a VAT number', category: 'validation', price_cents: 300, is_free_tier: false, input_schema: null, output_schema: null }] }
@@ -91,5 +92,18 @@ test('the price limit a call carries: the listed price, unless STRALE_MAX_PRICE_
     assert.match(tools.find((x) => x.name === 'strale_execute').inputSchema.properties.max_price_cents.description, inText);
     await client.request('tools/call', { name: 'strale_execute', arguments: { slug: 'vat-validate', inputs: {} } });
     assert.deepEqual(api.limits, expected, String(value));
+  }
+});
+
+test('a catalogue that failed to load at start is tried again by the next call, so a paid call gets its price', async (t) => {
+  for (const [failFirst, limit] of [[1, 300], [9, 1]]) {
+    const api = await fakeApi(t, { failFirst });
+    const client = start(t, api, { STRALE_API_KEY: 'sk_live_fixture' });
+    await client.initialize();
+    const run = () => client.request('tools/call', { name: 'strale_execute', arguments: { slug: 'vat-validate', inputs: {} } });
+    await run();
+    await run();
+    assert.deepEqual(api.limits, [limit, limit]);
+    assert.equal(api.seen.filter((x) => x === 'GET /v1/capabilities').length, failFirst === 1 ? 2 : 3);
   }
 });

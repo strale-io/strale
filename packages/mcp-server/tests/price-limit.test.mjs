@@ -4,8 +4,9 @@ import {operatorMaxPrice,registerStraleTools} from '../dist/tools.js';
 
 // What a call may cost when nobody, the server's operator or the caller set a
 // limit. The stand-in API refuses a price above max_price_cents as the real one does.
-const prices={'dear-tool':300,'dear-bundle':450,'repriced-tool':350,'late-tool':300};
+const prices={'free-tool':0,'dear-tool':300,'dear-bundle':450,'repriced-tool':350,'late-tool':300};
 const caps=[['dear-tool',300],['repriced-tool',300]].map(([slug,price_cents])=>({slug,name:slug,description:'d',category:'validation',price_cents,is_free_tier:false,input_schema:null,output_schema:null}));
+caps.push({...caps[0],slug:'free-tool',name:'free-tool',price_cents:5,is_free_tier:true});
 const sols=[{slug:'dear-bundle',name:'b',description:'d',category:'compliance',price_cents:450,geography:'eu',step_count:2,capabilities:[],transparency_tag:null}];
 
 function setup(t,options={},solutions=sols){
@@ -74,13 +75,16 @@ test('without a known price nothing is bought, and the answer names the price',a
   assert.deepEqual([sent,charged()],[[1,1],0]);
 });
 test('an operator limit that is not a price buys nothing and sends nothing',async t=>{
-  for(const value of ['none','0','-5']){
+  for(const value of ['none','0','-5','2.50','200 cents','2e2']){
     const {run,sent}=setup(t,{maxPriceCents:operatorMaxPrice(value)});
     const res=await run('dear-tool');
     assert.ok(res.error);
     assert.match(res.text,/STRALE_MAX_PRICE_CENTS, is not a whole number of cents above 0\. Nothing was charged/);
     assert.deepEqual(sent,[]);
   }
+  const free=setup(t,{maxPriceCents:operatorMaxPrice('2.50'),maxPriceSetByUser:true});
+  assert.equal((await free.run('free-tool')).error,false);
+  assert.deepEqual(free.sent,[1]);
   assert.deepEqual([undefined,'',' ','200',' 50 '].map(operatorMaxPrice),[undefined,undefined,undefined,200,50]);
 });
 test('a slow paid tool shows its price while it runs',async t=>{
@@ -93,9 +97,26 @@ test('the texts tell the agent to read the price, and to tell its user a high on
   for(const connector of [false,true]){
     const tools={};
     registerStraleTools({registerTool:(name,c)=>{tools[name]=c;}},caps,sols,{baseUrl:'https://example.test',apiKey:'',connector});
-    assert.match(tools.strale_execute.description,/price_cents\).*€1\.00 or more, tell (the|your) user the price/);
+    assert.match(tools.strale_execute.description,/price_cents\).*For a paid tool, send the price you saw as max_price_cents: if the price has gone up since, the call is refused and nothing is charged\..*€1\.00 or more, tell (the user the price|your user)/);
     const text=tools.strale_execute.inputSchema.shape.max_price_cents.description;
-    assert.match(text,/Left out, the limit is the tool's listed price\./);
+    assert.match(text,/send the price you saw\. Left out, the limit is the tool's listed price at the moment of the call\./);
     assert.doesNotMatch(text,/200|€2/);
+  }
+});
+test('a paid search result gives the price as max_price_cents, unless that would pass the operator\'s limit',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>{throw new Error('offline');});
+  const fields=async(opts)=>{
+    const tools={};
+    registerStraleTools({registerTool:(name,c,h)=>{tools[name]={...c,call:h};}},caps,sols,{baseUrl:'https://example.test',apiKey:'k',...opts});
+    const {results}=JSON.parse((await tools.strale_search.call({query:'validation compliance'})).content[0].text);
+    return [Object.fromEntries(results.map(r=>[r.slug,r.max_price_cents])),tools.strale_execute.description];
+  };
+  const [open,openText]=await fields({});
+  assert.deepEqual(open,{'dear-bundle':450,'dear-tool':300,'repriced-tool':300,'free-tool':undefined});
+  assert.doesNotMatch(openText,/whoever runs this server/);
+  for(const connector of [false,true]){
+    const [limited,text]=await fields({maxPriceCents:300,connector});
+    assert.deepEqual(limited,{'dear-bundle':undefined,'dear-tool':300,'repriced-tool':300,'free-tool':undefined});
+    assert.match(text,/Ask the user before you send more than 300 \(€3\.00\), the limit set by whoever runs this server/);
   }
 });
