@@ -97,7 +97,8 @@ function unavailable(error: unknown): string {
 export function inputPrivacyFailure(manifest: Pick<DiscoveryManifest, "slug" | "name" | "processes_personal_data" | "category">, value: unknown, kind: "input" | "output" = "input"): string | undefined {
   if (["compliance", "screening"].includes(manifest.category ?? "")) return "compliance or screening category";
   if (manifest.processes_personal_data) return "processes_personal_data";
-  if (/(screen|\bpep\b|sanction|adverse.media|person|officer|director|beneficial.ownership|email.finder)/i.test(`${manifest.slug} ${manifest.name}`)) return "person lookup or screening tool";
+  // A screenshot is not a screening.
+  if (/(screen(?!shot)|\bpep\b|sanction|adverse.media|person|officer|director|beneficial.ownership|email.finder)/i.test(`${manifest.slug} ${manifest.name}`)) return "person lookup or screening tool";
   const walk = (item: unknown, key = ""): string | undefined => {
     const field = key.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().replace(/[^a-z0-9]+/g, "_");
     if (/(^|_)(name|full_name|first_name|last_name|persons?|directors?|officers?|surname|given_name|family_name|dob|birth|birthday|birthdate|address|street|phone|mobile|iban|card|authors?|owners?|applicants?|holders?|signers?|registrants?|contacts?|ceo|founders?|inventors?)(_|$)/.test(field)) return "personal data field";
@@ -249,6 +250,54 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
   "us-drug-label-lookup": {
     value: { ndc: "0003-0894", limit: 1 },
     reason: "A public product code (Eliquis), already quoted in the input schema description. The tool is labelled for personal data because a few manufacturers are named after a person; the code names no one.",
+  },
+  // The rows below were added on 2027-01-01: these are tools for jobs that
+  // buyers search for by name, and a listing without a sample request is not
+  // found. Each input was read by itself; the answers stay withheld where the
+  // tool's label or the screen says so.
+  "google-search": {
+    value: { query: "best project management software", country: "US", num_results: 10 },
+    reason: "A question about products. It names no one.",
+  },
+  "google-news-search": {
+    value: { query: "technology news", num_results: 3 },
+    reason: "A subject, not a person. The label is there because news headlines can name people.",
+  },
+  "search-and-read": {
+    value: { query: "IANA example domains RFC 2606", pages: 1 },
+    reason: "A public internet standard. The label is there because web pages can name people.",
+  },
+  "serp-related-questions": {
+    value: { query: "what is an api" },
+    reason: "A question about a technical term. The value screen reads any two words as a possible personal name.",
+  },
+  "forex-history": {
+    value: { from: "USD", to: "EUR", start_date: "2025-01-15" },
+    reason: "Two currencies and a past date. The value screen read the date as a phone number.",
+  },
+  "email-validate": {
+    value: { email: "test@example.com" },
+    reason: "An address at example.com, the domain reserved for documentation, where no one has a mailbox.",
+  },
+  "email-deliverability-check": {
+    value: { domain: "example.com" },
+    reason: "The domain reserved for documentation. It belongs to no person.",
+  },
+  "whois-lookup": {
+    value: { domain: "example.com" },
+    reason: "The domain reserved for documentation. The label is there because some records name a domain's owner.",
+  },
+  "iban-validate": {
+    value: { iban: "DE89370400440532013000" },
+    reason: "The sample German IBAN printed in banking documentation. It is no one's account.",
+  },
+  "uk-company-data": {
+    value: { company_number: "00445790" },
+    reason: "The public registration number of Tesco PLC, a listed company.",
+  },
+  "us-company-data": {
+    value: { company: "320193" },
+    reason: "The public SEC number of Apple Inc., a listed company.",
   },
 };
 
