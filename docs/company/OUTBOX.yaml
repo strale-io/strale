@@ -562,11 +562,11 @@ threads:
       real size: 50 of 290 tools, and 79 of 90 bundled checks use at least one of them. Asks which tools their
       creators want first.
     unblocks: Keeps the promise in the first reply, where the list was called short
-    sent: null
-    sent_by: null
+    sent: 2027-01-01
+    sent_by: Petter
     follow_up_by: null
-    status: draft
-    note: Drafted 2027-01-01 21:00 CET in petter@strale.io's Outlook, in the same conversation. Petter sends it (DEC-20261221-A).
+    status: awaiting_reply
+    note: Drafted 2027-01-01 21:00 CET in petter@strale.io's Outlook, in the same conversation. Petter confirmed about 23:50 CET that it was sent. Look for a reply in the inbox and the junk folder.
   - id: wholesale-enquiry-2026-12-30
     to: "The company that wrote on 2026-12-30; address in the petter@strale.io mailbox"
     subject: "RE: their wholesale enquiry of 2026-12-30"

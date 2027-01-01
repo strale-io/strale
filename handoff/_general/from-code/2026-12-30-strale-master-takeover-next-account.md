@@ -2,6 +2,26 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
+## Status 1 January 23:59
+
+Newest first: where this section and an older one differ, this one is right.
+
+- **Three yeses from the founder, about 23:50 CET** (decision ids F, G and H of 2027-01-01, recorded on
+  `claude/privacy-mail-text`): website monitoring as two monthly plans, 25 websites for 15 euros and 100 for 39, checked
+  every 5 minutes, with nothing sold before the founder has seen the Terms text, the alert mails and the VAT question;
+  speech to text at 0.05 euros once its review and the 15-minute recordings on the real server pass; the mail text on
+  the Privacy page, and then the daily mail check.
+- **Asked 23:56 CET, once:** replace the five-day hidden period with a same-day launch (every test passed three times in
+  a row, one real customer call, taken off after two failures in a row), and looser notice wording in Privacy sections
+  4 and 9. Same-day launch supersedes that part of DEC-20260812-A, so nothing changes before the answer.
+- **Live:** 1544 (the US bank check passes its tests), 1546 (texts for repeated calls). **1545** (late calls, stalled
+  payments) is merged as beba5f12; its deploy still has to be confirmed.
+- **Builders running:** Privacy text; monthly plans 1524 and 1529; 1531 (refused at 28481ec0, being fixed); 1541
+  (refused in round 3, being fixed; held for DQ-61); 1483 (one more site to skip, then a review of the change);
+  `claude/lost-commit-wording` (a bundle must never say "not charged" when the outcome is unknown; payment path, so it
+  needs a fresh review).
+- **After 06:10 CET on 2 January:** confirm that the first mail-check run ended as switched off.
+
 ## Status 1 January 22:55
 
 - **Live:** 1515 (page speed, 22:39 CET) and 1538 (daily mail check, 22:47 CET, main 8dda3422). Health, 290 tools and
