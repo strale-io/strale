@@ -1,6 +1,6 @@
 slug: email-reputation-score
 name: "Email Reputation Score"
-description: "Score an email address from 0 to 100 for risk, from mail server setup, disposable domains, the provider and the form of the address."
+description: "Score an email address from 0 to 100, where higher is safer, from mail server setup, disposable domains, the provider and the form of the address."
 category: validation
 cost_class: free_unlimited
 quota_window: none

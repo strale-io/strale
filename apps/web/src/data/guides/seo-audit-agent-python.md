@@ -1,6 +1,6 @@
 ---
 slug: seo-audit-agent-python
-title: "How do I automate SEO audits with a Python AI agent?"
+title: "SEO audit in Python: meta tags, headings and robots.txt"
 description: "Check a page's meta tags, headings, structured data and robots.txt from a LangChain agent with the Strale SEO audit tool. Code included."
 group: web
 framework: "LangChain"

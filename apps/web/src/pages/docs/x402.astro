@@ -7,6 +7,7 @@ import DocsNav from "../../components/DocsNav.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
 import { getSiteData, API_BASE } from "../../lib/site-data.ts";
 import { formatUsd, json, plural } from "../../lib/format.ts";
+import { shellArg } from "../../lib/snippets.ts";
 import { cheapestX402Tool, caip2, BASE_USDC_ADDRESS, X402_PAYMENT_TIMEOUT_SECONDS } from "../../content/docs-facts.ts";
 
 const data = await getSiteData();
@@ -17,8 +18,8 @@ const nTools = data.x402.capabilities.length;
 const nBundles = data.x402.solutions.length;
 
 const quoteCmd = method === "GET"
-  ? `curl -i '${v2Url}'`
-  : `curl -i -X POST ${API_BASE}/x402/v2/${tool.slug} \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify(inputs)}'`;
+  ? `curl -i ${shellArg(v2Url)}`
+  : `curl -i -X POST ${API_BASE}/x402/v2/${tool.slug} \\\n  -H 'Content-Type: application/json' \\\n  -d ${shellArg(JSON.stringify(inputs))}`;
 const quote = {
   x402Version: 2,
   error: `Payment required. ${tool.name} costs $${priceUsd.toFixed(4)} USDC per call.`,

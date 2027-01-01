@@ -7,7 +7,7 @@ import { freeUpstreamSource } from "../lib/free-upstreams.js";
 
 import { getChain, executeWithFallback } from "../lib/data-provider.js";
 import { getDataAccess, stampDataAccess, withAcquisitionMethod } from "../lib/data-access.js";
-import { toStorableJson } from "../lib/storable-json.js";
+import { AnswerTooDeepError, toStorableJson } from "../lib/storable-json.js";
 import { logWarn } from "../lib/log.js";
 
 export interface CapabilityInput {
@@ -138,11 +138,14 @@ function storableError(slug: string, err: unknown): unknown {
  * are removed. Without it one such character in any output fails the write
  * that records the finished call (url-to-text on PDFs, 2026-11-19). Each
  * removal is logged with the slug so the tool can be fixed at its source.
+ * An answer that nests too deep to be cleaned is an error here, while the call
+ * can still fail without being charged.
  */
 function storable(slug: string, result: CapabilityResult): CapabilityResult {
   if (!result || typeof result !== "object") return result;
   const output = toStorableJson(result.output);
   const provenance = toStorableJson(result.provenance);
+  if (output.tooDeep || provenance.tooDeep) throw new AnswerTooDeepError();
   const removed = output.removed + provenance.removed;
   if (removed === 0) return result;
   logWarn("capability-output-unstorable-chars-removed", "removed characters the database cannot store from a tool result", { slug, removed });

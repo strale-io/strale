@@ -2,7 +2,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { PgDialect } from "drizzle-orm/pg-core";
 
 const mocks = vi.hoisted(() => ({
-  revenue: vi.fn(), payers: vi.fn(), weeks: vi.fn(), sellers: vi.fn(), send: vi.fn(), configured: vi.fn(), register: vi.fn(),
+  revenue: vi.fn(), payers: vi.fn(), weeks: vi.fn(), sellers: vi.fn(), send: vi.fn(), configured: vi.fn(), register: vi.fn(), sources: vi.fn(), sentThisWeek: false,
   events: [] as { event_type: string; details: Record<string, string> }[], failRecord: false,
   queries: [] as { sql: string; params: unknown[] }[],
   failureRows: [] as { slug: string; status: string; error: string | null; n: number }[],
@@ -11,6 +11,7 @@ vi.mock("./metrics/metrics.js", () => ({ revenueCents: mocks.revenue, topSellers
 vi.mock("./metrics/commercial.js", async (original) => ({
   ...await original<typeof import("./metrics/commercial.js")>(), payerFacts: mocks.payers, discreteWeeks: mocks.weeks,
 }));
+vi.mock("./metrics/payer-sources.js", () => ({ collectPayerSources: mocks.sources }));
 vi.mock("./digest-sender.js", () => ({
   isEmailConfigured: mocks.configured, sendPrivateDigestEmail: mocks.send,
   preparePrivateDigestEmail: (html: string, subject: string) => ({ html, subject, from: "report@example.test", to: process.env.HEALTH_DIGEST_EMAIL, reply_to: process.env.HEALTH_DIGEST_EMAIL }),
@@ -21,6 +22,7 @@ vi.mock("../db/index.js", () => {
     execute: async (query: Parameters<PgDialect["sqlToQuery"]>[0]) => {
       const compiled = new PgDialect().sqlToQuery(query);
       mocks.queries.push(compiled);
+      if (compiled.sql.includes("weekly_sources")) return mocks.sentThisWeek ? [{ "?column?": 1 }] : [];
       if (compiled.sql.includes("business_summary_deliveries")) {
         const prepared = mocks.events.find((e) => e.event_type === "business_summary_prepared");
         return prepared ? [{ payload: prepared.details, sent_at: mocks.events.some((e) => e.event_type === "business_summary_sent") ? "2026-11-10T08:00:00Z" : null }] : [];
@@ -42,12 +44,23 @@ vi.mock("../db/index.js", () => {
 });
 
 import { businessReportDay, collectBusinessSummary, renderBusinessSummary, sendBusinessSummary, startBusinessSummary, summarizeFailures } from "./business-summary.js";
+import type { PayerSourceWeek } from "./metrics/payer-sources.js";
 import { observeJobOutcome } from "./job-run-context.js";
 
 const now = new Date("2026-11-10T08:00:00Z");
+const sourceWeek = (from: string, over: Partial<PayerSourceWeek> = {}): PayerSourceWeek => ({
+  from: `${from}T00:00:00.000Z`, to: new Date(Date.parse(from) + 7 * 86_400_000 - 1).toISOString(),
+  cash_cents: 1000, billed_cents: 1200, cash_without_top_cents: 400, unattributed_cents: 0,
+  payers: 3, new_payers: 2, returning_payers: 1, returning_cents: 600, top_share: 0.6,
+  signups: 5, signups_judged: 4, signups_called: 1, attempts: 200, failed_our_side: 8, failed_unclassified: 1,
+  sources: [{ source: "Claude connector", payers: 1, new_payers: 0, cents: 600 }, { source: "x402 (x402scan)", payers: 2, new_payers: 2, cents: 400 }],
+  signup_sources: [{ source: "search-engine", signups: 5, payers: 1, cents: 600 }],
+  ...over,
+});
 const observed = (value: unknown) => ({ status: "observed", value });
 beforeEach(() => {
-  vi.clearAllMocks(); mocks.events.length = 0; mocks.queries.length = 0; mocks.failRecord = false;
+  vi.clearAllMocks(); mocks.events.length = 0; mocks.queries.length = 0; mocks.failRecord = false; mocks.sentThisWeek = false;
+  mocks.sources.mockResolvedValue({ last: sourceWeek("2026-11-02"), before: sourceWeek("2026-10-26", { new_payers: null, returning_payers: null, returning_cents: null, sources: [], signup_sources: [] }) });
   vi.stubEnv("HEALTH_DIGEST_EMAIL", "owner@example.test");
   mocks.configured.mockReturnValue(true); mocks.send.mockResolvedValue(undefined);
   mocks.revenue.mockResolvedValue(observed(1000));
@@ -157,6 +170,38 @@ describe("business summary metrics", () => {
     expect(html).toContain("2026-11-02: €8.70 paid in cash (€30.00 billed, including given credit: bonus, welcome or operator), compared with €20.00 in cash for the week");
     expect(html).toContain("2026-10-26"); expect(html).toContain("Cash revenue decreased compared with the prior completed week.");
     expect(html).not.toContain("consecutive");
+  });
+});
+
+describe("weekly payer sources", () => {
+  const sentHtml = () => (mocks.send.mock.calls[0]![0] as { html: string }).html;
+  const prepared = () => mocks.events.find((e) => e.event_type === "business_summary_prepared")!.details as Record<string, unknown>;
+  it("puts both weeks in the private email and keeps them out of the text for the bus", async () => {
+    await sendBusinessSummary(now);
+    expect(mocks.sources).toHaveBeenCalledWith(new Date("2026-11-09T00:00:00.000Z"), now);
+    const html = sentHtml();
+    expect(html).toContain("<td>€10.00</td><td>€10.00</td>");
+    expect(html).toContain("<th align=\"left\">Revenue from repeat buyers</th><td>€6.00 (60.0%)</td><td>Unavailable</td>");
+    expect(html).toContain("<td>1 of 4 (25.0%); 1 too new to count</td>");
+    expect(html).toContain("<td>8 of 200 (4.0%)</td>");
+    expect(html).toContain("<th align=\"left\">x402 (x402scan)</th><td>2 (2 new)</td><td>€4.00</td><td>0</td><td>€0.00</td>");
+    expect(prepared().weekly_sources).toBe(true);
+    expect(JSON.stringify(prepared().bus_text)).not.toMatch(/Claude connector|x402scan|sign-up/i);
+  });
+  it("sends the table once a week", async () => {
+    mocks.sentThisWeek = true;
+    await sendBusinessSummary(now);
+    expect(mocks.sources).not.toHaveBeenCalled();
+    expect(sentHtml()).not.toContain("Where paying buyers come from");
+    const query = mocks.queries.find((q) => q.sql.includes("weekly_sources"))!;
+    expect(query.params).toEqual(["2026-11-09", "2026-11-10"]);
+    expect(query.sql).toContain("sent_at IS NOT NULL");
+  });
+  it("still sends the day's email, and says so, when the table cannot be made", async () => {
+    mocks.sources.mockRejectedValue(new Error("boom"));
+    expect(await sendBusinessSummary(now)).toEqual({ outcome: "completed" });
+    expect(sentHtml()).toContain("could not be made today");
+    expect(prepared().weekly_sources).toBeUndefined();
   });
 });
 

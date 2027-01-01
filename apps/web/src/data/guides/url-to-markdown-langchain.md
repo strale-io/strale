@@ -1,6 +1,6 @@
 ---
 slug: url-to-markdown-langchain
-title: "How do I convert web pages to Markdown in a LangChain agent?"
+title: "Convert web pages to Markdown in Python with LangChain"
 description: "Turn a web page into clean Markdown for a model from a LangChain agent with the Strale URL to Markdown tool. Code included."
 group: web
 framework: "LangChain"
