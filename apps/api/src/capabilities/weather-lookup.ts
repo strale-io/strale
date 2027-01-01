@@ -3,6 +3,8 @@ import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.
 import { GEOAPIFY_ATTRIBUTION, geoapifyPlaces, requireGeoapifyKey, type GeoapifyResult } from "./lib/geoapify.js";
 import {
   currentWeather,
+  hourlyForecast,
+  MAX_FORECAST_HOURS,
   MET_NORWAY_ATTRIBUTION,
   MET_NORWAY_SOURCE,
   metForecast,
@@ -497,15 +499,40 @@ function assertInRange(latitude: number, longitude: number): void {
   }
 }
 
+/** "59.33, 18.07" where a place name was expected. Decimals are required, so a postcode or a pair of whole numbers is never read as a position. */
+const COORDINATE_PAIR = /^\(?\s*([+-]?\d{1,3}\.\d+)\s*[,;]\s*([+-]?\d{1,3}\.\d+)\s*\)?$/;
+
+const DEFAULT_FORECAST_HOURS = 24;
+
+/** How many hours of the hourly forecast to return. */
+function forecastHours(value: unknown): number {
+  if (value === undefined || value === null || (typeof value === "string" && value.trim() === "")) return DEFAULT_FORECAST_HOURS;
+  const hours = typeof value === "number" || typeof value === "string" ? Number(value) : NaN;
+  if (!Number.isInteger(hours) || hours < 0 || hours > MAX_FORECAST_HOURS) {
+    throw inputRefusal(
+      `'hours' must be a whole number from 0 to ${MAX_FORECAST_HOURS}.`,
+      "hours",
+      "Send 'hours' as a whole number from 0 to 48, or leave it out for 24.",
+    );
+  }
+  return hours;
+}
+
 registerCapability("weather-lookup", async (input: CapabilityInput) => {
+  const hours = forecastHours(input.hours);
   let lat = coordinate(input.latitude, input.lat);
   let lon = coordinate(input.longitude, input.lon, input.lng);
-  const city = [input.city, input.location, input.place, input.task]
+  const city = [input.city, input.location, input.place, input.task, input.query, input.q]
     .find((value): value is string => typeof value === "string" && value.trim().length > 0)
     ?.trim() ?? "";
 
   let timezone: string | undefined;
   let matched: MatchedPlace | null = null;
+
+  if (isNaN(lat) || isNaN(lon)) {
+    const pair = COORDINATE_PAIR.exec(city);
+    if (pair) [lat, lon] = [Number(pair[1]), Number(pair[2])];
+  }
 
   // Geocode the place name only if no coordinates were provided
   if ((isNaN(lat) || isNaN(lon)) && city) {
@@ -536,6 +563,7 @@ registerCapability("weather-lookup", async (input: CapabilityInput) => {
       coordinates: { latitude: lat, longitude: lon },
       timezone,
       current: currentWeather(steps, now),
+      forecast_hourly: hourlyForecast(steps, timezone, now, hours),
       forecast_7day: summarizeDays(steps, timezone, now),
       attribution,
     },

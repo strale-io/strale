@@ -61,6 +61,7 @@ import {
 } from "../lib/site-access.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
+import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 import "./tech-stack-detect.js";
@@ -185,6 +186,18 @@ describe("url-to-markdown", () => {
     const err = (await run("url-to-markdown", { url: "https://site.test/a" })) as Error;
     expect(isCapabilityRefusal(err)).toBe(true);
     expect(classifyTransactionFailure(err.message)).toBe("target_blocked");
+  });
+
+  it.each([9, 253])("explains a page that did not open in whole sentences, with a host name of %i characters", async (length) => {
+    const { netErrorMessage } = await vi.importActual<typeof import("./lib/web-provider.js")>("./lib/web-provider.js");
+    const host = "abcdefghi.".repeat(25).slice(0, length - 5).replace(/\.$/, "x") + ".test";
+    expect(host).toHaveLength(length);
+    pageResponse = () => html("<html><body>shell</body></html>"); // thin → escalate
+    fetchRenderedHtml.mockRejectedValue(new Error(netErrorMessage("net::ERR_PROXY_CONNECTION_FAILED", ` (${host})`)!));
+    const err = (await run("url-to-markdown", { url: `https://${host}/` })) as Error;
+    const shown = sanitizeFailureReason(err.message, { input: { url: `https://${host}/` }, inputSchema: { type: "object", properties: { url: { type: "string" } } } });
+    expect(shown).toBe(`Could not extract content from this page (${host}). The page did not open: its address, or one it redirects to, ` +
+      "does not resolve or is one we do not open. This is a permanent failure — retrying will not help.");
   });
 
   it("sends the Strale user agent", async () => {
@@ -345,6 +358,16 @@ describe("screenshots and PDFs of a block page are refused, not billed", () => {
     );
     const err = await run("screenshot-url", { url: "https://site.test" });
     expect(err).toBeInstanceOf(SiteAccessRefusedError);
+  });
+
+  it("html-to-pdf says that a page did not open, and keeps the plain error for markup", async () => {
+    browserlessFetchMock.mockImplementation(async () =>
+      new Response("net::ERR_PROXY_CONNECTION_FAILED at https://site.test/", { status: 500 }));
+    const err = (await run("html-to-pdf", { url: "https://site.test" })) as Error;
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect((err as UpstreamUnavailableError).targetFault).toBe(true);
+    expect(err.message).toContain("website site.test: The page did not open: its address, or one it redirects to, does not resolve or is one we do not open.");
+    expect(((await run("html-to-pdf", { html: "<p>hello</p>" })) as Error).message).toContain("returned HTTP 500");
   });
 
   it("REGRESSION: html-to-pdf refuses when Browserless reports the target's 429", async () => {

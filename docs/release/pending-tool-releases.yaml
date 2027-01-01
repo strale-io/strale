@@ -61,3 +61,10 @@ tools:
   # Not on sale until the founder answers on its running cost, launch and personal-data label.
   - slug: speech-to-text
     needs: [strale-capabilities]
+  # Not new tools: their descriptions changed on 2027-01-01.
+  - slug: google-search
+    needs: [strale-capabilities]
+  - slug: url-to-text
+    needs: [strale-capabilities]
+  - slug: weather-lookup
+    needs: [strale-capabilities]

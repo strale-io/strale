@@ -104,6 +104,10 @@ const EXPECTED_CALLS: Record<string, number> = {
   "domain-reputation.ts": 1,
   "gdpr-website-check.ts": 1,
   "header-security-check.ts": 1,
+  // Files a page the browser could not open (no address, refused connection, bad
+  // certificate) as the target's failure. Its only plain request is web-provider's
+  // first look, which accepts */*; the page itself is loaded by the browser.
+  "html-to-pdf.ts": 0,
   "invoice-extract.ts": 1,
   "link-extract.ts": 1,
   "meta-extract.ts": 1,
