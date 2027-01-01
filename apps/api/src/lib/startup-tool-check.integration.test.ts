@@ -8,17 +8,19 @@ import { sql } from "drizzle-orm";
 import postgres from "postgres";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
-import { registerCapability } from "../capabilities/index.js";
-import type { Database } from "../db/index.js";
-import { runMigration0216_startupToolCounts } from "../startup-migrations/blocks/0216-startup-tool-counts.js";
-import { StartupFatalError } from "./startup-fatal.js";
-import { reportAndRecordToolCheck, runStartupToolCheck } from "./startup-tool-check.js";
 
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
 const TOOLS = 5_000;
 const SCHEMA = "startup_tool_check_it";
 const commit = (c: string) => c.repeat(40);
+
+// Loaded after useTestDatabase() has pointed DATABASE_URL at the test database.
+type Database = import("../db/index.js").Database;
+const { registerCapability } = await import("../capabilities/index.js");
+const { runMigration0216_startupToolCounts } = await import("../startup-migrations/blocks/0216-startup-tool-counts.js");
+const { StartupFatalError } = await import("./startup-fatal.js");
+const { reportAndRecordToolCheck, runStartupToolCheck } = await import("./startup-tool-check.js");
 
 describeMaybe("start check with 5,000 tools", () => {
   let client: ReturnType<typeof postgres>;
