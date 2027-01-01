@@ -36,7 +36,7 @@ const MAX_PART_BYTES = 48 * 1024 * 1024;
 const LOAD_MS = 60_000;
 /** What a caller waits for a first copy. The reading goes on, so a later call finds it. A paid synchronous call has 15 seconds in all. */
 const WAIT_MS = 11_000;
-/** A slow database must not use up the time in which the CPSC could still answer. */
+/** After this the CPSC is asked too, so that a slow database does not use up the time in which it could answer. */
 const SAVED_WAIT_MS = 3_000;
 const SAVED_AS = "cpsc-register";
 /** Goes up when `savedLine` changes. */
@@ -289,12 +289,6 @@ async function takeSaved(): Promise<void> {
 }
 
 let taking: Promise<void> | null = null;
-/** Shared by the calls that arrive together. A database that is slow is not waited for. */
-async function savedCopy(): Promise<void> {
-  taking ??= takeSaved().finally(() => { taking = null; });
-  let timer: NodeJS.Timeout | undefined;
-  await Promise.race([taking, new Promise<void>((go) => { timer = setTimeout(go, SAVED_WAIT_MS); })]).finally(() => clearTimeout(timer));
-}
 
 /** One reading at a time, shared by every call that needs it. A failure is logged here, because the callers may have stopped waiting. */
 function reload(): Promise<Register> {
@@ -331,10 +325,15 @@ function refreshIfDue(): void {
   }
 }
 
-/** With no copy here: the saved one, and without that a reading. */
+/** With no copy here: the saved one, and without that a reading. Shared by the calls that arrive together. */
 async function firstCopy(): Promise<Register> {
-  if (!loading) await savedCopy();
-  return inDate(register) ? register : reload();
+  const saved = (taking ??= takeSaved().finally(() => { taking = null; }));
+  let timer: NodeJS.Timeout | undefined;
+  if (!loading) await Promise.race([saved, new Promise<void>((go) => { timer = setTimeout(go, SAVED_WAIT_MS); })]).finally(() => clearTimeout(timer));
+  if (inDate(register)) return register;
+  const reading = reload();
+  // Just after a start the saved copy can take longer than that. It still counts, above all when the CPSC fails.
+  return Promise.any([reading, saved.then(() => (inDate(register) ? register : reading))]).catch(() => reading);
 }
 
 export async function getRegister(): Promise<Register> {

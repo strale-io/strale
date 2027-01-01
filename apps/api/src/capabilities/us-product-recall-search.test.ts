@@ -907,6 +907,19 @@ describe("the saved copy of the register", () => {
     expect((await waiting).total_matches).toBe(LEAST);
   });
 
+  it("is still used when it takes longer than 3 seconds and the source fails meanwhile", async () => {
+    await readAndSave(small());
+    deploy();
+    serve(down);
+    store.read = () => new Promise((give) => { setTimeout(() => give({ ...store.row }), 6_000); });
+    const waiting = run({ query: "item" });
+    await vi.advanceTimersByTimeAsync(3_100);
+    await until(() => logWarn.mock.calls.length > 0);
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect((await waiting).total_matches).toBe(LEAST);
+    expect(calls).toHaveLength(4);
+  });
+
   it("is read once for calls that arrive together", async () => {
     await readAndSave(small());
     deploy();
