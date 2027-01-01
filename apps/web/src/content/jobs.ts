@@ -70,6 +70,7 @@ export const SLUG_GROUP: Record<string, JobId> = {
   "arxiv-search": "web",
   "pubmed-search": "web",
   "hacker-news-search": "web",
+  "public-posts-search": "web",
   "paper-details": "web",
   "citation-graph": "web",
   "doi-resolve": "web",

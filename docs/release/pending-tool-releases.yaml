@@ -58,6 +58,8 @@ tools:
     needs: [strale-capabilities]
   - slug: website-popularity
     needs: [strale-capabilities]
+  - slug: public-posts-search
+    needs: [strale-capabilities]
   # Not new tools: their descriptions changed on 2027-01-01.
   - slug: google-search
     needs: [strale-capabilities]
