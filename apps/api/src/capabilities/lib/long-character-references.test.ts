@@ -4,7 +4,9 @@
  * reference must not cost the page.
  */
 import { describe, expect, it } from "vitest";
+import { parse } from "parse5";
 import { extractStructuredCompanyMetadata } from "../../lib/company-enrich/structured-metadata.js";
+import { prepareHtmlForParse } from "./html-parse-bound.js";
 import { HEADINGS, livePage, openTags } from "./html-tags.js";
 import { readPageLinks } from "./page-links.js";
 import { convertHtmlToMarkdownSync } from "./readability-convert-sync.js";
@@ -28,6 +30,18 @@ describe("a character reference of hundreds of digits", () => {
     const words = "This page explains how the example works, step by step. ".repeat(10);
     const { markdown } = convertHtmlToMarkdownSync(`<html><body><article><h1>Title</h1><p>${words}${A}${NONE}</p></article></body></html>`, "https://example.com/");
     expect(markdown).toContain("step by step. A\ufffd");
+  });
+
+  it("made by the bound itself, when it drops the tag between \"&#x\" and the digits", () => {
+    const deep = `<body>${"<div>".repeat(3000)}&#x<div>${"0".repeat(400)}41; text`;
+    expect(() => parse(prepareHtmlForParse(deep))).not.toThrow();
+    expect(prepareHtmlForParse(deep)).toContain("&#x41; text");
+  });
+
+  it("in a company's JSON-LD, where it is plain text and stays as written", () => {
+    const name = `Example &#1234567890; ${A}`;
+    const html = `<html><head><script type="application/ld+json">${JSON.stringify({ "@type": "Organization", name })}</script></head></html>`;
+    expect(extractStructuredCompanyMetadata(html, "https://example.com/").company_name).toBe(name);
   });
 
   it("in a company's own page details", () => {

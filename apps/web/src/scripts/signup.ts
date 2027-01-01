@@ -14,6 +14,7 @@ if (root) {
   const email = form.querySelector<HTMLInputElement>("#signup-email")!;
   const name = form.querySelector<HTMLInputElement>("#signup-name")!;
   const error = form.querySelector<HTMLElement>("[data-signup-error]")!;
+  const recover = form.querySelector<HTMLElement>("[data-signup-recover]");
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const spinner = button.querySelector<HTMLElement>("[data-spinner]")!;
   const label = button.querySelector<HTMLElement>("[data-label]")!;
@@ -50,9 +51,10 @@ if (root) {
   } catch { /* Missing or malformed context falls back to the ordinary quickstart. */ }
 
   // The browser's own required / type=email check runs before submit, as on the old page.
-  const showError = (msg: string) => {
+  const showError = (msg: string, accountExists = false) => {
     error.querySelector("span")!.textContent = msg;
     error.hidden = !msg;
+    if (recover) recover.hidden = !accountExists;
   };
   const setSubmitting = (on: boolean) => {
     submitting = on;
@@ -75,7 +77,7 @@ if (root) {
       });
       if (!res.ok) {
         const refusal = (await res.json().catch(() => null)) as { details?: { reason?: unknown } } | null;
-        showError(registerErrorMessage(res.status, support, refusal?.details?.reason));
+        showError(registerErrorMessage(res.status, support, refusal?.details?.reason), res.status === 409);
         setSubmitting(false);
         return;
       }

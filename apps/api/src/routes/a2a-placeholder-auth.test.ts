@@ -48,6 +48,16 @@ describe("/a2a with a placeholder Authorization header", () => {
     expect(sent).toEqual([forwarded]);
   });
 
+  it("names the rail on the call it forwards", async () => {
+    let client: string | null = null;
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+      client = new Headers(init?.headers).get("X-Strale-Client");
+      return Response.json({ result: { status: "completed", output: { valid: true } } });
+    }) as typeof fetch;
+    await rpc({ method: "message/send", params: { skillId: "iban-validate", message: { parts: [{ kind: "data", data: { iban: "x" } }] } } });
+    expect(client).toBe("strale-a2a/1");
+  });
+
   it("a free tool called with a key is never paid for without the caller's own maximum", async () => {
     const maxima: unknown[] = [];
     globalThis.fetch = (async (_url: string, init?: RequestInit) => {

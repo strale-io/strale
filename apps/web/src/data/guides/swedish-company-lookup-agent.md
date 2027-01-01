@@ -1,6 +1,6 @@
 ---
 slug: swedish-company-lookup-agent
-title: "How do I look up Swedish company data in a LangChain agent?"
+title: "Swedish company data in Python: Bolagsverket lookup"
 description: "Look up a Swedish company at Bolagsverket by organisation number from a LangChain agent. Code included."
 group: companies
 framework: "LangChain"

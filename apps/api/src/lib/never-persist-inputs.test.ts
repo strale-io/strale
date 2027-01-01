@@ -51,6 +51,24 @@ describe("inputForPersistence", () => {
   });
 });
 
+describe("an input with a character PostgreSQL refuses", () => {
+  const input = { company_name: "Wrong \u0000 Co", list: ["half \ud83d"] };
+
+  it("is stored without it, and left as it was for the tool", () => {
+    expect(inputForPersistence("vat-validate", input)).toEqual({ company_name: "Wrong  Co", list: ["half "] });
+    expect(inputForPersistence(null, input)).toEqual({ company_name: "Wrong  Co", list: ["half "] });
+    expect(input).toEqual({ company_name: "Wrong \u0000 Co", list: ["half \ud83d"] });
+  });
+
+  it("is fingerprinted as it was sent", () => {
+    expect(inputForFingerprint("vat-validate", input)).toBe(input);
+  });
+
+  it("cannot carry a password past the marker", () => {
+    expect(inputForPersistence("password-strength", { "pass\u0000word": "hunter2" })).toEqual({ password: NOT_STORED_MARKER });
+  });
+});
+
 describe("caller-controlled slugs that name Object.prototype members", () => {
   // The slug reaches this module before matching (do.ts fingerprint) and from
   // a URL path (/v1/solutions/:slug/execute). A plain-object lookup would
