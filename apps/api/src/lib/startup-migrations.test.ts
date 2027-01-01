@@ -1625,6 +1625,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0217_riskNarrativeInputLimit",
       "runMigration0218_mailCheck",
       "runMigration0219_startupToolCounts",
+      "runMigration0220_monthlyPlans",
       "runMigration0222_checkLists",
       "runMigration0225_clearNotKeptAnswers",
       "runMigration0226_usBankCheckTextNumber",

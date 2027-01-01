@@ -158,6 +158,21 @@ export async function closeAccount(
       logError("closure-auto-topup-customer-delete-failed", err, { user_id: userId });
     }
   }
+  for (const planCustomerId of outcome?.planCustomerIds ?? []) {
+    // Deleting the customer cancels its subscription at once. If that fails the
+    // card of a closed account would be charged every month: page a person.
+    try {
+      await getStripe().customers.del(planCustomerId);
+    } catch (err) {
+      logError("closure-plan-customer-delete-failed", err, { user_id: userId });
+      await alertOnce(`closure-plan-customer:${userId}`, 24 * 60 * 60 * 1000, {
+        subject: "Account closed but its monthly plan still runs at Stripe",
+        severity: "critical",
+        audience: "founder",
+        body: `user:     ${userId}\ncustomer: ${planCustomerId}\n\nDelete this customer in the Stripe dashboard. That ends the subscription, so the card is not charged again.`,
+      }).catch((alertErr) => logError("closure-plan-alert-failed", alertErr, { user_id: userId }));
+    }
+  }
   if (autoTopUp?.chargeKey || autoTopUp?.pendingPaymentIntentId) {
     // A charge was in flight when the account closed. Its settings row is
     // gone, so recovery will not find it: page, so a person checks Stripe.

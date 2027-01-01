@@ -16,14 +16,12 @@ import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { monitorRuns, monitors } from "../db/schema.js";
 import { apiError } from "../lib/errors.js";
-import { logError } from "../lib/log.js";
+import { launchGate } from "../lib/launch-gate.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
 import {
   MAX_MONITORS_PER_ACCOUNT,
   monitorableTool,
-  monitorInternalAccountIds,
-  monitorsMode,
 } from "../lib/monitors/config.js";
 import { createMonitor } from "../lib/monitors/create.js";
 import { deleteMonitor } from "../lib/monitors/delete.js";
@@ -37,27 +35,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CREATE_KEYS = new Set(["capability_slug", "inputs", "interval_seconds", "monthly_cap_cents", "webhook_url", "name"]);
 const PATCH_KEYS = new Set(["interval_seconds", "monthly_cap_cents", "webhook_url", "name"]);
 
+const gate = launchGate(() => process.env.STRALE_MONITORS_ENABLED, "monitors");
+
 monitorsRoute.use("/monitors", gate);
 monitorsRoute.use("/monitors/*", gate);
-
-async function gate(c: Context<AppEnv>, next: () => Promise<void>) {
-  const mode = monitorsMode();
-  if (mode === "on") return next();
-  if (mode === "internal") {
-    // Authenticate here only to learn who is asking. Every refusal, a missing
-    // or wrong key included, is the 404 below, so nobody else can
-    // tell this mode from off. The route's own authMiddleware still runs.
-    let authenticated = false;
-    try {
-      await authMiddleware(c, async () => { authenticated = true; });
-    } catch (err) {
-      // A failed key lookup too: a 500 here would tell this mode from off.
-      logError("monitors-gate-lookup-failed", err);
-    }
-    if (authenticated && monitorInternalAccountIds().includes((c.get("user") as User).id)) return next();
-  }
-  return c.json(apiError("not_found", "Not found."), 404);
-}
 
 function present(m: MonitorRow) {
   return {

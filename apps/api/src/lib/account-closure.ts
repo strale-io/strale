@@ -75,6 +75,11 @@ export interface ClosureRule {
    * as cleared.
    */
   respectsLegalHold?: boolean;
+  /**
+   * True for a table most accounts never have a row in: the receipt names it
+   * only to an account that did (`ClosureOutcome.held`).
+   */
+  onlyWhenHeld?: boolean;
 }
 
 /**
@@ -285,6 +290,31 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
       "and the Stripe customer record created for it (with its saved card and email) is deleted at Stripe.",
   },
   {
+    table: "plan_customers",
+    columns: ["rows", "user_id"],
+    disposition: "deleted",
+    onlyWhenHeld: true,
+    reason:
+      "The reference to the Stripe customer your monthly plan was paid with. Deleted by this request, " +
+      "and the customer is deleted at Stripe with its saved card and email, which also ends the subscription at once.",
+  },
+  {
+    table: "plan_subscriptions",
+    columns: ["user_id"],
+    disposition: "retained",
+    onlyWhenHeld: true,
+    reason: "Which monthly plan ran and when. Part of the billing record for the payments in plan_invoices.",
+  },
+  {
+    table: "plan_invoices",
+    columns: ["user_id"],
+    disposition: "retained",
+    onlyWhenHeld: true,
+    reason:
+      "One row per paid month of a plan: the amount, the period and Stripe's references for it. " +
+      "Kept as a billing record, and needed to handle a later refund or dispute. It holds no name, email or card.",
+  },
+  {
     table: "wallet_reservations",
     columns: ["user_id"],
     disposition: "retained",
@@ -391,6 +421,7 @@ export function buildClosureSummary(outcome?: ClosureOutcome): ClosureSummary {
   };
 
   for (const rule of CLOSURE_PLAN) {
+    if (rule.onlyWhenHeld && outcome && !outcome.held?.includes(rule.table)) continue;
     if (rule.feature && !rule.feature()) continue;
     const text = label(rule);
     // A transaction under a legal hold is not cleared, so on an account whose
@@ -438,6 +469,10 @@ export interface ClosureOutcome {
    * handed a confirmation identical to a complete erasure.
    */
   legalHoldSkipped: number;
+  /** The `onlyWhenHeld` tables this account had rows in. */
+  held?: string[];
+  /** The Stripe customers its monthly plans were paid with, to delete at Stripe after commit. */
+  planCustomerIds?: string[];
 }
 
 export async function applyClosurePlan(
@@ -522,6 +557,25 @@ export async function applyClosurePlan(
   // Auto top-up: no further charges, and no pointer to the saved card. The
   // card itself is detached at Stripe after commit (lib/close-account.ts).
   await tx.execute(sql`DELETE FROM auto_topup_settings WHERE user_id = ${params.userId}::uuid`);
+  // Monthly plan: the customer is deleted at Stripe after commit, like the one
+  // for auto top-up. Read what was there first, for the receipt.
+  const planRows = (await tx.execute(sql`
+    SELECT 'plan_customers' AS name WHERE EXISTS (SELECT 1 FROM plan_customers WHERE user_id = ${params.userId}::uuid)
+    UNION ALL SELECT 'plan_subscriptions' WHERE EXISTS (SELECT 1 FROM plan_subscriptions WHERE user_id = ${params.userId}::uuid)
+    UNION ALL SELECT 'plan_invoices' WHERE EXISTS (SELECT 1 FROM plan_invoices WHERE user_id = ${params.userId}::uuid)
+  `)) as unknown as Array<{ name: string }>;
+  // Deleted here and not read earlier: a checkout that was adding a customer
+  // held the users row, so the update at the top waited for it to commit.
+  const planCustomerRows = (await tx.execute(sql`
+    DELETE FROM plan_customers WHERE user_id = ${params.userId}::uuid RETURNING stripe_customer_id
+  `)) as unknown as Array<{ stripe_customer_id: string }>;
+  // With the customer row gone, Stripe's own "subscription ended" finds no
+  // account, so the record that stays gets its end now.
+  await tx.execute(sql`
+    UPDATE plan_subscriptions
+       SET status = 'canceled', ended_at = ${params.anonymisedAt.toISOString()}::timestamptz, updated_at = now()
+     WHERE user_id = ${params.userId}::uuid AND ended_at IS NULL
+  `);
   // Checked lists: the uploaded files, the values in them and the answers go;
   // the items go with their list (ON DELETE CASCADE). A check already on its
   // way settles on its own transaction and finds no row to write to.
@@ -593,6 +647,8 @@ export async function applyClosurePlan(
   return {
     contentRedacted: (cleared as { count?: number }).count ?? 0,
     legalHoldSkipped: readCount(held),
+    held: planRows.map((r) => r.name),
+    planCustomerIds: planCustomerRows.map((r) => r.stripe_customer_id),
   };
 }
 

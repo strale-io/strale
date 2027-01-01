@@ -6,6 +6,8 @@ import { alertOnce } from "../lib/alert-once.js";
 import { assessTopUpSession } from "../lib/stripe-settlement.js";
 import type Stripe from "stripe";
 import { creditStripeTopUp } from "../lib/stripe-topup-credit.js";
+import { takeBackPlanPayment, type PlanTakeBack } from "../lib/plans/take-back.js";
+import { handlePlanEvent } from "../lib/plans/webhook.js";
 import { topUpOffersLive } from "../lib/topup-bonus.js";
 import { handleTopUpDispute, handleTopUpRefund, type ChargeLike, type DisputeLike, type TakeBackOutcome } from "../lib/stripe-dispute.js";
 import {
@@ -116,6 +118,11 @@ webhookRoute.post("/stripe", async (c) => {
     logError("stripe-webhook-signature-invalid", err);
     return c.json({ error: "Invalid signature" }, 400);
   }
+
+  // Monthly plans first: a plan's Checkout Session also arrives as
+  // checkout.session.completed, and is never a wallet top-up.
+  const plan = await handlePlanEvent(getDb(), stripe, event);
+  if (plan) return plan.status === 200 ? c.json({ received: true }) : c.json({ error: plan.error, received: false }, plan.status);
 
   if (TOP_UP_EVENTS.has(event.type)) {
     // WP11: the crediting decision is read from Stripe's own record of the
@@ -322,6 +329,9 @@ webhookRoute.post("/stripe", async (c) => {
     // so Stripe redelivers; a top-up is never taken back more than once.
     const dispute = event.data.object as Stripe.Dispute;
     const outcome = await handleTopUpDispute(getDb(), stripe, dispute as unknown as DisputeLike);
+    const plan = outcome.kind === "handled" ? null : await takeBackPlanPayment(getDb(), stripe, {
+      kind: "dispute", paymentIntentId: outcome.paymentIntentId, share: 1, eventKey: dispute.id,
+    });
     // Our side forgets the card before this; a failed detach leaves it on the
     // Stripe customer, unusable by us, and the page says to remove it there.
     let cardLine =
@@ -341,7 +351,7 @@ webhookRoute.post("/stripe", async (c) => {
         ? `auto top-up: ${state}, card removed\n`
         : `auto top-up: ${state}; removing card ${outcome.detachPaymentMethodId} at Stripe failed, remove it in the dashboard\n`;
     }
-    log.warn({ label: "stripe-dispute", dispute_id: dispute.id, ...outcome }, "stripe-dispute");
+    log.warn({ label: "stripe-dispute", dispute_id: dispute.id, ...outcome, plan }, "stripe-dispute");
     const amount = `EUR ${((dispute.amount ?? 0) / 100).toFixed(2)}`;
     await alertOnce(`stripe-dispute:${dispute.id}`, UNCREDITED_ALERT_COOLDOWN_MS, {
       subject: "Card payment disputed",
@@ -351,10 +361,10 @@ webhookRoute.post("/stripe", async (c) => {
         `A customer disputed a card payment of ${amount}.\n\n` +
         `dispute:   ${dispute.id}\n` +
         `reason:    ${dispute.reason ?? "unknown"}\n` +
-        takeBackLines(outcome) +
+        (plan ? planTakeBackLines(plan) : takeBackLines(outcome)) +
         (outcome.kind === "handled" ? cardLine : "") +
         `\nDecide in the Stripe dashboard whether to contest the dispute before its deadline. ` +
-        `If it is won, the credit taken back is not restored by itself; give it back by hand.`,
+        `If it is won, ${plan ? "the plan and its credit are" : "the credit taken back is"} not restored by itself; give it back by hand.`,
     }).catch((err) => logError("stripe-webhook-alert-failed", err));
   }
 
@@ -365,15 +375,21 @@ webhookRoute.post("/stripe", async (c) => {
     // so this is a note, not a page.
     const charge = event.data.object as Stripe.Charge;
     const outcome = await handleTopUpRefund(getDb(), stripe, charge as unknown as ChargeLike);
-    log.warn({ label: "stripe-refund", charge_id: charge.id, ...outcome }, "stripe-refund");
+    const plan = outcome.kind === "handled" ? null : await takeBackPlanPayment(getDb(), stripe, {
+      kind: "refund",
+      paymentIntentId: outcome.paymentIntentId,
+      share: charge.amount > 0 ? charge.amount_refunded / charge.amount : 0,
+      eventKey: `refund-${charge.id}-${charge.amount_refunded}`,
+    });
+    log.warn({ label: "stripe-refund", charge_id: charge.id, ...outcome, plan }, "stripe-refund");
     const refunded = `EUR ${((charge.amount_refunded ?? 0) / 100).toFixed(2)} of EUR ${((charge.amount ?? 0) / 100).toFixed(2)}`;
     await alertOnce(`stripe-refund:${charge.id}:${charge.amount_refunded}`, UNCREDITED_ALERT_COOLDOWN_MS, {
       subject: "Card payment refunded",
-      severity: outcome.kind === "handled" && outcome.shortfallCents > 0 ? "warning" : "info",
+      severity: (plan?.shortfallCents ?? (outcome.kind === "handled" ? outcome.shortfallCents : 0)) > 0 ? "warning" : "info",
       body:
         `A card payment was refunded: ${refunded} so far.\n\n` +
         `charge:    ${charge.id}\n` +
-        takeBackLines(outcome) +
+        (plan ? planTakeBackLines(plan) : takeBackLines(outcome)) +
         (outcome.kind === "handled" && outcome.autoTopUpTurnedOff
           ? "auto top-up: switched off so the card is not charged again at once; the card is kept and the customer can switch it back on\n"
           : "") +
@@ -399,5 +415,19 @@ function takeBackLines(outcome: TakeBackOutcome): string {
     (outcome.shortfallCents > 0 ? `not taken: ${eur(outcome.shortfallCents)}, already spent\n` : "") +
     `balance:   ${outcome.balanceAfterCents === null ? "unknown" : eur(outcome.balanceAfterCents)} now in the wallet\n` +
     (outcome.alreadyHandled ? "This event was already handled by an earlier delivery; nothing more was taken.\n" : "")
+  );
+}
+
+/** The same for a plan payment. */
+function planTakeBackLines(plan: PlanTakeBack): string {
+  const eur = (cents: number) => `${(cents / 100).toFixed(2)} EUR`;
+  if (plan.alreadyHandled) return `user:      ${plan.userId}\nplan:      ${plan.planKey}, invoice ${plan.invoiceId}\nThis event was already handled by an earlier delivery; nothing more was taken.\n`;
+  return (
+    `user:      ${plan.userId}\n` +
+    `plan:      ${plan.planKey}, invoice ${plan.invoiceId}\n` +
+    `month:     ${plan.monthEnded ? "ended now" : "runs on"}; subscription: ${plan.subscription}\n` +
+    `taken now: ${eur(plan.takenCents)} of the plan's credit\n` +
+    (plan.shortfallCents > 0 ? `not taken: ${eur(plan.shortfallCents)}, already spent\n` : "") +
+    (plan.autoTopUpPaused ? "auto top-up: paused, the card is kept\n" : "")
   );
 }

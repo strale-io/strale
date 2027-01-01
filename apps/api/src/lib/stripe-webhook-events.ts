@@ -13,6 +13,16 @@ import type Stripe from "stripe";
 
 import { alertOnce } from "./alert-once.js";
 import { log, logError } from "./log.js";
+import { plansMode } from "./plans/config.js";
+
+/** What monthly plans need besides, once they are open (lib/plans/webhook.ts). */
+export const PLAN_WEBHOOK_EVENTS = [
+  "invoice.paid",
+  "invoice.payment_failed",
+  "customer.subscription.created",
+  "customer.subscription.updated",
+  "customer.subscription.deleted",
+] as const;
 
 export const REQUIRED_WEBHOOK_EVENTS = [
   "checkout.session.completed",
@@ -42,7 +52,8 @@ export function missingWebhookEvents(endpoints: EndpointLike[], required: readon
 export async function checkStripeWebhookEvents(stripe: Pick<Stripe, "webhookEndpoints">): Promise<string[] | null> {
   try {
     const list = await stripe.webhookEndpoints.list({ limit: 100 });
-    const missing = missingWebhookEvents(list.data as EndpointLike[]);
+    const required = plansMode() === "off" ? REQUIRED_WEBHOOK_EVENTS : [...REQUIRED_WEBHOOK_EVENTS, ...PLAN_WEBHOOK_EVENTS];
+    const missing = missingWebhookEvents(list.data as EndpointLike[], required);
     if (missing.length === 0) {
       log.info({ label: "stripe-webhook-events-ok", endpoints: list.data.length }, "stripe-webhook-events-ok");
       return missing;
@@ -55,7 +66,8 @@ export async function checkStripeWebhookEvents(stripe: Pick<Stripe, "webhookEndp
         `The Stripe webhook endpoint for ${WEBHOOK_PATH} does not receive:\n\n` +
         missing.map((e) => `  ${e}`).join("\n") +
         `\n\nIn the Stripe dashboard, open Developers, Webhooks, the api.strale.io endpoint, ` +
-        `and add these events. Without charge.dispute.created a card dispute pages nobody; without charge.refunded a refunded top-up stays spendable.`,
+        `and add these events. Without charge.dispute.created a card dispute pages nobody; without charge.refunded a refunded top-up stays spendable.` +
+        (missing.some((e) => (PLAN_WEBHOOK_EVENTS as readonly string[]).includes(e)) ? ` Without the invoice and subscription events a paid plan does not start or renew.` : ""),
     });
     return missing;
   } catch (err) {

@@ -2014,6 +2014,14 @@
         "test_suites.updated_at"
       ],
       "sha256": "fc3ed17c0534c6dcb1f65b9c0f7e2c999ece04f9d30412dcbbe039e7aeee4def"
+    },
+    {
+      "id": "M159",
+      "function": "runMigration0220_monthlyPlans",
+      "title": "monthly plans",
+      "added": "2027-01-01",
+      "columns_written": [],
+      "sha256": "9b0ebff6016025f50d811c3664407f8b56db21caf2e7db86da0c2b82e7aacaef"
     }
   ],
   "known_overlaps": [
