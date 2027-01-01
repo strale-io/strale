@@ -4,7 +4,7 @@
  * 2026-11-02; the ones marked "was allowed" passed it.
  */
 import { describe, expect, it } from "vitest";
-import { isBlockedIp, validateHost } from "./url-validator.js";
+import { assertAllowedAddress, isBlockedIp, validateHost } from "./url-validator.js";
 
 describe("isBlockedIp — CIDR table", () => {
   it.each([
@@ -97,5 +97,17 @@ describe("validateHost — IPv6 literal forms (raw-socket capabilities)", () => 
   it("refuses a malformed host with stray colons instead of resolving it", async () => {
     await expect(validateHost("fd00:")).rejects.toThrow();
     await expect(validateHost("a:b:c")).rejects.toThrow();
+  });
+});
+
+describe("assertAllowedAddress: the address a browser reports for an answer", () => {
+  it("takes Chrome's brackets, and judges a NAT64 address by the IPv4 address inside", () => {
+    for (const address of ["8.8.8.8", "[2606:4700::1111]", "[64:ff9b::808:808]", "[64:ff9b::8.8.8.8]", "[::ffff:8.8.8.8]"]) {
+      expect(() => assertAllowedAddress(address), address).not.toThrow();
+    }
+    for (const address of ["10.0.0.1", "[::1]", "[fd12::1]", "[fe80::1%eth0]", "[64:ff9b::a00:1]", "[64:ff9b::a9fe:a9fe]", "[64:ff9b::1]", "[64:ff9b:1::808:808]", "[::ffff:10.0.0.1]"]) {
+      expect(() => assertAllowedAddress(address), address).toThrow("restricted address");
+    }
+    expect(isBlockedIp("64:ff9b::808:808"), "a name may still not resolve to one").toBe(true);
   });
 });

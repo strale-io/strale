@@ -188,6 +188,7 @@ import { runMigration0210_personalDataLabels } from "../startup-migrations/block
 import { runMigration0212_listUsOpenFdaTools } from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
 import { runMigration0216_repriceNineTools } from "../startup-migrations/blocks/0216-reprice-nine-tools.js";
 import { runMigration0217_riskNarrativeInputLimit } from "../startup-migrations/blocks/0217-risk-narrative-input-limit.js";
+import { runMigration0218_mailCheck } from "../startup-migrations/blocks/0218-mail-check.js";
 import { runMigration0219_startupToolCounts } from "../startup-migrations/blocks/0219-startup-tool-counts.js";
 import { runMigration0222_checkLists } from "../startup-migrations/blocks/0222-check-lists.js";
 import { runMigration0225_clearNotKeptAnswers } from "../startup-migrations/blocks/0225-clear-not-kept-answers.js";
@@ -336,6 +337,7 @@ export * from "../startup-migrations/blocks/0210-personal-data-labels.js";
 export * from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
 export * from "../startup-migrations/blocks/0216-reprice-nine-tools.js";
 export * from "../startup-migrations/blocks/0217-risk-narrative-input-limit.js";
+export * from "../startup-migrations/blocks/0218-mail-check.js";
 export * from "../startup-migrations/blocks/0219-startup-tool-counts.js";
 export * from "../startup-migrations/blocks/0222-check-lists.js";
 export * from "../startup-migrations/blocks/0225-clear-not-kept-answers.js";
@@ -487,6 +489,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0212_listUsOpenFdaTools,
   runMigration0216_repriceNineTools,
   runMigration0217_riskNarrativeInputLimit,
+  runMigration0218_mailCheck,
   runMigration0219_startupToolCounts,
   runMigration0222_checkLists,
   runMigration0225_clearNotKeptAnswers,
