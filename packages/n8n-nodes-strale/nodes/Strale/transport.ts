@@ -1,6 +1,7 @@
 import type {
 	IDataObject,
 	IExecuteFunctions,
+	ILoadOptionsFunctions,
 	IHttpRequestMethods,
 	IHttpRequestOptions,
 	JsonObject,
@@ -26,18 +27,22 @@ import type { StraleResult } from './jobs';
 
 // Kept equal to package.json's version by the test suite. Reading
 // package.json at runtime would be file access, which verified nodes avoid.
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 export const CLIENT = `n8n-nodes-strale/${VERSION}`;
 export const BASE_URL = 'https://api.strale.io';
 
 // Every check is capped at one euro and asks Strale to finish within 20 s.
-// A check still running after that is polled until this item's deadline.
+// A tool that needs longer says so. A check still running after that is polled
+// until this item's deadline.
 export const MAX_PRICE_CENTS = 100;
 const EXECUTION_TIMEOUT_SECONDS = 20;
 // Long enough for both screening checks to be polled to completion.
 export const ITEM_DEADLINE_MS = 90_000;
 // Time a POST is allowed: the requested execution time plus network margin.
-const POST_BUDGET_MS = (EXECUTION_TIMEOUT_SECONDS + 10) * 1_000;
+const postBudget = (seconds: number) => (seconds + 10) * 1_000;
+const POST_BUDGET_MS = postBudget(EXECUTION_TIMEOUT_SECONDS);
+// Time given to a tool that needs longer, its waiting included.
+const slowDeadline = (seconds: number) => 2 * postBudget(seconds);
 const POLL_INTERVAL_MS = 1_000;
 // How many recorded failures of one check a repeated item steps over.
 const MAX_ATTEMPTS = 10;
@@ -86,6 +91,28 @@ async function send(
 	return (await ctx.helpers.httpRequestWithAuthentication.call(ctx, 'straleApi', options)) as Answer;
 }
 
+/**
+ * Whether Strale has a tool on sale. Free, and needs no key. Only a clear
+ * "no such tool" counts as no: when Strale does not answer, the choice stays.
+ */
+export async function isOnSale(ctx: ILoadOptionsFunctions, slug: string): Promise<boolean> {
+	try {
+		const answer = (await ctx.helpers.httpRequest({
+			method: 'GET',
+			url: `${BASE_URL}/v1/capabilities/${encodeURIComponent(slug)}`,
+			qs: { src: 'n8n' },
+			headers: { 'X-Strale-Client': CLIENT },
+			json: true,
+			timeout: 10_000,
+			returnFullResponse: true,
+			ignoreHttpStatusErrors: true,
+		})) as Answer;
+		return answer.statusCode !== 404;
+	} catch {
+		return true;
+	}
+}
+
 /** The error of a failed request, which n8n may have wrapped in its own error. */
 function transportError(error: unknown): unknown {
 	if (!(error instanceof NodeApiError)) return error;
@@ -107,7 +134,7 @@ export class PaidItem {
 	/** The key to repeat this item with, once a check may have been charged. */
 	keyToRepeat: string | null = null;
 
-	private readonly deadline = Date.now() + ITEM_DEADLINE_MS;
+	private deadline = Date.now() + ITEM_DEADLINE_MS;
 
 	private paid = false;
 
@@ -132,15 +159,22 @@ export class PaidItem {
 	}
 
 	/** Runs one check and returns its completed result. */
-	async check(slug: string, inputs: IDataObject): Promise<StraleResult> {
+	async check(
+		slug: string,
+		inputs: IDataObject,
+		seconds = EXECUTION_TIMEOUT_SECONDS,
+	): Promise<StraleResult> {
+		if (seconds > EXECUTION_TIMEOUT_SECONDS) {
+			this.deadline = Math.max(this.deadline, Date.now() + slowDeadline(seconds));
+		}
 		for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
 			// A billed check is only started when it has its full time budget, so the
 			// client never gives up on a call the server is still running and billing.
-			if (this.deadline - Date.now() < POST_BUDGET_MS) {
+			if (this.deadline - Date.now() < postBudget(seconds)) {
 				throw this.stop('The time limit for this item was reached before the next check could start.');
 			}
 			const suffix = attempt === 1 ? '' : `-${attempt}`;
-			const body = await this.post(slug, inputs, `${this.key}-${slug}${suffix}`);
+			const body = await this.post(slug, inputs, seconds, `${this.key}-${slug}${suffix}`);
 			// The earlier run of this check failed and was not charged: run it anew.
 			if (isFailedReplay(body)) continue;
 			// A repeated key is answered with the flat record of the earlier run.
@@ -154,8 +188,13 @@ export class PaidItem {
 	}
 
 	/** Sends a check and returns an answer that says what happened to it. */
-	private async post(slug: string, inputs: IDataObject, idempotencyKey: string): Promise<IDataObject> {
-		const timeout = this.timeout();
+	private async post(
+		slug: string,
+		inputs: IDataObject,
+		seconds: number,
+		idempotencyKey: string,
+	): Promise<IDataObject> {
+		const timeout = this.timeout(postBudget(seconds));
 		let answer: Answer;
 		try {
 			answer = await send(this.ctx, 'POST', '/v1/do', timeout, {
@@ -164,7 +203,7 @@ export class PaidItem {
 					capability_slug: slug,
 					inputs,
 					max_price_cents: MAX_PRICE_CENTS,
-					timeout_seconds: EXECUTION_TIMEOUT_SECONDS,
+					timeout_seconds: seconds,
 				},
 			});
 		} catch (thrown) {
@@ -249,8 +288,8 @@ export class PaidItem {
 		);
 	}
 
-	private timeout(): number {
-		return Math.max(1, Math.min(POST_BUDGET_MS, this.deadline - Date.now()));
+	private timeout(budget = POST_BUDGET_MS): number {
+		return Math.max(1, Math.min(budget, this.deadline - Date.now()));
 	}
 
 	/** For an answer that does not say whether the check ran. */

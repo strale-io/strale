@@ -113,17 +113,31 @@ test('every operation returns at most ten top-level fields (n8n UX guideline)', 
 		{ resource: 'company', operation: 'lookUp', country: 'SE', registrationNumber: '5560000000' },
 		{ resource: 'vatNumber', operation: 'check', vatNumber: 'SE556703748501' },
 		{ resource: 'person', operation: 'screenName', name: 'Example Person' },
+		{ resource: 'iban', operation: 'check', iban: 'SE4550000000058398257466' },
+		{ resource: 'website', operation: 'checkUptime', website: 'example.com' },
+		{ resource: 'website', operation: 'checkCertificate', website: 'example.com' },
+		{ resource: 'website', operation: 'testSpeed', website: 'example.com' },
+		{ resource: 'webPage', operation: 'read', address: 'example.com' },
 	];
 	const [items] = await node.execute.call(context(params, bySlug));
 	for (const item of items) assert.ok(Object.keys(item.json).length <= 10, Object.keys(item.json).join());
 });
 
-test('description offers exactly the three fixed jobs and no arbitrary-tool operation', () => {
+test('description offers exactly the fixed jobs and no arbitrary-tool operation', () => {
 	const operations = description.properties
 		.filter((p) => p.name === 'operation')
 		.flatMap((p) => p.displayOptions.show.resource.map((r) => p.options.map((o) => `${r}:${o.value}`)))
 		.flat();
-	assert.deepEqual(operations.sort(), ['company:lookUp', 'person:screenName', 'vatNumber:check']);
+	assert.deepEqual(operations.sort(), [
+		'company:lookUp',
+		'iban:check',
+		'person:screenName',
+		'vatNumber:check',
+		'webPage:read',
+		'website:checkCertificate',
+		'website:checkUptime',
+		'website:testSpeed',
+	]);
 	assert.equal(description.usableAsTool, true);
 	const names = description.properties.map((p) => p.name);
 	for (const forbidden of ['slug', 'capabilitySlug', 'capability', 'inputs']) {
@@ -202,6 +216,159 @@ test('Swedish lookups join the structured address and refuse a name before any c
 		return true;
 	});
 	assert.equal(named.calls.length, 0);
+});
+
+// n8n saves a node without the values that equal their defaults, so a United
+// Kingdom look-up saved with 1.0.0 has no country. The default must stay GB.
+test('a company look-up saved with 1.0.0 without a country still asks the United Kingdom', async () => {
+	const ctx = context([{ registrationNumber: '00445790' }], bySlug);
+	await node.execute.call(ctx);
+	assert.equal(ctx.calls[0].options.body.capability_slug, 'uk-company-data');
+});
+
+const loadCountries = async (answer) => {
+	const asked = [];
+	const ctx = { helpers: { httpRequest: async (options) => (asked.push(options), answer(options)) } };
+	const list = await node.methods.loadOptions.loadCountries.call(ctx);
+	return { asked, countries: list.map((c) => c.value) };
+};
+
+test('the country list leaves out a country whose look-up is off sale', async () => {
+	const { asked, countries } = await loadCountries(({ url }) => ({
+		statusCode: url.endsWith('/swedish-company-data') ? 404 : 200,
+		body: {},
+	}));
+	assert.deepEqual(countries, ['FI', 'NO', 'GB']);
+	assert.deepEqual(
+		asked.map((o) => `${o.method} ${o.url}`),
+		['finnish', 'norwegian', 'swedish', 'uk'].map((c) => `GET https://api.strale.io/v1/capabilities/${c}-company-data`),
+	);
+	assert.ok(asked.every((o) => !o.headers.Authorization), 'the list needs no key');
+});
+
+test('the country list stays whole when Strale does not answer', async () => {
+	const all = ['FI', 'NO', 'SE', 'GB'];
+	const down = await loadCountries(() => ({ statusCode: 503, body: '' }));
+	assert.deepEqual(down.countries, all);
+	const offline = await loadCountries(() => {
+		throw new Error('offline');
+	});
+	assert.deepEqual(offline.countries, all);
+});
+
+const one = async (parameters, responder = bySlug) => {
+	const ctx = context([parameters], responder);
+	const [[item]] = await node.execute.call(ctx);
+	const bodies = ctx.calls.filter((c) => c.options.method === 'POST').map((c) => c.options.body);
+	return { json: item.json, bodies, calls: ctx.calls };
+};
+const evidenceOf = (source) => ({
+	source,
+	fetched_at: '2026-10-27T12:00:00.000Z',
+	transaction_id: 'synthetic-transaction',
+});
+
+test('check an IBAN', async () => {
+	const { json, bodies } = await one({ resource: 'iban', operation: 'check', iban: ' SE45 5000 0000 0583 9825 7466 ' });
+	assert.deepEqual(bodies, [
+		{
+			capability_slug: 'iban-validate',
+			inputs: { iban: 'SE45 5000 0000 0583 9825 7466' },
+			max_price_cents: 100,
+			timeout_seconds: 20,
+		},
+	]);
+	assert.deepEqual(json, {
+		valid: true,
+		country_code: 'SE',
+		bank_code: '500',
+		branch_code: null,
+		reason: null,
+		...evidenceOf('iban-validate:algorithmic'),
+	});
+});
+
+test('an IBAN that is not valid gives the reason and no bank code', async () => {
+	const answer = structuredClone(fixtures['iban-validate']);
+	answer.result.output = { valid: false, country_code: 'SE', bank_code: '500', error: 'Checksum failed' };
+	const { json } = await one({ resource: 'iban', operation: 'check', iban: 'SE00' }, () => ({ statusCode: 200, body: answer }));
+	assert.equal(json.valid, false);
+	assert.equal(json.bank_code, null);
+	assert.equal(json.reason, 'Checksum failed');
+});
+
+test('check a website: uptime and certificate', async () => {
+	const up = await one({ resource: 'website', operation: 'checkUptime', website: 'https://example.com' });
+	assert.equal(up.bodies[0].capability_slug, 'uptime-check');
+	assert.deepEqual(up.bodies[0].inputs, { url: 'https://example.com' });
+	assert.deepEqual(up.json, {
+		status: 'up',
+		status_code: 200,
+		latency_ms: 123,
+		final_url: 'https://example.com/',
+		reason: null,
+		...evidenceOf('http-check'),
+	});
+	const certificate = await one({ resource: 'website', operation: 'checkCertificate', website: 'https://example.com' });
+	assert.equal(certificate.bodies[0].capability_slug, 'ssl-check');
+	assert.deepEqual(certificate.bodies[0].inputs, { domain: 'https://example.com' });
+	assert.equal(certificate.json.valid, true);
+	assert.equal(certificate.json.days_until_expiry, 34);
+});
+
+test('a website that is down is a result, not an error', async () => {
+	const answer = structuredClone(fixtures['uptime-check']);
+	answer.result.output = { url: 'https://example.com', status: 'down', status_code: null, latency_ms: 10000, error: 'timeout' };
+	const { json } = await one({ resource: 'website', operation: 'checkUptime', website: 'example.com' }, () => ({ statusCode: 200, body: answer }));
+	assert.equal(json.status, 'down');
+	assert.equal(json.status_code, null);
+	assert.equal(json.reason, 'timeout');
+});
+
+test('a speed test gets 60 seconds, and time to be polled after that', async () => {
+	const speed = { resource: 'website', operation: 'testSpeed', website: 'example.com' };
+	const quick = await one(speed);
+	assert.deepEqual(quick.bodies, [
+		{
+			capability_slug: 'page-speed-test',
+			inputs: { url: 'example.com', strategy: 'mobile' },
+			max_price_cents: 100,
+			timeout_seconds: 60,
+		},
+	]);
+	assert.equal(quick.calls[0].options.timeout, 70_000);
+	assert.equal(quick.json.performance_score, 71);
+	assert.equal(quick.json.device, 'mobile');
+
+	// Each clock read advances 15 s, so the result arrives after the 90 s a quick check gets.
+	const started = Date.now();
+	let waited = 0;
+	const slow = await withFastClock(15_000, () =>
+		one(speed, (options, n) => {
+			if (options.method === 'POST') return accepted('tx-9');
+			waited = Date.now() - started;
+			return {
+				statusCode: 200,
+				body: { ...fixtures['page-speed-test'].result, id: 'tx-9', status: n < 3 ? 'executing' : 'completed' },
+			};
+		}),
+	);
+	assert.ok(waited > 90_000, `waited ${waited} ms`);
+	assert.equal(slow.json.transaction_id, 'tx-9');
+	assert.equal(slow.bodies.length, 1);
+});
+
+test('read a web page', async () => {
+	const { json, bodies } = await one({ resource: 'webPage', operation: 'read', address: 'https://example.com' });
+	assert.equal(bodies[0].capability_slug, 'url-to-markdown');
+	assert.deepEqual(bodies[0].inputs, { url: 'https://example.com' });
+	assert.deepEqual(json, {
+		title: 'Example Domain',
+		markdown: '# Example Domain',
+		word_count: 2,
+		url: 'https://example.com',
+		...evidenceOf('example.com'),
+	});
 });
 
 test('a blank registration number is refused as a registration number, before any call', async () => {

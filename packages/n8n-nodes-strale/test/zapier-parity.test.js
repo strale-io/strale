@@ -63,6 +63,7 @@ const cases = [
 	['lookup_company', 'lookUpCompany', { country: 'NO', company_name: 'Example AS' }, { country: 'NO', companyName: 'Example AS' }],
 	['lookup_company', 'lookUpCompany', { country: 'FI', registration_number: '0000000-0' }, { country: 'FI', registrationNumber: '0000000-0' }],
 	['check_eu_vat', 'checkVatNumber', { vat_number: 'SE556703748501' }, { vatNumber: 'SE556703748501' }],
+	['check_iban', 'checkIban', { iban: 'SE45 5000 0000 0583 9825 7466' }, { iban: 'SE45 5000 0000 0583 9825 7466' }],
 	['screen_name', 'screenName', { name: 'Example Person' }, { name: 'Example Person' }],
 	[
 		'screen_name',
@@ -89,14 +90,17 @@ test('n8n jobs send the same tool calls and return the same fields as the Zapier
 
 // Zapier jobs n8n does not port yet. Listing them here makes a new Zapier job
 // a deliberate choice for n8n rather than a silent gap.
-const zapierOnly = new Set(['check_iban', 'check_email']);
+const zapierOnly = new Set(['check_email']);
+// Jobs n8n has and Zapier does not.
+const n8nJobsOnly = new Set(['checkUptime', 'checkCertificate', 'testSpeed', 'readPage']);
 
-test('n8n exposes only the Zapier jobs that are publicly visible', { skip: !available }, () => {
+test('apart from its own jobs, n8n exposes only the Zapier jobs that are publicly visible', { skip: !available }, () => {
 	const { jobs: zapierJobs } = require(zapierJobsPath);
 	const n8nJobs = require('../dist/nodes/Strale/jobs.js');
 	const visible = Object.entries(zapierJobs)
 		.filter(([key, job]) => !job.hidden && !zapierOnly.has(key))
 		.flatMap(([, job]) => job.tools)
 		.sort();
-	assert.deepEqual(Object.values(n8nJobs.jobTools).flat().sort(), visible);
+	const shared = Object.entries(n8nJobs.jobTools).filter(([job]) => !n8nJobsOnly.has(job));
+	assert.deepEqual(shared.flatMap(([, tools]) => tools).sort(), visible);
 });
