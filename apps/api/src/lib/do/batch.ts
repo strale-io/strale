@@ -41,6 +41,7 @@ import { EUR_USD_RATE } from "../currency.js";
 import { apiError, type ApiError } from "../errors.js";
 import { assertBillableOutput } from "../execution-outcome.js";
 import { validateDispatchInput } from "../input-validation.js";
+import { logFailedExecution } from "../failed-execution-log.js";
 import { logError } from "../log.js";
 import { inputForFingerprint, inputForPersistence } from "../never-persist-inputs.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
@@ -441,6 +442,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
     if (!timedOut && recordFailedCall(capability.slug, err, { inputSchema: capability.inputSchema, inputs: input })) {
       recordQuality({ transactionId, responseTimeMs: latencyMs, output: null, outputSchema: ctx.outputSchema, error: errorMessage });
     }
+    logFailedExecution({ rail: "do_batch", slug: capability.slug, reason: errorMessage, httpStatus: null, durationMs: latencyMs, charged: false });
     return {
       index, status: "failed", transaction_id: transactionId, price_cents: 0, latency_ms: latencyMs, output: null, provenance: null,
       error: {

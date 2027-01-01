@@ -73,6 +73,7 @@ import {
   outcomeOfBundleRun,
 } from "../lib/execution-outcome.js";
 import { recordPaidInvocation } from "../lib/invocation-facts.js";
+import { logFailedExecution } from "../lib/failed-execution-log.js";
 import { logError, logWarn } from "../lib/log.js";
 import { getProcessingJurisdictions } from "../lib/provenance-builder.js";
 import { getProcessingLocation } from "../lib/processing-location.js";
@@ -1545,6 +1546,13 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
     // dropped each step's own advice. A retry is advised only when one could
     // change at least one failed step.
     const bundleRetryable = outcome.retryable && anyStepRetryable(result.failures);
+    // The bundle's own message says only that no step answered; the first failed step says why.
+    const firstFailure = result.failures[0]?.details.error;
+    logFailedExecution({
+      rail: "x402_solution", slug: sol.slug, failedSteps: result.failures.map((f) => f.capability_slug),
+      reason: typeof firstFailure === "string" ? firstFailure : outcome.error_message,
+      httpStatus: 502, durationMs: result.latency_ms, charged: false,
+    });
     return c.json(
       { details: {
           retryable: bundleRetryable,
@@ -2032,6 +2040,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     // has one, else the time a wallet call gets by default.
     const limitMs = x402CallBudgetMs(cap.slug) ?? defaultTimeoutSeconds(cap.slug) * 1000;
     if (latencyMs < limitMs) recordFailedCall(cap.slug, err, { inputSchema: cap.inputSchema, inputs });
+    logFailedExecution({ rail: "x402_gateway", slug: cap.slug, reason: message, httpStatus: 400, durationMs: latencyMs, charged: false });
     // Attach input_schema/example even on an executor-thrown error — an
     // agent that got a validation-shaped message from inside the executor
     // (e.g. "Provide 'url' or 'domain'") should still learn the schema

@@ -3,7 +3,7 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { MODELS } from "../lib/models.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { extractJsonObject, isEmptyExtraction } from "./lib/llm-json.js";
 import {
   MAX_DECODED_DOCUMENT_BYTES,
@@ -45,6 +45,7 @@ registerCapability("pdf-extract", async (input: CapabilityInput) => {
       headers: { "User-Agent": "Strale/1.0 pdf-extract" },
     });
     if (!response.ok) {
+      await discardBody(response, "pdf-extract: non-2xx");
       throw new Error(`Failed to fetch PDF: HTTP ${response.status}`);
     }
     // #412: streamed with a cap, not arrayBuffer() — by the time arrayBuffer

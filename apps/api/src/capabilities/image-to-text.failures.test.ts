@@ -7,7 +7,7 @@ const { messagesCreate, safeFetchMock } = vi.hoisted(() => ({ messagesCreate: vi
 vi.mock("../lib/anthropic-client.js", () => ({
   createAnthropicClient: () => ({ messages: { create: messagesCreate } }),
 }));
-vi.mock("../lib/safe-fetch.js", () => ({ safeFetch: safeFetchMock }));
+vi.mock("../lib/safe-fetch.js", () => ({ safeFetch: safeFetchMock, discardBody: vi.fn(async () => {}) }));
 
 import sharp from "sharp";
 import { getExecutor } from "./index.js";
