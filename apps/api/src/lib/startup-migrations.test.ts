@@ -154,7 +154,7 @@ const NARROWED_AFTER_0124 = new Map([
   // 2026-12-24: three texts narrowed to what the tools do.
   ["marketplace-fee-calculate", "Work out US seller fees on Amazon, eBay, Etsy and Shopify. Returns total fees, net revenue and the breakdown."],
   ["website-carbon-estimate", "Estimate the CO2 of loading a page's HTML document (images and scripts not counted), with an A+ to F rating and a yearly figure."],
-  ["email-reputation-score", "Score an email address from 0 to 100 for risk, from mail server setup, disposable domains, the provider and the form of the address."],
+  ["email-reputation-score", "Score an email address from 0 to 100, where higher is safer, from mail server setup, disposable domains, the provider and the form of the address."],
   // 2026-12-24: credit-score-band gives a percentile for FICO only.
   ["credit-score-band", "Map a supplied credit score to a risk band using supported scoring systems. Returns the band, next band and interpretation, plus a percentile for FICO."],
   // 2026-12-24: shipping-track says that it recognises the carrier and does not track the parcel.

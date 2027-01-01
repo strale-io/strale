@@ -4,13 +4,14 @@
 // Every word must be true of that tool: test/search-text.test.ts checks each one against the
 // tool's own name, description, source and field names. Tools and bundles that screen people or companies,
 // or report a legal or regulatory status, are not here but in content/search-titles-compliance.ts.
-// A tool without an entry gets a title from its description, or keeps its plain name when that gives none
-// (src/lib/search-text.ts). Prices and counts are never written here.
+// Every tool on sale and every bundle has an entry; the test fails for a new one without. `null` keeps the
+// plain name. No title is made by a machine, because one could drop a limit the description states.
+// Prices and counts are never written here.
 
 /** [main heading, what it covers, meta description if the catalogue's own is too long for one]. The title is "heading: covers". */
 export type SearchTitle = [heading: string, covers: string, description?: string];
 
-export const TOOL_TITLES: Record<string, SearchTitle> = {
+export const TOOL_TITLES: Record<string, SearchTitle | null> = {
   // Agent tools
   "code-review": ["AI Code Review API", "issues, severity and suggested fixes"],
   "llm-output-validate": ["LLM Output Validation API", "repair JSON and check its schema"],
@@ -35,7 +36,6 @@ export const TOOL_TITLES: Record<string, SearchTitle> = {
   "romanian-company-data": ["Romanian Company Data API", "lookup by VAT or CUI"],
   "swedish-company-data": ["Swedish Company Data API", "Bolagsverket lookup, status"],
   "company-fundamentals": ["Company Fundamentals API", "annual metrics, SEC 10-K filings"],
-  "us-carrier-check": ["US Motor Carrier Check API", "FMCSA data by USDOT or MC number"],
   "au-company-data": ["Australian Company Data API", "ABN lookup, status, address"],
   "austrian-company-data": ["Austrian Company Data API", "Firmenbuch record and officers"],
   "canadian-company-data": ["Canadian Company Data API", "federal corporation lookup"],
@@ -70,7 +70,6 @@ export const TOOL_TITLES: Record<string, SearchTitle> = {
 
   // Payments, tax and identifiers
   "security-identifier-lookup": ["FIGI Lookup API", "FIGI for an ISIN, CUSIP, SEDOL or ticker"],
-  "us-bank-check": ["US Bank Check API", "FDIC insured status by name"],
   "bank-bic-lookup": ["BIC Code Check API", "format, country, major bank names"],
   "credit-score-band": ["Credit Score Band API", "risk band for a score you supply"],
   "currency-convert": ["Currency Converter API", "European Central Bank rates"],
@@ -105,7 +104,7 @@ export const TOOL_TITLES: Record<string, SearchTitle> = {
   "address-validate": ["Address Validation API", "components and coordinates"],
   "email-auth-check": ["Email Authentication Check API", "SPF, DKIM and DMARC"],
   "email-deliverability-check": ["Email Deliverability API", "score from SPF, DKIM and DMARC"],
-  "email-reputation-score": ["Email Reputation Score API", "risk from 0 to 100 per address"],
+  "email-reputation-score": ["Email Reputation Score API", "score and risk level per address"],
   "email-validate": ["Email Validation API", "syntax, mail servers, likely typos"],
   "email-validate-bulk": ["Bulk Email Validation API", "up to 100 addresses per call"],
   "name-parse": ["Name Parser API", "title, first, middle and last names"],
@@ -127,7 +126,6 @@ export const TOOL_TITLES: Record<string, SearchTitle> = {
   "uk-planning-constraints-check": ["UK Planning Constraints API", "England, by postcode"],
   "uk-tender-search": ["UK Tender Search API", "open tenders on Contracts Finder"],
   "us-drug-label-lookup": ["US Drug Label API", "boxed warning, indications, interactions"],
-  "us-medical-device-check": ["FDA 510(k) Search API", "clearances, device registration"],
   "backlink-check": ["Backlink Checker API", "linking pages from Google results"],
   "barcode-lookup": ["Barcode Lookup API", "product name and brand by UPC or EAN"],
   "brand-mention-search": ["Brand Mention Search API", "Google mentions with sentiment"],
@@ -324,10 +322,10 @@ export const TOOL_TITLES: Record<string, SearchTitle> = {
 };
 
 /**
- * Bundled checks, by slug, in the words of the bundle's own name and description. Any other bundle
- * without an entry gets a title from its description, or keeps its plain name.
+ * Bundled checks, by slug, in the words of the bundle's own name and description. The ones at
+ * the end are not on sale.
  */
-export const BUNDLE_TITLES: Record<string, SearchTitle> = {
+export const BUNDLE_TITLES: Record<string, SearchTitle | null> = {
   "api-quality-check": ["API Quality Check", "validate an OpenAPI spec, docs, test cases"],
   "competitor-read": ["Competitor Read API", "tech stack, metadata, social preview"],
   "competitor-snapshot": ["Competitive Intelligence Snapshot API", "tech stack and SEO"],
@@ -343,14 +341,22 @@ export const BUNDLE_TITLES: Record<string, SearchTitle> = {
   "lead-enrich": ["Lead Enrichment API", "email validation, domain, tech stack"],
   "nl-property-check": ["Netherlands Property Check API", "BAG, WOZ, energy labels", "Dutch property data in one call: BAG address data, WOZ tax assessments, energy labels, housing prices and regional statistics."],
   "page-seo-check": ["Page SEO Check API", "metadata, social preview, performance"],
-  "payment-validate": ["B2B Payment Validation API", "IBAN, bank and VAT check"],
+  "payment-validate": ["B2B Payment Validation API", "IBAN and VAT number check", "Verify bank details and tax IDs before your agent processes a payment: IBAN validation and a VAT number check on the counterparty."],
   "pre-merge-check": ["Pre-Merge Check API", "code review, secrets, dependencies", "Automated pre-merge code review: diff analysis, secret scanning, dependency vulnerabilities, license compatibility and a GitHub Actions security audit."],
   "prospect-brief": ["Prospect Brief API", "email domain reputation and tech stack"],
   "prospect-profile": ["Prospect Company Profile API", "SEC data and tech stack"],
   "repo-health-check": ["GitHub Repo Health Check API", "activity, CVEs, secrets"],
-  "sepa-readiness": ["SEPA Payment Readiness API", "IBAN, bank, VAT, exchange rate"],
+  "sepa-readiness": ["SEPA Payment Readiness API", "IBAN, VAT, exchange rate", "What your agent needs before a SEPA transfer: IBAN validation, VAT verification and the current exchange rate."],
   "web-extract-clean": ["Web Extract & Clean API", "web page to markdown, PII stripped"],
   "website-health": ["Website Health Check API", "SSL chain, email, page load"],
   "website-launch-check": ["Website Launch Check API", "uptime, redirects, speed"],
   "website-security-audit": ["Website Security Audit API", "SSL, HTTP headers, DNS"],
+  "company-intelligence-sdr": null,
+  "keyword-scout": null,
+  "web3-dapp-trust": null,
+  "web3-pre-trade": null,
+  "web3-protocol-health": null,
+  "web3-token-safety": null,
+  "web3-wallet-identity": null,
+  "web3-wallet-snapshot": null,
 };

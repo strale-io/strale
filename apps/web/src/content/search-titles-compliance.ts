@@ -33,7 +33,10 @@ export const COMPLIANCE_TOOL_TITLES: Record<string, SearchTitle | null> = {
   "uk-cop-check": null,
   "uk-disqualified-director-check": null,
   "uk-gazette-notice-search": null,
+  "us-bank-check": null,
+  "us-carrier-check": null,
   "us-ein-match": null,
+  "us-medical-device-check": null,
   "vasp-non-compliant-check": null,
   "vasp-verify": null,
 };

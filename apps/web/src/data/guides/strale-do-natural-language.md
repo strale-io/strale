@@ -1,6 +1,6 @@
 ---
 slug: strale-do-natural-language
-title: "Call a Strale tool with a plain-language task instead of its name"
+title: "Call a Strale tool with a plain-language task, not its name"
 description: "Send a task description instead of a tool slug to POST /v1/do, and see how the match works and when to name the tool instead. Code included."
 group: agents
 framework: "Python SDK"
