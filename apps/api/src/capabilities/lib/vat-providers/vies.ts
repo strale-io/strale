@@ -10,6 +10,7 @@
 
 import { sleep } from "../../../lib/sleep.js";
 import { UpstreamUnavailableError } from "../../../lib/upstream-result.js";
+import { decodeXmlText } from "../../../lib/xml-text.js";
 import type { ParsedVat, VatProvider, VatProviderResult } from "./types.js";
 
 const VIES_URL =
@@ -124,8 +125,8 @@ async function callVies(parsed: ParsedVat): Promise<VatProviderResult> {
     );
   }
   const valid = validTag === "true";
-  const name = extractTag(xml, "name") || "";
-  const address = extractTag(xml, "address") || "";
+  const name = decodeXmlText(extractTag(xml, "name") ?? "");
+  const address = decodeXmlText(extractTag(xml, "address") ?? "");
   const requestDate = extractTag(xml, "requestDate") || new Date().toISOString();
 
   return {
