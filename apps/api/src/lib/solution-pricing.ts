@@ -10,7 +10,8 @@
  *   compliance:   1.75x
  *
  * Called:
- *   - On capability price change (via recomputeAffectedSolutions)
+ *   - On a capability price change, only when the operator asks for it
+ *     (POST /v1/admin/reprice with recompute_bundles: true)
  *   - On solution step add/remove
  *   - On backfill (recomputeAllSolutionPrices)
  */
@@ -112,6 +113,32 @@ export async function recomputeSolutionPrice(solutionSlug: string): Promise<Pric
     .where(eq(solutions.slug, solutionSlug));
 
   return update;
+}
+
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+/**
+ * Move the stored sum of the parts of every bundle that contains the tool by the
+ * tool's price change, once per step that uses it. The bundle's price stays.
+ */
+export async function shiftBundleComponentSums(tx: Tx, capabilitySlug: string, deltaCents: number) {
+  const steps = await tx
+    .select({ solutionId: solutionSteps.solutionId })
+    .from(solutionSteps)
+    .where(eq(solutionSteps.capabilitySlug, capabilitySlug));
+  const uses = new Map<string, number>();
+  for (const s of steps) uses.set(s.solutionId, (uses.get(s.solutionId) ?? 0) + 1);
+
+  const bundles: Array<{ slug: string; price_cents: number; component_sum_cents: number }> = [];
+  for (const [id, count] of uses) {
+    const [row] = await tx
+      .update(solutions)
+      .set({ componentSumCents: sql`${solutions.componentSumCents} + ${deltaCents * count}::int` })
+      .where(eq(solutions.id, id))
+      .returning({ slug: solutions.slug, price_cents: solutions.priceCents, component_sum_cents: solutions.componentSumCents });
+    bundles.push(row);
+  }
+  return bundles.sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
 /**

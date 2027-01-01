@@ -14,12 +14,17 @@ input_schema:
   properties:
     city:
       type: string
+      maxLength: 200
     job_title:
       type: string
+      maxLength: 1000
+      description: Up to 1,000 characters.
     country_code:
       type: string
+      maxLength: 200
     experience_level:
       type: string
+      maxLength: 200
 output_schema:
   type: object
   example:

@@ -233,6 +233,34 @@ test('an acknowledgement covers only its exact job id', async () => {
   );
 });
 
+test('a missed weekly listings check opens an issue without making production red, and a finished one closes it', async () => {
+  const { github, issues } = fakeGithub();
+  let runs = [], readable = true;
+  github.rest.actions = {
+    listWorkflowRuns: async (query) => {
+      assert.deepEqual([query.workflow_id, query.status, query.branch], ['weekly-listings.yml', 'success', 'main']);
+      if (!readable) throw new Error('HTTP 502');
+      return { data: { workflow_runs: runs } };
+    },
+    getWorkflow: async () => ({ data: { created_at: '2026-11-01T00:00:00Z' } }),
+  };
+  const watch = (runId) => production(github, { repo: {}, runId }, productionRead(), knownFailureOptions([]));
+  const issue = () => issues.find((i) => i.title === '[production-watch] weekly-listings');
+  await watch(1);
+  assert.equal(issue().state, 'open', 'it never ran, and the workflow is older than eight days');
+  assert.match(issue().body, /more than 8 days ago/);
+  readable = false;
+  await watch(2);
+  assert.equal(issue().state, 'open', 'a failed reading leaves the alarm as it is');
+  readable = true;
+  runs = [{ created_at: '2026-11-09T05:30:00Z' }];
+  await watch(3);
+  assert.equal(issue().state, 'closed');
+  runs = [{ created_at: '2026-11-02T05:30:00Z' }];
+  await watch(4);
+  assert.equal(issue().state, 'open');
+});
+
 test('a failed website build alarms at once, survives a failed reading, and the next good build closes it', async () => {
   const { github, issues } = fakeGithub();
   const run = (conclusion, started_at) => ({ conclusion, started_at, details_url: 'https://dash.example/build' });

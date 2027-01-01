@@ -16,6 +16,7 @@ input_schema:
   properties:
     url:
       type: string
+      maxLength: 2048
       description: Pricing page URL
 output_schema:
   type: object

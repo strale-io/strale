@@ -14,8 +14,8 @@ export const TRANSLATE_MAX_TOKENS = 5400;
 /** Most one answered call may cost us, in millionths of a dollar. The price is EUR 0.05. */
 const MAX_COST_MICRO_USD = 50_500;
 
-/** Scripts that need about a token per character: Indic, Thai, Chinese, Japanese, Korean and others. */
-const DENSE_RE = /[\u0900-\u1dff\u2e80-\u{10ffff}]/gu;
+/** Characters that need about a token each: Indic, Thai, Chinese, Japanese, Korean and others, and typographic spaces and signs. */
+const DENSE_RE = /[\u0900-\u1dff\u2000-\u{10ffff}]/gu;
 const CJK_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
 /** Advice for Chinese, Japanese and Korean: at up to 0.9 tokens a character this fits in TRANSLATE_MAX_TOKENS. */
 const CJK_ADVISED_CHARS = 6000;

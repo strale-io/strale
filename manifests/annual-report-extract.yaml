@@ -17,6 +17,7 @@ input_schema:
       description: Fiscal year (defaults to most recent)
     org_number:
       type: string
+      maxLength: 2048
       description: Swedish org number (e.g. 559106-8089)
 output_schema:
   type: object

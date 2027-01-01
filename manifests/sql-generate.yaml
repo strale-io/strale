@@ -16,11 +16,14 @@ input_schema:
   properties:
     dialect:
       type: string
+      maxLength: 200
       description: postgres/mysql/sqlite/mssql
     table_schema:
       type: string
     natural_language_query:
       type: string
+      maxLength: 3000
+      description: Up to 3,000 characters.
 output_schema:
   type: object
   example:
