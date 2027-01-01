@@ -56,6 +56,7 @@ async function settleWithPolicy() {
     paymentHash: "hash-1",
     intent: { slug: "probe", solutionSlug: null, priceCents: 5 } as never,
     policy: { claimId: "claim-1", setReleaseClaim: (r) => releases.push(r) },
+    answer: { output: { ok: true } },
   });
   return { result, releases };
 }
