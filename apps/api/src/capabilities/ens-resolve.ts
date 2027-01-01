@@ -89,12 +89,12 @@ registerCapability("ens-resolve", async (input: CapabilityInput) => {
       }
 
       // Step 2: Get the address from the resolver
-      const address = await client.readContract({
+      const address = await gateway.lookup(() => client.readContract({
         address: resolverAddr,
         abi: resolverAbi,
         functionName: "addr",
         args: [node],
-      });
+      }));
 
       if (!address || address === "0x0000000000000000000000000000000000000000") {
         return {
@@ -112,12 +112,12 @@ registerCapability("ens-resolve", async (input: CapabilityInput) => {
       // Step 3: Try to get avatar text record (non-critical)
       let avatarUrl: string | null = null;
       try {
-        const avatar = await client.readContract({
+        const avatar = await gateway.lookup(() => client.readContract({
           address: resolverAddr,
           abi: resolverAbi,
           functionName: "text",
           args: [node, "avatar"],
-        });
+        }));
         if (avatar) avatarUrl = avatar;
       } catch (err) {
         // degraded-ok: a resolver without an avatar record, or without text() at all, reverts or returns nothing, which is "no avatar" (avatar_url null); any provider failure is rethrown and leaves through ethRpcFailure, unbilled, so the avatar is never silently lost on a billed call.

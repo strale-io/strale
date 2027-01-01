@@ -1,11 +1,8 @@
 /**
  * Both ENS tools with real viem over a stubbed RPC: a name that keeps its
- * records offchain names its own gateway, and that gateway is asked through
- * safeFetch, with limits on URLs, requests, time and size (lib/ens-gateway.ts).
- *
- * A listener on 127.0.0.1 counts the connections it gets. Hosts under
- * example.test are answered by the stub, and everything else reaches the real
- * fetch, so a request that is let through is seen.
+ * records offchain names its own gateway, which is asked with limits on URLs,
+ * requests, time and size (lib/ens-gateway.ts). Hosts under example.test are
+ * answered by the stub; anything else uses the real fetch and a local listener.
  */
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -55,6 +52,9 @@ const batchAbi = parseAbi([
 const errorAbi = parseAbi([
   "error OffchainLookup(address sender, string[] urls, bytes callData, bytes4 callbackFunction, bytes extraData)",
   "error ResolverError(bytes errorData)",
+  "error ResolverNotFound(bytes name)",
+  "error UnsupportedResolverProfile(bytes4 selector)",
+  "error ReverseAddressMismatch(string primary, bytes primaryAddress)",
 ]);
 const SEL = {
   resolver: toFunctionSelector("resolver(bytes32)"),
@@ -159,6 +159,11 @@ beforeEach(() => {
   };
 });
 
+const resolverError = (data: Hex) => revertWith(encodeErrorResult({ abi: errorAbi, errorName: "ResolverError", args: [data] }));
+/** What a resolver reverts with when it does not accept the gateway's answer. */
+const SIGNATURE_EXPIRED = toFunctionSelector("SignatureExpired()");
+const rejects = (tool: Tool): RpcAnswer => (tool.slug === "ens-resolve" ? revertWith(SIGNATURE_EXPIRED) : resolverError(SIGNATURE_EXPIRED));
+
 /**
  * The callback as the contracts do it: a plain lookup gets the answer, a batch
  * gets each query's answer or error, and the Universal Resolver reverts with
@@ -166,11 +171,11 @@ beforeEach(() => {
  */
 const callback = (tool: Tool, batch: boolean) => (_to: Hex, data: Hex): RpcAnswer => {
   const [result] = decodeAbiParameters([{ type: "bytes" }, { type: "bytes" }], `0x${data.slice(10)}`);
-  if (!batch) return result === ANSWER ? tool.resolved : revertWith("0x");
+  if (!batch) return result === ANSWER ? tool.resolved : rejects(tool);
   const [failures, responses] = decodeAbiParameters([{ type: "bool[]" }, { type: "bytes[]" }], result);
-  if (!failures[0]) return responses[0] === ANSWER ? tool.resolved : revertWith("0x");
+  if (!failures[0]) return responses[0] === ANSWER ? tool.resolved : rejects(tool);
   const isHttpError = responses[0].startsWith(toFunctionSelector("HttpError(uint16,string)"));
-  return revertWith(isHttpError ? responses[0] : encodeErrorResult({ abi: errorAbi, errorName: "ResolverError", args: [responses[0]] }));
+  return isHttpError ? revertWith(responses[0]) : resolverError(responses[0]);
 };
 
 function arrange(tool: Tool, urls: string[], batch: number) {
@@ -220,24 +225,31 @@ describe.each(tools)("%s", (_label, tool) => {
       ["https GET", () => `https://127.0.0.1:${port}/{data}`],
       ["https POST", () => `https://127.0.0.1:${port}/`],
       ["https by name", () => `https://localhost:${port}/{data}`],
-    ])("a gateway the shared helper refuses is not asked: %s", async (_kind, url) => {
+      ["http elsewhere", () => "http://other.example.test/"],
+      ["http after a space", () => " http://other.example.test/"],
+    ])("an unsupported gateway URL fails uncharged: %s", async (_kind, url) => {
       arrange(tool, [url()], batch);
       expectGatewayFailure(await failure(tool), false);
+      expect(asked).toHaveLength(0);
       expect(connections).toBe(0);
     });
 
-    it("a gateway whose name resolves to a refused address is not asked", async () => {
+    it("an unsupported gateway host fails uncharged", async () => {
       arrange(tool, ["https://elsewhere.example.test/{data}"], batch);
       expectGatewayFailure(await failure(tool), false);
       expect(asked).toHaveLength(0);
     });
 
     it.each([
-      ["GET 302", GET, 302],
-      ["POST 302", POST, 302],
-      ["POST 307", POST, 307],
-    ])("a redirect to an address the shared helper refuses is not followed: %s", async (_kind, url, status) => {
-      gateway = () => new Response(null, { status, headers: { location: `http://127.0.0.1:${port}/` } });
+      ["GET 302", GET, 302, () => `http://127.0.0.1:${port}/`],
+      ["POST 302", POST, 302, () => `http://127.0.0.1:${port}/`],
+      ["POST 307", POST, 307, () => `http://127.0.0.1:${port}/`],
+      ["GET 302 to http", GET, 302, () => "http://other.example.test/"],
+      ["POST 302 to http", POST, 302, () => "http://other.example.test/"],
+      ["POST 307 to http", POST, 307, () => "http://gateway.example.test/"],
+      ["POST 308 to another host", POST, 308, () => "https://other.example.test/"],
+    ])("an unsupported redirect fails uncharged: %s", async (_kind, url, status, location) => {
+      gateway = (at) => (new URL(at).pathname === "/" ? json({ data: ANSWER }) : new Response(null, { status, headers: { location: location() } }));
       arrange(tool, [url], batch);
       expectGatewayFailure(await failure(tool), false);
       expect(asked).toHaveLength(1);
@@ -287,8 +299,7 @@ describe.each(tools)("%s", (_label, tool) => {
           : new Promise((_resolve, reject) => until(signal, reject));
       arrange(tool, Array.from({ length: 20 }, () => GET), batch);
       const started = performance.now();
-      // A batch's callback reverts in ens-resolve's own contract call, which reads as the contract's final word.
-      expectGatewayFailure(await failure(tool), !(batch && tool.slug === "ens-resolve"));
+      expectGatewayFailure(await failure(tool), true);
       expect(performance.now() - started).toBeLessThan(2_000);
     }, 15_000);
 
@@ -299,6 +310,20 @@ describe.each(tools)("%s", (_label, tool) => {
     ])("an answer that is %s is the gateway's failure", async (_kind, answer) => {
       gateway = answer;
       arrange(tool, [GET], batch);
+      expectGatewayFailure(await failure(tool), false);
+    });
+
+    it.each(["0xdeadbeef", "0x"])("an answer the resolver rejects is the gateway's failure: %s", async (data) => {
+      gateway = () => json({ data });
+      arrange(tool, [GET], batch);
+      expectGatewayFailure(await failure(tool), false);
+      expect(asked).toHaveLength(1);
+    });
+
+    it("a gateway's error that the contract passes on bare is the gateway's failure", async () => {
+      gateway = () => json({ data: "secret words" });
+      arrange(tool, [GET], batch);
+      rpc[SEL.callback] = () => revertWith(encodeErrorResult({ abi: parseAbi(["error Error(string)"]), args: ["secret words"] }));
       expectGatewayFailure(await failure(tool), false);
     });
 
@@ -320,12 +345,36 @@ describe.each(tools)("%s", (_label, tool) => {
   });
 });
 
+describe.each(tools)("%s, a batch inside a batch", (_label, tool) => {
+  const query = (to: Hex, urls: string[], data: Hex) => encodeFunctionData({ abi: batchAbi, args: [[{ sender: to, urls, data }]] });
+  it.each([
+    ["nested too deep", (to: Hex) => [1, 2, 3, 4].reduce((data) => query(to, [BATCH], data), query(to, [GET], "0xabcdef"))],
+    ["that is no batch", (to: Hex) => query(to, [BATCH], "0xabcdef")],
+  ])("%s fails uncharged", async (_kind, callData) => {
+    arrange(tool, [GET], 1);
+    rpc[tool.handsOff] = (to) =>
+      revertWith(encodeErrorResult({ abi: errorAbi, errorName: "OffchainLookup", args: [to, [BATCH], callData(to), SEL.callback, "0x"] }));
+    expectGatewayFailure(await failure(tool), false);
+    expect(asked).toHaveLength(0);
+  });
+});
+
 describe("ens-resolve, the avatar", () => {
   it.each([0, 1])("a gateway that fails is not billed as 'no avatar' (batch: %s)", async (batch) => {
     gateway = () => json({}, 503);
     arrange({ ...tools[0][1], handsOff: SEL.text }, [GET], batch);
     const err = await failure(tools[0][1]);
-    expectGatewayFailure(err, batch === 0);
+    expectGatewayFailure(err, true);
+  });
+
+  it.each(["addr", "text"] as const)("a gateway's answer to %s() that does not decode is the gateway's failure", async (read) => {
+    arrange({ ...tools[0][1], handsOff: SEL[read], resolved: { result: "0xdeadbeef" } }, [GET], 0);
+    expectGatewayFailure(await failure(tools[0][1]), false);
+  });
+
+  it("a resolver without avatars is still a billed answer", async () => {
+    rpc[SEL.text] = () => revertWith("0x");
+    expect((await run(tools[0][1])).output).toMatchObject({ resolved: true, avatar_url: null });
   });
 });
 
@@ -334,5 +383,30 @@ describe("ens-reverse-lookup", () => {
     rpc[SEL.reverse] = () => ({ result: encodeAbiParameters([{ type: "string" }, { type: "address" }, { type: "address" }], ["", RESOLVER, RESOLVER]) });
     expect((await run(tools[1][1])).output).toMatchObject({ has_ens: false, ens_name: null, verified: false });
     expect(asked).toHaveLength(0);
+  });
+  const noRecord: [string, Hex][] = [
+    ["ResolverNotFound", encodeErrorResult({ abi: errorAbi, errorName: "ResolverNotFound", args: ["0x00"] })],
+    ["UnsupportedResolverProfile", encodeErrorResult({ abi: errorAbi, errorName: "UnsupportedResolverProfile", args: [SEL.addr] })],
+    ["ReverseAddressMismatch", encodeErrorResult({ abi: errorAbi, errorName: "ReverseAddressMismatch", args: [NAME, RESOLVER] })],
+  ];
+  const legs: [string, Tool, Record<string, unknown>][] = [
+    ["the name", tools[1][1], { has_ens: false, ens_name: null, verified: false }],
+    ["the check back", tools[2][1], { has_ens: true, ens_name: NAME, verified: false }],
+  ];
+  describe.each(legs)("%s", (_leg, tool, output) => {
+    it.each([...noRecord, ["ResolverError", encodeErrorResult({ abi: errorAbi, errorName: "ResolverError", args: ["0x"] })] as [string, Hex]])(
+      "%s without an offchain gateway is a billed answer",
+      async (_name, data) => {
+        rpc[tool.handsOff] = () => revertWith(data);
+        expect((await run(tool)).output).toMatchObject(output);
+      },
+    );
+
+    it.each(noRecord)("%s after the gateway answered is a billed answer", async (_name, data) => {
+      arrange(tool, [GET], 1);
+      rpc[SEL.callback] = () => revertWith(data);
+      expect((await run(tool)).output).toMatchObject(output);
+      expect(asked).toHaveLength(1);
+    });
   });
 });

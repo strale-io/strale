@@ -1,8 +1,7 @@
 /**
  * Every viem client says what it does with offchain (CCIP-read, EIP-3668)
- * lookups. Left out, viem fetches the contract's gateway URLs by itself,
- * outside the shared request helper. Use `createEnsGateway().ccipRead`
- * (lib/ens-gateway.ts) where offchain names must resolve, `false` elsewhere.
+ * lookups. State it explicitly so the limits are a choice. Use
+ * `createEnsGateway().ccipRead` (lib/ens-gateway.ts) where offchain names must resolve, `false` elsewhere.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";

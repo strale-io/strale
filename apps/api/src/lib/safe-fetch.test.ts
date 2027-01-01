@@ -19,7 +19,7 @@
  * blocklist.
  */
 
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { safeFetch, followRedirects } from "./safe-fetch.js";
@@ -48,6 +48,34 @@ function startServer(handler: http.RequestListener): Promise<string> {
 describe("safeFetch — scheme rejection (F-0-006)", () => {
   it.each(["file:///etc/passwd", "gopher://example.com/", "javascript:alert(1)", "data:text/plain,hi"])("rejects %s", async (url) => {
     await expect(safeFetch(url)).rejects.toThrow(/scheme/i);
+  });
+});
+
+describe("safeFetch — httpsOnly", () => {
+  const stubFetch = (location: string) => {
+    const fetchStub = vi.fn(async (url: string) =>
+      url === "https://93.184.215.14/start" ? new Response(null, { status: 302, headers: { location } }) : new Response("ok"));
+    vi.stubGlobal("fetch", fetchStub);
+    return fetchStub;
+  };
+  afterEach(() => void vi.unstubAllGlobals());
+
+  it("holds for the first address", async () => {
+    const fetchStub = stubFetch("/");
+    await expect(safeFetch("http://93.184.215.14/", { httpsOnly: true })).rejects.toThrow(/https/);
+    expect(fetchStub).not.toHaveBeenCalled();
+  });
+
+  it("holds for a redirect", async () => {
+    const fetchStub = stubFetch("http://93.184.215.14/");
+    await expect(safeFetch("https://93.184.215.14/start", { httpsOnly: true })).rejects.toThrow(/https/);
+    expect(fetchStub).toHaveBeenCalledTimes(1);
+    expect((await safeFetch("https://93.184.215.14/start")).status).toBe(200);
+  });
+
+  it("follows a redirect that stays on https", async () => {
+    stubFetch("https://93.184.215.14/next");
+    expect((await safeFetch("https://93.184.215.14/start", { httpsOnly: true })).status).toBe(200);
   });
 });
 

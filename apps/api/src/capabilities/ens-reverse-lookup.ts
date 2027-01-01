@@ -46,7 +46,7 @@ registerCapability("ens-reverse-lookup", async (input: CapabilityInput) => {
     try {
       const client = makeClient(rpcUrl, gateway);
 
-      const ensName = await gateway.lookup(() => client.getEnsName({ address: address as Address }));
+      const ensName = await gateway.lookup(() => client.getEnsName({ address: address as Address, strict: true }));
 
       if (!ensName) {
         return {
@@ -76,7 +76,7 @@ registerCapability("ens-reverse-lookup", async (input: CapabilityInput) => {
       let verified = false;
       if (normalized !== null) {
         const name = normalized;
-        const resolvedAddress = await gateway.lookup(() => client.getEnsAddress({ name }));
+        const resolvedAddress = await gateway.lookup(() => client.getEnsAddress({ name, strict: true }));
         verified = resolvedAddress?.toLowerCase() === address.toLowerCase();
       }
 

@@ -10,8 +10,9 @@
  * the Universal Resolver uses) and the ones of a nested lookup included.
  */
 
-import { isHex, HttpRequestError, type CcipRequestParameters, type Hex } from "viem";
+import { ContractFunctionRevertedError, isHex, HttpRequestError, type CcipRequestParameters, type Hex } from "viem";
 import {
+  ENS_OFFCHAIN_GATEWAY,
   ethRpcFailure,
   gatewayDataUnusable,
   gatewayHttpFailure,
@@ -41,10 +42,32 @@ export const ENS_GATEWAY_LIMITS = {
   answerBytes: 1024 * 1024,
 } as const;
 
+/** Reverts of the Universal Resolver that say there is no such record. */
+const NO_RECORD: ReadonlySet<string> = new Set([
+  "ResolverNotContract",
+  "ResolverNotFound",
+  "ReverseAddressMismatch",
+  "UnsupportedResolverProfile",
+]);
+/** Its reverts for a name's resolver that failed; a gateway's failure when the lookup was handed off. */
+const RESOLVER_FAILED: ReadonlySet<string> = new Set(["HttpError", "ResolverError"]);
+
+/** The error names in viem's chain, and the contract's own error when it was decoded. */
+function describeError(err: unknown): { names: string[]; revert: string | undefined } {
+  const names: string[] = [];
+  let revert: string | undefined;
+  for (let e = err, depth = 0; e && depth < 8; e = (e as { cause?: unknown }).cause, depth++) {
+    names.push(String((e as { name?: unknown }).name));
+    if (e instanceof ContractFunctionRevertedError) revert ??= e.data?.errorName;
+  }
+  return { names, revert };
+}
+
 /** Make one for each run of a tool: it counts that run's requests. */
 export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS]: number } = ENS_GATEWAY_LIMITS) {
   let requests = 0;
   let deadline: number | undefined;
+  let asked = false;
   let lastFailure: UpstreamUnavailableError | undefined;
 
   async function ask(url: string, data: Hex, sender: string): Promise<Hex> {
@@ -56,7 +79,6 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
 
     const get = url.includes("{data}");
     const target = url.replace("{sender}", sender.toLowerCase()).replace("{data}", data);
-    if (!/^https:\/\//i.test(target)) throw gatewayUnusable();
 
     let response: Response;
     let text: string;
@@ -66,6 +88,7 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
         headers: { "User-Agent": STRALE_USER_AGENT, ...(get ? {} : { "Content-Type": "application/json" }) },
         body: get ? undefined : JSON.stringify({ data, sender }),
         timeoutMs: leftMs,
+        httpsOnly: true,
       });
       if (!response.ok) {
         await discardBody(response, "ENS gateway error status");
@@ -93,6 +116,7 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
 
   /** viem's `ccipRead.request`: the first URL that answers. */
   async function request({ data, sender, urls }: CcipRequestParameters): Promise<Hex> {
+    asked = true;
     let failure = gatewayUnusable();
     for (const url of urls.slice(0, limits.urlsPerQuery)) {
       try {
@@ -110,18 +134,28 @@ export function createEnsGateway(limits: { [K in keyof typeof ENS_GATEWAY_LIMITS
   }
 
   /**
-   * Run one lookup through the Universal Resolver. It passes gateway failures
-   * on as a contract revert, which viem answers with null, as it does for a
-   * name that is not registered. A null or a revert after a gateway failed is
-   * that failure, so it is thrown. An RPC failure is thrown as it is.
+   * Run one lookup, and tell "no such record" (null) from a gateway that
+   * failed or whose answer the contract rejected, which is thrown. viem answers
+   * null for both, so call its ENS actions with `strict: true`. Any other error,
+   * an RPC failure among them, is thrown as it is.
    */
   async function lookup<T>(read: () => Promise<T | null>): Promise<T | null> {
+    asked = false;
     lastFailure = undefined;
     let value: T | null;
     try {
       value = await read();
     } catch (err) {
-      if (lastFailure && !(ethRpcFailure("Ethereum RPC", "ENS lookup failed", err) instanceof UpstreamUnavailableError)) throw lastFailure;
+      const failure = ethRpcFailure("Ethereum RPC", "ENS lookup failed", err);
+      const typed = failure instanceof UpstreamUnavailableError;
+      if (typed && failure.upstream !== ENS_OFFCHAIN_GATEWAY) throw err;
+      if (lastFailure) throw lastFailure;
+      const { names, revert } = describeError(err);
+      // `typed` here: the revert came after the lookup was handed off.
+      if (revert && (NO_RECORD.has(revert) || (!typed && RESOLVER_FAILED.has(revert)))) return null;
+      if (typed) throw failure;
+      // The contract passed the gateway's answer on, and it does not decode.
+      if (asked && !names.some((name) => /^OffchainLookup|ZeroData/.test(name))) throw gatewayDataUnusable("NotDecodable");
       throw err;
     }
     if (value === null && lastFailure) throw lastFailure;
