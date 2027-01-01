@@ -1,20 +1,16 @@
 Intent: never say "not charged" about a call whose last commit succeeded while its acknowledgement was lost.
 
 An error from the write that ends a call does not say that nothing was written. `confirmedEnd`
-(`apps/api/src/lib/do/late-call.ts`) now reads the record before anyone is told what the call cost.
+(`apps/api/src/lib/do/late-call.ts`) reads the record before anyone is told what the call cost.
 When the record cannot be read, the answer says that the charge is not known and where to look.
-It is used by the single call, jobs, batches, bundles and the x402 routes.
+Single calls, jobs, batches, bundles and the x402 routes use it. `test-support/lossy-database.ts`
+breaks the connection after a commit; `routes/lost-commits.integration.test.ts` runs every route on it.
 
-Stacked on `claude/late-call-tests` (PR 1545).
+Open, older and not changed here: the `postgres` driver (3.4.8) throws outside any promise when a
+connection breaks between two statements of a transaction, and that ends the whole API process
+(`Cannot read properties of null (reading 'write')`). Seen with the driver alone.
 
 ## Resume
 
-- Done: the code, and `apps/api/src/routes/lost-commits.integration.test.ts` with its broken
-  connection in `src/test-support/lossy-database.ts`. 23 of its tests passed; the last one
-  ("takes only its own write for a recorded one") had not been run when this was written.
-  20 affected route test files passed, `do.async.test.ts` after a correction.
-- Left: the remaining x402, wallet, list and monitor test files, planted faults for each rail, the
-  live run from `docs/VERIFY.md`, `npm run preflight`, a draft pull request with base
-  `claude/late-call-tests`.
-- Next command, from `apps/api` with `DATABASE_URL_TEST` pointing at a local database:
-  `npx vitest run src/routes/lost-commits.integration.test.ts`
+- Done: code, tests, a fault planted for each route, and the live run in the pull request.
+- Left: review, CI, merge.
