@@ -19,7 +19,10 @@ Intent: let someone with a spreadsheet, or an agent with one API call, check up 
 - **DNS:** when the caller's domain does not answer but Strale's resolver does, the failure no longer counts towards closing the tool
   for everyone (`dnsFailure` in `capabilities/lib/bounded-dns.ts`). A null MX (RFC 7505) now reads as "accepts no email" in both email tools;
   `mx-lookup`, `domain-reputation`, `email-deliverability-check` and `email-auth-check` still count it as a mail server.
-- **Example address:** example.com now states that it accepts no email, so our examples use hello@strale.io. In `packages/*` that shows
-  from the next release. Bundle examples in the database still hold addresses at example.com (`john@`, `sales@`).
+- **Example address:** example.com now states that it accepts no email, so our examples use hello@strale.io (on the website one constant,
+  `apps/web/src/content/contact.ts`; guides use `{{fact:support_email}}`). In `packages/*` that shows from the next release.
+  Left at example.com: the example `email-validate` publishes to paying agents (its manifest, the reviewed row in
+  `x402-discovery-metadata.ts` and the stored health check, which still passes but now answers `valid: false`) and the bundle
+  examples in the database (`john@`, `sales@`). They need one change together, with a migration.
 - **Left out:** VAT numbers. No terms on file say that the EU's VIES service may be used in bulk. Domain age: registries limit automated volume.
 - **Open for Petter:** email lists at the bulk price, 7 days, the sentences.
