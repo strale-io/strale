@@ -7,10 +7,10 @@ A Python [LangChain](https://python.langchain.com/) agent that runs a KYB
 
 ## What it does
 
-1. Loads every active Strale capability tagged `company-data` or `compliance`
-   as a LangChain tool (~30 tools) via `StraleToolkit(api_key=...).get_tools()`.
+1. Loads Strale's tools as LangChain tools via
+   `StraleToolkit(api_key=...).get_tools()` and keeps the three this check needs.
 2. Hands them to a `claude-sonnet-5` agent (`langchain.agents.create_agent`).
-3. Asks it to verify a company: registry status via `swedish-company-data`,
+3. Asks it to verify a company: registry status via `finnish-company-data`,
    then a PEP (politically-exposed-person) screen via `pep-check`.
 4. Prints the agent's summary.
 
@@ -36,58 +36,36 @@ cp .env.example .env
 ```bash
 python kyb_agent.py
 # or with your own target:
-python kyb_agent.py 556703-7485 "Spotify AB"
+python kyb_agent.py 0112038-9 "Nokia Oyj"
 ```
 
-The default target (`556703-7485` / Spotify AB) is the `swedish-company-data`
-manifest's own known-answer test fixture — a real, stable Swedish
-organisation number, not a placeholder. You can pass any other Swedish
-`org_number` as the first argument.
+The default target (`0112038-9` / Nokia Oyj) is a real company that Strale's
+own test of `finnish-company-data` uses. Pass any other Finnish business ID as
+the first argument. For another country, change the registry tool in
+`kyb_agent.py`; `strale_search` finds it.
 
-## Expected output
+## What it prints
 
-```
-Loaded 33 Strale tools (company-data + compliance)
+The number of tools it loaded, then the agent's summary: the company's registry
+status and the result of the PEP screening. Exact wording varies from run to run
+(it's an LLM). You pay Strale for one `finnish-company-data` and one `pep-check`
+call from your wallet, at the prices on [strale.io/tools](https://strale.io/tools),
+and Anthropic for the agent loop.
 
-=== SUMMARY ===
-**KYB Summary — Spotify AB (556703-7485)**
+## Use the business ID
 
-- **Registry status:** Active Aktiebolag, incorporated 2006-05-10, registered
-  at Regeringsgatan 19, Stockholm. VAT: SE556703748501. SNI code 60100
-  (radio broadcasting/audio distribution). No ongoing insolvency/legal
-  procedures.
-- **PEP screening:** No matches found across 230+ PEP lists (EU, Nordic, and
-  global sources) for "Spotify AB."
-- **UBO data:** Not available via Bolagsverket's public API at this time.
-
-**Assessment:** No adverse registry or PEP signals identified. Company
-appears in good standing. Recommend supplementing with sanctions and
-adverse-media checks, plus manual UBO verification, for a complete
-due-diligence file.
-```
-
-Exact wording varies run to run (it's an LLM). Cost: ~25 cents of Strale
-wallet balance (5c `swedish-company-data` + 20c `pep-check`) plus a small
-Anthropic API charge for the agent loop (a few cents).
-
-## Known constraint (by design, not a bug)
-
-`swedish-company-data` requires an **organisation number**, not a free-text
-company name — Bolagsverket's underlying HVD API has no name search, and an
-earlier LLM-based name resolver was removed because it depended on scraping
-a site that's since off-limits. If you ask the agent to verify a company by
-name only, it will tell you it needs the org number rather than guessing one.
+`finnish-company-data` also accepts a company name, but names can be close to
+each other. Give the agent the business ID so that it checks the right company.
 
 ## Verified
 
-Ran end-to-end on 2026-08-13 against production `https://api.strale.io` with
-a real (test) Strale API key and a real Claude Sonnet 5 call. Package
-versions in `requirements.txt` are the exact versions that were installed
-and exercised, not aspirational ranges.
+The agent ran end-to-end on 2026-08-13 against production `https://api.strale.io`
+with the package versions in `requirements.txt`. That run looked up a Swedish
+company; the Swedish registry tool is not available now, so the example uses the
+Finnish one. The Finnish version has not been run end-to-end yet.
 
 ## Other capabilities to try
 
-Swap the `categories` filter in `kyb_agent.py` or drop it entirely to get
-the full catalog (250+ tools) — see `strale_search` (built into every
-toolkit) for keyword-based discovery, e.g. `vat-validate`,
-`adverse-media-check`, `annual-report-extract`.
+Add tools to `TOOLS` in `kyb_agent.py`, for example `vat-validate` or
+`adverse-media-check`. `strale_search` (built into every toolkit) finds others
+by keyword.

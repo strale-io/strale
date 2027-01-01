@@ -183,6 +183,9 @@ registerCapability("au-company-data", async (input: CapabilityInput) => {
     output,
     provenance: {
       source: "abr.business.gov.au",
+      attribution: "ABN Lookup, Australian Business Register. Commonwealth of Australia.",
+      license: "CC-BY-3.0-AU",
+      license_url: "https://creativecommons.org/licenses/by/3.0/au/",
       fetched_at: new Date().toISOString(),
     },
   };

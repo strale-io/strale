@@ -95,12 +95,12 @@ const adverseMedia = await strale.do({
 ```typescript
 // Company lookup from the official registry (one capability per country)
 const company = await strale.do({
-  capability_slug: "swedish-company-data",
-  inputs: { org_number: "5591674668" },
+  capability_slug: "uk-company-data",
+  inputs: { company_number: "00445790" },
   max_price_cents: 10,
 });
 // company.output holds the structured registry data
-// company.provenance: { source: "Bolagsverket ...", fetched_at: "..." }
+// company.provenance: { source: "api.company-information.service.gov.uk", fetched_at: "..." }
 ```
 
 ## API Key and Credential Safety
