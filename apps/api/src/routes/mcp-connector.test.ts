@@ -211,6 +211,13 @@ describe("lazy authentication on /mcp/connector", () => {
     expect(fetchCalls.some((u) => u.includes("/v1/do"))).toBe(true);
   });
 
+  it("marks its calls as the connector's, whatever venue the address names", async () => {
+    await rpcResult(await post("/mcp/connector?src=mcp-registry", call("strale_execute", { slug: "iban-validate", inputs: { iban: "x" } })));
+    await rpcResult(await post("/mcp?src=mcp-registry", call("strale_execute", { slug: "iban-validate", inputs: { iban: "x" } })));
+    const runs = fetchCalls.filter((u) => u.includes("/v1/do")).map((u) => new URL(u).searchParams.get("src"));
+    expect(runs).toEqual(["claude-connector", "mcp-registry"]);
+  });
+
   it("refuses a crypto tool by name or category without calling it", async () => {
     for (const slug of ["eth-address-validate", "wallet-risk-score", "web3-pre-trade", "crypto-counterparty-kyb"]) {
       fetchCalls.length = 0;

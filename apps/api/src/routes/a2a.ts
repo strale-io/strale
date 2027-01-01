@@ -623,7 +623,8 @@ async function handleMessageSend(
     });
   }
 
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  // Names the rail on the recorded call, like our packages do; nothing about the caller.
+  const headers: Record<string, string> = { "Content-Type": "application/json", "X-Strale-Client": "strale-a2a/1" };
   if (bearer !== null) {
     headers.Authorization = `Bearer ${bearer}`;
   }

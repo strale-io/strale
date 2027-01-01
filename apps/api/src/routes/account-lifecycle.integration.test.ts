@@ -1026,6 +1026,8 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     const { issueRecoveryToken } = await import("../lib/key-recovery.js");
     await issueRecoveryToken(db, { userId: user_id, ipHash: hashIp("203.0.113.9") });
 
+    await db.update(users).set({ signupSrc: "github" }).where(eq(users.id, user_id));
+
     const [txn] = await db
       .insert(transactions)
       .values({
@@ -1081,6 +1083,12 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
 
     const { countRemainingLinkage, countUnclearedColumns, clearedColumnsByTable } =
       await import("../lib/account-closure.js");
+
+    // The account row itself, and where its sign-up came from.
+    const [account] = await db
+      .select({ name: users.name, signupIpHash: users.signupIpHash, signupSrc: users.signupSrc })
+      .from(users).where(eq(users.id, user_id));
+    expect(account).toEqual({ name: null, signupIpHash: null, signupSrc: null });
 
     // Nothing still points at the account, in any table the plan says it
     // clears. Derived from CLOSURE_PLAN, so a rule added there is checked
@@ -1165,6 +1173,7 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
       };
     };
     expect(receipt.summary.anonymized.join(" ")).toContain("client_meta");
+    expect(receipt.summary.anonymized.join(" ")).toContain("signup_src");
     expect(receipt.summary.anonymized.join(" ")).toContain("failed_requests");
     expect(receipt.summary.anonymized.join(" ")).toContain("dispute_requests");
     expect(receipt.summary.deleted.join(" ")).toContain("api_key_recovery_tokens");
