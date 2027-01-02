@@ -16,7 +16,7 @@ import "../capabilities/fda-safety-search.js";
 import { runMigration0212_listUsOpenFdaTools as run } from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
 import { PROMOTION_CONFIG_0191, REQUIRED_SUITES_0191 } from "../startup-migrations/blocks/0191-list-us-medical-device-check.js";
 import { runMigration0131_startupMigrationApplied } from "../startup-migrations/blocks/0131-startup-migration-applied.js";
-import { runDailyListing, startCapabilityPromotion } from "../jobs/capability-promotion.js";
+import { startCapabilityPromotion } from "../jobs/capability-promotion.js";
 import { BLOCKS } from "./startup-migrations.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { minRetestIntervalHours } from "../jobs/test-scheduler.js";
@@ -314,34 +314,15 @@ describe("block 0212: list the two openFDA tools", { timeout: 30_000 }, () => {
     expect(await ledger(db)).toEqual({ [keyOf(LABEL)]: 0 });
   });
 
-  describe("the daily run after the promotion job", () => {
-    it("lists a tool whose week is done, without a boot", async () => {
-      const db = await database();
-      live.db = asInProduction(db);
-      // The job's own part needs a connection string and stops without one.
-      vi.stubEnv("DATABASE_URL", undefined);
-      startCapabilityPromotion();
-      const daily = job.handler!;
-      await onboard(db, LABEL, 4);
-      expect(await daily()).toEqual({ outcome: "skipped-no-db" });
-      expect(await capRow(db, LABEL)).toMatchObject(DARK);
-      await db.query(`DELETE FROM test_results`);
-      await testDays(db, 5, LABEL);
-      await daily();
-      expect(await capRow(db, LABEL)).toMatchObject(LISTED);
-      await daily();
-      expect(await events(db)).toHaveLength(1);
-    });
-
-    it("writes nothing while promotion is not armed, and never throws", async () => {
-      const db = await database();
-      live.db = asInProduction(db);
-      await onboard(db, LABEL);
-      vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", "false");
-      await runDailyListing();
-      expect(await capRow(db, LABEL)).toMatchObject(DARK);
-      live.db = { transaction: () => Promise.reject(new Error("no database")) };
-      await expect(runDailyListing()).resolves.toBeUndefined();
-    });
+  // DEC-20270102-B: a new tool goes on sale through jobs/same-day-launch.ts,
+  // after a real call. The daily job used to run this block as well.
+  it("is not run by the daily promotion job any more", async () => {
+    const db = await database();
+    live.db = asInProduction(db);
+    vi.stubEnv("DATABASE_URL", undefined);
+    startCapabilityPromotion();
+    await onboard(db, LABEL);
+    await job.handler!();
+    expect(await capRow(db, LABEL)).toMatchObject(DARK);
   });
 });
