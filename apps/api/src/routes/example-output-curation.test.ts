@@ -103,4 +103,9 @@ describe("GET /capabilities/:slug/example-output curation", () => {
     expect(text).toContain("ts.active = true");
   });
 
+  it("answers for a tool that reads pages picked at run time as if it had no example, without asking the database", async () => {
+    const res = await callExampleOutput("search-and-read");
+    expect(res.status).toBe(404);
+    expect(executed).toEqual([]);
+  });
 });

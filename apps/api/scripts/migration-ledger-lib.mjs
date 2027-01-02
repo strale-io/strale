@@ -424,7 +424,7 @@ export function serializeLedger(ledger) {
 /**
  * The full check: a block whose hash differs from its ledger row (edited
  * without a new block id), a block with no ledger row, a ledger row whose
- * block no longer exists in the file, and two blocks whose columns_written
+ * block no longer exists in the file, two rows with one id, and two blocks whose columns_written
  * overlap on the same column unless that column is in known_overlaps.
  * "unknown" never participates in overlap detection (it names no column).
  */
@@ -470,6 +470,15 @@ export function checkLedger(root) {
         block: fn,
         detail: `${fn} is registered in BLOCKS (${SOURCE_PATH}) but is not declared in ${SOURCE_PATH} or a file in ${BLOCKS_DIR}, so it is not ledgered`,
       });
+    }
+  }
+  // Two branches can each take the next free id. The overlap notes name blocks
+  // by id, so one id for two blocks would let a note vouch for the wrong one.
+  const functionsById = Map.groupBy(ledger.blocks ?? [], (row) => row.id);
+  for (const [id, rows] of functionsById) {
+    if (rows.length > 1) {
+      findings.push({ code: "DUPLICATE_LEDGER_ID", block: id,
+        detail: `${id} is the id of ${rows.length} ledger rows (${rows.map((r) => r.function).join(", ")}). Give the newer one the next free id, in its row and in every known_overlaps entry that names it` });
     }
   }
   const ledgerByFn = new Map((ledger.blocks ?? []).map((b) => [b.function, b]));
