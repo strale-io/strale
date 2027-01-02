@@ -1,7 +1,7 @@
 import { Hono } from "hono";
-import { eq, desc } from "drizzle-orm";
+import { and, eq, desc, isNull, sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
-import { wallets, walletTransactions } from "../db/schema.js";
+import { capabilities, solutions, transactions, wallets, walletTransactions } from "../db/schema.js";
 import * as walletService from "../lib/wallet-service.js";
 import { getStripe } from "../lib/stripe.js";
 import { accountFreeCallLimitOn, freeCallsBeforeStart, readAccountFreeCalls } from "../lib/account-free-calls.js";
@@ -228,7 +228,10 @@ walletRoute.get("/balance", async (c) => {
   });
 });
 
-// GET /v1/wallet/transactions — Wallet transaction history
+// GET /v1/wallet/transactions — Wallet transaction history. What a row paid for is
+// read through its reference to the call, so rows written before this say it too. A
+// tool or bundle no longer on sale keeps its name. A row without a call (a top-up),
+// or whose call the customer deleted, has null in all three fields.
 walletRoute.get("/transactions", async (c) => {
   const user = c.get("user");
   const db = getDb();
@@ -250,8 +253,21 @@ walletRoute.get("/transactions", async (c) => {
       type: walletTransactions.type,
       description: walletTransactions.description,
       created_at: walletTransactions.createdAt,
+      transaction_id: transactions.id,
+      tool_slug: sql<string | null>`COALESCE(${capabilities.slug}, ${transactions.solutionSlug})`,
+      tool_name: sql<string | null>`COALESCE(${capabilities.name}, ${solutions.name}, ${transactions.solutionSlug})`,
     })
     .from(walletTransactions)
+    .leftJoin(
+      transactions,
+      and(
+        eq(transactions.id, walletTransactions.referenceId),
+        eq(transactions.userId, user.id),
+        isNull(transactions.deletedAt),
+      ),
+    )
+    .leftJoin(capabilities, eq(capabilities.id, transactions.capabilityId))
+    .leftJoin(solutions, eq(solutions.slug, transactions.solutionSlug))
     .where(eq(walletTransactions.walletId, wallet.id))
     .orderBy(desc(walletTransactions.createdAt))
     .limit(100);

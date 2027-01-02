@@ -60,7 +60,7 @@ Buyers find Strale through agent-payment catalogues, MCP directories and marketp
 
 - *Product:* Tools, Bundled checks, Company data, Use cases, Pricing.
 - *Developers:* Docs, MCP, API reference (`/openapi.json`), x402, SDKs, Guides, `llms.txt`.
-- *Company:* About, Security and data, For platforms, Terms, Privacy, Top up wallet, contact.
+- *Company:* About, Security and data, For platforms, Terms, Privacy, Balance and top-up, contact.
 
 ### What Petter's list was missing
 

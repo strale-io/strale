@@ -75,6 +75,7 @@ vi.mock("../db/index.js", () => ({
     },
     select: () => ({
       from: (table: unknown) => ({
+        leftJoin() { return this; },
         where: (cond: unknown) => {
           mocks.recordedSelects.push({ table, cond });
           const rows = (mocks.selectQueue.shift() as unknown[]) ?? [];

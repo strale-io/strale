@@ -5,6 +5,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
+  activityTitle,
+  recordPath,
+  requestErrorText,
+  SERVER_UNREACHABLE,
   ActiveKey,
   DEFAULT_SUGGESTED_CENTS,
   RequestGate,
@@ -323,4 +327,25 @@ test("the record page shows the real execution status, not a fixed Completed", a
   assert.ok(cut.length <= 100 && cut.endsWith("…") && long.startsWith(cut.slice(0, -1)));
   assert.ok(long[cut.length - 1] === " ", "cut at a word boundary");
   assert.equal(metaDescription("short"), "short");
+});
+
+test("an activity row is named after the tool, and falls back for a call or an API that names none", () => {
+  const row = { id: "1", amount_cents: -20, type: "purchase" as const, description: "Sync capability reservation captured", created_at: "2027-01-02T10:00:00Z" };
+  assert.equal(activityTitle({ ...row, tool_name: "EU AI Act Classification" }), "EU AI Act Classification");
+  assert.equal(activityTitle(row), "Tool call");
+  assert.equal(activityTitle({ ...row, tool_name: null }), "Tool call");
+  assert.equal(activityTitle({ ...row, description: "Solution: sepa-readiness" }), "Solution: sepa-readiness");
+  assert.equal(activityTitle({ ...row, type: "top_up", description: null }), "Top-up");
+});
+
+test("a record opens on this site, and only with a complete link", () => {
+  assert.equal(recordPath("abc", { token: "t&1", expires_at: 1800000000, audit_url: "https://elsewhere.example/" }), "/audit/abc?token=t%261&expires_at=1800000000");
+  for (const body of [null, {}, { token: "t" }, { token: "", expires_at: 1 }, { token: "t", expires_at: "1" }]) assert.equal(recordPath("abc", body), null);
+});
+
+test("the browser's own error text is never shown", () => {
+  assert.equal(requestErrorText(new TypeError("Failed to fetch")), SERVER_UNREACHABLE);
+  assert.equal(requestErrorText(new SyntaxError("Unexpected token '<'")), SERVER_UNREACHABLE);
+  assert.equal(requestErrorText("odd"), SERVER_UNREACHABLE);
+  assert.equal(requestErrorText(new Error("That API key was rejected.")), "That API key was rejected.");
 });

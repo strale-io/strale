@@ -1061,7 +1061,7 @@ export const openApiSpec = {
       get: {
         tags: ["wallet"],
         summary: "List wallet transactions",
-        description: "Returns wallet top-up and credit history.",
+        description: "Returns the last 100 wallet entries: top-ups, credits, and what each paid call cost. A call that was never charged has no entry; `GET /v1/transactions` lists those too.",
         security: [{ BearerAuth: [] }],
         "x-ratelimit": { limit: 5, window: "1s", scope: "per API key" },
         responses: {
@@ -1080,8 +1080,11 @@ export const openApiSpec = {
                           id: { type: "string" as const, format: "uuid" },
                           amount_cents: { type: "integer" as const },
                           type: { type: "string" as const },
-                          description: { type: "string" as const },
+                          description: { type: "string" as const, nullable: true },
                           created_at: { type: "string" as const, format: "date-time" },
+                          transaction_id: { type: "string" as const, format: "uuid", nullable: true, description: "The call this entry paid for, to read with `GET /v1/transactions/{id}`. Null when there is none, such as a top-up." },
+                          tool_slug: { type: "string" as const, nullable: true, description: "The slug of the tool or bundle that was called." },
+                          tool_name: { type: "string" as const, nullable: true, description: "The name of the tool or bundle that was called." },
                         },
                       },
                     },

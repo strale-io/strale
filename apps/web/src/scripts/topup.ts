@@ -12,6 +12,7 @@ import {
   ActiveKey,
   RequestGate,
   TRANSACTION_LABEL,
+  activityTitle,
   autoTopUpRequest,
   autoTopUpSummary,
   bonusFor,
@@ -21,6 +22,8 @@ import {
   friendlyError,
   isCredit,
   parseCustomEuros,
+  recordPath,
+  requestErrorText,
   validateAmount,
   type ApiErrorBody,
   type AutoTopUpStatus,
@@ -55,6 +58,7 @@ if (root) {
     transactions: [] as WalletTransaction[],
     transactionsLoading: false,
     transactionsError: "",
+    recordError: "",
     selectedAmount: Number($<HTMLButtonElement>('[data-amount][aria-pressed="true"]').dataset.amount) as number | "custom",
     customEuros: "",
     amountValidationError: "",
@@ -71,6 +75,8 @@ if (root) {
   const balanceGate = new RequestGate();
   const transactionsGate = new RequestGate();
   const applyGate = new RequestGate();
+  const recordGate = new RequestGate();
+  let shownTransactions: WalletTransaction[] | null = null;
   let pollTimer: ReturnType<typeof setInterval> | null = null;
   let pollAttempts = 0;
   let pollInFlight = false;
@@ -128,7 +134,7 @@ if (root) {
     root!.querySelectorAll<HTMLButtonElement>("[data-amount]").forEach((b) => b.setAttribute("aria-pressed", String(s.selectedAmount === Number(b.dataset.amount))));
     setMessage($("[data-amount-error]"), s.amountValidationError);
     setMessage($("[data-submit-error]"), s.submitError);
-    setBusy($<HTMLButtonElement>("[data-continue]"), s.submitting, "Continue to payment", "Redirecting to Stripe…");
+    setBusy($<HTMLButtonElement>("[data-continue]"), s.submitting, amountError() ? "Continue to payment" : `Continue to pay ${centsToEur(amountCents()!)}`, "Redirecting to Stripe…");
 
     // Top-up bonus and auto top-up, when switched on.
     if (OFFERS) {
@@ -146,23 +152,38 @@ if (root) {
 
     // Recent activity.
     $("[data-activity-card]").hidden = !s.apiKey;
-    $("[data-activity-loading]").hidden = !s.transactionsLoading;
+    // A reload keeps the rows on the page, so a button in one is not pulled away while it is used.
+    const firstLoad = s.transactionsLoading && s.transactions.length === 0;
+    $("[data-activity-loading]").hidden = !firstLoad;
+    setMessage($("[data-record-error]"), s.recordError);
     setMessage($("[data-activity-error]"), !s.transactionsLoading ? s.transactionsError : "");
     $("[data-activity-empty]").hidden = s.transactionsLoading || !!s.transactionsError || s.transactions.length > 0;
     const list = $("[data-activity-list]");
-    list.hidden = s.transactionsLoading || !!s.transactionsError || s.transactions.length === 0;
+    list.hidden = !!s.transactionsError || s.transactions.length === 0;
+    if (s.transactions === shownTransactions) return;
+    shownTransactions = s.transactions;
+    const focused = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("[data-activity-list] [data-row]")?.dataset.row;
     list.replaceChildren(
       ...s.transactions.slice(0, 20).map((tx) => {
         const li = (rowTemplate.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
         const credit = isCredit(tx.type);
         li.classList.add(credit ? "is-credit" : "is-debit");
-        li.querySelector(".activity-desc")!.textContent = tx.description || TRANSACTION_LABEL[tx.type];
-        const date = new Date(tx.created_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+        li.querySelector(".activity-desc")!.textContent = activityTitle(tx);
+        const date = new Date(tx.created_at).toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
         li.querySelector(".activity-meta")!.textContent = `${TRANSACTION_LABEL[tx.type] ?? tx.type} · ${date}`;
         li.querySelector(".activity-amount")!.textContent = `${credit ? "+" : "−"}${centsToEur(tx.amount_cents)}`;
+        const record = li.querySelector<HTMLButtonElement>(".activity-record")!;
+        const transactionId = tx.transaction_id;
+        if (transactionId) {
+          li.dataset.row = tx.id;
+          record.hidden = false;
+          record.setAttribute("aria-label", `View record: ${activityTitle(tx)}, ${date}`);
+          record.addEventListener("click", () => void openRecord(transactionId, record));
+        }
         return li;
       }),
     );
+    if (focused) list.querySelector<HTMLElement>(`[data-row="${CSS.escape(focused)}"] .activity-record`)?.focus();
   }
 
   function update(patch: Partial<typeof s>) {
@@ -208,7 +229,7 @@ if (root) {
       if (isCurrent()) update({ balance: data });
       return { ok: true, stale: !isCurrent() };
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Could not reach the server. Please try again.";
+      const msg = requestErrorText(e);
       const unauthorized = e instanceof Error && (e as Error & { unauthorized?: boolean }).unauthorized === true;
       if (isCurrent()) update({ balanceError: msg, balance: null });
       return { ok: false, stale: !isCurrent(), message: msg, unauthorized };
@@ -230,7 +251,7 @@ if (root) {
       const data = await res.json();
       if (isCurrent()) update({ transactions: Array.isArray(data.transactions) ? data.transactions : [] });
     } catch (e) {
-      if (isCurrent()) update({ transactionsError: e instanceof Error ? e.message : "Could not load recent activity." });
+      if (isCurrent()) update({ transactionsError: requestErrorText(e) });
     } finally {
       if (transactionsGate.isLatest(ticket)) update({ transactionsLoading: false });
     }
@@ -245,9 +266,32 @@ if (root) {
       const data: AutoTopUpStatus = await res.json();
       if (activeKey.value === key) update({ autoStatus: data });
     } catch (e) {
-      if (activeKey.value === key) update({ autoError: e instanceof Error ? e.message : "Could not reach the server. Please try again." });
+      if (activeKey.value === key) update({ autoError: requestErrorText(e) });
     } finally {
       if (method === "DELETE") update({ autoBusy: false });
+    }
+  }
+
+  /**
+   * Opens one call's record. Its link carries a token that lets anyone read the record, so it is
+   * asked for only on a press, never for the whole list. The last press wins.
+   */
+  async function openRecord(transactionId: string, button: HTMLButtonElement) {
+    const key = s.apiKey;
+    const { isCurrent } = currentGuard(recordGate, activeKey, key);
+    update({ recordError: "" });
+    button.textContent = "Opening…";
+    try {
+      const res = await fetch(`${API}/v1/transactions/${encodeURIComponent(transactionId)}/audit-token`, { method: "POST", headers: { Authorization: `Bearer ${key}` } });
+      const body = await parseJsonSafe(res);
+      if (!res.ok) throw new Error(friendlyError(body, `Could not open the record (status ${res.status}).`));
+      const path = recordPath(transactionId, body);
+      if (!path) throw new Error("Could not open the record. Please try again.");
+      if (isCurrent()) location.href = path;
+    } catch (e) {
+      if (isCurrent()) update({ recordError: requestErrorText(e) });
+    } finally {
+      button.textContent = "View record";
     }
   }
 
@@ -267,8 +311,13 @@ if (root) {
     if (!applyGate.isLatest(ticket)) return;
     update({ checkingKey: false });
     if (result.ok) {
+      // Hiding the form drops the focus that was in it (or on the button, which was disabled
+      // meanwhile), so it moves to the balance. Focus the visitor has put elsewhere stays there.
+      const active = document.activeElement;
+      const moveFocus = !active || active === document.body || $("[data-key-entry]").contains(active);
       // The apiKey change re-fetches balance and transactions for this key.
       update({ apiKey: trimmed });
+      if (moveFocus) $("[data-balance-block]").focus();
       try {
         sessionStorage.setItem(SESSION_KEY, trimmed);
       } catch {
@@ -285,7 +334,7 @@ if (root) {
   function clearKey() {
     activeKey.value = "";
     keyInput.value = "";
-    update({ apiKey: "", balance: null, transactions: [], keyError: "", balanceError: "", autoStatus: null, autoError: "" });
+    update({ apiKey: "", balance: null, transactions: [], keyError: "", balanceError: "", recordError: "", autoStatus: null, autoError: "" });
     try {
       sessionStorage.removeItem(SESSION_KEY);
     } catch {
@@ -341,9 +390,14 @@ if (root) {
     return parseCustomEuros(s.customEuros);
   }
 
+  /** Why the chosen amount cannot go to checkout, or "". */
+  function amountError(): string {
+    return validateAmount(amountCents(), { custom: s.selectedAmount === "custom", raw: s.customEuros, min: MIN_CENTS, max: MAX_CENTS, autoMax: OFFERS && s.autoEnabled ? AUTO_MAX_CENTS : undefined });
+  }
+
   async function handleContinue() {
     const cents = amountCents();
-    const err = validateAmount(cents, { custom: s.selectedAmount === "custom", raw: s.customEuros, min: MIN_CENTS, max: MAX_CENTS, autoMax: OFFERS && s.autoEnabled ? AUTO_MAX_CENTS : undefined });
+    const err = amountError();
     if (err) {
       update({ amountValidationError: err });
       return;
@@ -367,7 +421,7 @@ if (root) {
       if ("error" in target) throw new Error(target.error);
       location.href = target.url;
     } catch (e) {
-      update({ submitError: e instanceof Error ? e.message : "Could not reach the server. Please try again.", submitting: false });
+      update({ submitError: requestErrorText(e), submitting: false });
     }
   }
 

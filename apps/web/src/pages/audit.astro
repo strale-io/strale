@@ -13,9 +13,9 @@ import { REGULATORY_CHECKLIST, formatPeriod, isAiActRow } from "../lib/audit-rec
 
 const data = await getSiteData();
 const retention = `${formatPeriod(data.facts.static.retention_days_default)} from execution`;
-const state = (name: string, title: string, body: string) => ({ name, title, body });
+const state = (name: string, title: string, body: string, link?: { label: string; href: string }) => ({ name, title, body, link });
 const states = [
-  state("no-token", "This record requires a valid access token", "If you received this link from a colleague, ask them to regenerate it from the API response."),
+  state("no-token", "This record requires a valid access token", "If you received this link from a colleague, ask them for the whole link. If you paid for the call yourself, press “View record” beside it on the balance page.", { label: "Open the balance page", href: "/topup" }),
   state("not_found", "Transaction not found", "This transaction was not found. It may have been deleted or the retention period may have expired."),
   state("pending", "This record is still being prepared", "Its integrity hash is still being computed. Reload this page in 30 seconds."),
   state("expired", "This link has expired", "Ask whoever shared it for a new link. A new one can be issued from the API."),
@@ -36,6 +36,7 @@ const states = [
         <svg class="icon icon-lg warn" aria-hidden="true"><use href="#i-alert" /></svg>
         <h1 class="t-section">{st.title}</h1>
         <p class="t-body muted">{st.body}</p>
+        {st.link && <p><a class="link-standalone" href={st.link.href}>{st.link.label} <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow" /></svg></a></p>}
       </section>
     ))}
 
