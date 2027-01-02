@@ -522,6 +522,12 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
       await expectUntouched();
     });
 
+    it.each([[{ a: 1 }], [["x"]], [5]])("a task that is not text is a 400 and charges nothing (%j)", async (task) => {
+      const { status, body } = await viaDo({ capability_slug: undefined, task } as never);
+      expect({ status, message: body.message }).toEqual({ status: 400, message: "'task' must be text." });
+      await expectUntouched();
+    });
+
     it("a bundle without an Idempotency-Key is refused before anything runs", async () => {
       const { result } = await send(bundle);
       expect(result.status.state).toBe("failed");

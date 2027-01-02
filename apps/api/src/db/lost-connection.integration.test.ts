@@ -5,9 +5,11 @@
  * catch, so the whole API process stopped.
  */
 import net from "node:net";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { sql as raw } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import postgres from "postgres";
 import { useTestDatabase } from "../test-support/integration-db.js";
+import { closeDbPool, getDb } from "./index.js";
 
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
@@ -32,16 +34,20 @@ describeMaybe("a database connection that drops inside a transaction", () => {
   });
   afterAll(() => new Promise((done) => { cut("close"); proxy.close(done); }));
 
-  it.each(["close", "reset"] as const)("fails only that transaction, and the next query works (%s)", async (how) => {
+  const proxied = () => {
     const url = new URL(DATABASE_URL_TEST!);
     url.hostname = "127.0.0.1";
     url.port = String((proxy.address() as net.AddressInfo).port);
+    return url.toString();
+  };
+
+  it.each(["close", "reset"] as const)("fails only that transaction, and the next query works (%s)", async (how) => {
     // A throw that no caller can catch also leaves the query unanswered, so it ends the test at once.
     let note!: (err: unknown) => void;
     const uncaught = new Promise<never>((_, fail) => { note = (err) => fail(new Error("the process would have stopped", { cause: err })); });
     uncaught.catch(() => {});
     process.on("uncaughtException", note);
-    const sql = postgres(url.toString(), { max: 2, onnotice: () => {} });
+    const sql = postgres(proxied(), { max: 2, onnotice: () => {} });
     try {
       for (let i = 0; i < 20; i++) {
         const ended = await Promise.race([uncaught, sql.begin(async (tx) => {
@@ -59,6 +65,31 @@ describeMaybe("a database connection that drops inside a transaction", () => {
     } finally {
       process.off("uncaughtException", note);
       await sql.end({ timeout: 1 });
+    }
+  }, 30_000);
+
+  it("answers again within two seconds once a database that was away is back", async () => {
+    await closeDbPool();
+    vi.stubEnv("DATABASE_URL", proxied());
+    // The driver's own wait has chance in it. Take its longest, so this can't pass by luck.
+    const chance = vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const ask = () => getDb().execute(raw`select 1`).then(() => true, () => false);
+    const pause = () => new Promise((next) => setTimeout(next, 50));
+    try {
+      expect(await ask()).toBe(true);
+      // Stop listening: a stopped database refuses connections.
+      const { port } = proxy.address() as net.AddressInfo;
+      proxy.close();
+      cut("reset");
+      for (const end = Date.now() + 4_500; Date.now() < end; await pause()) expect(await ask()).toBe(false);
+      await new Promise<void>((ready) => proxy.listen(port, "127.0.0.1", ready));
+      const back = Date.now();
+      while (!(await ask()) && Date.now() - back < 15_000) await pause();
+      expect(Date.now() - back).toBeLessThan(2_000);
+    } finally {
+      chance.mockRestore();
+      vi.unstubAllEnvs();
+      await closeDbPool();
     }
   }, 30_000);
 });

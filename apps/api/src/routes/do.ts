@@ -266,6 +266,10 @@ doRoute.post(
     return c.json(apiError("invalid_request", "'capability_slug' must be text.",
       { fix: "Send 'capability_slug' as one slug from GET /v1/capabilities. For several calls at once, use POST /v1/do/batch." }), 400);
   }
+  if (body.task != null && typeof body.task !== "string") {
+    return c.json(apiError("invalid_request", "'task' must be text.",
+      { fix: "Send 'task' as a sentence that says what you need, or send 'capability_slug'." }), 400);
+  }
   const task: string | undefined = body.task;
   const capabilitySlug: string | undefined = body.capability_slug;
   const inputs: Record<string, unknown> | undefined = body.inputs;

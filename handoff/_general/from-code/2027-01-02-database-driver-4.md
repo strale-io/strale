@@ -13,6 +13,9 @@ dropped connections (closed and reset, small and large queries) and worked again
 - `/v1/do` answers 400 when `capability_slug` is not text. Before, a number or an object ended in a 500, and a list with
   one tool name ran and charged that tool by accident. Version 4 takes a list into the query, so a list with a bundle
   name ended in a 500 too. Anyone who sends such a list now gets a clear, uncharged 400.
+- After an outage, a query waits at most one second for the next reconnect attempt (`backoff` in `src/db/index.ts`).
+  Version 4's own wait grows to 20 s, so calls kept failing for up to 17 s after the database was back. Found in review.
+- `/v1/do` also answers 400 when `task` is not text. That was a 500 on both versions; nothing was charged.
 
 **Seen as a customer, old and new side by side.** Six callers paid for `incoterms-explain` while database connections were
 dropped for 22 seconds. Old: the API process stopped at the first drop, and 1,042 of 1,044 calls got no answer. New: the
