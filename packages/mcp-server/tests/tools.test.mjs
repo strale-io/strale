@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {registerStraleTools,maxPriceChosen,stralePost,executeBatch,TOPUP_PAGE_URL,readPackageVersion,mentionsSignupUrl,closestSlugs,STRALE_MCP_INSTRUCTIONS} from '../dist/tools.js';
+import {registerStraleTools,maxPriceChosen,stralePost,executeBatch,TOPUP_PAGE_URL,readPackageVersion,mentionsSignupUrl,closestSlugs,accountLimitText,ACCOUNT_LIMIT_START,ACCOUNT_LIMIT_START_ENDS,STRALE_MCP_INSTRUCTIONS} from '../dist/tools.js';
 import {readFileSync} from 'node:fs';
 test('every shared tool has a title and complete safety annotations',()=>{
   const tools=[];
@@ -150,4 +150,11 @@ test('a free tool with a key is never paid for unless somebody set a maximum, an
 });
 test('only a STRALE_MAX_PRICE_CENTS other than the former default also covers free tools',()=>{
   assert.deepEqual([undefined,'',' ','200',' 200 ','50','2000'].map(v=>maxPriceChosen(v)),[false,false,false,false,false,true,true]);
+});
+
+test('the package stops saying when the account limit starts once it has',t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.parse(ACCOUNT_LIMIT_START_ENDS)-1000});
+  assert.equal(accountLimitText({},'Allowance.','Off.'),`Allowance. ${ACCOUNT_LIMIT_START}`);
+  t.mock.timers.setTime(Date.parse(ACCOUNT_LIMIT_START_ENDS));
+  assert.equal(accountLimitText({},'Allowance.','Off.'),'Allowance.');
 });

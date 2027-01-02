@@ -3,6 +3,7 @@
 // A constant that moves or is renamed fails the build instead of going stale.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { limitStartNotice } from "../../../api/src/lib/free-calls-start.ts";
 import { REPO_ROOT } from "./site-data.ts";
 
 function constant(file: string, name: string): number {
@@ -25,8 +26,8 @@ export const FREE_TIER_MONTHLY_LIMIT = (() => {
   if (!m) throw new Error(`apps/web expected free_tier_monthly_limit in ${file}; update src/lib/code-facts.ts if it moved`);
   return Number(m[1]);
 })();
-/** When the monthly limit with a key starts, in one sentence. */
-export { LIMIT_START_SENTENCE as FREE_CALLS_START } from "../../../api/src/lib/free-calls-start.ts";
+/** When the monthly limit with a key starts, in one sentence; "" once it has (the site is rebuilt daily). */
+export const FREE_CALLS_START = limitStartNotice(new Date());
 /** Smallest wallet top-up, in EUR cents (apps/api/src/lib/pricing-constants.ts). */
 export const MIN_TOPUP_CENTS = constant("apps/api/src/lib/pricing-constants.ts", "MIN_TOPUP_CENTS");
 /** Suggested top-up amounts, in EUR cents, smallest first (apps/api/src/lib/pricing-constants.ts). */

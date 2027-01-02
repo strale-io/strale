@@ -1,6 +1,6 @@
 import { STATIC_FACTS } from "./lib/platform-facts.js";
 import { accountAllowanceText, accountFreeCallLimitOn } from "./lib/account-free-calls.js";
-import { LIMIT_START_SENTENCE } from "./lib/free-calls-start.js";
+import { limitStartNotice } from "./lib/free-calls-start.js";
 import { additionalPublicPaths } from "./openapi-public-paths.js";
 import {
   AUTO_TOPUP_MAX_AMOUNT_CENTS,
@@ -54,7 +54,7 @@ const whenLimited = (text: string) => (accountFreeCallLimitOn() ? text : "");
 const freeCallsSchema = (description: string) => ({
   type: "object" as const,
   description: accountFreeCallLimitOn()
-    ? `${description} Before the limit starts for the account: \`limit_starts_at\` and \`note\` in place of \`used\`, \`remaining\` and \`resets_at\`.`
+    ? description + (limitStartNotice(new Date()) && " Before the limit starts for the account: `limit_starts_at` and `note` in place of `used`, `remaining` and `resets_at`.")
     : "Not sent now: with an API key, free tools are free without a monthly limit.",
   required: ["monthly_limit"],
   properties: {
@@ -62,7 +62,7 @@ const freeCallsSchema = (description: string) => ({
     used: { type: "integer" as const },
     remaining: { type: "integer" as const },
     resets_at: { type: "string" as const, format: "date-time", description: "Start of the next calendar month (UTC)." },
-    limit_starts_at: { type: "string" as const, format: "date-time", description: whenLimited(LIMIT_START_SENTENCE) },
+    limit_starts_at: { type: "string" as const, format: "date-time", description: whenLimited(limitStartNotice(new Date()) || "Present only before the account's limit has started.") },
     note: { type: "string" as const },
   },
 });

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LIMIT_START_SENTENCE } from "../lib/free-calls-start.js";
+import { EARLIER_ACCOUNTS_LIMITED_FROM, LIMIT_LIVE_AT, LIMIT_START_SENTENCE } from "../lib/free-calls-start.js";
+
+const BEFORE_START = Date.parse(LIMIT_LIVE_AT) - 1000;
 
 const { compute, record } = vi.hoisted(() => ({ compute: vi.fn(), record: vi.fn() }));
 vi.mock("../lib/platform-facts.js", () => ({ computePlatformFacts: compute, STATIC_FACTS: { free_tier_monthly_limit: 731 } }));
@@ -138,6 +140,8 @@ describe("API discovery messaging", () => {
   });
 
   it("states the free allowance from facts in OpenAPI /v1/do and the MCP card, with no fixed slug list", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: BEFORE_START });
+    vi.resetModules();
     const { openApiSpec } = await import("../openapi.js");
     const doDescription = (openApiSpec.paths["/v1/do"] as { post: { description: string } }).post.description;
     expect(doDescription).not.toMatch(/iban-validate|email-validate|dns-lookup/);
@@ -170,7 +174,15 @@ describe("API discovery messaging", () => {
         JSON.stringify(openApiSpec),
       ];
     };
+    vi.useFakeTimers({ toFake: ["Date"], now: BEFORE_START });
     for (const text of await texts()) expect(text).toContain(LIMIT_START_SENTENCE);
+    // From the start on, nothing names it as still to come, and the allowance stays stated.
+    vi.setSystemTime(Date.parse(EARLIER_ACCOUNTS_LIMITED_FROM));
+    for (const text of await texts()) {
+      expect(text).not.toMatch(/limit (for accounts )?starts|not counted or charged|account_limit_note/i);
+      expect(text).toMatch(/per account|per_account/);
+    }
+    vi.setSystemTime(BEFORE_START);
     vi.stubEnv("STRALE_ACCOUNT_FREE_CALL_LIMIT", "off");
     for (const text of await texts()) {
       expect(text).toContain("With an API key, free tools are free without a monthly limit.");
