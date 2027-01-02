@@ -1,5 +1,6 @@
 // The questions near the end of the home page. Petter approved these sentences word for word on
-// 30 December 2026: a change to the wording needs his yes, and test/home-questions.test.ts holds it.
+// 30 December 2026, and the last answer in its present form on 2 January 2027 (DEC-20270102-I): a
+// change to the wording needs his yes, and test/home-questions.test.ts holds it.
 // Only the numbers move. They come in as figures the build computes, so none is typed here.
 import { formatEur, plural } from "../lib/format.ts";
 
@@ -12,6 +13,11 @@ export interface Question {
 
 export interface HomeFigures {
   toolCount: number;
+  /**
+   * Countries with a company lookup in the live catalogue. 23 on 2 January 2027: the quality job took
+   * `swedish-company-data` off the list while the Swedish register refuses our lookups. Sweden counts
+   * again at the first build after that tool is back in the catalogue, with nothing to change here.
+   */
   countryCount: number;
   /** Lowest and highest price of one call to a paid tool, in EUR cents. */
   paidLoCents: number;
@@ -54,7 +60,7 @@ export function homeQuestions(f: HomeFigures): Question[] {
     },
     {
       question: "How do I keep spending under control?",
-      answer: "You set the highest price you’ll pay on every call. A tool that costs more is refused before it runs.",
+      answer: "With an API key, you can set the highest price you’ll pay on every call. A tool that costs more is refused before it runs. With a wallet, your agent sees the price before it pays.",
     },
   ];
 }

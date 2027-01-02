@@ -2,10 +2,7 @@ Intent: add the approved questions and answers to the home page, and show UK com
 
 # Home page: questions, and UK companies in the hero
 
-- **Merge only after the 1 January price change is confirmed.** The questions repeat the free-call terms.
-- The eight questions are in `apps/web/src/content/home-questions.ts`, word for word as Petter approved them on 30 December (fix 4 in `2026-12-30-strale-master-takeover-next-account.md`). `apps/web/test/home-questions.test.ts` holds the wording; the numbers come from the build.
-- Two of the approved sentences are not fully true and were built as approved. Petter decides on the corrected versions; they are in the pull request:
-  - Question 2 counts Sweden among the countries while its lookup is down.
-  - Question 8 says the highest price is set "on every call". The API with a key requires it. Over MCP it is optional, with a default, and a wallet call has only the quoted price.
+- The eight questions are in `apps/web/src/content/home-questions.ts`, in the wording Petter approved on 30 December 2026. On 2 January 2027 he approved the page with two corrected answers (DEC-20270102-I): the number of countries leaves Sweden out while its lookup is down, and the last answer says what holds with an API key and with a wallet. `apps/web/test/home-questions.test.ts` holds the wording; the numbers come from the build.
+- **The number of countries goes back by itself.** It counts the company lookups in the live catalogue, and the daily quality job took `swedish-company-data` off that list. It says 23 until the tool is listed again, or another country's lookup comes back first.
 - **Put Swedish companies back** when `swedish-company-data` answers again. The comment above `PORTS` in `apps/web/src/components/SwitchboardHero.astro` says how; `apps/web/test-built/home.test.ts` checks the UK row and changes with it.
 - The published example of `uk-company-data` is a small private company. The hero does not use it, but the tool's own page still shows it.
