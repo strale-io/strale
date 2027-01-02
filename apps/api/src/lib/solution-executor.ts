@@ -896,6 +896,23 @@ export async function executeSolution(
           return;
         }
         stepFailures.push(stepFailure(step.capabilitySlug, err, { input: inputs }));
+        // Strale does not offer this lookup for this input (whois-lookup on a
+        // .uk domain, DEC-20270102-H). That says nothing about the company that
+        // is checked, so it has its own marker: the narrative counts it neither
+        // as passed nor as failed.
+        //
+        // The bundle keeps its price, so this is not `platform_withheld`, which
+        // would refund the whole run. WHOIS costs 2 cents on its own, every
+        // other check runs and is delivered, and the bundle's text and input
+        // description name the limit before the customer buys. A withheld step
+        // is the other case: one the customer was told they would get.
+        const notCovered = (err as { notCovered?: unknown } | null)?.notCovered;
+        if (typeof notCovered === "string") {
+          stepResults[step.capabilitySlug] = { skipped: true, not_covered: true, reason: notCovered };
+          completedSteps[stepIndex.get(step)!] = {};
+          stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
+          return;
+        }
         stepResults[step.capabilitySlug] = { error: sanitizeFailureReason(msg) };
         // F-B-016: on error, still mark the slot with an error marker so
         // downstream $steps[N] references see "completed with error" (the

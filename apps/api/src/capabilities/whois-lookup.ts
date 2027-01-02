@@ -7,6 +7,7 @@ import { MAX_RETRY_AFTER_MS } from "../lib/retry.js";
 import { requireHost, toBareHost, toRegistrableDomain } from "../lib/target-input.js";
 import { lookupRdapRegistration, type RdapRegistration } from "../lib/rdap/domain.js";
 import { REVIEWED_RDAP, type RdapRegistry } from "../lib/rdap/registries.js";
+import { endingNotCovered, isStoppedEnding, whoisNotOffered } from "../lib/rdap/stopped-endings.js";
 import { WHOIS_SERVERS } from "./lib/whois-servers.js";
 import { WHOIS_NOT_REGISTERED, WHOIS_RATE_LIMITED, WHOIS_REFUSED } from "./lib/whois-replies.js";
 
@@ -35,7 +36,8 @@ import { WHOIS_NOT_REGISTERED, WHOIS_RATE_LIMITED, WHOIS_REFUSED } from "./lib/w
 // connection, a 5xx. A 401, 403 or 429 is the registry declining, and asking
 // the same registry by another route would be getting around it
 // (DEC-20261023-A), so the call fails there, unbilled. .com and .net never go
-// to WHOIS (`whoisBarred`). Every ending without RDAP here still does.
+// to WHOIS (lib/whois-servers.ts has no server for them). Every ending without
+// RDAP here still does.
 
 /** Keys (lower-cased) whose value is the registrar's name itself. */
 const REGISTRAR_NAME_KEYS = new Set(["registrar", "sponsoring registrar", "registrar name"]);
@@ -60,17 +62,19 @@ registerCapability("whois-lookup", async (input: CapabilityInput) => {
     throw inputRefusal(
       "'domain' must be a domain name such as example.com; an ending on its own, an IP address or other text cannot be looked up.",
       "domain",
-      "Send 'domain' as a registrable domain such as example.com or example.co.uk.",
+      "Send 'domain' as a registrable domain such as example.com or example.com.au.",
     );
   }
   const tld = cleaned.slice(cleaned.lastIndexOf(".") + 1);
+  if (isStoppedEnding(tld)) throw endingNotCovered(tld);
   const rdap = REVIEWED_RDAP[tld];
-  const server = rdap?.whoisBarred ? "" : WHOIS_SERVERS[tld];
+  const server = WHOIS_SERVERS[tld];
   if (!rdap && !server) {
     throw inputRefusal(
       `'domain' must be under an ending whose registry Strale can ask; .${tld} is not one of them, so this domain cannot be looked up.`,
       "domain",
-      "Send 'domain' under a supported ending, such as .com, .net, .org, .io, .ai, .dev, .app, .se, .de, .uk or .eu.",
+      "Send 'domain' under a supported ending, such as .com, .net, .org, .io, .ai, .dev, .app, .se, .de or .eu.",
+      whoisNotOffered(tld),
     );
   }
 

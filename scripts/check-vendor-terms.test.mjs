@@ -135,3 +135,64 @@ test('archives remain immutable after supersession has merged and no row referen
   f.git('rm', serper.permission.evidence_path); f.commit();
   assert.ok(checkRepository(f.dir).errors.some(e => e.includes('archived permission evidence is missing')));
 });
+
+// ── a source Petter accepted although its terms leave resale open ──
+
+const ACCEPT = 'DEC-20990101-A';
+const entry = (over = {}) => {
+  const e = { id: ACCEPT, head: 'feature: demo, active', title: 'The demo lookup may go on sale.', by: 'Decided by Petter in session on 2099-01-01.', body: 'The question named the demo register (DQ-901).', ...over };
+  return `- **${e.id}** (${e.head}): **${e.title}** ${e.by} ${e.body}`;
+};
+const QUEUE_TEXT = '## OPEN\n\n**DQ-903** · `your_call` · owner Petter\n\n## DECIDED\n\n- **DQ-901**, `demo-lookup`: stays.\n- **DQ-902**, `other-lookup`: stays.\n- **DQ-903**, `demo-lookup`: asked.\n';
+const acceptedRow = (over = {}) => ({
+  vendor: 'Demo Register', hosts: ['register.example-gov.net'], capabilities: ['demo-lookup'], resale: 'unverified', accepted_in: ACCEPT,
+  decision_ref: `${ACCEPT} (accepted by Petter on 2099-01-01); docs/company/DECISION-QUEUE.md DQ-901`, ...over,
+});
+const problems = (row, decisions = entry()) => checkRecords([row], path => {
+  if (path === 'docs/decisions/ACTIVE.md') return `# Active\n\n${decisions}\n`;
+  if (path === 'docs/company/DECISION-QUEUE.md') return QUEUE_TEXT;
+  throw new Error('absent');
+});
+
+test('an unverified source counts when an active decision of Petter accepts selling it, by question, by tool name or as its feature', () => {
+  assert.deepEqual(problems(acceptedRow()), []);
+  const byName = { decision_ref: `${ACCEPT} (accepted by Petter on 2099-01-01)` };
+  assert.deepEqual(problems(acceptedRow(byName), entry({ body: 'It covers `demo-lookup`.' })), []);
+  assert.deepEqual(problems(acceptedRow(byName), entry({ head: 'feature: demo-lookup, active', body: '' })), []);
+  for (const title of ['Four sources are accepted.', 'The demo lookup goes on sale at €0.03.', 'Demo data may be sold.']) assert.deepEqual(problems(acceptedRow(), entry({ title })), [], title);
+});
+
+const REFUSED = {
+  'a decision that is not there': [{}, entry({ id: 'DEC-20990101-B' }), /is not an entry in docs\/decisions\/ACTIVE\.md/],
+  'a decision written twice': [{}, `${entry()}\n${entry()}`, /2 entries/],
+  'a superseded decision': [{}, entry({ head: 'global, superseded 2099-01-02 by DEC-20990102-A' }), /not active/],
+  'an active decision marked as superseded in part': [{}, entry({ head: 'global, active; superseded in part by DEC-20990102-A' }), /not active/],
+  'a decision that is not Petter\'s': [{}, entry({ by: 'Decided by a session on 2099-01-01.' }), /Decided by Petter/],
+  'a decision that takes the tool off sale': [{}, entry({ title: 'The demo lookup comes off sale.' }), /accepts selling/],
+  'a decision that stops some and keeps others': [{}, entry({ title: 'Demo lookups stop for two countries, and the rest goes on sale.' }), /accepts selling/],
+  'a decision that says it may not be sold': [{}, entry({ title: 'The demo lookup may not be sold.' }), /accepts selling/],
+  'a decision about another question': [{}, entry({ body: 'The question was DQ-902.' }), /names neither/],
+  'a decision about another tool': [{}, entry({ body: 'It covers `other-lookup`.' }), /names neither/],
+  'a tool whose name only starts the same': [{}, entry({ body: 'It covers `demo-lookup-extended`, and DQ-9011.' }), /names neither/],
+  'a decision that names the tool only to leave it out': [{}, entry({ body: 'It covers `other-lookup`. Not covered: `demo-lookup` (DQ-901).' }), /names neither/],
+  'the right question, for a tool it was not about': [{ capabilities: ['demo-lookup', 'new-lookup'] }, entry(), /names neither the tool "new-lookup"/],
+  'a question that is still open': [{ decision_ref: `${ACCEPT}; DQ-901, DQ-903` }, entry(), /DQ-903 is still open/],
+  'a row whose decision_ref does not name the decision': [{ decision_ref: 'docs/company/DECISION-QUEUE.md DQ-901' }, entry(), /decision_ref/],
+  'something else in place of a decision': [{ accepted_in: 'Petter said yes' }, entry(), /number of the decision/],
+  'terms that forbid resale': [{ resale: 'prohibited' }, entry(), /only to a row .*unverified/],
+  'terms that allow resale': [{ resale: 'permitted', basis: 'published_terms' }, entry(), /only to a row .*unverified/],
+  'a row that names no tool': [{ capabilities: [] }, entry(), /names no tool/],
+};
+for (const [name, [row, decisions, expected]] of Object.entries(REFUSED)) {
+  test(`an acceptance is refused: ${name}`, () => {
+    const found = problems(acceptedRow(row), decisions);
+    assert.ok(found.some(line => expected.test(line)), `${expected} not in ${JSON.stringify(found)}`);
+  });
+}
+
+test('the decisions that stopped a source do not pass for an acceptance of it', () => {
+  for (const [decision, question, slug] of [['DEC-20270102-G', 'DQ-60', 'hacker-news-search'], ['DEC-20270102-H', 'DQ-62', 'whois-lookup'], ['DEC-20270102-H', 'DQ-62', 'domain-age-check'], ['DEC-20270102-D', 'DQ-53', 'gas-price-check'], ['DEC-20270102-D', 'DQ-48', 'customs-duty-lookup']]) {
+    const row = acceptedRow({ capabilities: [slug], accepted_in: decision, decision_ref: `${decision}; ${question}` });
+    assert.notDeepEqual(checkRecords([row], read), [], `${decision} for ${slug}`);
+  }
+});

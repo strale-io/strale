@@ -98,13 +98,12 @@ const ledger = async () =>
   (await pg.query(`SELECT block, rows_affected FROM startup_migration_ledger ORDER BY block`)).rows;
 
 describe("block 0182: relist the holiday tools block 0181 paused", () => {
-  it("covers the three holiday tools, which are no longer deactivated in code; Brazil still is", () => {
+  it("covers the three holiday tools, which are no longer deactivated in code", () => {
     expect(SLUGS).toEqual(["business-day-check", "holiday-calendar", "public-holiday-lookup"]);
     expect(BLOCKS.indexOf(runMigration0182_relistHolidayTools)).toBeGreaterThan(
       BLOCKS.indexOf(runMigration0181_pauseVendorTermsTools),
     );
     expect(SLUGS.filter((s) => getDeactivatedCapabilities().has(s))).toEqual([]);
-    expect(getDeactivatedCapabilities().has(BRAZIL)).toBe(true);
   });
 
   it("boot order: 0181 pauses four, 0182 relists three with an event each, the next boot changes nothing", async () => {

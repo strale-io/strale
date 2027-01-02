@@ -1,5 +1,6 @@
 import { discardBody, safeFetch } from "../safe-fetch.js";
 import { MAX_WHOIS_RESPONSE_BYTES, readJsonWithLimit } from "../resource-limits.js";
+import { STOPPED_ENDINGS, endingNotCovered, isStoppedEnding } from "./stopped-endings.js";
 
 const BOOTSTRAP_URL = "https://data.iana.org/rdap/dns.json";
 const BOOTSTRAP_TTL_MS = 24 * 60 * 60 * 1000;
@@ -77,9 +78,27 @@ function bootstrapBases(document: BootstrapDocument): Map<string, string> {
   return bases;
 }
 
+/**
+ * The RDAP service IANA lists for an ending, or null when it lists none.
+ * Throws the "not covered" refusal for a stopped ending, before IANA is asked,
+ * and for any other ending the same service answers for: IANA sends some 75
+ * others (.wales, .bot, .jobs) to Nominet's.
+ */
 export async function getRdapBase(tld: string): Promise<string | null> {
+  if (isStoppedEnding(tld)) throw endingNotCovered(tld);
+  const bases = await rdapBases();
+  const base = bases.get(tld);
+  if (!base) return null;
+  const host = new URL(base).hostname;
+  if (STOPPED_ENDINGS.some((ending) => bases.has(ending) && new URL(bases.get(ending)!).hostname === host)) {
+    throw endingNotCovered(tld);
+  }
+  return base;
+}
+
+async function rdapBases(): Promise<Map<string, string>> {
   const now = Date.now();
-  if (bootstrapCache && bootstrapCache.expiresAt > now) return bootstrapCache.bases.get(tld) ?? null;
+  if (bootstrapCache && bootstrapCache.expiresAt > now) return bootstrapCache.bases;
   if (bootstrapFailure && bootstrapFailure.until > now) throw bootstrapFailure.error;
 
   if (!bootstrapPromise) {
@@ -107,7 +126,7 @@ export async function getRdapBase(tld: string): Promise<string | null> {
       });
   }
 
-  return (await bootstrapPromise).get(tld) ?? null;
+  return bootstrapPromise;
 }
 
 function registrarName(entities: RdapEntity[] | undefined): string | null {
