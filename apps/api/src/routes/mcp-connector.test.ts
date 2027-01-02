@@ -104,6 +104,14 @@ describe("tool annotations the directory requires", () => {
     expect(JSON.stringify(tools)).not.toMatch(/x402|USDC/i);
   });
 
+  // What the directory reviewed is the list of tools. An optional argument adds no tool and no required field.
+  it("the connector's run tool takes an optional dry_run, and still requires only the slug and inputs", async () => {
+    const { tools } = await rpcResult(await post("/mcp/connector", { jsonrpc: "2.0", id: 1, method: "tools/list" }));
+    const { inputSchema } = tools.find((t: { name: string }) => t.name === "strale_execute");
+    expect(inputSchema.properties.dry_run.type).toBe("boolean");
+    expect([...inputSchema.required].sort()).toEqual(["inputs", "slug"]);
+  });
+
   // Directory compliance: a tool description says what the tool does. It
   // gives no instructions about model behaviour or other tools and points at
   // no outside source of instructions. The broad /mcp and the npm package

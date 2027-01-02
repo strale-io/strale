@@ -223,8 +223,8 @@ describeMaybe("a call that ends after the reconciler closed it", () => {
 
   // The record says the call finished, but this request has no answer to give.
   it.each([
-    ["a paid call", true, "The call finished, but its answer could not be sent.", "Read the answer with GET /v1/transactions/ID."],
-    ["a free call", true, "The call finished, but its answer could not be sent.", "Read the answer with GET /v1/transactions/ID."],
+    ["a paid call", true, "The call finished, but its answer could not be sent. You were charged for it.", "Read the answer with GET /v1/transactions/ID. That costs nothing."],
+    ["a free call", true, "The call finished, but its answer could not be sent. You were not charged for it.", "Read the answer with GET /v1/transactions/ID. That costs nothing."],
     ["a paid call", false, "The call finished, but its answer could not be sent and was not kept. You were charged for it.",
       "Send a new call with a new Idempotency-Key. It costs the normal price.",
       "Do not retry automatically: a new call is charged again. Send one only if you still want the answer."],
