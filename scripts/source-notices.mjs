@@ -68,7 +68,7 @@ export function stockholmTime(text) {
 }
 
 /** The text between a `## ` heading and the next one. Undefined unless the heading stands there exactly once. */
-function section(queue, heading) {
+export function section(queue, heading) {
   const lines = queue.split(/\r?\n/);
   const at = lines.indexOf(heading);
   if (at < 0 || lines.indexOf(heading, at + 1) >= 0) return undefined;

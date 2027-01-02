@@ -154,6 +154,7 @@ describe("sourceTermsFor", () => {
   const permitted = { capabilities: ["t"], resale: "permitted" } as const;
   const unverified = { capabilities: ["t"], resale: "unverified" } as const;
   const silent = { capabilities: ["t"], resale: "silent" } as const;
+  const accepted = { ...unverified, hosts: ["example-register.net"], accepted_in: "DEC-20990101-A" } as const;
   it.each([
     ["no record, fetches from a source", "preferred", [], "unrecorded"],
     ["no record, lane unknown", undefined, [], "unrecorded"],
@@ -165,6 +166,15 @@ describe("sourceTermsFor", () => {
     ["silent terms with something else for a notice", "preferred", [{ ...silent, notice: "asked in chat" }], "not_permitted"],
     ["forbidden terms with a notice", "preferred", [{ ...silent, resale: "prohibited" as const, notice: "N-1" }], "not_permitted"],
     ["one permitted and one unverified record", "preferred", [permitted, unverified], "not_permitted"],
+    ["unverified terms a decision accepted", "preferred", [accepted], "permitted"],
+    ["an accepted record beside one that is not", "preferred", [accepted, unverified], "not_permitted"],
+    ["an accepted record with something else for a decision", "preferred", [{ ...accepted, accepted_in: "asked in chat" }], "not_permitted"],
+    ["an accepted record without a host", "preferred", [{ ...accepted, hosts: [] }], "not_permitted"],
+    ["an accepted record on a host we may not use", "preferred", [{ ...accepted, hosts: ["example-register.net", "api.llama.fi"] }], "not_permitted"],
+    ["an accepted record under a host we may not use", "preferred", [{ ...accepted, hosts: ["v2.api.llama.fi"] }], "not_permitted"],
+    ["an accepted record on a blocklisted site", "preferred", [{ ...accepted, hosts: ["api.linkedin.com"] }], "not_permitted"],
+    ["forbidden terms with a decision", "preferred", [{ ...accepted, resale: "prohibited" as const }], "not_permitted"],
+    ["silent terms with a decision but no notice", "preferred", [{ ...accepted, resale: "silent" as const }], "not_permitted"],
   ])("%s", (_label, lane, register, expected) => {
     expect(sourceTermsFor("t", lane, register)).toBe(expected);
   });

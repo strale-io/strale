@@ -993,6 +993,7 @@
       "brazilian-company-data"
     ],
     "resale": "unverified",
+    "accepted_in": "DEC-20270102-D",
     "terms_url": "https://opencnpj.org/",
     "accessed": "2026-12-23",
     "how_read": "Read the FAQ on opencnpj.org, the service's published API description and the MIT licence and README of github.com/Hitmasu/OpenCNPJ (all HTTP 200), and the text of Decreto 8.777/2016 on the Chamber of Deputies' site.",
@@ -1106,6 +1107,7 @@
       "charity-lookup-uk"
     ],
     "resale": "unverified",
+    "accepted_in": "DEC-20270102-D",
     "terms_url": "https://findthatcharity.uk/about",
     "accessed": "2026-12-23",
     "how_read": "Read the about page (HTTP 200).",
@@ -1276,6 +1278,7 @@
       "email-deliverability-check"
     ],
     "resale": "unverified",
+    "accepted_in": "DEC-20270102-D",
     "terms_url": "https://www.spamcop.net/fom-serve/cache/400.html",
     "accessed": "2026-12-23",
     "how_read": "Read the 'Policies and Disclaimers' page and the blocking-list pages it and /bl.shtml link to (fom-serve/cache 290, 291, 297, 298, 299, 340 and 351) on 2026-12-23 as page text over plain HTTPS with a generic user agent; all answered HTTP 200 and robots.txt allows them. The Cisco privacy statement linked from page 168 was not read.",
@@ -1445,6 +1448,7 @@
       "whois-lookup"
     ],
     "resale": "unverified",
+    "accepted_in": "DEC-20270102-D",
     "terms_url": "https://www.verisign.com/domain-names/registration-data-access-protocol/terms-service/index.xhtml",
     "accessed": "2026-12-24",
     "how_read": "Read the RDAP terms page that each .com answer links to.",
@@ -1464,6 +1468,7 @@
       "whois-lookup"
     ],
     "resale": "unverified",
+    "accepted_in": "DEC-20270102-D",
     "terms_url": "https://thenew.org/org-people/about-pir/policies/",
     "accessed": "2026-12-24",
     "how_read": "Read the 'Terms of Service' notice inside a live .org RDAP answer (iana.org), which links to this page.",
@@ -1482,6 +1487,7 @@
       "whois-lookup"
     ],
     "resale": "unverified",
+    "accepted_in": "DEC-20270102-D",
     "terms_url": "https://www.identity.digital/policies/rdds-access-policy",
     "accessed": "2026-12-24",
     "how_read": "Read the RDDS Access Policy page, and the 'Terms of Service' notice inside live answers for .ai, .live, .digital, .email, .agency, .today and .media.",
@@ -1502,6 +1508,7 @@
       "whois-lookup"
     ],
     "resale": "unverified",
+    "accepted_in": "DEC-20270102-D",
     "terms_url": "https://www.registry.google/policies/rdap-terms/",
     "accessed": "2026-12-24",
     "how_read": "Read the RDAP terms page and the same text inside live .dev and .app answers.",
@@ -1522,6 +1529,7 @@
       "whois-lookup"
     ],
     "resale": "unverified",
+    "accepted_in": "DEC-20270102-D",
     "terms_url": "https://rdap.nixiregistry.in/",
     "accessed": "2026-12-24",
     "how_read": "Read the terms page and the notice inside a live .in answer (nixi.in).",
@@ -1540,6 +1548,7 @@
       "whois-lookup"
     ],
     "resale": "unverified",
+    "accepted_in": "DEC-20270102-D",
     "terms_url": "https://www.sgnic.sg/docs/default-source/policies-and-agreements/whois-policy.pdf",
     "accessed": "2026-12-24",
     "how_read": "Read the WHOIS/RDAP Policy PDF that .sg answers link to.",

@@ -1,3 +1,4 @@
+import { findProhibitedTarget } from "./tos-blocklist.js";
 import records from "./vendor-terms.data.json" with { type: "json" };
 
 /**
@@ -174,7 +175,13 @@ export type VendorTermsRecord = VendorTermsFields & {
 } & (
   | { resale: "permitted"; basis: "published_terms"; permission?: never }
   | { resale: "permitted"; basis: "written_permission"; permission: VendorPermission }
-  | { resale: "prohibited" | "unverified"; basis?: "published_terms"; permission?: never }
+  | { resale: "prohibited"; basis?: "published_terms"; permission?: never }
+  | {
+    resale: "unverified"; basis?: "published_terms"; permission?: never;
+    /** The active decision in docs/decisions/ACTIVE.md in which Petter accepted selling it although the
+     *  terms leave resale open, as "DEC-20270102-D". vendor-terms:check holds the row to that decision. */
+    accepted_in?: string;
+  }
   | {
     /** The terms say nothing. Usable only for public data that is not about people, or that comes from
      *  an official register that names people, after a 72-hour notice (DEC-20270101-A, number 2;
@@ -226,15 +233,34 @@ export const APPROVED_CALLER_PAGE_TOOLS: Readonly<Record<string, string>> = {
   "search-and-read": "2026-12-30",
 };
 
-/** A silent record counts once it carries its notice: vendor-terms:check keeps it off main until that has run out. */
-export function recordPermitsResale(record: Pick<VendorTermsRecord, "resale"> & { notice?: string }): boolean {
-  return record.resale === "permitted" || (record.resale === "silent" && /^N-\d+$/.test(record.notice ?? ""));
+/** What a record must hold for the question whether its tools may be sold. */
+type SaleTerms = Pick<VendorTermsRecord, "resale"> & { hosts?: readonly string[]; notice?: string; accepted_in?: string };
+
+const isBarred = (host: string): boolean =>
+  findProhibitedTarget(host) !== null || [...PROHIBITED_UPSTREAM_HOSTS.keys()].some((barred) => host === barred || host.endsWith(`.${barred}`));
+
+/**
+ * The one rule for the listing job and for `npm run new-tools:check`, which loads this function.
+ *   - silent terms count once the record carries its notice;
+ *   - unverified terms count once the record names the decision in which Petter accepted them, and
+ *     none of its hosts is barred;
+ *   - prohibited never counts.
+ * Production has no docs/, so this reads only the fields. vendor-terms:check keeps a notice that has
+ * not run out, and a decision that is missing, superseded or about another tool, off main.
+ */
+export function recordPermitsResale(record: SaleTerms): boolean {
+  switch (record.resale) {
+    case "permitted": return true;
+    case "silent": return /^N-\d+$/.test(record.notice ?? "");
+    case "unverified": return /^DEC-\d{8}-[A-Z]+$/.test(record.accepted_in ?? "") && !!record.hosts?.length && !record.hosts.some(isBarred);
+    default: return false;
+  }
 }
 
 export function sourceTermsFor(
   slug: string,
   lane: string | undefined,
-  register: readonly (Pick<VendorTermsRecord, "capabilities" | "resale"> & { notice?: string })[] = VENDOR_TERMS_RECORDS,
+  register: readonly (Pick<VendorTermsRecord, "capabilities"> & SaleTerms)[] = VENDOR_TERMS_RECORDS,
 ): SourceTerms {
   const naming = register.filter((r) => r.capabilities.includes(slug));
   if (naming.some((r) => !recordPermitsResale(r))) return "not_permitted";

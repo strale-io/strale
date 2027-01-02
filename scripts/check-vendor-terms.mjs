@@ -7,6 +7,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { acceptanceProblems } from './source-acceptances.mjs';
 import { noticeProblems, queueOnMain, silentProblems } from './source-notices.mjs';
 
 export const REGISTER = 'apps/api/src/lib/vendor-terms.data.json';
@@ -48,6 +49,8 @@ export function checkRecords(records, read) {
       || !(r.about_people === false || (r.about_people === true && r.official_register === true)))) {
       fail('a silent row in use needs notice, public_source: true and about_people: false, or official_register: true when it names people (DEC-20270101-A, number 2; DEC-20270102-D)');
     }
+    // Terms that leave resale open, which Petter accepted in a decision. The listing job trusts this field.
+    if (r.accepted_in !== undefined) for (const why of acceptanceProblems(r, { read })) fail(why);
     if (r.basis === 'written_permission' || r.permission !== undefined) {
       const p = r.permission;
       if (!p || !date(p.received_on) || !date(p.accepted_on) || p.accepted_by !== 'petter'

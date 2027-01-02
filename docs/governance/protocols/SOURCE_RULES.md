@@ -59,6 +59,10 @@ and tell Petter.
 - **Settled one by one** (DEC-20270102-D): findthatcharity.uk, SpamCop, OpenCNPJ and the domain
   registries whose terms don't mention resale may be used. Registries that forbid it (.uk, .no,
   .fr, .br, .biz) are off until the registry says yes in writing (DEC-20270102-H).
+  How a yes like this is recorded: the source's record keeps `resale: "unverified"` and names the
+  decision in `accepted_in`. That field is what lets its tools be listed. `npm run vendor-terms:check`
+  refuses it unless the decision is active, is Petter's, accepts selling, and names the tool or the
+  question about it.
 
 ## Never (DEC-20261023-A)
 

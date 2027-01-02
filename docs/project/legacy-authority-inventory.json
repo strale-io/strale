@@ -230,7 +230,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "8a31d94f909c00b9a03b787b7a559ad1e806f040d19b5dbc90758511bda2e3d5",
+      "sha256": "8dbb772e021cb923632ca904aa2aee8efa17418f412ee9ede72abc4bb136ae24",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -364,6 +364,7 @@
         "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
         "scripts/check-docs-index.test.mjs",
+        "scripts/check-new-tools.test.mjs",
         "scripts/check-vendor-terms.mjs",
         "scripts/check-vendor-terms.test.mjs",
         "scripts/ci/docs-only-scanner-gate.test.mjs",
