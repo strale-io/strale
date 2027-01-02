@@ -36,6 +36,8 @@ test("no routines file: still works", () => {
   assert.equal(accountSetupLines({}, rootWith(null)).length, 1);
   assert.deepEqual(missingAccountEnv({}), ACCOUNT_ENV_NAMES);
 });
-test("the real routines file lists both routines", () => {
-  assert.deepEqual(routineIds(new URL("../..", import.meta.url).pathname), ["strale-master-health-check", "strale-daily-run"]);
+test("the real routines file lists every routine of the master account", () => {
+  assert.deepEqual(routineIds(new URL("../..", import.meta.url).pathname), [
+    "strale-master-health-check", "strale-daily-run", "strale-driver", "strale-scout", "strale-fixer",
+  ]);
 });
