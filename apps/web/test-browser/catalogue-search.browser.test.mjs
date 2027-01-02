@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { build } from 'esbuild';
 
 const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.webp': 'image/webp', '.html': 'text/html' };
 
@@ -90,4 +91,27 @@ test('below two columns, submit, a job tap and arriving with a search bring the 
     await wide.page.waitForLoadState('load');
     assert.equal(await wide.page.evaluate(() => scrollY), 0);
   } finally { await browser.close(); }
+});
+
+const bundle = await build({ entryPoints: ['src/lib/catalogue-search.ts'], bundle: true, write: false, format: 'esm' });
+const { createCatalogueSearch } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const tool = (slug, name, description, geography = 'global') => ({ type: 'capability', slug, name, description, category: 'data', geography, search_tags: [], text: `${name} ${slug} ${description}`.toLowerCase() });
+
+test('a country shows its own tools and literal matches, never every company tool', () => {
+  const search = createCatalogueSearch([
+    tool('company-enrich', 'Company Enrichment', 'Company data from a domain'),
+    tool('company-news', 'Company News', 'News about a company, data included'),
+    tool('german-company-data', 'German Company Data', 'Company data from the German register', 'DE'),
+    tool('dutch-bsn-validate', 'BSN Validation', 'Check a Dutch citizen number', 'NL'),
+    tool('vat-format-validate', 'VAT Format Validation', 'Formats for Dutch and Danish VAT numbers'),
+    tool('code-review', 'Code Review', 'Review code for faults'),
+  ]);
+  const slugs = (q) => search(q).map((i) => i.slug);
+  assert.deepEqual(slugs('dutch'), ['dutch-bsn-validate', 'vat-format-validate']);
+  assert.deepEqual(slugs('denmark'), []);
+  assert.deepEqual(slugs('germany'), ['german-company-data']);
+  assert.equal(slugs('company info germany')[0], 'german-company-data');
+  assert.equal(slugs('company data germany')[0], 'german-company-data');
+  assert.deepEqual(slugs('c++'), []);
+  assert.deepEqual(slugs('c#'), []);
 });
