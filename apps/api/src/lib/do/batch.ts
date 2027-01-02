@@ -64,6 +64,7 @@ import {
 import { spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
 import { PAGE_SPEED_MIN_TIMEOUT_SECONDS, PAGE_SPEED_RUNS_PER_CALLER } from "./timeout.js";
+import { CALL_OPTION_KEYS } from "./call-options.js";
 import { envelopeKeysIn } from "./envelope-keys.js";
 import { CallAlreadyClosedError, confirmedEnd, stillOpen } from "./late-call.js";
 import { assertNoFilesOffAsyncPath } from "../jobs/files.js";
@@ -128,7 +129,7 @@ export function computeBatchFingerprint(slug: string, inputs: Record<string, unk
   return createHash("sha256").update(JSON.stringify(canonical)).digest("hex");
 }
 
-const DO_BODY_KEYS = new Set(["task", "capability_slug", "inputs", "max_price_cents", "max_total_price_cents", "dry_run"]);
+const DO_BODY_KEYS = new Set(["task", "capability_slug", "inputs", ...CALL_OPTION_KEYS]);
 
 /**
  * Validate one item's inputs with the same rules /v1/do applies to a single
@@ -311,6 +312,8 @@ interface RunContext {
   itemTimeoutMs: number;
   batchDeadline: number;
   limits: ReturnType<typeof batchLimits>;
+  /** Results by index, from before they were written. What a record does not keep (not-kept-outputs.ts) can still be sent from here. */
+  ran: Map<number, { output: unknown; provenance: unknown }>;
 }
 
 /**
@@ -405,6 +408,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
       provenance: capResult.provenance, requestContext: ctx.c.get("requestContext"),
     });
 
+    ctx.ran.set(index, { output: capResult.output, provenance: capResult.provenance });
     const completedAt = new Date();
     await confirmedEnd(db, transactionId, completedAt, () => db.transaction(async (tx) => {
       await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
@@ -441,7 +445,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
         provenance: buildFailureProvenance(capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error"),
       }).where(stillOpen(transactionId)).returning({ id: transactions.id });
       // It ended before this, perhaps paid for: runBatch reads how.
-      if (!ended.length && !(err instanceof CallAlreadyClosedError)) throw new CallAlreadyClosedError(transactionId);
+      if (!ended.length && !(err instanceof CallAlreadyClosedError)) throw new CallAlreadyClosedError(transactionId, "failure");
       await reservations.release(tx, { reservationId, reason: timedOut ? "batch item timeout" : "batch item execution failed" });
     }));
 
@@ -480,7 +484,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
  * the others are done; an open hold is left for the reconciler. Throws when the
  * holds cannot be read, because then nobody knows what the batch cost.
  */
-export async function runBatch(params: Omit<RunContext, "batchDeadline" | "limits"> & {
+export async function runBatch(params: Omit<RunContext, "batchDeadline" | "limits" | "ran"> & {
   inputs: Record<string, unknown>[];
   reservationIds: string[];
   batchId: string;
@@ -488,7 +492,7 @@ export async function runBatch(params: Omit<RunContext, "batchDeadline" | "limit
   timeBudgetMs?: number;
 }): Promise<BatchItemResult[]> {
   const limits = batchLimits(params.capability.slug, params.itemTimeoutMs);
-  const ctx: RunContext = { ...params, limits, batchDeadline: Date.now() + (params.timeBudgetMs ?? BATCH_TIME_BUDGET_MS) };
+  const ctx: RunContext = { ...params, limits, ran: new Map(), batchDeadline: Date.now() + (params.timeBudgetMs ?? BATCH_TIME_BUDGET_MS) };
   const results: BatchItemResult[] = new Array(params.inputs.length);
   const unsettled: number[] = [];
   let next = 0;
@@ -515,7 +519,10 @@ export async function runBatch(params: Omit<RunContext, "batchDeadline" | "limit
         .where(inArray(walletReservations.id, unsettled.map((i) => params.reservationIds[i]))).for("update");
       return recordedResults(tx, params.reservationIds, params.capability.priceCents);
     });
-    for (const i of unsettled) results[i] = recorded[i] ?? stillHeld(i);
+    for (const i of unsettled) {
+      const item = recorded[i] ?? stillHeld(i);
+      results[i] = item.status === "completed" ? { ...item, ...ctx.ran.get(i) } : item;
+    }
   }
   return results;
 }
