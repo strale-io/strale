@@ -337,7 +337,8 @@ export function decideFieldAuthority(
     if (existingRow != null && manifestValue !== undefined) {
       const dbField = snakeToCamel(field);
       const dbValue = existingRow[dbField];
-      if (dbValue !== undefined && !valuesEqual(manifestValue, dbValue)) {
+      const expected = field === "output_schema" ? withRuntimeExample(manifestValue, dbValue) : manifestValue;
+      if (dbValue !== undefined && !valuesEqual(expected, dbValue)) {
         return { action: "violation-manifest", dbValue, manifestValue };
       }
     }

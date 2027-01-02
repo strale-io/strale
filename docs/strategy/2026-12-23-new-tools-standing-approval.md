@@ -42,6 +42,11 @@ longer a ceiling for them.
 > names in another way, and other personal data still do. The lists below are the older
 > text.
 
+> **Same-day launch, 2 January 2027 (DEC-20270102-B):** a tool added this way goes on
+> sale the day it passes: every scheduled test three times in a row and one real call. It
+> is taken off when the same test fails twice in a row. See
+> [Run onboarding](../operations/run-onboarding.md#how-a-new-tool-goes-on-sale).
+
 ## What stays Petter's
 
 - Changing an existing tool's price to one outside €0.02–€1.00.

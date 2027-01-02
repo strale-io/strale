@@ -354,6 +354,12 @@ describe("durable production-override records — the emitted query", () => {
     expect(stmt).toMatch(/human_override\s+AND\s+event_type IN/);
   });
 
+  it("keeps the launches of DEC-20270102-B, which say what its takedown applies to", async () => {
+    await cleanupOldTestData();
+    const stmt = statements().find((x) => x.includes("DELETE FROM health_monitor_events"))!;
+    expect(stmt).toMatch(/OR\s+\(event_type =[^)]*details->>'rule' =/);
+  });
+
 });
 
 describe("digest_snapshots retention (signup addresses in old rows)", () => {

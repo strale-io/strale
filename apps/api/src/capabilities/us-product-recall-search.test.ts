@@ -1,3 +1,4 @@
+import { DrizzleQueryError } from "drizzle-orm/errors";
 import { readFileSync } from "node:fs";
 import { brotliDecompressSync } from "node:zlib";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +14,20 @@ import { outcomeFromError } from "../lib/execution-outcome.js";
 
 const { logWarn, logInfo } = vi.hoisted(() => ({ logWarn: vi.fn(), logInfo: vi.fn() }));
 vi.mock("../lib/log.js", async (original) => ({ ...(await original<typeof import("../lib/log.js")>()), logWarn, log: { info: logInfo } }));
+
+/** The saved copy, as the database keeps it (the real one: us-product-recall-search.integration.test.ts). */
+const store = vi.hoisted(() => ({ row: null as any, read: null as null | (() => Promise<any>), save: null as null | (() => Promise<any>) }));
+vi.mock("../lib/source-copies.js", () => ({
+  readSourceCopy: async () => (store.read ? store.read() : store.row && { ...store.row }),
+  saveSourceCopy: async (_source: string, copy: any, mostLost: number | null) => {
+    if (store.save) return store.save();
+    if (store.row && (store.row.readAt >= copy.readAt || (mostLost !== null && store.row.records - mostLost > copy.records))) return false;
+    store.row = { ...copy, fewer: null };
+    return true;
+  },
+  noteFewer: async (_source: string, fewer: any) => { if (store.row) store.row.fewer = fewer; },
+}));
+const emptyStore = () => { store.row = store.read = store.save = null; };
 
 type Row = Record<string, any>;
 /**
@@ -42,7 +57,7 @@ const run = async (input: Row) => (await getExecutor("us-product-recall-search")
 const until = async (check: () => boolean | Promise<boolean>) => { while (!(await check())) await new Promise((r) => setImmediate(r)); };
 const ids = (out: Row) => out.recalls.map((r: Row) => r.recall_id);
 
-beforeEach(() => { calls.length = 0; logWarn.mockClear(); logInfo.mockClear(); vi.useFakeTimers(CLOCK); });
+beforeEach(() => { emptyStore(); calls.length = 0; logWarn.mockClear(); logInfo.mockClear(); vi.useFakeTimers(CLOCK); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("searching the real register", () => {
@@ -543,7 +558,7 @@ describe("the copy of the register", () => {
     expect(logWarn).not.toHaveBeenCalled();
     fail();
     await until(() => logWarn.mock.calls.length > 0);
-    expect(logWarn.mock.calls).toEqual([["cpsc-register-read-failed", expect.any(String), { err: expect.stringContaining("could not be read"), copy_in_use: null }]]);
+    expect(logWarn.mock.calls).toEqual([["cpsc-register-read-failed", expect.any(String), { err: expect.stringContaining("could not be read"), copy_in_use: null, cause: "socket closed" }]]);
     // After a failed reading the source may be down, so a wait counts against the tool.
     serve(() => new Promise(() => {}));
     const next = run({ manufacturer: "Acme" }).catch((e) => e);
@@ -662,8 +677,10 @@ describe("the copy of the register", () => {
       return open;
     };
     const openOld = gated(small(10_400)), old = getRegister();
+    await until(() => calls.length === 4);
     resetRegister();
     const openNew = gated(SMALL), fresh = getRegister();
+    await until(() => calls.length === 8);
     openOld();
     expect((await old).recalls).toHaveLength(10_400);
     // Joins the new reading, which is still under way.
@@ -725,6 +742,263 @@ describe("the copy of the register", () => {
     // Words that the platform reads as the caller's mistake.
     expect(error.message).not.toMatch(/not found|invalid|missing|required/i);
     expect(outcomeFromError(error).fault).toBe("provider");
+  });
+});
+
+describe("the saved copy of the register", () => {
+  const at = (ms: number) => vi.setSystemTime(NOW + ms);
+  const down: Reply = () => new Response("", { status: 503 });
+  const logged = (fn: typeof logWarn) => fn.mock.calls.map(([first]) => (typeof first === "string" ? first : first.label));
+  /** What a deploy does to this process: its memory is gone, the database is not. */
+  const deploy = () => { resetRegister(); calls.length = 0; logWarn.mockClear(); logInfo.mockClear(); };
+  const readAndSave = async (rows: Row[]) => {
+    const before = store.row;
+    serve(whole(rows));
+    await run({ query: "item" });
+    await until(() => store.row !== before);
+  };
+  beforeEach(() => resetRegister());
+  afterEach(() => resetRegister());
+
+  it("answers after a deploy without asking the source, with the date the copy was read", async () => {
+    await readAndSave(small());
+    deploy();
+    serve(down);
+    at(5 * HOUR);
+    const { output, provenance } = await getExecutor("us-product-recall-search")!({ manufacturer: "Acme" }) as Row;
+    expect(output.total_matches).toBe(LEAST);
+    expect(output.register).toEqual({ read_at: "2026-12-24T08:00:00.000Z", recalls: LEAST, newest_entry: "2026-12-20" });
+    expect(output.notes.at(-1)).toContain("read from the CPSC at 2026-12-24T08:00:00.000Z");
+    expect(provenance.fetched_at).toBe("2026-12-24T08:00:00.000Z");
+    expect(calls).toEqual([]);
+    expect(logWarn).not.toHaveBeenCalled();
+    expect(logInfo.mock.calls.map(([fields]) => fields)).toEqual([{ label: "cpsc-register-saved-copy-used", recalls: LEAST, newest_entry: "2026-12-20", read_at: "2026-12-24T08:00:00.000Z" }]);
+  });
+
+  it("gives every recall of the real register again as it was read", async () => {
+    // The fixture has few of the long texts, and a cut inside an emoji is the awkward one.
+    const rows = REGISTER.map((r, i) => (i % 50 ? r : { ...r, Description: ` ${"x".repeat(i % 1_000)}\u{1F525}é\n"${"y".repeat(400)}`, Hazards: [{ Name: "z".repeat(299) + "\u{1F525}" }] }));
+    serve(whole(rows));
+    const read = await getRegister();
+    await until(() => store.row);
+    deploy();
+    const saved = await getRegister();
+    expect(calls).toEqual([]);
+    expect(saved).not.toBe(read);
+    expect(saved).toEqual(read);
+  });
+
+  it("is used at once when over 12 hours old, and the source is asked behind the caller's back", async () => {
+    await readAndSave(small());
+    deploy();
+    serve(down);
+    at(13 * HOUR);
+    expect((await run({ query: "item" })).register.read_at).toBe("2026-12-24T08:00:00.000Z");
+    await until(() => logWarn.mock.calls.length > 0);
+    expect(logged(logWarn)).toEqual(["cpsc-register-read-failed"]);
+    expect((await run({ query: "item" })).total_matches).toBe(LEAST);
+    deploy();
+    await readAndSave(small(LEAST + 1));
+    expect(store.row).toMatchObject({ records: LEAST + 1, readAt: NOW + 13 * HOUR });
+  });
+
+  it("[upstream-failure] is never used once it is 48 hours old", async () => {
+    await readAndSave(small());
+    deploy();
+    serve(down);
+    at(47.9 * HOUR);
+    expect((await run({ query: "item" })).total_matches).toBe(LEAST);
+    deploy();
+    at(48.1 * HOUR);
+    await expect(run({ query: "item" })).rejects.toThrow("HTTP 503");
+    serve(whole(small()));
+    expect((await run({ query: "item" })).register.read_at).toBe("2026-12-26T08:06:00.000Z");
+  });
+
+  it("[upstream-failure] with no copy anywhere, a failing source is a failure and not an empty answer", async () => {
+    serve(down);
+    await expect(run({ manufacturer: "Acme" })).rejects.toThrow("HTTP 503");
+    expect(store.row).toBeNull();
+  });
+
+  it("[upstream-failure] keeps a truncated register out after a deploy, and a deploy does not restart the day it takes", async () => {
+    await readAndSave(small(10_300));
+    const cut = async (hour: number) => {
+      deploy();
+      serve(whole(small(10_200)));
+      at(hour * HOUR);
+      const answer = await run({ query: "item" }).then((out) => out.register.recalls, (e) => e.message);
+      await until(() => logWarn.mock.calls.length > 0);
+      return answer;
+    };
+    expect(await cut(13)).toBe(10_300);
+    await until(() => store.row.fewer);
+    expect(store.row).toMatchObject({ records: 10_300, readAt: NOW, fewer: { records: 10_200, since: NOW + 13 * HOUR } });
+    expect(await cut(30)).toBe(10_300);
+    expect(store.row.fewer.since).toBe(NOW + 13 * HOUR);
+    deploy();
+    at(36 * HOUR);
+    await readAndSave(small(10_301));
+    expect(store.row.fewer).toBeNull();
+    // Too old to answer from, and still what a reading is compared with.
+    expect(await cut(85)).toContain("only 10200 recalls came");
+    expect(store.row.records).toBe(10_301);
+    expect(await cut(108)).toContain("only 10200 recalls came");
+    expect(await cut(109.1)).toBe(10_200);
+    expect(logged(logWarn)).toEqual(["cpsc-register-shorter"]);
+    await until(() => store.row.records === 10_200);
+  });
+
+  it("takes up what another process saved when its own copy is too old", async () => {
+    await readAndSave(small());
+    const mine = store.row;
+    deploy();
+    at(40 * HOUR);
+    await readAndSave(small(LEAST + 7));
+    const theirs = store.row;
+    deploy();
+    store.row = mine;
+    serve(down);
+    at(47 * HOUR);
+    expect((await run({ query: "item" })).register.recalls).toBe(LEAST);
+    await until(() => logWarn.mock.calls.length > 0);
+    store.row = theirs;
+    at(49 * HOUR);
+    expect((await run({ query: "item" })).register).toMatchObject({ recalls: LEAST + 7, read_at: "2026-12-26T00:00:00.000Z" });
+  });
+
+  it.each<[string, (row: Row) => Row]>([
+    ["garbled", (row) => ({ ...row, data: Buffer.from("not gzip") })],
+    ["cut off", (row) => ({ ...row, data: row.data.subarray(0, row.data.length / 2) })],
+    ["said to hold one more", (row) => ({ ...row, records: row.records + 1 })],
+    ["said to hold one fewer", (row) => ({ ...row, records: row.records - 1 })],
+  ])("is not used when it is %s: the source is read, and that copy is replaced", async (_label, damage) => {
+    await readAndSave(small(LEAST + 5));
+    store.row = damage(store.row);
+    deploy();
+    at(HOUR);
+    await readAndSave(small(LEAST + 5));
+    expect(calls).toHaveLength(4);
+    expect(logged(logWarn)).toEqual(["cpsc-register-saved-copy-unusable"]);
+    expect((await run({ query: "item" })).register).toMatchObject({ recalls: LEAST + 5, read_at: "2026-12-24T09:00:00.000Z" });
+    expect(store.row).toMatchObject({ records: LEAST + 5, readAt: NOW + HOUR });
+  });
+
+  it("is not used when another release wrote it in another way", async () => {
+    await readAndSave(small());
+    store.row = { ...store.row, format: 2 };
+    deploy();
+    at(HOUR);
+    serve(whole(small()));
+    expect((await run({ query: "item" })).register.read_at).toBe("2026-12-24T09:00:00.000Z");
+  });
+
+  it("does without the database: when it fails, and when it hangs for 3 seconds", async () => {
+    store.read = store.save = () => Promise.reject(new Error("connection refused"));
+    serve(whole(small()));
+    expect((await run({ query: "item" })).total_matches).toBe(LEAST);
+    await until(() => logWarn.mock.calls.length === 2);
+    expect(logged(logWarn)).toEqual(["cpsc-register-saved-copy-unusable", "cpsc-register-not-saved"]);
+    deploy();
+    store.read = () => new Promise(() => {});
+    const waiting = run({ query: "item" });
+    await vi.advanceTimersByTimeAsync(2_900);
+    expect(calls).toEqual([]);
+    await vi.advanceTimersByTimeAsync(200);
+    expect((await waiting).total_matches).toBe(LEAST);
+  });
+
+  it("[upstream-failure] is not replaced by a shorter reading that came while it could not be read", async () => {
+    await readAndSave(small(10_300));
+    deploy();
+    at(HOUR);
+    serve(whole(small(10_200)));
+    // Too slow for the first caller, who gets the reading. It is compared with the saved copy once that can be read.
+    let give!: () => void;
+    store.read = () => new Promise((go) => { give = () => go({ ...store.row }); });
+    const waiting = run({ query: "item" });
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect((await waiting).register.recalls).toBe(10_200);
+    give();
+    await until(() => logged(logInfo).includes("cpsc-register-saved-copy-used"));
+    expect((await run({ query: "item" })).register).toMatchObject({ recalls: 10_300, read_at: "2026-12-24T08:00:00.000Z" });
+    expect(store.row).toMatchObject({ records: 10_300, readAt: NOW });
+
+    // The same when the database fails at first and works again by the time the reading is saved.
+    deploy();
+    let tries = 0;
+    store.read = async () => { if (++tries === 1) throw new Error("connection refused"); return { ...store.row }; };
+    expect((await run({ query: "item" })).register.recalls).toBe(10_200);
+    await until(() => logged(logInfo).includes("cpsc-register-saved-copy-used"));
+    expect((await run({ query: "item" })).register.recalls).toBe(10_300);
+    expect(store.row).toMatchObject({ records: 10_300, readAt: NOW });
+  });
+
+  it("gives up a database that never answers after 20 seconds, so that a later call can use it again", async () => {
+    await readAndSave(small());
+    deploy();
+    serve(down);
+    store.read = () => new Promise(() => {});
+    const waiting = run({ query: "item" }).catch((e) => e);
+    await vi.advanceTimersByTimeAsync(11_100);
+    expect((await waiting).message).toContain("send the call again in a minute");
+    await vi.advanceTimersByTimeAsync(9_000);
+    await until(() => logged(logWarn).includes("cpsc-register-saved-copy-unusable"));
+    store.read = null;
+    expect((await run({ query: "item" })).total_matches).toBe(LEAST);
+  });
+
+  it("logs what the database said, and not the query", async () => {
+    store.read = store.save = () => Promise.reject(new DrizzleQueryError("select data from source_copies", [], new Error('relation "source_copies" does not exist')));
+    serve(whole(small()));
+    await run({ query: "item" });
+    await until(() => logWarn.mock.calls.length === 2);
+    expect(logWarn.mock.calls.map(([, , fields]) => fields.err)).toEqual(Array(2).fill('relation "source_copies" does not exist'));
+  });
+
+  it("is still used when it takes longer than 3 seconds and the source fails meanwhile", async () => {
+    await readAndSave(small());
+    deploy();
+    serve(down);
+    store.read = () => new Promise((give) => { setTimeout(() => give({ ...store.row }), 6_000); });
+    const waiting = run({ query: "item" });
+    await vi.advanceTimersByTimeAsync(3_100);
+    await until(() => logWarn.mock.calls.length > 0);
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect((await waiting).total_matches).toBe(LEAST);
+    expect(calls).toHaveLength(4);
+  });
+
+  it("is read once for calls that arrive together", async () => {
+    await readAndSave(small());
+    deploy();
+    let reads = 0;
+    store.read = async () => { reads++; return { ...store.row }; };
+    await Promise.all([run({ query: "item" }), run({ query: "item" }), run({ query: "item" })]);
+    expect(reads).toBe(1);
+  });
+});
+
+describe("the CPSC's own error record", () => {
+  // Recorded 2026-12-23.
+  const SAID = "Error retrieving Recalls: An error occurred while reading from the store provider's data reader.";
+  const error = () => json([{ RecallID: 0, RecallNumber: null, RecallDate: null, Title: SAID, Products: [], Manufacturers: [] }]);
+  beforeEach(() => resetRegister());
+  afterEach(() => resetRegister());
+
+  it("[upstream-failure] fails the reading, and the log says what came while the caller reads our words", async () => {
+    serve((url) => (url.includes("RecallDateEnd") ? whole(small())(url) : error()));
+    const failure = await run({ manufacturer: "Acme" }).catch((e) => e);
+    expect(failure.message).toBe("Upstream unavailable: CPSC Recalls API: its own database gave an error");
+    expect(outcomeFromError(failure).fault).toBe("provider");
+    expect(logWarn.mock.calls).toEqual([["cpsc-register-read-failed", expect.any(String), { err: failure.message, copy_in_use: null, cause: SAID }]]);
+    expect(store.row).toBeNull();
+  });
+
+  it("[upstream-failure] is not what an unreadable recall is called, and the log shows that one", async () => {
+    serve((url) => (url.includes("RecallDateEnd") ? whole(small())(url) : json([...between(url, small()), { RecallID: 99_999, Title: " " }])));
+    await expect(run({ manufacturer: "Acme" })).rejects.toThrow("a record came without its number or title");
+    expect(logWarn.mock.calls.at(-1)![2].cause).toBe('RecallID 99999, Title " "');
   });
 });
 
