@@ -38,7 +38,7 @@ const run = async (page, text) => {
 test('try it: no stale answer, the example on bad JSON, curly quotes, and the fix as the headline', async () => {
   const browser = await chromium.launch();
   try {
-    const answers = [[200, { result: { status: 'completed', output: { valid: true } } }], [200, { result: { status: 'completed' } }], [400, { message: 'Missing iban.', details: { fix: "Send 'iban' in inputs." } }], [400, { message: 'Missing iban.' }]];
+    const answers = [[200, { result: { status: 'completed', output: { valid: true } } }], [200, { result: { status: 'completed' } }], [400, { message: 'Missing iban.', details: { fix: "Send 'iban' in inputs." } }], [400, { message: 'Missing iban.' }], [429, { message: 'Monthly free limit reached.', details: { fix: 'Retry next month.' } }], [400, { message: 'Too long.', details: { fix: 'Correct the request fields according to the validation message and resend the request.' } }]];
     const { page, sent } = await open(browser, '/tools/iban-validate', { api: (_p, n) => answers[n - 1] });
     const example = JSON.parse(await page.inputValue('#try-inputs'));
     await run(page);
@@ -55,6 +55,8 @@ test('try it: no stale answer, the example on bad JSON, curly quotes, and the fi
     assert.equal(await run(page, '{"iban": "\u201CSE\u201D"}'), "Send 'iban' in inputs. Nothing was charged.");
     assert.deepEqual(sent.at(-1).inputs, { iban: '\u201CSE\u201D' });
     assert.equal(await run(page), 'The API answered 400: Missing iban. Nothing was charged.');
+    assert.equal(await run(page), 'Monthly free limit reached. Retry next month. Nothing was charged.');
+    assert.equal(await run(page), 'Too long. Correct the request fields according to the validation message and resend the request. Nothing was charged.');
     assert.equal(await page.getAttribute('#try-inputs', 'autocorrect'), 'off');
   } finally { await browser.close(); }
 });

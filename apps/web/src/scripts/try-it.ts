@@ -4,6 +4,8 @@
 // reports that plainly instead of failing silently.
 import { track } from "./analytics";
 const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
+// The API's fix where it has nothing particular to say (apps/api/src/lib/errors.ts).
+const GENERIC_FIX = "Correct the request fields according to the validation message and resend the request.";
 // Phones turn typed quotes curly. Only for text that did not parse: curly quotes inside a value are valid.
 const parseInputs = (text: string): unknown => {
   try {
@@ -53,9 +55,13 @@ if (form) {
       }
       out.textContent = body ? JSON.stringify(body, null, 2) : raw.slice(0, 2000);
       out.hidden = false;
-      // The API's fix says what to do; its message is in the response shown below.
-      const problem = body?.details?.fix ?? `The API answered ${res.status}: ${body?.message ?? "see the response below"}`;
-      status.textContent = res.ok ? "Done. Nothing was charged." : `${sentence(problem)} Nothing was charged.`;
+      // The API's fix says what to do; its message is in the response shown below. A reached limit,
+      // and a fix that only points at the message, need the message first.
+      const fix = body?.details?.fix;
+      const message = body?.message;
+      let problem = sentence(fix ?? `The API answered ${res.status}: ${message ?? "see the response below"}`);
+      if (fix && message && (res.status === 429 || fix === GENERIC_FIX)) problem = `${sentence(message)} ${sentence(fix)}`;
+      status.textContent = res.ok ? "Done. Nothing was charged." : `${problem} Nothing was charged.`;
       track(res.ok && body?.result?.status === "completed" ? "tool_run_completed" : "tool_run_failed", form.dataset.slug);
     } catch {
       status.textContent = "This page could not reach the API from your browser. Copy the API call below and run it instead.";
