@@ -228,6 +228,13 @@ registerCapability("free-image-search", async (input: CapabilityInput) => {
     .map((p) => readPicture(p.title ?? "", p.imageinfo?.[0] ?? {}));
   const usable = read.flatMap((r) => ("image" in r ? [r.image] : []));
   const leftOut = (why: "licence" | "credit") => read.filter((r) => "left_out" in r && r.left_out === why).length;
+  if (!usable.length) {
+    const wide = minWidth > 1 ? ` at least ${minWidth} pixels wide` : "";
+    const why = read.length === 0
+      ? `'query' must match pictures on Wikimedia Commons; none${wide} matched.`
+      : `'query' must match pictures that may be reused. None of the ${read.length}${wide} that were looked at can be offered: ${leftOut("licence")} have no licence on this tool's list, ${leftOut("credit")} need a credit and name nobody to credit.`;
+    throw inputRefusal(why, "query", `Send 'query' as fewer or more common words, in English if you can${wide ? ", or a smaller 'min_width'" : ""}.`);
+  }
 
   return {
     output: {

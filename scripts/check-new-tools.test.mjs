@@ -51,6 +51,7 @@ const BASE = {
   "packages/mcp-server/package.json": `{"name":"strale-mcp"}`,
   "docs/release/pending-tool-releases.yaml": "tools: []\n",
   "docs/decisions/ACTIVE.md": "# Active\n",
+  "config/accepted-sources.json": JSON.stringify({ "DEC-20990101-A": ["register.example-gov.net"] }),
   "docs/company/DECISION-QUEUE.md": "## OPEN\n\n## DECIDED\n",
 };
 
@@ -566,6 +567,7 @@ const NOT_ACCEPTED = {
   "a decision that is not there": { "docs/decisions/ACTIVE.md": "# Active\n" },
   "a superseded decision": decided("The demo lookup may go on sale.", "feature: demo, superseded 2099-01-02 by DEC-20990102-A"),
   "a decision that stops the tool": decided("The demo lookup comes off sale."),
+  "a host the decision does not cover": { ...YES, "config/accepted-sources.json": JSON.stringify({ [DECISION]: ["other.example-gov.net"] }) },
   "a decision about another tool": { "docs/decisions/ACTIVE.md": YES["docs/decisions/ACTIVE.md"].replace(SLUG, "other-tool") },
 };
 for (const [name, files] of Object.entries(NOT_ACCEPTED)) {

@@ -13,7 +13,7 @@ Branch `claude/open-network-posts`, PR #1541.
 
 Still open:
 
-1. The launch check has no form for a source Petter accepted by name, so `npm run new-tools:check` still stops the tool on `RESALE_NOT_PERMITTED` and `CHECKS_PENDING`. The record stays `unverified` and the manifest `checks: pending`, because that is what the terms say. The check needs a small change with its own review before the onboarding workflow can run.
+1. Done on 2 January 2027: the launch check now accepts a source Petter accepted by name (`accepted_in` on its record, `docs/governance/protocols/SOURCE_RULES.md`), and `npm run new-tools:check` passes for this tool. The record stays `unverified` and the manifest `checks: pending`, because that is what the terms say. The Privacy page names the tool (DEC-20270102-P).
 2. The tool has not been run against live answers. The fixtures are invented and follow the published formats. The first live run should count how many Mastodon posts are left after the authors who do not allow indexing are taken out and posts from other servers are dropped: if few are, the tool is not worth selling as it is.
 
 ## 2 January: after the last review

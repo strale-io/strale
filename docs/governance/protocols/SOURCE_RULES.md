@@ -68,7 +68,8 @@ and tell Petter.
   How a yes like this is recorded: the source's record keeps `resale: "unverified"` and names the
   decision in `accepted_in`. That field is what lets its tools be listed. `npm run vendor-terms:check`
   refuses it unless the decision is active, is Petter's, accepts selling, and names the tool or the
-  question about it.
+  question about it. It also refuses a host we may not use, and every host not listed for that
+  decision in `config/accepted-sources.json`. Add a host there only when the decision covers it.
 
 ## Never (DEC-20261023-A)
 

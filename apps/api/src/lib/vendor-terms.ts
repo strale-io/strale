@@ -237,7 +237,8 @@ export const APPROVED_CALLER_PAGE_TOOLS: Readonly<Record<string, string>> = {
 /** What a record must hold for the question whether its tools may be sold. */
 type SaleTerms = Pick<VendorTermsRecord, "resale"> & { hosts?: readonly string[]; notice?: string; accepted_in?: string };
 
-const isBarred = (host: string): boolean =>
+/** A host we may not use, whatever its record says. */
+export const isBarred = (host: string): boolean =>
   findProhibitedTarget(host) !== null || [...PROHIBITED_UPSTREAM_HOSTS.keys()].some((barred) => host === barred || host.endsWith(`.${barred}`));
 
 /**

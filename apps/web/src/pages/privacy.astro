@@ -1,6 +1,6 @@
 ---
 // Privacy Policy (SITE-STRUCTURE.md page 17). It is a legal notice of
-// Moonlighter AB, so any change to it is Petter's (latest: DEC-20270102-C).
+// Moonlighter AB, so any change to it is Petter's (latest: DEC-20270102-P).
 // The two retention periods are read, not typed:
 //   audit-record retention        facts.static.retention_days_default
 //   longest configurable period   facts.static.retention_days_max_configurable
@@ -77,6 +77,12 @@ const maxPeriod = formatPeriod(maxDays);
           sent.
         </li>
       </ul>
+      <p>
+        Public posts search looks up public posts on mastodon.social when a
+        customer asks, and passes them on with the author's account name. We do
+        not keep the posts. To be left out of later answers, write to{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>
     </section>
 
     <section id="purposes">
@@ -184,9 +190,9 @@ const maxPeriod = formatPeriod(maxDays);
             </tr>
             <tr>
               <td>Geoapify (KEPTAGO LTD, Cyprus)</td>
-              <td>Address geocoding and validation (address-geocode, address-validate)</td>
+              <td>Address geocoding and validation (address-geocode, address-validate); finding the place a caller names (weather-lookup, local-business-search)</td>
               <td>EU</td>
-              <td>Address text sent in the call; Geoapify keeps data for successful requests up to 24 hours</td>
+              <td>Address text or place name sent in the call; Geoapify keeps data for successful requests up to 24 hours</td>
             </tr>
             <tr>
               <td>Resend</td>

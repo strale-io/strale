@@ -36,7 +36,10 @@ export const MAX_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const DO_MAX_TIMEOUT_SECO
 export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS");
 /** translate's longer default. */
 export const TRANSLATE_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const TRANSLATE_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "TRANSLATE_DEFAULT_TIMEOUT_SECONDS");
-/** The one tool with a longer default and a minimum budget (us-company-data-cobalt). */
+/** local-business-search's longer default, and the least budget it runs with. */
+export const LOCAL_BUSINESS_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const LOCAL_BUSINESS_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "LOCAL_BUSINESS_DEFAULT_TIMEOUT_SECONDS");
+export const LOCAL_BUSINESS_MIN_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const LOCAL_BUSINESS_MIN_TIMEOUT_SECONDS\s*=\s*(\d+)/, "LOCAL_BUSINESS_MIN_TIMEOUT_SECONDS");
+/** us-company-data-cobalt's longer default and the least budget it runs with. */
 export const COBALT_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const COBALT_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "COBALT_DEFAULT_TIMEOUT_SECONDS");
 export const COBALT_MIN_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const COBALT_MIN_TIMEOUT_SECONDS\s*=\s*(\d+)/, "COBALT_MIN_TIMEOUT_SECONDS");
 /** Tools whose measured latency is above this run asynchronously, in seconds (lib/execution-routing.ts). */

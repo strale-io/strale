@@ -10,7 +10,8 @@ import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../
  * (lib/vendor-terms.data.json): say who you are in the User-Agent, wait for
  * each request to finish before the next, at most 200 a minute for a named
  * client, stop for as long as a 429 or 503 says, and keep what can be kept for
- * a while. So all requests stand in one line, whichever tool they are for (the
+ * a while. This holds for one running server; production runs one
+ * (apps/api/railway-config.md). So all requests stand in one line, whichever tool they are for (the
  * limit counts our address, not the tool), and an answer is kept for an hour.
  */
 

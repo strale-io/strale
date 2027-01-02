@@ -148,7 +148,9 @@ const acceptedRow = (over = {}) => ({
   vendor: 'Demo Register', hosts: ['register.example-gov.net'], capabilities: ['demo-lookup'], resale: 'unverified', accepted_in: ACCEPT,
   decision_ref: `${ACCEPT} (accepted by Petter on 2099-01-01); docs/company/DECISION-QUEUE.md DQ-901`, ...over,
 });
-const problems = (row, decisions = entry()) => checkRecords([row], path => {
+const HOSTS = JSON.stringify({ [ACCEPT]: ['register.example-gov.net', 'api.llama.fi', 'api.linkedin.com'], 'DEC-20990101-B': ['later.example-gov.net'] });
+const problems = (row, decisions = entry(), hosts = HOSTS) => checkRecords([row], path => {
+  if (path === 'config/accepted-sources.json') return hosts;
   if (path === 'docs/decisions/ACTIVE.md') return `# Active\n\n${decisions}\n`;
   if (path === 'docs/company/DECISION-QUEUE.md') return QUEUE_TEXT;
   throw new Error('absent');
@@ -181,11 +183,18 @@ const REFUSED = {
   'something else in place of a decision': [{ accepted_in: 'Petter said yes' }, entry(), /number of the decision/],
   'terms that forbid resale': [{ resale: 'prohibited' }, entry(), /only to a row .*unverified/],
   'terms that allow resale': [{ resale: 'permitted', basis: 'published_terms' }, entry(), /only to a row .*unverified/],
+  'a host the decision does not cover': [{ hosts: ['register.example-gov.net', 'later.example-gov.net'] }, entry(), /^Demo Register: later\.example-gov\.net is not among the hosts of DEC-20990101-A/],
+  'another host under one it covers': [{ hosts: ['eu.register.example-gov.net'] }, entry(), /eu\.register\.example-gov\.net is not among/],
+  'a decision with no hosts listed': [{ accepted_in: 'DEC-20990101-C', decision_ref: 'DEC-20990101-C; DQ-901' }, entry({ id: 'DEC-20990101-C' }), /is not among the hosts of DEC-20990101-C/],
+  'a list of hosts that cannot be read': [{}, entry(), /accepted-sources\.json cannot be read/, '{'],
+  'a host we may not use, also when it is listed': [{ hosts: ['register.example-gov.net', 'api.llama.fi'] }, entry(), /cannot open api\.llama\.fi/],
+  'a host under a site on the blocklist': [{ hosts: ['api.linkedin.com'] }, entry(), /cannot open api\.linkedin\.com/],
+  'a row that names no host': [{ hosts: [] }, entry(), /names no host/],
   'a row that names no tool': [{ capabilities: [] }, entry(), /names no tool/],
 };
-for (const [name, [row, decisions, expected]] of Object.entries(REFUSED)) {
+for (const [name, [row, decisions, expected, hosts]] of Object.entries(REFUSED)) {
   test(`an acceptance is refused: ${name}`, () => {
-    const found = problems(acceptedRow(row), decisions);
+    const found = problems(acceptedRow(row), decisions, hosts);
     assert.ok(found.some(line => expected.test(line)), `${expected} not in ${JSON.stringify(found)}`);
   });
 }
@@ -193,6 +202,8 @@ for (const [name, [row, decisions, expected]] of Object.entries(REFUSED)) {
 test('the decisions that stopped a source do not pass for an acceptance of it', () => {
   for (const [decision, question, slug] of [['DEC-20270102-G', 'DQ-60', 'hacker-news-search'], ['DEC-20270102-H', 'DQ-62', 'whois-lookup'], ['DEC-20270102-H', 'DQ-62', 'domain-age-check'], ['DEC-20270102-D', 'DQ-53', 'gas-price-check'], ['DEC-20270102-D', 'DQ-48', 'customs-duty-lookup']]) {
     const row = acceptedRow({ capabilities: [slug], accepted_in: decision, decision_ref: `${decision}; ${question}` });
-    assert.notDeepEqual(checkRecords([row], read), [], `${decision} for ${slug}`);
+    // The host is listed here, so that only the decision's own text can refuse the row.
+    const listed = path => (path === 'config/accepted-sources.json' ? JSON.stringify({ [decision]: row.hosts }) : read(path));
+    assert.notDeepEqual(checkRecords([row], listed), [], `${decision} for ${slug}`);
   }
 });

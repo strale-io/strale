@@ -7,12 +7,16 @@
  * `npm run vendor-terms:check` and `npm run new-tools:check` both run it, so a field without a valid
  * decision does not reach main, and a decision that is later superseded fails until the field goes.
  *
- * What it cannot see: whether the decision covers every source on the record (a job-board system or a
- * server that came later, say), and conditions in its text. The reviewer reads the decision.
+ * A decision covers only the hosts listed for it in config/accepted-sources.json, so a job-board system
+ * or a server that comes later fails until somebody adds it there.
+ *
+ * What it cannot see: whether the decision's text really covers a host added to that list, and
+ * conditions in the text. The reviewer of such a change reads the decision.
  */
 import { QUEUE, section } from "./source-notices.mjs";
 
 export const DECISIONS = "docs/decisions/ACTIVE.md";
+export const ACCEPTED_HOSTS = "config/accepted-sources.json";
 export const DECISION_ID = /^DEC-\d{8}-[A-Z]+$/;
 
 const ACCEPTS = /\b(?:may be sold|may go on sale|goes? on sale|(?:is|are) accepted)\b/i;
@@ -26,6 +30,7 @@ export function acceptanceProblems(record, { read }) {
   if (record.resale !== "unverified") return [`accepted_in belongs only to a row whose terms leave resale open (unverified), and this one says "${record.resale}"`];
   if (!DECISION_ID.test(id ?? "")) return ["accepted_in must be the number of the decision in which Petter accepted selling it, such as DEC-20270102-D"];
   if (!record.capabilities?.length) return ["accepted_in is filled in, but the row names no tool"];
+  if (!record.hosts?.length) return ["accepted_in is filled in, but the row names no host"];
 
   let decisions, queue;
   try { decisions = read(DECISIONS); queue = read(QUEUE); } catch { return [`${DECISIONS} or ${QUEUE} cannot be read`]; }
@@ -39,6 +44,10 @@ export function acceptanceProblems(record, { read }) {
   if (!entries[0].includes("Decided by Petter")) problems.push(`${id} does not say "Decided by Petter"`);
   if (!ACCEPTS.test(headline) || STOPS.test(headline)) problems.push(`the headline of ${id} does not say that Petter accepts selling it: "${headline}"`);
   if (!new RegExp(`\\b${id}\\b`).test(record.decision_ref ?? "")) problems.push(`decision_ref does not name ${id}`);
+
+  let listed;
+  try { listed = JSON.parse(read(ACCEPTED_HOSTS)); } catch { problems.push(`${ACCEPTED_HOSTS} cannot be read`); }
+  if (listed) for (const host of record.hosts) if (!Array.isArray(listed[id]) || !listed[id].includes(host)) problems.push(`${host} is not among the hosts of ${id} in ${ACCEPTED_HOSTS}: add it only if the decision covers that source, otherwise ask Petter`);
 
   // What an entry lists as "Not covered" is no acceptance of it.
   const covered = entries[0].split(/\bNot covered\b/i)[0];

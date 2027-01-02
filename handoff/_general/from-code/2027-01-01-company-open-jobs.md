@@ -3,7 +3,7 @@ Intent: record what `company-open-jobs` reads, what the job-board systems' terms
 # company-open-jobs (1 January 2027)
 
 - New paid tool, €0.05, not onboarded and not on sale. It lists a company's open jobs from its public board on Greenhouse, Ashby or Recruitee, with totals by team and place.
-- Petter said yes on 2 January 2027 (DEC-20270102-E, DQ-57): the terms of all three are silent for outside readers, the tool may open the company's own website, and the label is name. The records stay `unverified`, because that is what the terms say. `npm run new-tools:check -- --slug company-open-jobs` still fails on TERMS: the check has no form for a source Petter accepted by name, so it needs a reviewed change before the onboarding workflow can run. Do not write `permitted` to make it pass.
+- Petter said yes on 2 January 2027 (DEC-20270102-E, DQ-57): the terms of all three are silent for outside readers, the tool may open the company's own website, and the label is name. The records stay `unverified`, because that is what the terms say. Each record names the decision in `accepted_in`, which the launch check has read since the same day, so `npm run new-tools:check -- --slug company-open-jobs` passes. Do not write `permitted` in its place.
 - Recruitee's record does not show up in that check, because its host name is made at run time (`{company}.recruitee.com`). The manifest's `upstream_note` says so.
 
 ## Systems left out (terms read 1 January 2027)
@@ -45,6 +45,6 @@ A page over 8 MB is refused (`MAX_CAREERS_PAGE_BYTES`); the largest real careers
 ## After the yes
 
 1. Done on 2 January 2027: the label is confirmed, and the three terms records name the decision. `data_access.checks` stays `pending`, as for `charity-lookup-uk`: a test allows `recorded` only where the terms permit resale.
-2. Give the launch check a form for a source the founder accepted by name (see above).
+2. Done on 2 January 2027: the launch check accepts a source the founder accepted by name (see above). A fourth system needs its host in `config/accepted-sources.json`, and so a decision that covers it.
 3. Onboard it hidden through the normal pipeline, run the known answer in production, and call it once by name, by domain and by board address.
 4. Add the three systems to the weekly source checks if it starts to sell.

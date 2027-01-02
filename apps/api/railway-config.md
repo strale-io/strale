@@ -45,7 +45,15 @@ Since 1 January 2027 Railway does not read a `railway.json` from this repository
 
 - Image: the root `Dockerfile` (multi-stage, Node 22, starts as root so the OCR step can drop its children to the `strale-ocr` user). There is no `apps/api/Dockerfile`. The builder is Dockerfile, path `Dockerfile`; the deploy build log must show a Dockerfile build, not Railpack.
 - Start command: `node apps/api/dist/index.js` (the Dockerfile `CMD`)
-- Health check: `GET /health/ready` (database reachable, writes nothing), 300 s window. 1 replica. `/health/deep` (writes a probe row, 6 calls per minute per IP) is for operators and the CI boot probe only.
+- Health check: `GET /health/ready` (database reachable, writes nothing), 300 s window. 1 replica (see the note below). `/health/deep` (writes a probe row, 6 calls per minute per IP) is for operators and the CI boot probe only.
+
+Before raising the replica count: some tools keep their pace towards a source in memory, for each running server, so two servers ask twice as often.
+
+- Wikimedia (`capabilities/lib/wikimedia.ts`: free-image-search and the other Wikimedia tools): one request at a time, at most 170 a minute. Their rule is 200 a minute and no overlapping requests, so a second server breaks it.
+- mastodon.social (`capabilities/public-posts-search.ts`): 20 a minute, where 60 are allowed. Three servers still fit.
+- Both stop when the source asks us to wait, but only the server that was asked stops.
+
+`takeUpstreamSlot` in `lib/db-rate-limit.ts` counts for all servers together, which would do for Mastodon's pace. It keeps neither a line of one nor a wait the source asked for, so Wikimedia needs more than that. During a deploy the old and the new server overlap for a short time.
 
 ---
 

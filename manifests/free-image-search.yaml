@@ -97,7 +97,7 @@ output_schema:
   properties:
     images:
       type: array
-      description: "The pictures, best match first. Empty when nothing usable was found."
+      description: "The pictures, best match first. A search that finds none is refused and not charged."
       items:
         type: object
         properties:
@@ -189,7 +189,8 @@ limitations:
   - title: The first 50 matches only
     text: >-
       One search looks at the 50 best matches and returns the usable ones, at most 30. Pictures with another licence, an
-      unclear one or no name for the credit are left out and counted.
+      unclear one or no name for the credit are left out and counted. When none is left, the call is refused and not
+      charged.
     category: coverage
     severity: info
     workaround: Search with more exact words.

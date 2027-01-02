@@ -58,7 +58,7 @@ let sent: number[] = [];
 const DEFAULT_WAIT_MS = 5 * 60_000;
 /** The longest we stay away, so that a faulty Retry-After cannot stop the tool until a restart. */
 const LONGEST_WAIT_MS = 24 * 60 * 60_000;
-/** No request before this time. Like the pace, it is for each running server and forgotten on a restart; production runs one. */
+/** No request before this time. Like the pace, it is for each running server and forgotten on a restart; production runs one (apps/api/railway-config.md). */
 let waitUntil = 0;
 
 /** Tests only. */

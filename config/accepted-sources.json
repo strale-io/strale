@@ -1,0 +1,24 @@
+{
+  "_": "The hosts each decision of Petter covers when a source's terms leave resale open (accepted_in in apps/api/src/lib/vendor-terms.data.json). vendor-terms:check refuses any other host. Add one only when the decision's text covers that source; otherwise it is a new question for Petter.",
+  "DEC-20270102-D": [
+    "api.opencnpj.org",
+    "bl.spamcop.net",
+    "findthatcharity.uk",
+    "pubapi.registry.google",
+    "rdap.identitydigital.services",
+    "rdap.nixiregistry.in",
+    "rdap.publicinterestregistry.org",
+    "rdap.sgnic.sg",
+    "rdap.verisign.com"
+  ],
+  "DEC-20270102-E": [
+    "api.ashbyhq.com",
+    "boards-api.greenhouse.io",
+    "boards.greenhouse.io",
+    "jobs.ashbyhq.com",
+    "recruitee.com"
+  ],
+  "DEC-20270102-F": [
+    "mastodon.social"
+  ]
+}

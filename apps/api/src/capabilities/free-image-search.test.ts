@@ -77,9 +77,17 @@ describe("free-image-search", () => {
     expect(calls[0].searchParams.get("gsrsearch")).toBe("cat dog insource x filetype pdf filetype:bitmap|drawing filew:>2000");
   });
 
-  it("[not-found] answers with an empty list when nothing matches", async () => {
+  it("[not-found] refuses, uncharged, when nothing matches", async () => {
     reply = () => json(live.none);
-    expect(await run({ query: "qzxvwkjh" })).toMatchObject({ images: [], returned: 0, looked_at: 0 });
+    await expect(run({ query: "qzxvwkjh" })).rejects.toMatchObject({ isCapabilityRefusal: true, message: "'query' must match pictures on Wikimedia Commons; none matched." });
+    await expect(run({ query: "qzxvwkjh", min_width: 4000 })).rejects.toThrow("none at least 4000 pixels wide matched");
+  });
+
+  it("[not-found] refuses, uncharged, when no picture found may be offered, and says why", async () => {
+    const unusable = live.pages.filter((p) => p.title === "File:Air Asia Taylor Swift logojet.jpg");
+    expect(unusable).toHaveLength(1);
+    reply = () => json({ batchcomplete: true, query: { pages: unusable } });
+    await expect(run({ query: "swift" })).rejects.toThrow("None of the 1 that were looked at can be offered: 1 have no licence on this tool's list, 0 need a credit");
   });
 
   it.each([

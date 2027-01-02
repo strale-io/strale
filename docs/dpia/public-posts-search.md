@@ -114,8 +114,8 @@ Petter was told of both, accepted them and approved the sale on 2 January 2027
 
 We do not write to each author. The ground proposed for that is Art. 14(5)(b), a
 disproportionate effort: we keep no address and no posts, and a message to
-everyone in every answer would intrude more than the search does. The Privacy page must name this tool, its source and the address for
-objections before the tool is listed.
+everyone in every answer would intrude more than the search does. The Privacy page names this tool, its source and the address for
+objections (section 2, text approved in DEC-20270102-P).
 
 ## 7. Consultation
 

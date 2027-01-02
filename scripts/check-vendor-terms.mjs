@@ -7,8 +7,12 @@ import { readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { tsImport } from 'tsx/esm/api';
 import { acceptanceProblems } from './source-acceptances.mjs';
 import { noticeProblems, queueOnMain, silentProblems } from './source-notices.mjs';
+
+// The listing job's own test for a host we may not use, not a copy of it.
+const { isBarred } = await tsImport('../apps/api/src/lib/vendor-terms.ts', import.meta.url);
 
 export const REGISTER = 'apps/api/src/lib/vendor-terms.data.json';
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
@@ -50,7 +54,10 @@ export function checkRecords(records, read) {
       fail('a silent row in use needs notice, public_source: true and about_people: false, or official_register: true when it names people (DEC-20270101-A, number 2; DEC-20270102-D)');
     }
     // Terms that leave resale open, which Petter accepted in a decision. The listing job trusts this field.
-    if (r.accepted_in !== undefined) for (const why of acceptanceProblems(r, { read })) fail(why);
+    if (r.accepted_in !== undefined) {
+      for (const why of acceptanceProblems(r, { read })) fail(why);
+      for (const host of (r.hosts ?? []).filter(isBarred)) fail(`accepted_in cannot open ${host}, which is on the list of sources we may not use`);
+    }
     if (r.basis === 'written_permission' || r.permission !== undefined) {
       const p = r.permission;
       if (!p || !date(p.received_on) || !date(p.accepted_on) || p.accepted_by !== 'petter'
