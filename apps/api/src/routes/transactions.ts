@@ -232,6 +232,7 @@ transactionsRoute.get(
         apiError(
           "not_found",
           "Transaction not found. Paid transaction lookups require an API key.",
+          { fix: "Check the transaction id. If the call was made with an API key, send that account's key in the Authorization: Bearer <api_key> header." },
         ),
         404,
       );

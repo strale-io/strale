@@ -49,6 +49,15 @@ export function isPlaceholderBearer(token: string): boolean {
   return LITERALS.has(value.toLowerCase().replaceAll("-", "_"));
 }
 
+/** Said on the keyless price quote, so that a caller who meant to send a key learns that none arrived. */
+export const NO_KEY_READ =
+  "Your Authorization header was empty or a placeholder, so no API key was read. To pay from your Strale wallet instead, send 'Authorization: Bearer <api_key>' with your key.";
+
+/** Whether an Authorization header was sent with nothing, or only a template, where the key goes. For wording only: it decides nothing about access. */
+export function isUnfilledAuthorization(header: string | null | undefined): boolean {
+  return header != null && isPlaceholderBearer(header.trim().replace(/^bearer(\s+|$)/i, ""));
+}
+
 let placeholderCount = 0;
 
 /** How many placeholder headers this process has read as "no key". */

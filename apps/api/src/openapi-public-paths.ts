@@ -41,7 +41,7 @@ for (const [method, path, summary] of endpoints) {
 const execute = additionalPublicPaths["/v1/solutions/{slug}/execute"].post as Record<string, unknown>;
 execute.security = [{ BearerAuth: [] }];
 execute.requestBody = { required: true, content: { "application/json": { schema: {
-  type: "object", required: ["inputs"], properties: { inputs: { type: "object", additionalProperties: true }, max_price_cents: { type: "integer", minimum: 1 } },
+  type: "object", required: ["inputs"], properties: { inputs: { type: "object", additionalProperties: true }, max_price_cents: { type: "integer", minimum: 1 }, dry_run: { type: "boolean", description: "If true, returns the price and your balance without running or charging." } },
 } } } };
 execute.responses = {
   "200": { description: "The steps' results. `result.provenance.attributions` lists the notices the steps' sources ask for (`tool`, `attribution`, and the licence where the source names one); it is absent when no step has one. Keep them with the data if you pass it on. A bundle paid over x402 returns the same list in `_meta.provenance`, and GET /v1/transactions/{id} returns it in `provenance`." },

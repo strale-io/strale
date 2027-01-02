@@ -113,6 +113,18 @@ describe("GET /v1/transactions/:id — F-A-005 redaction", () => {
   });
 });
 
+describe("a transaction that is not found without a key", () => {
+  it("gets advice about the call, not about the account's list of keys", async () => {
+    const app = await loadApp();
+    mockLimit.mockResolvedValueOnce([]);
+    const res = await app.request("/v1/transactions/11111111-1111-4111-8111-111111111111");
+    expect(res.status).toBe(404);
+    const body = await res.json() as any;
+    expect(body.details.fix).toContain("Check the transaction id.");
+    expect(body.details.fix).not.toContain("api-keys");
+  });
+});
+
 describe("a transaction id that is not a UUID", () => {
   it.each([
     ["GET", "/v1/transactions/not-a-uuid"],

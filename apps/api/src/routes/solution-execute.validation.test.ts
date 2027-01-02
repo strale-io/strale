@@ -28,6 +28,7 @@ vi.mock("../lib/middleware.js", () => ({
 }));
 vi.mock("../lib/rate-limit.js", () => ({ rateLimitByKey: () => async (_c: unknown, next: () => Promise<void>) => next() }));
 vi.mock("./do.js", () => ({ spendCapWouldExceed: vi.fn() }));
+vi.mock("../lib/wallet-service.js", () => ({ readWalletSnapshot: async () => ({ balanceCents: 200, heldCents: 0, availableCents: 200 }) }));
 vi.mock("../lib/wallet-reservations.js", () => ({ reserve: state.reserve, capture: vi.fn(), release: vi.fn() }));
 vi.mock("../lib/solution-executor.js", () => ({ executeSolution: state.execute, stepsThatRan: () => [] }));
 vi.mock("../lib/log.js", () => ({ logError: vi.fn(), logWarn: vi.fn() }));
@@ -76,6 +77,30 @@ describe("POST /v1/solutions/:slug/execute input validation", () => {
     // The DB mock refuses to open a transaction: reaching it proves validation passed.
     expect(state.transactions).toBe(1);
     expect(res.status).not.toBe(400);
+  });
+});
+
+describe("POST /v1/solutions/:slug/execute dry_run and misspelt fields", () => {
+  const inputs = { org_number: "5560000000" };
+
+  // Ignored before: the bundle ran and was charged.
+  it("dry_run: true gives the price and runs nothing", async () => {
+    const res = await post({ inputs, dry_run: true });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ dry_run: true, would_execute: "test-solution", price_cents: 50 });
+    expectNothingCharged();
+  });
+
+  it.each([["dry_run", "true"], ["dryRun", true], ["maxPriceCents", 10], ["max_price", 10]])("refuses %s=%j before anything runs", async (field, value) => {
+    const res = await post({ inputs, [field]: value });
+    expect(res.status).toBe(400);
+    expect((await res.json() as any).message).toContain(field.startsWith("max") ? "max_price_cents" : "dry_run");
+    expectNothingCharged();
+  });
+
+  it("dry_run: false or null, and other unknown fields, run the bundle as before", async () => {
+    for (const extra of [{ dry_run: false }, { dry_run: null }, { dryRun: false }, { min_sqs: 50 }]) await post({ inputs, ...extra });
+    expect(state.transactions).toBe(4);
   });
 });
 
