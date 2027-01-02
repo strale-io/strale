@@ -10,7 +10,7 @@ flagship (DEC-20261023-B).
 **How we work** (Petter, DEC-20270102-L; `docs/company/HOW-WE-WORK.md`):
 
 1. Tools cost almost nothing to keep: add many, keep them.
-2. Nobody knows where demand comes from: many tools in ever more channels.
+2. Nobody knows where demand comes from: many tools in more channels.
 3. Agents add tools, and find and fix faults, unasked.
 4. Stay within the law, not overly careful: act, then tell ("Only Petter decides" holds).
 5. Aim high; build Strale to run itself. Finished work goes on sale at once.
