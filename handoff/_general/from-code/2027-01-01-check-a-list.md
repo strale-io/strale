@@ -19,8 +19,8 @@ Intent: let someone with a spreadsheet, or an agent with one API call, check up 
 - **Deletion:** the file and answers go 7 days after upload, unstarted files after 24 hours (`lib/lists/purge.ts`), whatever the
   switch says and whatever the calls are doing. An upload's `Idempotency-Key` leaves a hash for 90 days, so a late repeat is refused.
 - **The hash of the input goes too:** `transactions.idempotency_fingerprint` is now in `customer-content.ts`, so a deleted list, the 90-day
-  and 3-year sweeps and account closure all clear it. The integrity hash does not cover it. Rows redacted before this keep theirs, and
-  `DELETE /v1/transactions/{id}` has its own column list and still leaves it.
+  and 3-year sweeps, account closure and `DELETE /v1/transactions/{id}` all clear it. The integrity hash does not cover it. Rows redacted
+  before this keep theirs.
 - **Hourly spend limits:** a list waits while the hour can make room. When one call costs more than the whole limit, it stops with
   `account_hourly_limit_too_low` or `key_hourly_limit_too_low`, and can be continued once the limit is raised.
 - **DNS:** when the caller's domain does not answer but Strale's resolver does, the failure no longer counts towards closing the tool
@@ -33,5 +33,6 @@ Intent: let someone with a spreadsheet, or an agent with one API call, check up 
   examples in the database (`john@`, `sales@`). They need one change together, with a migration.
 - **Left out:** VAT numbers. No terms on file say that the EU's VIES service may be used in bulk. Domain age: registries limit automated volume.
 - **Not linked yet:** the page is in no menu and no sitemap, and is `noindex`, so a person reaches it only by its address.
-- **Open for Petter:** where the page is linked from, and one sentence on the Privacy page: its section 6 gives one storage time for
-  everything sent to the API, and a checked list goes sooner (7 days; 24 hours if it is not started).
+- **Privacy page:** section 6 states the deletion times in Petter's words (DEC-20270102-P). If `LIST_KEEP_DAYS` or
+  `LIST_QUOTE_KEEP_HOURS` changes, that text is his to change.
+- **Open for Petter:** where the page is linked from.

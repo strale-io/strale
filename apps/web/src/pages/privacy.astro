@@ -1,6 +1,6 @@
 ---
 // Privacy Policy (SITE-STRUCTURE.md page 17). It is a legal notice of
-// Moonlighter AB, so any change to it is Petter's (latest: DEC-20270102-C).
+// Moonlighter AB, so any change to it is Petter's (latest: DEC-20270102-P).
 // The two retention periods are read, not typed:
 //   audit-record retention        facts.static.retention_days_default
 //   longest configurable period   facts.static.retention_days_max_configurable
@@ -271,6 +271,10 @@ const maxPeriod = formatPeriod(maxDays);
           Art.&nbsp;30 (records of processing) for the same period as the audit
           itself; redacted in place when retention expires so the audit-chain
           integrity hash remains verifiable.
+          We delete a list you upload, and its answers, 7 days after you upload
+          it or when you ask. A file you never start is deleted after 24 hours.
+          A record of each check stays, as for other calls: which tool, when,
+          what it cost and its coded fingerprints, not the value itself.
         </li>
         <li>
           <strong>Trial-credit record:</strong> a SHA-256 hash of the email
