@@ -80,6 +80,9 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   // caller check: any executor naming one fails against `capabilities: []`.
   ["zen.spamhaus.org", "Spamhaus' free public DNSBL mirrors are for non-commercial use"],
   ["b.barracudacentral.org", "Barracuda's terms could not be read (HTTP 403), and unread terms count as not permitted"],
+  // 2027-01-02 (Petter: "Stop it and ask", DEC-20270102-G; hacker-news-search).
+  // Recorded in VENDOR_TERMS_RECORDS below.
+  ["hn.algolia.com", "Hacker News: Y Combinator's terms bar commercial use unless expressly authorized, and no authorization is on record"],
 ]);
 
 /** Every prohibited host named in `text` as a URL (scheme://host). */

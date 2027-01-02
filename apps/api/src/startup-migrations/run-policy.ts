@@ -171,4 +171,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0222_checkLists: { policy: "every_boot", reason: "its unique indexes are what allow one running list per account and one list per Idempotency-Key; schema validation does not check them, so a re-run restores a dropped one" },
   runMigration0225_clearNotKeptAnswers: { policy: "every_boot", reason: "the old build can write one more answer during a deploy; rows already cleared or in the new form are not touched" },
   runMigration0226_usBankCheckTextNumber: { policy: "once", reason: "turns one tool's stored numeric certificate numbers into text, guarded on the value still being a number; suites created later already hold text, so a re-run changes nothing" },
+  runMigration0230_pauseHackerNewsSearch: { policy: "every_boot", reason: "returns normally with its work deferred when the boot sync has not cleared the capability yet; both steps are guarded on the withheld state and write only over no reason or a vendor: marker, so a re-run cannot undo a relisting or rewrite another deliberate reason" },
 };

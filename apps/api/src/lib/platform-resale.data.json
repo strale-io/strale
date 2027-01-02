@@ -1,6 +1,6 @@
 {
-  "as_of": "2027-01-01",
-  "list_digest": "5b39aeb1eb3d5c6c",
+  "as_of": "2027-01-02",
+  "list_digest": "035a91a5f98af727",
   "tools": {
     "academic-paper-search": "checking",
     "accessibility-audit": "caller_source",
@@ -141,7 +141,6 @@
     "google-news-search": "checking",
     "google-search": "limited",
     "greek-company-data": "open_terms",
-    "hacker-news-search": "checking",
     "header-security-check": "caller_source",
     "holiday-calendar": "open_terms",
     "hong-kong-company-data": "checking",

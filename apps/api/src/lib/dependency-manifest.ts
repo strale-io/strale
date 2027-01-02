@@ -648,6 +648,8 @@ export const PROVIDERS: DependencyProvider[] = [
     },
     capabilities: ["hacker-news-search"],
     tier: "free",
+    // Paused 2027-01-02 (DEC-20270102-G, block 0230): its terms do not cover our use.
+    held: true,
   },
   {
     name: "met-norway",

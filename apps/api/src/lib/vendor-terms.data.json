@@ -1729,16 +1729,18 @@
     "capabilities": [
       "hacker-news-search"
     ],
-    "resale": "unverified",
+    "resale": "prohibited",
+    "basis": "published_terms",
     "terms_url": "https://www.ycombinator.com/legal",
     "accessed": "2027-01-01",
     "how_read": "Read once each: the Hacker News API page (github.com/HackerNews/API), Y Combinator's Terms of Use, the Hacker News guidelines, FAQ and robots.txt, the hn.algolia.com API page and robots.txt, the README of algolia/hn-search, and Algolia's general terms of service.",
     "findings": [
       "For reading: the official API page says 'we're making the public Hacker News data available in near real time' and 'There is currently no rate limit.' It names no condition on use. It describes hacker-news.firebaseio.com, which has no search; hacker-news-search calls hn.algolia.com instead.",
       "Against selling: Y Combinator's Terms of Use cover its site and name the Hacker News Guidelines as part of them. They say: 'Unless otherwise expressly authorized herein or in the Site, you agree not to display, distribute, license, perform, publish, reproduce, duplicate, copy, create derivative works from, modify, sell, resell, exploit, transfer or upload for any commercial purposes, any portion of the Site, use of the Site, or access to the Site.' They also bar 'any data mining, robots, scraping or similar data gathering or extraction methods'.",
-      "Not settled: whether the public API is an express authorization that reaches a paid service, and whether the terms reach Algolia's copy. The hn.algolia.com API page shows no text without JavaScript, its robots.txt answers 404, and the README states no terms. Algolia's general terms are written for its own subscribers."
+      "Not settled in our favour: nothing read says that the public API is an express authorization that reaches a paid service. Whether the terms reach Algolia's copy is open too: the hn.algolia.com API page shows no text without JavaScript, its robots.txt answers 404, the README states no terms, and Algolia's general terms are written for its own subscribers.",
+      "Petter decided on 2027-01-02 to stop selling it and ask Y Combinator in writing. hacker-news-search is paused since then (DEACTIVATED, block 0230) and the source is no longer probed. It returns only on a written yes."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-60 (open); DEC-20270101-D"
+    "decision_ref": "DEC-20270102-G; docs/company/DECISION-QUEUE.md DQ-60"
   },
   {
     "vendor": "Companies House (UK)",

@@ -202,7 +202,7 @@ const monitorsPublished = monitorsLaunched();
 
 /** lib/not-kept-outputs.ts. A customer whose connection drops after the charge must know this beforehand. */
 const NOT_KEPT_EXCEPTION =
-  "Exception: some answers are posts written by other people, such as those of hacker-news-search. We send them once and do not keep them. A repeat then returns a record of the call without the posts, at no charge, even if the first answer never reached you.";
+  "Exception: some answers are posts written by other people on public networks. We send them once and do not keep them. A repeat then returns a record of the call without the posts, at no charge, even if the first answer never reached you.";
 
 export const openApiSpec = {
   openapi: "3.1.0",

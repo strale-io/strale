@@ -421,6 +421,12 @@ const DEACTIVATED = new Map<string, string>([
     "shipping-cost-estimate",
     "paused 2026-12-30 (Petter, 2026-12-30, \"do a screen first to see if we can find alternative sources. if not, take it off.\", then \"yes\" to \"Should I take the shipping cost tool off sale while I check and rebuild it?\") until its prices have a source: the 36 base prices and the weight steps in the tool name no carrier price list, and none was found for them. Block 0201 records the reason in the database. Relist only once every price comes from a named carrier price list whose terms permit this use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
   ],
+  // Petter, 2027-01-02 (DEC-20270102-G). Block 0230 records the reason in the
+  // database and withholds every solution with the tool as a step (none today).
+  [
+    "hacker-news-search",
+    "paused 2027-01-02 (Petter, 2027-01-02, \"Stop it and ask\", DEC-20270102-G): it reads Hacker News through hn.algolia.com, and Y Combinator's Terms of Use (https://www.ycombinator.com/legal, read 2027-01-01) say: \"Unless otherwise expressly authorized herein or in the Site, you agree not to display, distribute, license, perform, publish, reproduce, duplicate, copy, create derivative works from, modify, sell, resell, exploit, transfer or upload for any commercial purposes, any portion of the Site, use of the Site, or access to the Site.\" Block 0230 records the reason in the database. Relist only once Y Combinator has said yes in writing: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+  ],
   // ─── UK property vertical, parked 2026-04-28 ─────────────────────────────
   // Built on 2026-04-11 in a fast push to claim ground after a Reddit
   // competitor post (Journal 33f67c87...d9049b). Audit on 2026-04-21
