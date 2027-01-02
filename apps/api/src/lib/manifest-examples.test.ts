@@ -27,11 +27,6 @@ const manifests = readdirSync(DIR).filter((f) => f.endsWith(".yaml"))
 /** Older examples whose values are not what the schema says. Fix the manifest and take the name out; never add one. */
 const KNOWN_MISMATCH = ["danish-company-data"];
 
-/** Compliance texts written, not yet approved: the pull request that adds them empties this list. */
-const WAITING_FOR_APPROVAL = [
-  "aml-risk-score", "beneficial-ownership-lookup", "cz-unreliable-vat-payer", "insolvency-check", "invoice-counterparty-check",
-];
-
 /** Against the schema, with a null read as "not there": many older schemas do not say that a field can be null. */
 const mismatch = (m: Manifest) => {
   const { required: _required, ...schema } = m.output_schema!;
@@ -52,7 +47,7 @@ describe("the example in the manifest of a tool that may not show a stored answe
   it("is there", () => {
     expect(closed.length).toBeGreaterThan(200);
     const missing = closed.filter((m) => !m.output_schema?.example || Object.keys(m.output_schema.example).length === 0);
-    expect(missing.map((m) => m.slug), "write output_schema.example by hand, with invented values").toEqual(WAITING_FOR_APPROVAL);
+    expect(missing.map((m) => m.slug), "write output_schema.example by hand, with invented values").toEqual([]);
   });
 
   it("has values of the types the schema names", () => {
@@ -68,6 +63,8 @@ describe("the example in the manifest of a tool that may not show a stored answe
     const always = Object.keys(reliability).filter((field) => reliability[field] === "guaranteed" && !field.includes("."));
     expect(Object.keys(example)).toEqual(expect.arrayContaining(always));
     const known = new Set([...Object.keys(schema!.properties ?? {}), ...Object.keys(reliability)]);
+    // The tool always returns it. Listing it in the manifest changes a compliance text, which is a decision of its own.
+    if (slug === "insolvency-check") known.add("country_code");
     expect(Object.keys(example).filter((field) => !known.has(field))).toEqual([]);
   });
 

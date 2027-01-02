@@ -187,6 +187,7 @@ import { runMigration0209_fdaSafetySearchPersonalData } from "../startup-migrati
 import { runMigration0210_personalDataLabels } from "../startup-migrations/blocks/0210-personal-data-labels.js";
 import { runMigration0212_listUsOpenFdaTools } from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
 import { runMigration0213_listSearchAndRead } from "../startup-migrations/blocks/0213-list-search-and-read.js";
+import { runMigration0215_writtenExamples } from "../startup-migrations/blocks/0215-written-examples.js";
 import { runMigration0216_repriceNineTools } from "../startup-migrations/blocks/0216-reprice-nine-tools.js";
 import { runMigration0217_riskNarrativeInputLimit } from "../startup-migrations/blocks/0217-risk-narrative-input-limit.js";
 import { runMigration0218_mailCheck } from "../startup-migrations/blocks/0218-mail-check.js";
@@ -338,6 +339,7 @@ export * from "../startup-migrations/blocks/0209-fda-safety-search-personal-data
 export * from "../startup-migrations/blocks/0210-personal-data-labels.js";
 export * from "../startup-migrations/blocks/0212-list-us-openfda-tools.js";
 export * from "../startup-migrations/blocks/0213-list-search-and-read.js";
+export * from "../startup-migrations/blocks/0215-written-examples.js";
 export * from "../startup-migrations/blocks/0216-reprice-nine-tools.js";
 export * from "../startup-migrations/blocks/0217-risk-narrative-input-limit.js";
 export * from "../startup-migrations/blocks/0218-mail-check.js";
@@ -492,6 +494,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0210_personalDataLabels,
   runMigration0212_listUsOpenFdaTools,
   runMigration0213_listSearchAndRead,
+  runMigration0215_writtenExamples,
   runMigration0216_repriceNineTools,
   runMigration0217_riskNarrativeInputLimit,
   runMigration0218_mailCheck,

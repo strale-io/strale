@@ -368,8 +368,7 @@ export function decideFieldAuthority(
  * runtime-owned: keep it on write and do not count it as drift. A manifest
  * that declares an example still wins. Only tools that may show a
  * stored answer get one there (example-output-policy.ts); every other tool's
- * example is written by hand in its manifest (manifest-examples.test.ts names
- * the few still to come).
+ * example is written by hand in its manifest (manifest-examples.test.ts).
  */
 export function withRuntimeExample(manifestSchema: unknown, storedSchema: unknown): unknown {
   const isObject = (v: unknown): v is Record<string, unknown> => v != null && typeof v === "object" && !Array.isArray(v);

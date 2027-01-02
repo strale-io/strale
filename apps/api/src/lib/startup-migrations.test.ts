@@ -1622,6 +1622,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0210_personalDataLabels",
       "runMigration0212_listUsOpenFdaTools",
       "runMigration0213_listSearchAndRead",
+      "runMigration0215_writtenExamples",
       "runMigration0216_repriceNineTools",
       "runMigration0217_riskNarrativeInputLimit",
       "runMigration0218_mailCheck",
