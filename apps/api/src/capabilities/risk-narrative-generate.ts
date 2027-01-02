@@ -348,9 +348,10 @@ type Level = keyof typeof LEVEL_SCORES;
  * The risk a check reports about what it looked at. "low" counts for adverse
  * media only, where it means that news was found (adverse-media-check.ts
  * computeRiskLevel); for an IP address or a package it is an ordinary answer.
+ * Callers send results from other tools too, so the letter case does not matter.
  */
 function reportedRisk(checkName: string, result: any): Level | null {
-  const level = result?.risk_level;
+  const level = typeof result?.risk_level === "string" ? result.risk_level.trim().toLowerCase() : null;
   if (level === "medium" || level === "high" || level === "critical") return level;
   return level === "low" && /(?:^|-)adverse-media(?:-|$)/.test(checkName) ? "low" : null;
 }

@@ -54,6 +54,17 @@ describe("adverse media in the assessment without a model", () => {
     expect(out.summary).not.toContain("No risk indicators");
   });
 
+  it.each([
+    ["HIGH", "high", 75],
+    [" Critical ", "critical", 90],
+    ["Medium", "medium", 50],
+    ["LOW", "low", 25],
+  ])("a level written as '%s' is the same finding", async (sent, level, score) => {
+    const out = await assess({ "adverse-media-check": { risk_level: sent, total_hits: 3 } });
+    expect(out).toMatchObject({ risk_level: level, risk_score: score, passed_checks: ["vat validate", "sanctions check"] });
+    expect(out.flags).toEqual([expect.objectContaining({ source_check: "adverse-media-check", severity: level })]);
+  });
+
   it("without news it is a pass", async () => {
     const out = await assess({ "adverse-media-check": { risk_level: "none", total_hits: 0 } });
     expect(out).toMatchObject({ risk_level: "none", risk_score: 0, flags: [] });
