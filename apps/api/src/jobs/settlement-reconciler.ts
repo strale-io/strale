@@ -257,6 +257,13 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
             settlementId: intent.settlementId,
             transactionId: existing[0].id,
           });
+          // The request may have left an orphan row before it turned out that
+          // its record was written. Left open, it asks an operator to refund a
+          // call that was delivered.
+          await db
+            .update(x402OrphanSettlements)
+            .set({ reconciledAt: new Date(), reconciliationStatus: "already_recorded" })
+            .where(and(eq(x402OrphanSettlements.settlementId, intent.settlementId), isNull(x402OrphanSettlements.reconciledAt)));
           summary.discharged += 1;
           continue;
         }
