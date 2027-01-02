@@ -40,7 +40,7 @@ const WELCOME_TEMPLATE = {
     documentation: "https://strale.io/docs",
     openapi: "https://api.strale.io/openapi.json",
     pricing: "https://api.strale.io/v1/pricing",
-    changelog: "https://strale.io/docs",
+    changelog: "https://strale.io/pricing#price-changes",
     status: "https://api.strale.io/status",
     signup: "https://strale.io/signup",
     mcp_server: "https://api.strale.io/mcp",
@@ -74,7 +74,7 @@ const WELCOME_TEMPLATE = {
     docs: "https://strale.io/docs",
     api_reference: "https://strale.io/docs/api",
     quickstart: "https://strale.io/docs",
-    changelog: "https://api.strale.io/changelog",
+    changelog: "https://strale.io/pricing#price-changes",
     status: "https://api.strale.io/status",
   },
 
@@ -463,7 +463,7 @@ welcomeRoute.get("/status", (c) => {
     status: "operational",
     health_endpoint: "https://api.strale.io/health",
     uptime_check: "https://api.strale.io/health",
-    changelog: "https://strale.io/docs",
+    changelog: "https://strale.io/pricing#price-changes",
     incidents: [],
   });
 });
@@ -471,7 +471,7 @@ welcomeRoute.get("/status", (c) => {
 // ─── Redirect routes ────────────────────────────────────────────────────────
 
 const REDIRECTS: Array<[string, string]> = [
-  ["/changelog", "https://strale.io/docs"],
+  ["/changelog", "https://strale.io/pricing#price-changes"],
   ["/terms", "https://strale.io/terms"],
   ["/terms-of-service", "https://strale.io/terms"],
   ["/privacy", "https://strale.io/privacy"],

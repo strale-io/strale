@@ -11,7 +11,8 @@ import { getSiteData, tools as allTools } from "../lib/site-data";
 import { formatEur, formatUsd, plural } from "../lib/format";
 import { JOB_GROUPS } from "../content/jobs";
 import { PRICE_CHANGES } from "../content/price-changes";
-import { FREE_CALLS_START, MAX_PRICE_CAP_CENTS, FREE_TIER_MONTHLY_LIMIT, MIN_TOPUP_CENTS } from "../lib/code-facts";
+import { FREE_CALLS_START, MAX_PRICE_CAP_CENTS, FREE_TIER_MONTHLY_LIMIT, MIN_TOPUP_CENTS, TRIAL_CREDITS_CENTS } from "../lib/code-facts";
+import { HOURLY_SPEND_CAP_CENTS } from "../content/docs-facts";
 import artBalance from "../assets/illustrations/pay-balance.webp";
 import artWallet from "../assets/illustrations/pay-wallet.webp";
 
@@ -180,9 +181,10 @@ const span = (r: { lo: number; hi: number } | null, fmt: (n: number) => string) 
       <h2 id="faq-title" class="t-section">Questions</h2>
       <div class="faq">
         <details><summary>Is there a subscription or a minimum spend?</summary><p>There is no subscription. A wallet top-up starts at {formatEur(MIN_TOPUP_CENTS)}, and after that you pay only for the calls your agent makes. The free calls and x402 payments need no top-up.</p></details>
-        <details><summary>Can I try paid tools before I pay?</summary><p>Yes. New accounts can start with trial credit, and the free tools need no account at all.</p></details>
+        <details><summary>Can I try paid tools before I pay?</summary><p>Yes. New accounts can start with {formatEur(TRIAL_CREDITS_CENTS)} of trial credit, and the free tools need no account at all.</p></details>
         <details><summary>What happens when a call fails?</summary><p>A single tool is charged only when it succeeds, so a failed call costs nothing. A bundled check is one price for all its steps, and you get it back when every step fails or when no check returned a result about what you sent.</p></details>
-        <details><summary>How do I stop my agent from overspending?</summary><p>Every API call carries a price cap you set, up to {formatEur(MAX_PRICE_CAP_CENTS)} per call. A tool that costs more is refused before it runs. With x402 your agent sees the price before it pays.</p></details>
+        <details><summary>How do I stop my agent from overspending?</summary><p>Every API call carries a price cap you set, up to {formatEur(MAX_PRICE_CAP_CENTS)} per call. A tool that costs more is refused before it runs. With x402 your agent sees the price before it pays. Each account also has an hourly spend limit, {formatEur(HOURLY_SPEND_CAP_CENTS)} by default; <a class="link" href="/docs#safety">see how to change it</a>.</p></details>
+        <details><summary>Can I get money back?</summary><p>Refunds are set out in <a class="link" href="/terms#billing">section 4 of our Terms</a>.</p></details>
         <details><summary>Which currency am I charged in?</summary><p>Balances and tool prices are in euros. x402 payments are in USDC on {network}, with the dollar price quoted on each request.</p></details>
         <details><summary>Can my agent pay for itself?</summary><p>Yes. With x402 an agent with a wallet pays per request, with no account and no key. {plural(x402Tools, "tool")} take x402 payments today.</p></details>
         <details><summary>Can I offer Strale’s tools to my own customers?</summary><p>Yes, inside your product and at your own price. Some tools have to be left out. If you already offered ours before this was in our Terms, that applies only after we’ve emailed you at least 30 days ahead. See <a class="link" href="/platforms">For platforms</a>.</p></details>

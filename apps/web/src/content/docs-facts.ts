@@ -24,6 +24,8 @@ export const X402_PAYMENT_TIMEOUT_SECONDS = grab("apps/api/src/routes/x402-gatew
 
 /** Requests per second one API key may send to POST /v1/do (apps/api/src/routes/do.ts, rateLimitByKey). */
 export const KEY_REQUESTS_PER_SECOND = grab("apps/api/src/routes/do.ts", /rateLimitByKey\((\d+), 1000\)/, "the per-key rate limit");
+/** Requests per second for wallet and history routes, counted in the same per-key bucket (routes/wallet.ts). */
+export const KEY_ACCOUNT_REQUESTS_PER_SECOND = grab("apps/api/src/routes/wallet.ts", /rateLimitByKey\((\d+), 1000\)/, "the wallet rate limit");
 /** Longest Idempotency-Key the API accepts, in characters (do.ts). */
 export const IDEMPOTENCY_KEY_MAX = grab("apps/api/src/routes/do.ts", /idempotencyKey\.length > (\d+)/, "the Idempotency-Key length check");
 /** Default and largest timeout_seconds for POST /v1/do (lib/do/timeout.ts). */

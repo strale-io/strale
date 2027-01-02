@@ -860,7 +860,7 @@ export const LIMITATIONS: LimitationDef[] = [
   // ── skill-gap-analyze ──
   { capabilitySlug: "skill-gap-analyze", category: "accuracy", severity: "info",
     title: "Skill gap analysis is based on descriptions only — actual proficiency and certifications are not measured",
-    limitationText: "Gap analysis based on AI assessment of skill descriptions — does not measure actual proficiency or certification status",
+    limitationText: "Compares skill names with fuzzy matching; it does not measure proficiency or certification.",
     workaround: "Use as a starting point for development planning and validate critical gaps with skills assessments or interviews" },
 
   // ── spanish-company-data ──

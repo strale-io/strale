@@ -194,3 +194,15 @@ describe("API discovery messaging", () => {
     for (const server of card.scoped_servers) expect(server.use_when).toMatch(/^Use when /);
   });
 });
+
+describe("the changelog the API advertises", () => {
+  it("is the list of price changes, everywhere it is linked", async () => {
+    const { welcomeRoute } = await import("./welcome.js");
+    const url = "https://strale.io/pricing#price-changes";
+    const welcome = await (await welcomeRoute.request("/")).json();
+    expect(welcome.links.changelog).toBe(url);
+    expect(welcome.documentation.changelog).toBe(url);
+    expect((await (await welcomeRoute.request("/status")).json()).changelog).toBe(url);
+    expect((await welcomeRoute.request("/changelog")).headers.get("location")).toBe(url);
+  });
+});
