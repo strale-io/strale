@@ -2037,6 +2037,14 @@
       "sha256": "d2fdbd5046ceeabe3ccdfc51ee20f727ab9ce7fef2fe7f748f4c6c9abe262633"
     },
     {
+      "id": "M166",
+      "function": "runMigration0227_sourceCopies",
+      "title": "the last good copy of a public source",
+      "added": "2027-01-01",
+      "columns_written": [],
+      "sha256": "84f5d797714ceb3932b8aa250282bdbd6a7d190ccbc5dc05400da0549000320a"
+    },
+    {
       "id": "M167",
       "function": "runMigration0228_retireWeekLongListings",
       "title": "blocks 0191 and 0212 stop listing tools (DEC-20270102-B)",

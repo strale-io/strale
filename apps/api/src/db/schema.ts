@@ -1855,6 +1855,24 @@ export const jobCallbacks = pgTable(
   ],
 );
 
+// ─── The last good copy of a public source ──────────────────────────────────
+//
+// One row per source, replaced in place (lib/source-copies.ts). Public data
+// only. Created by startup-migration block 0227.
+
+export const sourceCopies = pgTable("source_copies", {
+  source: varchar("source", { length: 64 }).primaryKey(),
+  /** How `data` is written; the tool that reads the source owns the number. */
+  format: integer("format").notNull(),
+  /** When the source was read. */
+  readAt: timestamp("read_at", { withTimezone: true }).notNull(),
+  records: integer("records").notNull(),
+  data: bytea("data").notNull(),
+  /** Set while the source sends fewer records than the copy holds. */
+  fewerRecords: integer("fewer_records"),
+  fewerSince: timestamp("fewer_since", { withTimezone: true }),
+});
+
 // ─── Check a list ───────────────────────────────────────────────────────────
 //
 // A file a buyer uploaded and one row per distinct value in its chosen column.
