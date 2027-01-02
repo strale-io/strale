@@ -37,6 +37,7 @@ import {
   transactions,
   trialGrants,
   users,
+  walletReservations,
   wallets,
   walletTransactions,
 } from "../db/schema.js";
@@ -115,6 +116,23 @@ vi.mock("node:dns/promises", async (importOriginal) => {
     },
   };
 });
+
+interface ClosureReceipt {
+  status: string;
+  user_id: string;
+  redacted_at: string;
+  deletion_reason: string;
+  wallet_status: string;
+  contact: string;
+  unused_balance?: { amount_cents: number; refund_request_deadline: string; message: string };
+}
+
+function expectRefundNotice(receipt: ClosureReceipt, userId: string, balanceCents: number): void {
+  const lastDay = new Date(Date.parse(receipt.redacted_at) + 60 * 86_400_000).toISOString().slice(0, 10);
+  expect(receipt.unused_balance).toMatchObject({ amount_cents: balanceCents, refund_request_deadline: lastDay });
+  expect(receipt.unused_balance!.message).toContain(userId);
+  expect(receipt.unused_balance!.message).toContain(receipt.contact);
+}
 
 describeMaybe("WP11 — account lifecycle against a real database", () => {
   let client: ReturnType<typeof postgres>;
@@ -209,6 +227,7 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
         await db
           .delete(walletTransactions)
           .where(inArray(walletTransactions.walletId, walletIds));
+        await db.delete(walletReservations).where(inArray(walletReservations.walletId, walletIds));
         await db.delete(wallets).where(inArray(wallets.id, walletIds));
       }
       await db
@@ -1594,6 +1613,13 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     });
     expect(closureResponse.status).toBe(200);
 
+    // The receipt is the only place the customer learns what the closure took
+    // and that they can ask for it (Terms section 4).
+    const receipt = (await closureResponse.json()) as ClosureReceipt;
+    expect(wallet!.balanceCents).toBeGreaterThan(0);
+    expectRefundNotice(receipt, user_id, wallet!.balanceCents);
+    expect(receipt.wallet_status).toBe("balance_zeroed");
+
     const after = await db
       .select({ balanceCents: wallets.balanceCents })
       .from(wallets)
@@ -1621,6 +1647,52 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     expect(forfeits).toHaveLength(1);
 
     // Cleanup is afterEach's.
+  });
+
+  /** An account whose whole balance was taken up front by one call, as async and wallet-solution calls do. */
+  async function accountWithBalanceInACall(label: string) {
+    const created = await register({ email: emailFor(label) });
+    const { api_key, user_id } = (await created.json()) as { api_key: string; user_id: string };
+    const { lockWalletForUser } = await import("../lib/wallet-service.js");
+    const reservations = await import("../lib/wallet-reservations.js");
+    const reservation = await db.transaction(async (tx) => {
+      const wallet = (await lockWalletForUser(tx, user_id))!;
+      return reservations.reserve(tx, {
+        wallet, userId: user_id, amountCents: wallet.balanceCents, transactionId: null, description: "wp11 call",
+      });
+    });
+    const close = async () => {
+      const closed = await app.request("http://localhost/v1/auth/me", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${api_key}` },
+      });
+      expect(closed.status).toBe(200);
+      return (await closed.json()) as ClosureReceipt;
+    };
+    return { user_id, reservation, reservations, close };
+  }
+
+  it("closing an empty wallet says nothing about a refund", async () => {
+    const { reservation, reservations, close } = await accountWithBalanceInACall("closure-empty");
+    await db.transaction((tx) => reservations.capture(tx, { reservationId: reservation.id }));
+
+    const receipt = await close();
+    expect(receipt.wallet_status).toBe("balance_zeroed");
+    expect(receipt).not.toHaveProperty("unused_balance");
+    expect(JSON.stringify(receipt)).not.toMatch(/ask for a refund|refundable/i);
+  });
+
+  it("closing while a paid call runs says its money can still come back", async () => {
+    const { user_id, reservation, reservations, close } = await accountWithBalanceInACall("closure-running");
+
+    const receipt = await close();
+    expectRefundNotice(receipt, user_id, 0);
+    expect(receipt.unused_balance!.message).toContain("A paid call was still running");
+
+    // Why it matters: the call fails after the answer was sent, and its price
+    // lands on the closed wallet.
+    await db.transaction((tx) => reservations.release(tx, { reservationId: reservation.id, reason: "wp11 call failed" }));
+    expect((await walletOf(user_id))!.balanceCents).toBe(reservation.amountCents);
   });
 
   it("the operator path runs the same closure and refuses a second run", async () => {
@@ -1655,12 +1727,8 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
       body: closeBody,
     });
     expect(closed.status).toBe(200);
-    const receipt = (await closed.json()) as {
-      status: string;
-      user_id: string;
-      deletion_reason: string;
-      wallet_status: string;
-    };
+    const receipt = (await closed.json()) as ClosureReceipt;
+    expectRefundNotice(receipt, user_id, wallet!.balanceCents);
     expect(receipt).toMatchObject({
       status: "redacted",
       user_id,

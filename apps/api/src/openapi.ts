@@ -909,9 +909,27 @@ export const openApiSpec = {
     "/v1/auth/me": {
       delete: {
         tags: ["auth"], summary: "Close and redact your account",
-        description: "Primary key required. Irreversible: revokes all keys, clears customer content except legal holds, and forfeits the wallet balance. Processing records and integrity hashes are retained.",
+        description: "Primary key required. Irreversible: revokes all keys, clears customer content except legal holds, and sets the wallet balance to zero. An unused balance can be refunded on request within 60 days of closure, as section 4 of the Terms (https://strale.io/terms#billing) sets out; `unused_balance` in the answer gives the amount, the last day to ask and how. Save the answer: it holds the `user_id` to quote. Processing records and integrity hashes are retained.",
         security: [{ BearerAuth: [] }],
-        responses: { ...primaryKeyError, "200": keyResponse("Account redacted", {type: "object"}), "401": errorResponse("unauthorized", "Invalid API key.") },
+        responses: { ...primaryKeyError, "200": keyResponse("Account redacted", {
+          type: "object",
+          properties: {
+            user_id: { type: "string", format: "uuid", description: "Quote this when you write to us about the closed account" },
+            wallet_status: { type: "string", enum: ["balance_zeroed"] },
+            unused_balance: {
+              type: "object",
+              description: "Only when the wallet held a balance at closure, or a paid call was still running (`amount_cents` can then be 0)",
+              required: ["amount_cents", "currency", "refund_request_deadline", "message"],
+              properties: {
+                amount_cents: { type: "integer", description: "The unused balance at closure. The refundable amount is the unused balance minus any top-up bonus credit you received, and never less than zero. Trial credit has no cash value and cannot be redeemed." },
+                currency: { type: "string", enum: ["EUR"] },
+                refund_request_deadline: { type: "string", format: "date", description: "Last day (UTC) to ask for a refund" },
+                message: { type: "string", description: "The same in plain words, with the address to write to" },
+              },
+            },
+            contact: { type: "string", description: "The address to write to" },
+          },
+        }), "401": errorResponse("unauthorized", "Invalid API key.") },
       },
     },
     "/v1/auth/api-key": {

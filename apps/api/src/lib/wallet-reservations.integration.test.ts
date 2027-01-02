@@ -413,6 +413,23 @@ describeMaybe("wallet reservations against a real database", () => {
     expect(await db.select().from(walletTransactions).where(and(eq(walletTransactions.walletId, walletId), eq(walletTransactions.type, "refund")))).toHaveLength(0);
   });
 
+  it.each([["debit", true], ["hold", false]] as const)("an open %s counts as money a closing account may get back: %s", async (mode, counts) => {
+    await seed();
+    const reservation = await db.transaction(async tx => {
+      const wallet = await walletService.lockWalletForUser(tx, userId);
+      return reservations.reserve(tx, { wallet: wallet!, userId, amountCents: AMOUNT,
+        transactionId, description: "call at closure", mode });
+    });
+    expect(await db.transaction(tx => reservations.hasOpenDebit(tx, userId))).toBe(counts);
+    // Another customer's receipt never speaks of this call.
+    expect(await db.transaction(tx => reservations.hasOpenDebit(tx, randomUUID()))).toBe(false);
+    await db.transaction(async tx => {
+      await walletService.lockWalletForUser(tx, userId);
+      await reservations.capture(tx, { reservationId: reservation.id });
+    });
+    expect(await db.transaction(tx => reservations.hasOpenDebit(tx, userId))).toBe(false);
+  });
+
   it.each(["hold", "debit"] as const)("Round 2 reconciler selects %s mode and reports its actual financial effect", async mode => {
     await seed();
     const reservation = await db.transaction(async tx => {

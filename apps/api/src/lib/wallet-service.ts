@@ -385,14 +385,15 @@ export async function openWallet(
 }
 
 /**
- * Forfeit whatever remains when an account closes.
+ * Zero the wallet when an account closes.
  *
- * Closure is not a refund — the balance is not returned to the customer, which
- * is a documented product decision (a refund would need a Stripe payout flow).
+ * This pays nothing back. The customer can ask for a refund of the unused
+ * balance within 60 days (Terms section 4), which a person handles; the ledger
+ * type keeps its name, `closure_forfeit`.
  * It is still a balance change, so it gets a ledger entry like every other one.
  * Without it the ledger stopped summing to the balance for that wallet forever.
  *
- * Returns the amount forfeited so the caller can disclose it.
+ * Returns the amount taken, which the closure receipt tells the customer.
  */
 export async function forfeitOnClosure(
   tx: WalletTx,

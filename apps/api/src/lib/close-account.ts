@@ -17,6 +17,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { getDb } from "../db/index.js";
 import { autoTopupSettings, users } from "../db/schema.js";
 import * as walletService from "./wallet-service.js";
+import { hasOpenDebit } from "./wallet-reservations.js";
 import { logError } from "./log.js";
 import { getStripe } from "./stripe.js";
 import { alertOnce } from "./alert-once.js";
@@ -46,10 +47,58 @@ export class AccountAlreadyClosedError extends Error {
   }
 }
 
+/** Days after closure in which a customer can ask for the unused balance back (Terms section 4). */
+export const CLOSURE_REFUND_REQUEST_DAYS = 60;
+const CONTACT = "petter@strale.io";
+
 /**
- * Close an account. Returns the customer-facing receipt (`body`, exactly what
- * DELETE /v1/auth/me has always returned) and the forfeited balance for the
- * operator's log, which is not part of the receipt.
+ * What the receipt says about the balance the closure took (DEC-20270102-K).
+ *
+ * The closure erases the customer's email address, so this receipt is the only
+ * place they learn the amount, the last day to ask and how to identify
+ * themselves. It states the balance, never a refund amount: a person works that
+ * out from the ledger, because bonus and trial credit are not refundable.
+ *
+ * `callRunning`: a call had taken its price before the closure and had not
+ * finished. If it fails, its refund lands on the closed wallet after this
+ * answer, so the notice is given even when nothing else was left.
+ * Undefined otherwise when no balance was taken, so an empty wallet gets no
+ * refund text. The limits come before the invitation, so someone with only
+ * trial credit is not invited to ask for nothing.
+ */
+export function unusedBalanceNotice(params: {
+  takenCents: number;
+  callRunning: boolean;
+  userId: string;
+  closedAt: Date;
+}) {
+  const { takenCents, callRunning, userId, closedAt } = params;
+  if (!(takenCents > 0) && !callRunning) return undefined;
+  const lastDay = new Date(closedAt.getTime() + CLOSURE_REFUND_REQUEST_DAYS * 86_400_000);
+  const lastDayText = lastDay.toLocaleDateString("en-GB", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+  });
+  return {
+    amount_cents: takenCents,
+    currency: "EUR",
+    refund_request_deadline: lastDay.toISOString().slice(0, 10),
+    message:
+      `Your wallet had an unused balance of €${(takenCents / 100).toFixed(2)} when your account was closed. ` +
+      (callRunning
+        ? "A paid call was still running at that time: any amount returned for it is counted when you ask for a refund. "
+        : "") +
+      "The refundable amount is your unused balance minus any top-up bonus credit you received, and never less than zero. " +
+      "Free trial credit has no cash value and cannot be redeemed. " +
+      `You can ask for a refund until ${lastDayText} (UTC), ${CLOSURE_REFUND_REQUEST_DAYS} days after closing. After that, the unused balance is forfeit. ` +
+      `To ask, write to ${CONTACT} and quote your user_id: ${userId}. ` +
+      "Save this answer: your email address has been removed from the account, so the user_id is how we find it. " +
+      "See section 4 of our Terms: https://strale.io/terms#billing",
+  };
+}
+
+/**
+ * Close an account. Returns the customer-facing receipt (`body`, the answer of
+ * both routes) and the balance taken, for the operator's log.
  */
 export async function closeAccount(
   db: Db,
@@ -75,6 +124,7 @@ export async function closeAccount(
   // precedes the clearing, which is all it needed.
   let outcome: ClosureOutcome | undefined;
   let forfeitedCents = 0;
+  let callRunning = false;
   let auditKeysHeld: string[];
   try {
     auditKeysHeld = await describeAuditKeysHeld(db, userId);
@@ -92,8 +142,9 @@ export async function closeAccount(
   let autoTopUp: typeof autoTopupSettings.$inferSelect | undefined;
 
   await db.transaction(async (tx) => {
-    // Forfeit whatever remains — refund-on-delete is out of scope (it would
-    // need a Stripe payout flow) and is documented in the response.
+    // Take whatever remains out of the wallet. Nothing is paid back here: the
+    // customer can ask for a refund within 60 days (Terms section 4), a person
+    // handles it, and `unused_balance` in the receipt says how.
     //
     // WP2: this used to zero the balance with no ledger entry, which made it
     // the one balance change on the platform with no audit trail and left the
@@ -105,8 +156,11 @@ export async function closeAccount(
     // account, and inside the same transaction so a failure closes nothing.
     forfeitedCents = await walletService.forfeitOnClosure(tx, {
       userId,
-      description: "Balance forfeited on account closure (Art. 17 erasure)",
+      description: "Unused balance taken at account closure (Art. 17 erasure)",
     });
+    // Under the same wallet lock: a call that finishes from here on returns
+    // its money to a closed wallet, which the receipt then mentions.
+    callRunning = await hasOpenDebit(tx, userId);
 
     // Then prove the account is still open, under a lock a second closure
     // must wait for. A concurrent closure blocks on the wallet lock above
@@ -171,6 +225,7 @@ export async function closeAccount(
   }
 
   const closureSummary = buildClosureSummary(outcome);
+  const unusedBalance = unusedBalanceNotice({ takenCents: forfeitedCents, callRunning, userId, closedAt: now });
 
   // Cert-audit Y-7: be explicit about what survives erasure.
   //
@@ -224,7 +279,8 @@ export async function closeAccount(
     transactions_withheld_under_legal_hold: outcome?.legalHoldSkipped ?? 0,
     api_key_status: "burned — current key will fail on next use",
     wallet_status: "balance_zeroed",
-    contact: "petter@strale.io",
+    ...(unusedBalance ? { unused_balance: unusedBalance } : {}),
+    contact: CONTACT,
   };
   return { body, forfeitedCents };
 }

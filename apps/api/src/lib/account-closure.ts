@@ -214,7 +214,7 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
     columns: ["rows", "stripe_session_id"],
     disposition: "retained",
     reason:
-      "The ledger for your wallet, including the closure forfeit this request writes. " +
+      "The ledger for your wallet, including the entry this request writes when it takes an unused balance to zero. " +
       "A top-up row carries the Stripe Checkout Session id or, for an automatic top-up, the PaymentIntent id; a top-up " +
       "bonus row carries the same id with ':bonus' appended, and credit or bonus taken back after a refund or a card " +
       "dispute carries a reference derived from it. Each resolves through Stripe's own API to the billing name, email and card you paid " +
