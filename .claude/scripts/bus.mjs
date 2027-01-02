@@ -216,8 +216,8 @@ function messageBody(comment) { return parseMessage(comment)?.body ?? withoutFoo
 
 // One line, nothing after it but the cloud footer: `LEASE account=<label> sessions=<project>:<id>,...`.
 // A key is a project name (the master of that project; the wow-hook trust gate reads it, founder 2026-11-06) or
-// `codex-dispatcher` for the fleet's Codex dispatcher (the wow-hook push attach reads it, founder 2026-11-05).
-// Nothing else treats them differently.
+// `codex-dispatcher` for the fleet's Codex dispatcher (the wow-hook push attach reads it, founder 2026-11-05),
+// or `google-dispatcher` for the fleet's Google dispatcher (sessions look it up; founder 2027-01-01). Nothing else treats them differently.
 export function parseLease(body) {
   const match = withoutFooter(body).trim().match(/^LEASE account=([a-z0-9][a-z0-9-]{0,62}) sessions=(\S+)$/);
   if (!match) return null;

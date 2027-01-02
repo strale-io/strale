@@ -259,7 +259,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "17a25a5c237e0a0e2dfbcff7f0fdaa4a8c282f298d9284e5cd5aba61d3c8208a",
+      "sha256": "2381eb34840a7c7fc17da150a73d99b461e5746cb3753ff10407f153488726a2",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -571,6 +571,7 @@
         "design/tokens/active.json",
         "design/tokens/candidates/codex-handoff-round-23.json",
         "design/tokens/candidates/quiet-material-v0.7.json",
+        "docs/FOUNDER_PROFILE.md",
         "docs/company/CHARTER.md",
         "docs/company/DAILY-RUN.md",
         "docs/company/DECISION-QUEUE.md",

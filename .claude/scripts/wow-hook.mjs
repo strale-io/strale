@@ -45,6 +45,7 @@
 //                   never does, and one let through by a deadline or an error still marks the session. A session that
 //                   used mail is also DENIED a cross-session tool whose input names BWS_PROD (handsTokenOn) and a shell
 //                   command that dumps the whole environment (environmentDump); neither marks it. It never allows.
+//                   Bash in a Claude main session: a foreground command that only waits is refused (waitDenial).
 //                   Bash: a lease write must name WOW_ACCOUNT_LABEL; hooks/guard-bash-policy.mjs, then the shared-tree commit guard
 //                   (BLOCK `git commit` in the PRIMARY checkout while another live session
 //                   holds it; worktrees and solo sessions are never blocked), then the push
@@ -55,7 +56,7 @@
 //                   Bash, last of all (no deny above is overridden): ALLOW a routine read the grammar parsed completely: one
 //                   `gh api` GET of a fleet repository or search (readCommandDecision; no `node` allow: a hook allow skips the
 //                   classifier); or the gate label on this checkout's own repository's open, non-draft, non-fork PR whose
-//                   trusted body or comment carries a review GO for its head (labelCommandDecision, founder 2026-12-01). Anything
+//                   newest trusted comment is the review GO for its head, alone (labelCommandDecision, founder 2026-12-01). Anything
 //                   else: no decision (design 2026-11-06). A missing, unloadable or throwing shell policy where
 //                   the hook's install ships one (a full consumer, wow-core): DENY Bash (review on #340).
 //                   mcp__claude-code-remote__add_repo: ALLOW when the call is exactly {owner,
@@ -71,7 +72,8 @@
 //                   the static backup. Replaces the masters' trust route of #263/#266.
 //   post-tool-use, post-tool-use-failure
 //                   Bash: no-progress halt ({"decision":"block"} once) after 3 identical
-//                   consecutive failures; silent otherwise.
+//                   consecutive failures; on a Claude main session's background or detached command,
+//                   how to wait for it (backgroundNote, detachNote); silent otherwise.
 //   stop            Codex runs `.claude/scripts/handoff/handoff-stop.mjs`; Claude runs that
 //                   handoff gate when the repository opts in with `.claude/handoff.config.json`.
 //                   Child results map onto one Stop contract:
@@ -1648,10 +1650,10 @@ export function pushedTagDenial(input, env = process.env, dirs = [process.cwd()]
 // The founder scans the app's sidebar, which cuts an indented title at about 25 characters. One project's lanes were titled
 // "<Project> Sub41: test stac…" for days after the rule landed (its sync predated it, and nothing checked), so he saw the
 // project and a number, never the work. A create_session or set_session_title whose title fits none of the shapes below is
-// refused with the rule; one exact standing title is kept because the sweep and the takeover find that session by it.
+// refused with the rule; two exact standing titles are kept because the sweep and the takeover find those sessions by them.
 export const isSetSessionTitle = (name) => typeof name === "string" && /^mcp__(?:.+_)?claude-code-remote__set_session_title$/.test(name);
 export const TITLE_MAX = 40;
-const STANDING_TITLES = new Set(["Codex dispatcher"]);
+const STANDING_TITLES = new Set(["Codex dispatcher", "Google dispatcher"]);
 const TITLE_RULE = 'A master is "<Project> master"; a lane is "#NNN - <1-2 words>" (three digits); a helper is "<prefix> - <Role> <what>", '
   + 'the prefix its lane\'s #NNN or, for the master\'s own helpers and services, the project name (Role: Build, Fix, Check, Review). '
   + 'Examples: "#041 - Test stack", "#104 - Check PR 2182 run 2", "Acme - Build nightly OOM" (PACE_CORE §2a).';
@@ -2069,6 +2071,248 @@ export function noProgress({ root, sid, command, failed }) {
     writeFileSync(ledger, JSON.stringify({ lastCmd: cmd, streak }));
   } catch { /* ignore */ }
   return null;
+}
+
+// ---- waiting for a background command (GLES-111; "Long commands" in CHECK_RUNNER_BRIEF.md) ----
+// An agent told to finish in this turn takes ending the turn for giving the command up, and waits in the foreground instead,
+// each check another full turn. Claude Code does start a new turn when a background command exits; a subagent's calls
+// (agent_id) are left alone, since a foreground subagent's commands stop with it. Codex is not woken either. So all of this
+// is for a Claude main session: a note at the call that puts a command in the background (one moved there by its timeout
+// included), a note at a call that detaches one itself (no notice follows that), and a refusal of a foreground command that
+// does nothing but pause and look. A wrong refusal costs more than a missed wait, so whatever this reader is not sure of
+// passes: anything that does work, writes, or asks a service, and a pause with nothing to look at (it may be the gap before
+// asking a service with another tool).
+
+export function backgroundNote(payload, tool) {
+  const response = payload?.tool_response;
+  if (tool !== "claude" || payload?.agent_id || !response?.backgroundTaskId || response.backgroundEndsWithFinalResponse) return null;
+  return "wow-core: this command keeps running after your turn ends, and its completion notice then starts your next turn on the same task. "
+    + "Ending the turn is therefore how you wait for it, also when you were asked to finish the work yourself: with nothing else to do, "
+    + "say in one line what is running and end the turn now. Do not sleep, loop or re-read its output to pass the time; each check is another full turn. "
+    + "A command that does not exit by itself (a server, a watcher) sends no notice, so carry on with your work after starting one.";
+}
+
+// A command as a shell reads it, as far as this goes: the words of each command (a substitution's commands are a list of
+// their own, also one inside double quotes), and whether it writes a file, asks /dev/tcp, has a heredoc or leaves something
+// running with `&`. Null when not sure: arithmetic, $'..', process substitution, an unclosed quote or bracket.
+function readShell(source) {
+  const s = String(source ?? "");
+  const read = { lists: [], writes: false, heredoc: false, background: false };
+  let i = 0, nested = 0;
+  const list = (closer) => {
+    const commands = [], heredocs = [];
+    let words = [], word = null, redirect = null, depth = 0;
+    const add = (text) => { word = (word ?? "") + text; };
+    const endWord = () => {
+      if (word === null) return;
+      if (!redirect) words.push(word);
+      else if (redirect.startsWith("<<") && redirect !== "<<<") heredocs.push(word);
+      else if (redirect.startsWith("<") ? /^\/dev\/(?:tcp|udp)\//.test(word) : !(word === "/dev/null" || (redirect === ">&" && /^(?:\d+|-)$/.test(word)))) read.writes = true;
+      word = redirect = null;
+    };
+    const endCommand = () => { endWord(); if (words.length) commands.push(words); words = []; };
+    // At `$(` or a backtick: its commands are read like any others, and its text stays in the word it is part of.
+    const substitution = () => {
+      const from = i, dollar = s[i] === "$";
+      // Deep nesting is not sure either, and must not overflow the stack.
+      if ((dollar && s[i + 2] === "(") || ++nested > 50) return false;
+      i += dollar ? 2 : 1;
+      if (!list(dollar ? ")" : "`")) return false;
+      nested--;
+      add(s.slice(from, i + 1));
+      return true;
+    };
+    for (; i < s.length; i++) {
+      const c = s[i];
+      if (!depth && c === closer) { endCommand(); read.lists.push(commands); return true; }
+      if (c === "\\") { if (s[++i] !== "\n") add(s[i] ?? ""); }
+      else if (c === "'") {
+        const to = s.indexOf("'", i + 1);
+        if (to < 0) return false;
+        add(s.slice(i + 1, to));
+        i = to;
+      } else if (c === '"') {
+        add("");
+        for (i++; i < s.length && s[i] !== '"'; i++) {
+          if (s[i] === "\\") add(s[++i] ?? "");
+          else if (s[i] === "`" || (s[i] === "$" && s[i + 1] === "(")) { if (!substitution()) return false; }
+          else add(s[i]);
+        }
+        if (i >= s.length) return false;
+      } else if (c === "`" || (c === "$" && s[i + 1] === "(")) { if (!substitution()) return false; }
+      else if (c === "$" && s[i + 1] === "'") return false;
+      else if (c === "#" && word === null) { while (i + 1 < s.length && s[i + 1] !== "\n") i++; }
+      else if (c === "<" || c === ">" || (c === "&" && s[i + 1] === ">")) {
+        if (/^\d+$/.test(word ?? "")) word = null; else endWord();
+        const operator = /^(?:&>>|&>|<<<|<<-|<<|<>|<&|<\(|>\(|>>|>&|>\||<|>)/.exec(s.slice(i, i + 3))[0];
+        if (operator === "<>" || operator.endsWith("(")) return false;
+        if (operator.startsWith("<<") && operator !== "<<<") read.heredoc = true;
+        redirect = operator;
+        i += operator.length - 1;
+      } else if (c === "(") {
+        if (s[i + 1] === "(") return false;
+        endCommand(); depth++;
+      } else if (c === ")") {
+        if (!depth) return false;
+        endCommand(); depth--;
+      } else if (c === "\n") {
+        endCommand();
+        // The bodies of the heredocs opened on this line are text, up to each delimiter.
+        for (const delimiter of heredocs.splice(0)) {
+          while (i + 1 < s.length) {
+            const to = s.indexOf("\n", i + 1), line = s.slice(i + 1, to < 0 ? s.length : to);
+            i = to < 0 ? s.length : to;
+            if (line.trim() === delimiter) break;
+          }
+        }
+      } else if (c === ";" || c === "|" || c === "&") {
+        endCommand();
+        if (s[i + 1] === c || (c === "|" && s[i + 1] === "&")) i++;
+        else if (c === "&") read.background = true;
+      } else if (/\s/.test(c)) endWord();
+      else add(c);
+    }
+    if (closer || depth) return false;
+    endCommand(); read.lists.push(commands);
+    return true;
+  };
+  return list(null) ? read : null;
+}
+
+// A pause this short is a pause (a server starting, a process stopping), not waiting.
+const SHORT_WAIT_SECONDS = 15;
+const WAIT_KEYWORDS = new Set(["until", "while", "for", "if", "then", "else", "elif", "do", "done", "fi", "!", "{", "}", "time", "nice", "env", "command"]);
+// Words that read a file or a process, and words that only fill out a command.
+const WAIT_LOOKS = new Set(["cat", "tail", "head", "grep", "egrep", "rg", "ls", "wc", "stat", "pgrep", "pidof", "ps", "test", "[", "[[", "sed", "awk",
+  "cut", "sort", "uniq", "tr", "jq"]);
+const WAIT_FILLERS = new Set(["]", "echo", "printf", "date", "cd", "true", "false", ":", "break", "continue", "exit", "seq"]);
+// The looking words that can also write or run something, each with the arguments that are not plain looking. sed passes only
+// as printing, deleting or substituting with no w or e: its other scripts and options are not worth reading.
+const SED_ADDRESS = String.raw`(?:\d+|\$|/(?:\\.|[^/\\\n])*/)`;
+const SED_PRINTS = new RegExp(String.raw`^(?:(?:${SED_ADDRESS}(?:,${SED_ADDRESS})?)?[pqd]|s([/|#,])(?:\\.|(?!\1)[^\\\n])*\1(?:\\.|(?!\1)[^\\\n])*\1[gip\d]*)$`);
+const WAIT_WRITES = new Map([
+  ["sed", (args) => args.some((a) => a.startsWith("-") && !/^-[nErszu]+$/.test(a)) || !SED_PRINTS.test(args.find((a) => !a.startsWith("-")) ?? "")],
+  ["awk", (args) => args.some((a) => /system\s*\(|[|>]|^-[dfiopE]|^--/.test(a))],
+  ["sort", (args) => args.some((a) => /^(?:-[A-Za-z]*o|--o|--compress-program)/.test(a))],
+  ["uniq", (args) => args.filter((a) => !a.startsWith("-")).length > 1],
+  ["git", (args) => args.some((a) => /^(?:-o|--output|--ext-diff)/.test(a))],
+  ["rg", (args) => args.some((a) => a.startsWith("--pre"))],
+]);
+const seconds = (word) => {
+  const m = /^(\d+(?:\.\d+)?)([smhd]?)$/.exec(word ?? "");
+  return m ? Number(m[1]) * ({ m: 60, h: 3600, d: 86400 }[m[2]] ?? 1) : null;
+};
+const shellScript = (words) => (["bash", "sh", "zsh"].includes(words[0]) && /^-[a-z]*c$/.test(words[1] ?? "") ? words[2] ?? "" : null);
+
+// How often a `for` body surely runs, from the header's words (`i in 1 2 3`): literal words, seq and {a..b} are counted,
+// anything else counts once.
+function forRounds(header) {
+  if (header[1] !== "in") return 1;
+  const rounds = header.slice(2).reduce((sum, item) => {
+    const range = /^\{(\d+)\.\.(\d+)\}$/.exec(item);
+    if (range) return sum + Math.abs(range[2] - range[1]) + 1;
+    const seq = /^(?:\$\(|`)\s*seq((?:\s+\d+){1,3})\s*[)`]$/.exec(item);
+    if (!seq) return sum + 1;
+    const n = seq[1].trim().split(/\s+/).map(Number);
+    const [first, step, last] = n.length === 3 ? n : [n.length === 2 ? n[0] : 1, 1, n.at(-1)];
+    return sum + Math.max(0, Math.floor((last - first) / (step || 1)) + 1);
+  }, 0);
+  return Math.max(1, rounds);
+}
+
+// What a command waits for, or null as soon as one of its words does something else.
+function readWait(command, found) {
+  const read = readShell(command);
+  if (!read || read.writes || read.heredoc || read.background) return null;
+  for (const commands of read.lists) {
+    // One entry per open loop: how often its body surely runs; a while or until loop has no such number.
+    const loops = [];
+    for (const words of commands) {
+      let i = 0;
+      while (i < words.length && (WAIT_KEYWORDS.has(words[i]) || ASSIGNMENT.test(words[i]))) {
+        if (words[i] === "until" || words[i] === "while") loops.push(Infinity);
+        else if (words[i] === "for") loops.push(forRounds(words.slice(i + 1)));
+        else if (words[i] === "done") loops.pop();
+        i++;
+      }
+      // A `for` header names what to go round, it runs nothing (a substitution in it is a list of its own).
+      if (words[i - 1] === "for") continue;
+      if (words[i] === "timeout") {
+        i++;
+        while (words[i]?.startsWith("-")) i += ["-s", "--signal", "-k", "--kill-after"].includes(words[i]) ? 2 : 1;
+        const bound = seconds(words[i++]);
+        if (bound !== null) found.bound = Math.min(found.bound, bound);
+      }
+      const word = words[i], rest = words.slice(i + 1);
+      if (word === undefined) continue;
+      if (WAIT_WRITES.get(word)?.(rest)) return null;
+      const script = shellScript(words.slice(i));
+      if (word === "sleep") {
+        const rounds = loops.reduce((product, n) => product * n, 1);
+        // A length the words do not give (`sleep "$n"`) makes a while or until loop a wait, and is nothing elsewhere.
+        if (rounds === Infinity) found.polled = Math.max(found.polled, rest.reduce((sum, w) => sum + (seconds(w) ?? Infinity), 0));
+        else found.slept += rounds * rest.reduce((sum, w) => sum + (seconds(w) ?? 0), 0);
+        if (loops.length) found.loop = true;
+      } else if (word === "tail" && rest.some((w) => w.startsWith("--pid"))) {
+        found.process = true;
+      } else if (script !== null) {
+        if (!readWait(script, found)) return null;
+      } else if (word === "kill") {
+        if (rest[0] !== "-0") return null;
+        found.looked = true;
+      } else if (word === "git") {
+        if (!["status", "log", "diff", "show"].includes(rest[0])) return null;
+        found.looked = true;
+      } else if (WAIT_LOOKS.has(word)) {
+        found.looked = true;
+      } else if (!WAIT_FILLERS.has(word)) return null;
+    }
+  }
+  return found;
+}
+
+export function onlyWaits(command) {
+  const found = readWait(command, { loop: false, looked: false, process: false, polled: 0, slept: 0, bound: Infinity });
+  if (!found || found.bound <= SHORT_WAIT_SECONDS) return false;
+  return found.process || found.polled >= 2 || (found.slept > SHORT_WAIT_SECONDS && (found.looked || found.loop));
+}
+
+// Does the command leave something running behind it (`&`, setsid)? Not one it `wait`s for or stops; nohup by itself detaches nothing.
+export function detaches(command) {
+  const read = readShell(command);
+  if (!read) return false;
+  let left = read.background;
+  for (const words of read.lists.flat()) {
+    let i = 0;
+    while (i < words.length && (WAIT_KEYWORDS.has(words[i]) || ASSIGNMENT.test(words[i]) || words[i] === "nohup")) i++;
+    if (["wait", "fg", "trap", "pkill", "killall"].includes(words[i]) || (words[i] === "kill" && words[i + 1] !== "-0")) return false;
+    if (words[i] === "tail" && words.some((w) => w.startsWith("--pid"))) return false;
+    const script = shellScript(words.slice(i));
+    if (words[i] === "setsid") left ||= !words.slice(i + 1).some((w) => w === "-w" || w === "--wait");
+    else if (script !== null) left ||= detaches(script);
+  }
+  return left;
+}
+
+// A Bash call of a session that a completion notice can reach.
+const canBeWoken = (payload, env, tool) => tool === "claude" && payload?.tool_name === "Bash" && !payload.agent_id && !env?.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS;
+
+export function detachNote(payload, env, tool) {
+  const input = payload?.tool_input;
+  if (!canBeWoken(payload, env, tool) || input?.run_in_background || payload.tool_response?.backgroundTaskId || !detaches(input?.command)) return null;
+  return "wow-core: what this command detached (`&`, setsid) sends no completion notice. If it is still running and you need its result, start one command with "
+    + "run_in_background: true that ends when the job is done, with a timeout longer than the job, and end your turn; next time start the job "
+    + "itself that way. A server needs no wait.";
+}
+
+export function waitDenial(payload, env, tool) {
+  const input = payload?.tool_input;
+  if (!canBeWoken(payload, env, tool) || input?.run_in_background || !onlyWaits(input?.command)) return null;
+  return "wow-core: this command only waits, and each wait in the foreground is another full turn. Waiting for your own background command? "
+    + "Start nothing more and end your turn: its completion notice starts your next turn on the same task by itself, also when you were asked "
+    + "to finish the work yourself. Only for something else (a server you started, a job started with `&` or nohup, another process) run the wait with "
+    + "run_in_background: true and a timeout longer than the job, then end your turn. "
+    + `A pause of ${SHORT_WAIT_SECONDS} seconds or less may stay in the foreground.`;
 }
 
 // ---- push check (founder 2026-11-04; PACE_CORE §2a "The push check") ----
@@ -3047,11 +3291,14 @@ export function readCommandDecision(command, { fleet = new Set() } = {}) {
 //   gh api [-X POST | --method POST] repos/<owner>/<repo>/issues/<n>/labels -f "labels[]=ready-to-merge" [--silent]
 // - <owner>/<repo> is the repository of the checkout this hook belongs to (its only remote, origin, on github.com);
 // - the PR is open, not a draft and not from a fork, read now through `gh api` (2 s per call; a failed read gives no decision);
-// - its body (when the PR's author is an owner, member or collaborator) or such an author's conversation comment carries a
-//   review GO record for the head (hasGoForHead: the merge gate's `Claude review: GO <sha>` or PACE_CORE §3's `GO at <sha>`).
+// - the newest conversation comment by an owner, member or collaborator is the review GO record for the head and nothing else
+//   (isGoRecord). Any newer comment ends it, whatever it says, so no wording is judged: reading refusals out of free text
+//   missed some in each of three review rounds (2026-12-24). The PR body and edits to older comments are not read;
+// - the project has not switched this off (`"labelAllow": false` in .claude/cloud.json; an unreadable file counts as off).
 // It runs after every deny of the Bash path (the shell policy's label guard among them), so it never overrides a refusal.
-// The merge gate's own label guard still judges the record, the tier and the paths (PACE_CORE §3); every session posts as
-// one GitHub account, so who wrote the GO stays review-checked there too.
+// Where a project runs the merge gate's label guard, that still judges the record, the tier and the paths (PACE_CORE §3);
+// a project without one has only this rule. Every session posts as one GitHub account, so who wrote the GO stays
+// review-checked. The merge gate's own checks still read the GO in the body (check-built-by.mjs).
 const GATE_LABEL = "ready-to-merge";
 const LABEL_PATH = /^\/?repos\/([A-Za-z0-9](?:-?[A-Za-z0-9])*)\/([A-Za-z0-9_.-]+)\/issues\/([1-9][0-9]{0,8})\/labels$/;
 
@@ -3082,26 +3329,30 @@ export function gateLabelCall(command) {
   return { repository: `${m[1]}/${m[2]}`, number: m[3] };
 }
 
-// A GO for the head in one text, in the record forms the merge gate and PACE_CORE §3 use, on a line of its own (list
-// markers and bold ignored, case-insensitive, as templates/ci-tools/check-built-by.mjs parseReview reads it; copied, so
-// the hook depends on no template): `Claude review: GO <sha>` or `GO-with-fixes <sha>` (7 to 40 hex, a prefix of the
-// head), and `GO at <full head sha>` alone or after `Review:` / `Review record:`. HTML comments, fenced code (closed by
-// the same fence) and lines indented as code never count, so a quoted example or a template's guidance is no GO.
+// One whole comment as the GO record for the head, in the forms the merge gate and PACE_CORE §3 use (bold, backticks and case
+// ignored): `Claude review: GO <sha>` (7 to 40 hex, a prefix of the head) or `GO at <full head sha>`, alone or after `Review:` /
+// `Review record:`, with the optional `, rounds: <n>`, `(carried from <sha>)` and `, builder: <codex|claude>`. Only Claude
+// Code's own footer may follow, and an indented record is code. `GO-with-fixes` is no GO here: the fixes make a new head.
 const TRUSTED_ASSOCIATION = /^(?:OWNER|MEMBER|COLLABORATOR)$/;
-export function hasGoForHead(text, head) {
-  if (typeof text !== "string" || !/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i.test(head ?? "")) return false;
+const GO_RECORD = /^(?:Claude review: *GO +([0-9a-f]{7,40})|(?:Review(?: record)?: *)?GO +at +([0-9a-f]{40}(?:[0-9a-f]{24})?))(?:, *rounds: *[0-9]{1,3})?(?: +\(carried from [0-9a-f]{7,64}\))?(?:, *builder: *(?:codex|claude))?\.?(?:\s+---\s+_Generated by \[Claude Code\]\(https:\/\/claude\.ai\/code[A-Za-z0-9_/-]*\)_)?$/i;
+export function isGoRecord(text, head) {
+  if (typeof text !== "string" || text.length > 1000 || !/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i.test(head ?? "")) return false;
+  const go = text.trimEnd().replace(/\*\*|`/g, "").match(GO_RECORD);
   const lower = head.toLowerCase();
-  const visible = text.replace(/<!--[\s\S]*?(?:-->|$)/g, "")
-    .replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]*\1[ \t]*$|(?![\s\S]))/gm, "");
-  for (const raw of visible.split(/\r?\n/)) {
-    if (/^(?: {4}|\t)/.test(raw)) continue;
-    const line = raw.replace(/\*\*|__/g, "").replace(/^\s*(?:[-*+]\s+)?/, "").trimEnd();
-    const review = line.match(/^Claude\s+review\s*:\s*GO(?:-with-fixes)?\s+`?([0-9a-f]{7,40})`?(?![0-9a-z])/i);
-    if (review && lower.startsWith(review[1].toLowerCase())) return true;
-    const record = line.match(/^(?:Review(?:\s+record)?\s*:\s*)?GO\s+at\s+`?([0-9a-f]{40}(?:[0-9a-f]{24})?)`?(?![0-9a-z])/i);
-    if (record && record[1].toLowerCase() === lower) return true;
-  }
-  return false;
+  return Boolean(go) && (go[1] ? lower.startsWith(go[1].toLowerCase()) : go[2].toLowerCase() === lower);
+}
+
+// The project's own switch: `"labelAllow": false` in .claude/cloud.json leaves the label to the classifier. No file or no key
+// keeps the default (on, founder 2026-12-01); a file that cannot be read or is no settings object, or any value but true, counts as off.
+export function labelAllowed(dir) {
+  if (!dir) return false;
+  let raw;
+  try { raw = readFileSync(path.join(dir, ".claude", "cloud.json"), "utf8"); } catch (error) { return error?.code === "ENOENT"; }
+  try {
+    const settings = JSON.parse(raw);
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) return false;
+    return settings.labelAllow === undefined || settings.labelAllow === true;
+  } catch { return false; }
 }
 
 // The repository of the checkout this hook belongs to (hookCheckoutRoot: the project the host started, never the payload
@@ -3127,14 +3378,14 @@ function readPullForLabel({ repository, number }) {
   const comments = execFileSync("gh", ["api", "--hostname", "github.com", `repos/${repository}/issues/${number}/comments?per_page=100`, "--paginate",
     "--jq", ".[] | {author_association, body}"], { ...opts, windowsHide: true }).split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
   return {
-    head: pull?.head?.sha, state: pull?.state, draft: pull?.draft, body: pull?.body ?? "", author: pull?.author_association,
+    head: pull?.head?.sha, state: pull?.state, draft: pull?.draft,
     headRepo: pull?.head?.repo?.full_name, baseRepo: pull?.base?.repo?.full_name, comments,
   };
 }
 
-export function labelCommandDecision(command, { ownRepo = () => checkoutRepository(hookCheckoutRoot()), readPull = readPullForLabel, started = () => process.uptime() } = {}) {
+export function labelCommandDecision(command, { ownRepo = () => checkoutRepository(hookCheckoutRoot()), readPull = readPullForLabel, enabled = () => labelAllowed(hookCheckoutRoot()), started = () => process.uptime() } = {}) {
   const call = gateLabelCall(command);
-  if (!call || started() > 3.5) return null;
+  if (!call || started() > 3.5 || !enabled()) return null;
   const own = typeof ownRepo === "function" ? ownRepo() : ownRepo;
   if (!own || call.repository.toLowerCase() !== own.toLowerCase() || started() > 3.5) return null;
   let pull;
@@ -3143,11 +3394,9 @@ export function labelCommandDecision(command, { ownRepo = () => checkoutReposito
   // No fork PRs: the head must live in the same repository as the base (an outsider's fork keeps its label on later pushes).
   if (typeof pull.headRepo !== "string" || typeof pull.baseRepo !== "string" || pull.headRepo.toLowerCase() !== pull.baseRepo.toLowerCase()
     || pull.baseRepo.toLowerCase() !== call.repository.toLowerCase()) return null;
-  // The body counts only when the PR's author is trusted, like each comment.
-  const texts = [...(TRUSTED_ASSOCIATION.test(pull.author ?? "") ? [pull.body] : []),
-    ...pull.comments.filter((c) => TRUSTED_ASSOCIATION.test(c?.author_association ?? "")).map((c) => c.body)];
-  if (!texts.some((text) => hasGoForHead(text, pull.head))) return null;
-  return allowResponse(`the label ${GATE_LABEL} on ${call.repository}#${call.number}, this checkout's own repository, is allowed: the PR is open, not a draft, not from a fork, and a trusted author recorded a review GO for its head ${String(pull.head).slice(0, 12)} (founder 2026-12-01; merge-gate still judges it)`);
+  // GitHub lists an issue's comments oldest first.
+  if (!isGoRecord(pull.comments.filter((c) => TRUSTED_ASSOCIATION.test(c?.author_association ?? "")).at(-1)?.body, pull.head)) return null;
+  return allowResponse(`the label ${GATE_LABEL} on ${call.repository}#${call.number}, this checkout's own repository, is allowed: the PR is open, not a draft, not from a fork, and its newest trusted comment is the review GO for its head ${String(pull.head).slice(0, 12)} (founder 2026-12-01; merge-gate still judges it)`);
 }
 
 // The repositories whose GET reads are allowed: wow-core and the bus repository (WOW_BUS_REPO's owner), plus the Active
@@ -3172,34 +3421,99 @@ const ROUTED_TOOL = (name, input) => name === "Bash" || ((name === undefined || 
   || name === ADD_REPO_TOOL || isCreateSession(name) || isSetSessionTitle(name) || isSetSessionTags(name) || isConfirmTrust(name);
 
 // A heredoc's body is text, not commands: a master writes PR bodies, commit messages and `To orchestrator:` comments
-// that way, and their lines often name `pnpm verify` (review of #422). Same reading as withoutHeredocBodies in
-// hooks/guard-bash-policy.mjs; copied, because that policy is loaded per install and this rule must not depend on it.
+// that way, and their lines often name `pnpm verify` (review of #422). Same purpose as withoutHeredocBodies in
+// hooks/guard-bash-policy.mjs; that policy is loaded per install, and this rule must not depend on it.
+// One pass that keeps the quote state across lines: a `<<` inside quotes is a search word and opens no body, except in a
+// `$( ... )` or backticks there. A command whose quotes do not close was misread, so every `<<` on it then counts.
 function suiteWithoutHeredocBodies(command) {
-  let delimiter = null;
-  return command.split(/(\r?\n)/).map((part) => {
-    if (/^\r?\n$/.test(part)) return delimiter ? "" : part;
-    if (delimiter) { if (part.trim() === delimiter) delimiter = null; return ""; }
-    // `<<<` is a here-string, not a heredoc: it opens no body (delta review of #422).
-    const match = /(?<!<)<<(?!<)-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/.exec(part);
-    if (match) delimiter = match[2];
-    return part;
-  }).join("");
+  return suiteStripHeredocs(command, true) ?? suiteStripHeredocs(command, false);
+}
+function suiteStripHeredocs(command, quotes) {
+  const outer = [], delimiters = [];
+  let out = "", from = 0, quote = null;
+  // `<<<` is a here-string, not a heredoc: it opens no body (delta review of #422).
+  const heredoc = /<<-?[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([A-Za-z_][\w-]*))/y;
+  for (let i = 0; i < command.length; i++) {
+    const ch = command[i];
+    if (ch === "\n" && delimiters.length) {
+      out += command.slice(from, i);
+      let line = i + 1;
+      while (delimiters.length && line < command.length) {
+        const end = command.indexOf("\n", line);
+        if (command.slice(line, end < 0 ? undefined : end).trim() === delimiters[0]) delimiters.shift();
+        line = end < 0 ? command.length + 1 : end + 1;
+      }
+      delimiters.length = 0;
+      from = Math.min(line - 1, command.length); // the newline after the last delimiter
+      i = from;
+      continue;
+    }
+    if (ch === "<" && command[i + 1] === "<" && !quote) {
+      if (command[i + 2] === "<") { i += 2; continue; }
+      heredoc.lastIndex = i;
+      const match = heredoc.exec(command);
+      if (match) { delimiters.push((match[1] ?? match[2] ?? match[3]).trim()); i = heredoc.lastIndex - 1; }
+      continue;
+    }
+    if (!quotes) continue;
+    if (quote === "'") { if (ch === "'") quote = null; continue; }
+    if (ch === "\\") { i++; if (command[i] === "\n" && delimiters.length) i--; continue; }
+    if (ch === "`") {
+      if (outer.at(-1)?.end === "`") quote = outer.pop().quote; else { outer.push({ end: "`", quote }); quote = null; }
+      continue;
+    }
+    if (ch === "$" && command[i + 1] === "(") { outer.push({ end: ")", quote }); quote = null; i++; continue; }
+    if (quote) { if (ch === quote) quote = null; continue; }
+    if (ch === "'" || ch === '"') quote = ch;
+    else if (ch === "(" && outer.length) outer.push({ end: ")", quote });
+    else if (ch === ")" && outer.at(-1)?.end === ")") quote = outer.pop().quote;
+    else if (ch === "#" && /^$|\s|;/.test(command[i - 1] ?? "")) { while (i + 1 < command.length && command[i + 1] !== "\n") i++; }
+  }
+  return quote ? null : out + command.slice(from);
 }
 
 // Split only at shell operators outside quotes, then return dequoted words. This is deliberately a small recognizer,
 // not a shell parser: it identifies commands the tripwire names without treating words inside `echo "..."` as commands.
-function suiteSegments(command) {
-  const source = suiteWithoutHeredocBodies(String(command ?? ""));
-  const segments = [];
-  let words = [], word = [], quote = null, escaped = false;
+// With `nested` (the suite tripwire) the commands inside `( ... )`, `$( ... )` and backticks are segments of their own,
+// while the words around them stay one segment; a lone `&` also splits, and comments are dropped.
+const SUITE_PARENS = "\0()"; // what `( ... )` leaves in a word, so `name()` is told apart from quoted text
+function suiteSegments(command, nested = false) {
+  let source = suiteWithoutHeredocBodies(String(command ?? ""));
+  if (nested) source = source.replace(/\\\r?\n/g, "");
+  const segments = [], outer = [];
+  let words = [], word = [], quote = null, escaped = false, reason = [];
   const pushWord = () => { if (word.length) words.push(word.join("")); word = []; };
-  const pushSegment = () => { pushWord(); if (words.length) segments.push(words); words = []; };
+  const pushSegment = () => { pushWord(); if (words.length > reason.length) segments.push(words); words = [...reason]; };
+  const close = () => {
+    const { array, parens } = outer.at(-1);
+    if (!array) pushSegment();
+    ({ words, word, quote, reason } = outer.pop());
+    if (!array) word.push(parens ? SUITE_PARENS : "$()");
+  };
   for (let i = 0; i < source.length; i++) {
     const ch = source[i];
     if (escaped) { word.push(ch); escaped = false; continue; }
     if (ch === "\\" && quote !== "'") { escaped = true; continue; }
+    if (nested && quote !== "'") {
+      const dollar = ch === "$" && source[i + 1] === "(";
+      if (outer.at(-1)?.end === ch && (ch === "`" || !quote)) { close(); continue; }
+      if (dollar || ch === "`" || (!quote && ch === "(")) {
+        // `name=(a b)` is an array: its words run nothing, a substitution in it does.
+        outer.push({ words, word, quote, reason, end: ch === "`" ? "`" : ")", array: ch === "(" && source[i - 1] === "=", parens: ch === "(" });
+        // A reason in front of `out=$( ... )` covers what runs inside.
+        const leading = words.findIndex((w) => !/^\w+=/.test(w) && !SUITE_WRAPPERS.has(w));
+        reason = words.slice(0, leading < 0 ? undefined : leading).filter((w) => w.startsWith("WOW_MASTER_SUITE_REASON=")).slice(-1);
+        words = [...reason]; word = []; quote = null;
+        if (dollar) i++;
+        continue;
+      }
+      if (!quote && ch === "#" && !word.length) { while (i + 1 < source.length && source[i + 1] !== "\n") i++; continue; }
+      // A `case` pattern's `)`, and `&` after a background command (`2>&1` and `&>` are redirections).
+      if (!quote && (ch === ")" || (ch === "&" && !/[&>]/.test(source[i + 1] ?? "") && !/[<>]/.test(source[i - 1] ?? "")))) { pushSegment(); continue; }
+    }
     if (quote) { if (ch === quote) quote = null; else word.push(ch); continue; }
     if (ch === "'" || ch === '"') { quote = ch; continue; }
+    if (outer.at(-1)?.array && ch === "\n") { pushWord(); continue; }
     if (ch === "\n" || ch === ";" || ch === "|" || (ch === "&" && source[i + 1] === "&")) {
       pushSegment();
       if ((ch === "|" && source[i + 1] === "|") || (ch === "&" && source[i + 1] === "&")) i++;
@@ -3207,6 +3521,7 @@ function suiteSegments(command) {
     }
     if (/\s/.test(ch)) pushWord(); else word.push(ch);
   }
+  while (outer.length) close();
   pushSegment();
   return segments;
 }
@@ -3215,8 +3530,56 @@ const TEST_FILE = /\.(?:test\.(?:ts|tsx|js|mjs)|spec\.(?:ts|js))$/i;
 // Cheap questions to a runner, not runs (review of #422).
 const SUITE_QUESTION = /^(?:--help|--version|--listTests)$/;
 const SUITE_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=(.*)$/s;
-function suiteForm(rawWords) {
-  const words = [...rawWords];
+const SUITE_FILES = [["ci-local.sh", /(?:^|[/\\])ci-local\.sh$/i], ["test-stack verify.mjs", /(?:^|[/\\])(?:\.claude[/\\])?templates[/\\]test-stack[/\\]verify\.mjs$/i]];
+const suiteFile = (word) => SUITE_FILES.find(([, pattern]) => pattern.test(word ?? ""))?.[0] ?? null;
+// What may stand before the command that runs: wrappers and shell keywords. Options that take a value are listed here
+// or in CODEX_VALUED, so `nice -n 10` and `timeout -k 5 600` are read through.
+const SUITE_WRAPPERS = new Set(["env", "time", "nice", "timeout", "sudo", "exec", "nohup", "setsid", "command", "stdbuf", "ionice", "flock",
+  "xargs", "xvfb-run", "with-network-secrets", "if", "then", "elif", "else", "while", "until", "do", "!", "{"]);
+const SUITE_VALUED = {
+  time: new Set(["-o", "-f"]),
+  stdbuf: new Set(["-i", "-o", "-e"]),
+  ionice: new Set(["-c", "-n", "-p"]),
+  flock: new Set(["-w", "-E"]),
+  xargs: new Set(["-n", "-I", "-P", "-L", "-d", "-a", "-E", "-s"]),
+  "xvfb-run": new Set(["-n", "-s", "-f", "-e", "-p"]),
+};
+const SUITE_REDIRECT = /^\d*(&>>?|[<>]{1,2}&?|>\|)(.*)$/s;
+const SUITE_INTERPRETERS = new Set(["node", "tsx", "bun", "bash", "sh", "zsh", "dash", "source", "."]);
+const NODE_VALUED = new Set(["-r", "--require", "--import", "--loader", "--experimental-loader", "--env-file", "--env-file-if-exists", "--conditions", "-C",
+  "--unhandled-rejections", "--watch-path", "--input-type", "--title", "--stack-trace-limit", "--max-old-space-size", "--max-semi-space-size", "--stack-size",
+  "--cpu-prof-dir", "--cpu-prof-name", "--heap-prof-dir", "--diagnostic-dir", "--redirect-warnings", "--test-reporter", "--test-reporter-destination",
+  "--test-name-pattern", "--test-concurrency", "--test-timeout", "--test-shard", "--inspect-port", "--disable-warning", "--localstorage-file", "--tsconfig"]);
+// What an interpreter runs: a script file, or a shell's `-c` string. null: neither (`node --check`, `bash -n`, `node -e`).
+function suiteScript(name, args) {
+  const shell = !["node", "tsx", "bun"].includes(name);
+  let i = name === "tsx" && args[0] === "watch" ? 1 : 0, string = false, fromStdin = false, stdin;
+  while (i < args.length) {
+    const redirect = SUITE_REDIRECT.exec(args[i]);
+    if (redirect) {
+      const file = redirect[2] || args[i + 1];
+      if (redirect[1] === "<") stdin = file;
+      i += redirect[2] ? 1 : 2;
+      continue;
+    }
+    if (!/^[-+]/.test(args[i])) break;
+    const flag = args[i++];
+    if (flag === "--") break;
+    if (shell ? /^-[A-Za-z]*n[A-Za-z]*$/.test(flag) : /^(?:(?:--check|--eval|--print)(?:=.*)?|-[cep])$/s.test(flag)) return null;
+    if (flag === "-" || (shell && /^-[A-Za-z]*s[A-Za-z]*$/.test(flag))) fromStdin = true; // the script is on stdin, what follows are its arguments
+    if (shell && /^-[A-Za-z]*c[A-Za-z]*$/.test(flag)) string = true;
+    if (shell ? /^(?:[-+][A-Za-z]*[oO]|--rcfile|--init-file)$/.test(flag) : NODE_VALUED.has(flag)) i++;
+  }
+  return string ? { text: args[i] } : { file: fromStdin ? stdin : args[i] ?? stdin }; // `bash <script.sh`
+}
+
+// Nested runners and command strings are read this many levels deep; the hook runs before every command and must stay quick.
+const SUITE_DEPTH = 10;
+// One segment: null, a whole-suite `form`, or the `text` of a command string it runs (`bash -c`, `eval`). Only what is
+// executed counts: a suite script is a run as the command itself or as an interpreter's script, never as another
+// command's argument (24 Dec 2026: grep, sed and cat of verify.mjs were refused in three sessions).
+function suiteForm(words, depth = 0) {
+  if (depth > SUITE_DEPTH) return null;
   let i = 0, override = null;
   const takeAssignments = () => {
     while (i < words.length && SUITE_ASSIGNMENT.test(words[i])) {
@@ -3225,53 +3588,92 @@ function suiteForm(rawWords) {
       i++;
     }
   };
-  takeAssignments();
-  while (["env", "time", "nice"].includes(words[i])) { i++; takeAssignments(); }
-  if (words[i] === "timeout") { i++; if (i < words.length) i++; takeAssignments(); }
+  // What may stand before a command: assignments and redirections, in any order.
+  const takeLeading = () => {
+    for (let seen = -1; seen !== i;) {
+      seen = i;
+      takeAssignments();
+      const redirect = SUITE_REDIRECT.exec(words[i] ?? "");
+      if (redirect) i += redirect[2] ? 1 : 2;
+    }
+  };
+  takeLeading();
+  // A function's head: `run() {`, `run () {`, `run(){`, `function run {`.
+  const keyword = words[i] === "function";
+  const at = keyword ? i + 1 : i;
+  if (words[at]?.endsWith(`${SUITE_PARENS}{`)) i = at + 1;
+  else {
+    const brace = words[at + 1] === SUITE_PARENS ? at + 2 : at + 1;
+    const named = keyword || brace === at + 2 || words[at]?.endsWith(SUITE_PARENS);
+    if (words[brace] === `${SUITE_PARENS}{` || (named && words[brace] === "{")) i = brace + 1;
+  }
+  while (i < words.length && SUITE_WRAPPERS.has(path.basename(words[i]))) {
+    const wrapper = path.basename(words[i++]);
+    const valued = CODEX_VALUED[wrapper] ?? SUITE_VALUED[wrapper];
+    while (i < words.length && words[i].startsWith("-")) {
+      if (wrapper === "command" && /^-[vV]/.test(words[i])) return null; // a lookup
+      if (valued?.has(words[i++])) i++;
+    }
+    if (wrapper === "timeout" || wrapper === "flock") i++; // the duration, the lock file
+    takeLeading();
+  }
   const command = words[i];
   if (!command) return null;
+  const name = path.basename(command);
   const rest = words.slice(i + 1);
-  let form = null;
-  if (rest.some((arg) => /(?:^|[/\\])ci-local\.sh$/i.test(arg))) form = "ci-local.sh";
-  if (rest.some((arg) => /(?:^|[/\\])(?:\.claude[/\\])?templates[/\\]test-stack[/\\]verify\.mjs$/i.test(arg))) form = "test-stack verify.mjs";
-  if (/(?:^|[/\\])ci-local\.sh$/i.test(command)) form = "ci-local.sh";
-  if (/(?:^|[/\\])(?:\.claude[/\\])?templates[/\\]test-stack[/\\]verify\.mjs$/i.test(command)) form = "test-stack verify.mjs";
+  // The command a runner runs, under this segment's override.
+  const inner = (next) => { const run = suiteForm(next, depth + 1); return run && { ...run, override: run.override ?? override }; };
+  const skipFlags = (from, valued) => {
+    let p = from;
+    while (p < rest.length && rest[p].startsWith("-")) { if (valued.has(rest[p++])) p++; }
+    return p;
+  };
+  let form = suiteFile(command);
+  if (!form && (name === "eval" || SUITE_INTERPRETERS.has(name))) {
+    const script = name === "eval" ? { text: rest.join(" ") } : suiteScript(name, name === "bun" && rest[0] === "run" ? rest.slice(1) : rest);
+    if (script?.text !== undefined) return { text: script.text, override };
+    form = suiteFile(script?.file);
+  }
 
-  const direct = (() => {
-    if (["vitest", "jest"].includes(command)) return { name: command, args: rest };
-    if (command === "playwright" && rest[0] === "test") return { name: "playwright test", args: rest.slice(1) };
-    if (["npx", "bunx"].includes(command)) return rest[0] === "playwright" && rest[1] === "test"
-      ? { name: "playwright test", args: rest.slice(2) } : ["vitest", "jest"].includes(rest[0]) ? { name: rest[0], args: rest.slice(1) } : null;
-    if (["pnpm", "yarn"].includes(command) && ["exec", "dlx"].includes(rest[0])) return rest[1] === "playwright" && rest[2] === "test"
-      ? { name: "playwright test", args: rest.slice(3) } : ["vitest", "jest"].includes(rest[1]) ? { name: rest[1], args: rest.slice(2) } : null;
-    if (["yarn", "bun"].includes(command)) return rest[0] === "playwright" && rest[1] === "test"
-      ? { name: "playwright test", args: rest.slice(2) } : ["vitest", "jest"].includes(rest[0]) ? { name: rest[0], args: rest.slice(1) } : null;
-    return null;
-  })();
-  if (direct && !(["vitest", "jest"].includes(direct.name) && direct.args.some((arg) => TEST_FILE.test(arg)))) form = direct.name;
+  if (["npx", "bunx"].includes(name)) return inner(rest.slice(skipFlags(0, new Set(["-p", "--package"]))));
+  if (["vitest", "jest"].includes(name) && !rest.some((arg) => TEST_FILE.test(arg))) form = name;
+  if (name === "playwright" && rest[0] === "test") form = "playwright test";
 
-  if (["pnpm", "npm", "yarn", "bun"].includes(command)) {
-    let p = 0;
+  if (["pnpm", "npm", "yarn", "bun"].includes(name)) {
     const valued = new Set(["--filter", "-F", "-C", "--dir", "--prefix", "--workspace"]);
-    while (p < rest.length && rest[p].startsWith("-")) { const flag = rest[p++]; if (valued.has(flag)) p++; }
-    if (rest[p] === "run") p++;
+    let p = skipFlags(0, valued);
+    if (["exec", "dlx", "x"].includes(rest[p])) return inner(rest.slice(skipFlags(p + 1, valued)));
+    if (rest[p] === "run") p = skipFlags(p + 1, valued);
     const script = rest[p];
+    // `pnpm vitest` and `pnpm tsx x` run the binary without `exec`.
+    if (name !== "npm" && (["vitest", "jest", "playwright"].includes(script) || SUITE_INTERPRETERS.has(script))) return inner(rest.slice(p));
     const scriptArgs = rest.slice(p + 1);
     const named = script && (script === "verify" || script === "check" || script === "ci:local" || script === "test" || /^test[:-]/.test(script));
     // A test script given test file paths runs those files only, with or without `--` (pnpm passes both on).
     const isTest = script === "test" || /^test[:-]/.test(script ?? "");
     const oneFile = isTest && scriptArgs.some((arg) => TEST_FILE.test(arg));
-    if (named && !oneFile) form = `${command} ${script}`;
+    if (named && !oneFile) form = `${name} ${script}`;
   }
   if (form && rest.some((arg) => SUITE_QUESTION.test(arg))) return null;
   return form ? { form, override } : null;
 }
 
+// Every whole-suite run in a command, command strings included, each with the override that covers it.
+// A tripwire, not a boundary: launchers it does not know (tmux, script, doppler) and computed commands pass.
+function* suiteRuns(command, outerOverride = null, depth = 0) {
+  if (depth > SUITE_DEPTH) return;
+  for (const words of suiteSegments(command, true)) {
+    const run = suiteForm(words);
+    if (!run) continue;
+    const override = run.override ?? outerOverride;
+    if (run.text === undefined) yield { form: run.form, override };
+    else yield* suiteRuns(run.text, override, depth + 1);
+  }
+}
+
 export function masterSuiteDenial({ command, depth, env = {} }) {
   if (env.CLAUDE_CODE_REMOTE !== "true" || depth !== 0) return null;
-  for (const segment of suiteSegments(command)) {
-    const match = suiteForm(segment);
-    if (!match) continue;
+  for (const match of suiteRuns(command)) {
     if (match.override !== null && match.override.length >= 12) continue;
     const short = match.override !== null ? " The WOW_MASTER_SUITE_REASON value is too short; it must be at least 12 characters." : "";
     return `wow-core: ${match.form} is a whole-suite command, and a master runs no suites in its own container (PACE_CORE §2a, "Check runners"). Give the run to the lane that owns the PR, or start a check-runner session for it (CHECK_RUNNER_BRIEF.md); it posts the pnpm verify receipt on the PR, and the label guard reads that posted receipt.${short} To override this tripwire, put WOW_MASTER_SUITE_REASON=<at least 12 characters> in the segment's leading assignments.`;
@@ -3476,6 +3878,8 @@ async function preToolUse(root, payload, cwd, workDir = cwd, stops = {}, tool = 
   if (suiteReason) return `${JSON.stringify(denyResponse(suiteReason))}\n`;
   const codexReason = codexDeskGuard(payload, env, tool);
   if (codexReason) return `${JSON.stringify(denyResponse(codexReason))}\n`;
+  const waitReason = root ? waitDenial(payload, env, tool) : null;
+  if (waitReason) return `${JSON.stringify(denyResponse(waitReason))}\n`;
   if (root) touchMarker(root, payload.session_id);
   // The shell policy carries the merge and send stops. It is taken from this hook's own install first (the checkout that
   // holds this script), then from the cwd's repository: a repository the shell has moved into can neither swap in its own
@@ -3563,7 +3967,8 @@ export async function dispatch(mode, raw, tool, { viaParent = false, env = proce
     case "post-tool-use-failure": {
       const reason = noProgress({ root, sid: payload.session_id, command: payload?.tool_input?.command, failed: mode === "post-tool-use-failure" });
       if (reason) return `${JSON.stringify({ decision: "block", reason })}\n`;
-      return "";
+      const note = mode === "post-tool-use" ? backgroundNote(payload, tool) ?? detachNote(payload, env, tool) : null;
+      return note ? `${JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: note } })}\n` : "";
     }
     case "session-end":
       removeSessionFiles(root, payload.session_id);

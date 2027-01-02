@@ -277,6 +277,7 @@ install_pwsh() (
 )
 # PowerShell and browser binaries belong to the cached image, never SessionStart.
 install_packages() {
+  wow_cloud_install_begin
   case "$manager" in
     pnpm) pnpm install --frozen-lockfile ;;
     npm)
@@ -289,7 +290,7 @@ install_packages() {
     none) return 0 ;;
   esac
 }
-bounded_step "packages ($manager)" install_packages && wow_cloud_record_lock
+bounded_step "packages ($manager)" install_packages && { wow_cloud_install_done; wow_cloud_record_lock; }
 install_browsers() {
   if command -v pnpm >/dev/null 2>&1; then pnpm exec playwright install --with-deps chromium
   elif command -v npx >/dev/null 2>&1; then npx playwright install --with-deps chromium

@@ -540,3 +540,40 @@ threads:
     follow_up_by: 2027-01-08
     status: awaiting_reply
     note: Confirmed in Sent Items, 13:37 CET.
+  - id: edgaze-workflow-studio
+    to: "Edgaze (founder); address in the petter@strale.io mailbox"
+    subject: "RE: their partnership mail of 2027-01-01"
+    asked: >-
+      Edgaze, a marketplace for AI workflows, wants Strale's tools in its Workflow Studio, with every call
+      billed to one Edgaze account. Draft reply: yes at the normal price from a prepaid balance, all tools
+      except those on a short exceptions list, credit "Data via Strale" with a link, and they support
+      their own users.
+    unblocks: A partner channel where many buyers reach Strale through one account
+    sent: 2027-01-01
+    sent_by: petter
+    follow_up_by: null
+    status: awaiting_reply
+    note: Arrived 2027-01-01 16:24 CET in Junk Email. Drafted in petter@strale.io's Outlook the same day, rewritten 18:36 CET; sent by Petter the same evening (DEC-20261221-A).
+  - id: edgaze-exceptions-list
+    to: "Edgaze (founder); address in the petter@strale.io mailbox"
+    subject: "RE: their partnership mail of 2027-01-01 (follow-up)"
+    asked: >-
+      Draft follow-up with the address of the list of tools to leave out (https://strale.io/platforms) and its
+      real size: 50 of 290 tools, and 79 of 90 bundled checks use at least one of them. Asks which tools their
+      creators want first.
+    unblocks: Keeps the promise in the first reply, where the list was called short
+    sent: 2027-01-01
+    sent_by: petter
+    follow_up_by: null
+    status: awaiting_reply
+    note: Drafted 2027-01-01 21:00 CET in petter@strale.io's Outlook, in the same conversation. Petter confirmed about 23:50 CET that it was sent. Look for a reply in the inbox and the junk folder.
+  - id: wholesale-enquiry-2026-12-30
+    to: "The company that wrote on 2026-12-30; address in the petter@strale.io mailbox"
+    subject: "RE: their wholesale enquiry of 2026-12-30"
+    asked: Which of two offers fits them, and five questions about how they would use it
+    unblocks: A decision on whether to build for this buyer
+    sent: 2027-01-01
+    sent_by: petter
+    follow_up_by: null
+    status: closed
+    note: Drafted and sent by Petter on 2027-01-01 (DEC-20261221-A). They declined both offers the same day; the door stays open.
