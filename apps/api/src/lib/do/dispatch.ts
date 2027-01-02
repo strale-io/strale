@@ -598,14 +598,30 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
 
       if (!claimId || (releaseClaim && executionStarted)) {
         const completedAt = new Date();
-        await confirmedEnd(db, txnRecord.id, completedAt, () => db
+        const end = confirmedEnd(db, txnRecord.id, completedAt, () => db
           .update(transactions)
           .set({
             ...(claimId ? { x402PaymentHash: null, complianceHashState: "pending" } : {}),
             status: "failed", output: null, error: errorMessage, latencyMs, completedAt,
             auditTrail: failAudit, provenance: failProvenance,
           })
-          .where(stillOpen(txnRecord.id)));
+          .where(stillOpen(txnRecord.id))
+          .returning({ id: transactions.id }));
+        // Without a payment the caller has no account and no charge, and cannot
+        // read the record. So when the call had already ended, or its end could
+        // not be written, the tool is not said to have failed.
+        const ended = claimId ? await end : await end.catch((endErr: unknown) => {
+          logError("call-not-ended", endErr, { transaction_id: txnRecord.id });
+          return [];
+        });
+        if (!claimId && ended?.length === 0) {
+          const fix = "Send the call again.";
+          return c.json({
+            ...apiError("transaction_finalization_failed", "The answer to this call could not be sent. You were not charged.",
+              { transaction_id: txnRecord.id, retryable: true, fix, next_step: fix }),
+            free_tier: true,
+          }, 500);
+        }
         await settleReceiptFor(txnRecord.id);
       }
 

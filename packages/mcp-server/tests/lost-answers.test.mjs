@@ -108,6 +108,14 @@ test('a key the caller sends is always used',async t=>{
   assert.deepEqual(charged.map(c=>c.key).slice(1),['k-1']);
 });
 
+for(const name of ['a tool','a bundle'])test(`${name}: the quote of a dry run never answers the run itself`,async t=>{
+  const {charged,call,givesUp}=await connect(t,slow(300));
+  const [tool,args]=calls[name];
+  await givesUp(tool,{...args,dry_run:true});
+  assert.match(text(await call(tool,args)),/t-2/);
+  assert.equal(charged.length,2);
+});
+
 test('the quote of a dry run never answers the batch itself',async t=>{
   const {charged,call,givesUp}=await connect(t,slow(300,n=>({batch_id:`b-${n}`,status:'completed',results:[]})));
   const [tool,args]=calls['a batch'];

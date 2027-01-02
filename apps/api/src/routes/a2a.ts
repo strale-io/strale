@@ -12,6 +12,7 @@
 import type { ErrorCode } from "../lib/errors.js";
 import { web3AssuranceEnabled } from "../web3-assurance/enabled.js";
 import { recoveryDetails } from "../lib/errors.js";
+import { readCallOptions } from "../lib/do/call-options.js";
 
 import { Hono } from "hono";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
@@ -523,6 +524,18 @@ async function handleMessageSend(
       },
       id,
     });
+  }
+
+  // Not passed on to /v1/do below, so a caller who sets one is told instead of charged.
+  const { refusal } = readCallOptions(params, {
+    options: ["dry_run", "require_fresh", "max_latency_ms", "max_total_price_cents"],
+    what: "message/send",
+    fix: (option) => option === "max_total_price_cents"
+      ? "Set the most this message may cost with 'params.max_price_cents'."
+      : `Leave out 'params.${option}', or call POST /v1/do, which supports it.`,
+  });
+  if (refusal) {
+    return c.json({ jsonrpc: "2.0", error: { code: -32602, message: `Invalid params: ${refusal.message}`, data: { details: { ...refusal.details, fix: refusal.details?.fix } } }, id });
   }
 
   // Extract text and structured data from message parts

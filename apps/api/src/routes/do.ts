@@ -38,6 +38,7 @@ import { executeAsync, executeFreeTier, executeFreeTierAuthenticated, executeSyn
 import { doTimeoutSeconds, X402_VERIFY_TIMEOUT_MS } from "../lib/do/timeout.js";
 import { replaySyncRequest } from "../lib/do/idempotency.js";
 import { runBundle } from "./solution-execute.js";
+import { CALL_OPTION_KEYS, readCallOptions } from "../lib/do/call-options.js";
 import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
 import { accountCapError, limitRefusal } from "../lib/account-spend-limit.js";
@@ -289,14 +290,15 @@ doRoute.post(
     typeof body.capability_slug === "string" ? body.capability_slug : null,
   );
   setCostDeadline(timeoutSeconds * 1000);
-  const dryRun: boolean = body.dry_run === true;
   // `min_sqs` retired with the SQS engine (DEC-20260503-B). Silently ignored
   // when present in the body; not parsed, not gated, not echoed.
-  const requireFresh: boolean = body.require_fresh === true;
-  const maxLatencyMs: number | undefined =
-    typeof body.max_latency_ms === "number" && body.max_latency_ms > 0
-      ? Math.round(body.max_latency_ms)
-      : undefined;
+  const read = readCallOptions(body, {
+    options: ["max_total_price_cents"],
+    what: "a single call",
+    fix: () => "Set the most this call may cost with 'max_price_cents'. 'max_total_price_cents' is for POST /v1/do/batch.",
+  });
+  if (read.refusal) return c.json(read.refusal, 400);
+  const { dryRun, requireFresh, maxLatencyMs } = read.options;
 
   // Portfolio 2.11: an optional completion callback for async executions.
   // Validated up front (https, public host) so a bad URL is a 400 before any
@@ -385,8 +387,8 @@ doRoute.post(
     // secret is crackable. See lib/never-persist-inputs.ts.
     // Without an account there is no key, so nothing is bound to the input.
     inputs: user ? inputForFingerprint(capabilitySlug, inputs) : undefined,
-    dryRun: body.dry_run === true,
-    requireFresh: body.require_fresh === true,
+    dryRun,
+    requireFresh,
   });
 
   if (idempotencyKey && user) {
@@ -579,7 +581,7 @@ doRoute.post(
             solution_slug: capabilitySlug,
           }), 400);
       }
-      return runBundle(c, capabilitySlug, { dryRun, requireFresh, maxLatencyMs });
+      return runBundle(c, capabilitySlug, true);
     }
 
     // Log the failed request for demand analysis (DEC-20260225-P-c5d6)
@@ -829,7 +831,7 @@ doRoute.post(
   const inputSchema = (match.capability as any).inputSchema as { required?: string[]; properties?: Record<string, unknown> } | null;
   // Detect common mistake: passing the /v1/do body shape as "inputs"
   // e.g., {"capability_slug": "email-validate", "inputs": {"task": "email-validate"}}
-  const DO_BODY_KEYS = new Set(["task", "capability_slug", "inputs", "max_price_cents", "dry_run"]);
+  const DO_BODY_KEYS = new Set(["task", "capability_slug", "inputs", ...CALL_OPTION_KEYS]);
   const confusedKeys = envelopeKeysIn(executionInput, DO_BODY_KEYS, inputSchema?.properties);
   if (confusedKeys.length > 0 && inputSchema?.properties) {
     const expectedFields = Object.keys(inputSchema.properties);
