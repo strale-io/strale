@@ -13,8 +13,12 @@ export interface WalletTransaction {
   id: string;
   amount_cents: number;
   type: WalletTransactionType;
-  description: string;
+  description: string | null;
   created_at: string;
+  /** The call this entry paid for. Absent from an older API, null where there is no call. */
+  transaction_id?: string | null;
+  tool_slug?: string | null;
+  tool_name?: string | null;
 }
 
 export interface ApiErrorBody {
@@ -39,6 +43,17 @@ export function friendlyError(body: ApiErrorBody | null, fallback: string): stri
   return fallback;
 }
 
+export const SERVER_UNREACHABLE = "Could not reach the server. Please try again.";
+
+/**
+ * What to show for a failed request. Our own errors carry a sentence for the visitor. The
+ * browser's do not: no connection is a TypeError ("Failed to fetch"), and an answer that is
+ * not JSON is a SyntaxError.
+ */
+export function requestErrorText(e: unknown): string {
+  return e instanceof Error && !(e instanceof TypeError) && !(e instanceof SyntaxError) ? e.message : SERVER_UNREACHABLE;
+}
+
 export const TRANSACTION_LABEL: Record<WalletTransactionType, string> = {
   top_up: "Top-up",
   top_up_bonus: "Top-up bonus",
@@ -48,6 +63,23 @@ export const TRANSACTION_LABEL: Record<WalletTransactionType, string> = {
   trial_credit: "Trial credit",
   refund: "Refund",
 };
+
+/** What one row of activity is called: the tool, else the ledger's own text, else the kind of entry. */
+export function activityTitle(tx: WalletTransaction): string {
+  // The text on every debit of a single call; it says nothing to a customer.
+  const note = tx.description === "Sync capability reservation captured" ? "Tool call" : tx.description;
+  return tx.tool_name || note || TRANSACTION_LABEL[tx.type] || tx.type;
+}
+
+/**
+ * The record's page on this site, from POST /v1/transactions/:id/audit-token. Built from the token
+ * rather than from the answer's audit_url, so the visitor always stays on the site they are on.
+ */
+export function recordPath(transactionId: string, body: unknown): string | null {
+  const { token, expires_at } = (body ?? {}) as { token?: unknown; expires_at?: unknown };
+  if (typeof token !== "string" || !token || typeof expires_at !== "number") return null;
+  return `/audit/${encodeURIComponent(transactionId)}?${new URLSearchParams({ token, expires_at: String(expires_at) })}`;
+}
 
 export function isCredit(type: WalletTransactionType): boolean {
   return type === "top_up" || type === "top_up_bonus" || type === "trial_credit" || type === "refund";

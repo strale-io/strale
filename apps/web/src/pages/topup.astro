@@ -1,7 +1,7 @@
 ---
-// Top up (SITE-STRUCTURE.md page 15): strale-frontend's /topup, same behaviour, Open Flow look,
-// no marketing copy. Paste an API key, see the balance and recent activity, choose an amount and
-// go to card checkout. Stripe returns to /topup?status=success|cancelled (apps/api/src/routes/wallet.ts).
+// Balance and top-up (SITE-STRUCTURE.md page 15): strale-frontend's /topup, Open Flow look, no
+// marketing copy. Where a returning customer finds their account: paste an API key, see the balance
+// and what was paid for, open a call's record, choose an amount and go to card checkout. Stripe returns to /topup?status=success|cancelled (apps/api/src/routes/wallet.ts).
 // The key is kept in sessionStorage for this tab only, under the same name as before, never in
 // localStorage or a cookie. Logic: src/lib/wallet.ts, browser script: src/scripts/topup.ts.
 //   amount bounds   MIN_TOPUP_CENTS, MAX_TOPUP_CENTS (code-facts, the API's own validation)
@@ -17,16 +17,16 @@ const data = await getSiteData();
 const card = data.facts.static.vendors.payments_card;
 const checkout = card ? `${card} Checkout` : "card checkout";
 ---
-<Base title="Top up your wallet" description={`Add funds to your Strale wallet to pay for tool calls. ${centsToEur(MIN_TOPUP_CENTS)} minimum, paid through ${checkout}.`}>
+<Base title="Balance and top-up" description={`See your Strale balance and what you paid for, and add funds. ${centsToEur(MIN_TOPUP_CENTS)} minimum, paid through ${checkout}.`}>
   <section class="page-head">
     <div class="container narrow stack">
       <p class="label">Wallet</p>
-      <h1 class="t-campaign">Top up your wallet</h1>
-      <p class="t-lead">Add funds to pay for tool calls. Paste your API key to check your balance and continue to {checkout}.{TOPUP_OFFERS_LIVE && " You can also set the wallet to top up automatically."}</p>
+      <h1 class="t-campaign">Balance and top-up</h1>
+      <p class="t-lead">See your balance and what you paid for, and add funds through {checkout}.{TOPUP_OFFERS_LIVE && " You can also set the wallet to top up automatically."}</p>
     </div>
   </section>
 
-  <section class="section-tight" aria-label="Top up">
+  <section class="section-tight" aria-label="Balance and top-up">
     <div class="container narrow stack" data-topup data-api={API_BASE} data-min={MIN_TOPUP_CENTS} data-max={MAX_TOPUP_CENTS} data-auto-max={AUTO_TOPUP_MAX_AMOUNT_CENTS} data-offers={TOPUP_OFFERS_LIVE ? JSON.stringify(TOPUP_BONUS_TIERS) : undefined}>
       <noscript><p class="notice notice-warning t-compact">This page needs JavaScript to check your balance and start a payment.</p></noscript>
 
@@ -43,7 +43,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
         <h2 class="t-subhead">Your API key</h2>
 
         <div class="stack" data-key-entry>
-          <p class="t-compact">Paste your Strale API key (starts with <code>sk_live_</code>).</p>
+          <p class="t-compact">There is no password. Your API key is your way in. Paste it here (it starts with <code>sk_live_</code>).</p>
           <form class="key-form" data-key-form>
             <label class="visually-hidden" for="topup-key">Strale API key</label>
             <input class="input mono" id="topup-key" type="password" placeholder="sk_live_..." spellcheck="false" autocomplete="off" />
@@ -59,7 +59,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
 
         <div class="stack" data-key-active hidden>
           <div class="balance-row">
-            <div class="stack-tight">
+            <div class="stack-tight" tabindex="-1" data-balance-block>
               <p class="label">Current balance</p>
               <span class="skeleton title" data-balance-skeleton hidden></span>
               <p class="t-stat num" data-balance-value hidden><span data-balance-amount></span> <span class="spinner" aria-hidden="true" hidden data-balance-spinner></span></p>
@@ -82,7 +82,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
           <label class="field-label" for="custom-amount">Or enter a custom amount (EUR)</label>
           <div class="input-wrap">
             <span class="currency" aria-hidden="true">€</span>
-            <input class="input has-lead" id="custom-amount" type="number" inputmode="decimal" min={MIN_TOPUP_CENTS / 100} max={MAX_TOPUP_CENTS / 100} step="0.01" placeholder="150.00" aria-describedby="custom-amount-help" />
+            <input class="input has-lead" id="custom-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="150.00" aria-describedby="custom-amount-help" />
           </div>
           <p class="field-help" id="custom-amount-help">Minimum {centsToEur(MIN_TOPUP_CENTS)}, maximum {centsToEur(MAX_TOPUP_CENTS)} per top-up.</p>
         </div>
@@ -94,9 +94,9 @@ const checkout = card ? `${card} Checkout` : "card checkout";
         {TOPUP_OFFERS_LIVE && (
           <div class="stack-tight auto-option" data-auto-option>
             <h3 class="t-subhead">Top up automatically</h3>
-            <label class="choice"><input type="checkbox" data-auto-enable /> <span>Top up automatically with this amount when my balance falls below</span></label>
+            <label class="choice"><input type="checkbox" data-auto-enable /> <span>Top up automatically with this amount</span></label>
             <div class="field">
-              <label class="visually-hidden" for="auto-threshold">Balance level that triggers an automatic top-up</label>
+              <label class="field-label" for="auto-threshold">When my balance falls below</label>
               <select class="select" id="auto-threshold" data-auto-threshold disabled>
                 {AUTO_TOPUP_THRESHOLDS_CENTS.map((cents) => (
                   <option value={cents} selected={cents === DEFAULT_AUTO_TOPUP_THRESHOLD_CENTS}>{centsToEur(cents)}</option>
@@ -117,7 +117,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
           <h2 class="t-subhead">Auto top-up</h2>
           <p class="t-compact" data-auto-summary></p>
           <p class="field-message is-error" role="alert" data-auto-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
-          <div><button class="btn btn-secondary btn-sm" type="button" data-auto-setup hidden>Set up auto top-up</button><button class="btn btn-tertiary btn-sm" type="button" data-auto-off hidden><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Turn off auto top-up</span></button></div>
+          <div><button class="btn btn-secondary btn-sm" type="button" data-auto-setup hidden>Set up with your next top-up</button><button class="btn btn-tertiary btn-sm" type="button" data-auto-off hidden><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Turn off auto top-up</span></button></div>
         </div>
       )}
 
@@ -127,6 +127,8 @@ const checkout = card ? `${card} Checkout` : "card checkout";
         <p class="field-message is-error" data-activity-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
         <p class="t-compact muted" data-activity-empty hidden>No transactions yet.</p>
         <ul class="activity plain-list" role="list" data-activity-list hidden></ul>
+        <p class="field-message is-error" role="alert" data-record-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
+        <p class="t-small muted">Free calls and calls that were never charged are not listed here. <code>GET /v1/transactions</code> lists them too: see <a class="link" href="/docs#past-calls">the docs</a>.</p>
       </div>
     </div>
   </section>
@@ -138,6 +140,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
     <div class="activity-text">
       <p class="t-compact activity-desc"></p>
       <p class="t-small muted activity-meta"></p>
+      <button class="link t-small activity-record" type="button" hidden>View record</button>
     </div>
     <span class="num activity-amount"></span>
   </li>
@@ -166,7 +169,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
   @media (min-width: 640px) { .amounts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .amount { justify-content: center; min-height: var(--control-h); }
   .auto-option { padding-top: var(--space-16); border-top: var(--border-width) solid var(--border); transition: background-color var(--duration-slow) var(--ease-standard), box-shadow var(--duration-slow) var(--ease-standard); }
-  /* Set for a moment by "Set up auto top-up", to show where it leads. Without motion it appears and goes at once. */
+  /* Set for a moment by "Set up with your next top-up", to show where it leads. Without motion it appears and goes at once. */
   .auto-option.is-pointed { background: var(--action-subtle); border-top-color: transparent; border-radius: var(--radius-control); box-shadow: 0 0 0 var(--space-8) var(--action-subtle), 0 0 0 calc(var(--space-8) + var(--focus-width)) var(--focus); }
   .currency { position: absolute; left: var(--space-12); pointer-events: none; color: var(--text-muted); font-family: var(--type-ui-family); }
   .row-skeleton { height: var(--control-h); }
@@ -174,6 +177,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
   .activity-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding-block: var(--space-12); border-bottom: var(--border-width) solid var(--border); }
   .activity-row:last-child { border-bottom: 0; }
   .activity-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .activity-record { min-height: var(--space-24); padding: 0; border: 0; background: none; font-family: var(--type-body-family); text-align: start; cursor: pointer; }
   .activity-row.is-credit .icon { color: var(--success); rotate: 135deg; }
   .activity-row.is-debit .icon { color: var(--text-muted); rotate: -45deg; }
   .activity-row.is-credit .activity-amount { color: var(--success); }

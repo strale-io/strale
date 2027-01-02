@@ -22,8 +22,11 @@
 /api  /docs/api  301
 /faq  /pricing#faq-title  301
 /kyb  /company-data  301
-# There is no login: the wallet page takes an API key and shows the balance and recent calls.
+# There is no login: the balance page takes an API key and shows the balance and what was paid for.
 /login  /topup  301
+/signin  /topup  301
+/account  /topup  301
+/balance  /topup  301
 /dashboard  /topup  301
 # The files for agents. The skill and the long llms.txt are served by the API host.
 /skill  https://api.strale.io/SKILL.md  301

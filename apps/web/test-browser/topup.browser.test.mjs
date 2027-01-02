@@ -334,7 +334,7 @@ for (const [name, contextOptions] of [
   ["with the option already in view", { viewport: { width: 1280, height: 1600 } }],
   ["with reduced motion", { reducedMotion: "reduce" }],
 ]) {
-  test(`"Set up auto top-up" visibly highlights the option for a moment, ${name}`, offersOnly, async () => {
+  test(`"Set up with your next top-up" visibly highlights the option for a moment, ${name}`, offersOnly, async () => {
     const { context, page } = await openPage(async ({ path }) =>
       path === "/v1/wallet/balance" ? json({ balance_cents: 1234, currency: "EUR" }) : json({ transactions: [] }), { storedKey: "sk_live_k", contextOptions });
     try {
@@ -394,6 +394,139 @@ test("after Stripe returns, polling stops after five attempts", async () => {
     }
     assert.equal(count("/v1/wallet/balance"), 6, "one on load plus five polls");
     assert.equal(count("/v1/wallet/transactions"), 6);
+  } finally {
+    await context.close();
+  }
+});
+
+const PAID = { id: "w1", amount_cents: -20, type: "purchase", description: "Sync capability reservation captured", created_at: "2027-01-02T10:00:00Z", transaction_id: "11111111-1111-4111-8111-111111111111", tool_slug: "eu-ai-act-classify", tool_name: "EU AI Act Classification" };
+const TOP_UP = { id: "w0", amount_cents: 1000, type: "top_up", description: "Wallet top-up", created_at: "2027-01-01T10:00:00Z", transaction_id: null, tool_slug: null, tool_name: null };
+const walletWith = (rows, rest = () => json({}, 404)) => async (r) =>
+  r.path === "/v1/wallet/balance" ? json({ balance_cents: 180, currency: "EUR" }) : r.path === "/v1/wallet/transactions" ? json({ transactions: rows }) : rest(r);
+
+test("a custom amount typed with a comma keeps it, and the button states the sum that is sent", async () => {
+  const { context, page, calls } = await openPage(walletWith([], () => json({ checkout_url: "https://checkout.stripe.com/c/pay/cs_test_fixture" })), { storedKey: "sk_live_k" });
+  try {
+    await page.waitForSelector("[data-amount-card]:not([hidden])");
+    const label = () => page.textContent("[data-continue] [data-label]");
+    assert.equal(await label(), "Continue to pay €25.00");
+    await page.click("#custom-amount");
+    await page.keyboard.type("12,50");
+    assert.equal(await page.inputValue("#custom-amount"), "12,50");
+    assert.equal(await label(), "Continue to pay €12.50");
+    for (const wrong of ["5", "12,505", "abc", "10001"]) {
+      await page.fill("#custom-amount", wrong);
+      assert.equal(await label(), "Continue to payment", `${wrong} states no sum`);
+      await page.click("[data-continue]");
+      assert.equal(await visible(page, "[data-amount-error]"), true, wrong);
+    }
+    assert.equal(calls.some((c) => c.path === "/v1/wallet/topup"), false);
+    await page.fill("#custom-amount", "12,50");
+    await Promise.all([page.waitForURL("https://checkout.stripe.com/**"), page.click("[data-continue]")]);
+    assert.deepEqual(JSON.parse(calls.find((c) => c.path === "/v1/wallet/topup").body), { amount_cents: 1250 });
+  } finally {
+    await context.close();
+  }
+});
+
+test("a paid row names the tool and opens its record; the signed link is asked for only on the press", async () => {
+  const path = `/v1/transactions/${PAID.transaction_id}/audit-token`;
+  let answer = json({ error_code: "primary_key_required", message: "Use the account's primary key for this action" }, 403);
+  const { context, page, calls, errors } = await openPage(walletWith([PAID, TOP_UP], () => answer), { storedKey: "sk_live_k" });
+  try {
+    await page.waitForSelector("[data-activity-list]:not([hidden])");
+    assert.deepEqual(await page.$$eval(".activity-desc", (els) => els.map((e) => e.textContent)), ["EU AI Act Classification", "Wallet top-up"]);
+    assert.deepEqual(await page.$$eval(".activity-record", (els) => els.map((e) => e.hidden)), [false, true], "only the call has a record");
+    assert.equal(calls.some((c) => c.path === path), false, "no link is fetched on load");
+    await page.focus(".activity-record");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("[data-record-error]:not([hidden])");
+    assert.equal(await page.textContent("[data-record-error] span"), "Use the account's primary key for this action");
+    assert.equal(await page.textContent(".activity-record"), "View record");
+    assert.equal(await page.evaluate(() => document.activeElement.className.includes("activity-record")), true, "the focus stays on the button");
+    answer = json({ token: "tok", expires_at: 1900000000, audit_url: "https://strale.io/audit/x" });
+    await Promise.all([page.waitForURL(`${base}/audit/${PAID.transaction_id}?token=tok&expires_at=1900000000`, { waitUntil: "commit" }), page.click(".activity-record")]);
+    assert.deepEqual(calls.filter((c) => c.path === path).map((c) => [c.method, c.key]), [["POST", "sk_live_k"], ["POST", "sk_live_k"]]);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("with an API that does not name the tool yet, a paid row still reads and has no record button", async () => {
+  const { transaction_id, tool_slug, tool_name, ...old } = PAID;
+  const { context, page } = await openPage(walletWith([old]), { storedKey: "sk_live_k" });
+  try {
+    await page.waitForSelector("[data-activity-list]:not([hidden])");
+    assert.equal(await page.textContent(".activity-desc"), "Tool call");
+    assert.equal(await page.$eval(".activity-record", (el) => el.hidden), true);
+  } finally {
+    await context.close();
+  }
+});
+
+test("a late record link for a key no longer in use opens nothing", async () => {
+  const slow = deferred();
+  const { context, page, calls } = await openPage(walletWith([PAID], async () => { await slow.promise; return json({ token: "tok", expires_at: 1900000000 }); }), { storedKey: "sk_live_a" });
+  try {
+    await page.click(".activity-record");
+    await waitFor(() => calls.some((c) => c.path.endsWith("/audit-token")));
+    await page.click("[data-clear-key]");
+    slow.release();
+    await page.waitForTimeout(300);
+    assert.equal(new URL(page.url()).pathname, "/topup");
+  } finally {
+    await context.close();
+  }
+});
+
+test("a reload of the activity keeps the rows on the page and the focus on a row's button", async () => {
+  const second = deferred();
+  let n = 0;
+  const { context, page } = await openPage(async ({ path }) => {
+    if (path === "/v1/wallet/balance") return json({ balance_cents: 180, currency: "EUR" });
+    n += 1;
+    if (n === 2) await second.promise;
+    return json({ transactions: n >= 2 ? [{ ...TOP_UP, id: "w2" }, PAID] : [PAID] });
+  }, { storedKey: "sk_live_k", query: "?status=success", clock: true });
+  try {
+    await page.waitForSelector(".activity-record");
+    await page.focus(".activity-record");
+    await page.clock.runFor(2000);
+    await waitFor(() => n === 2);
+    assert.equal(await visible(page, "[data-activity-list]"), true, "the rows stay while the poll is in flight");
+    second.release();
+    await waitFor(async () => (await page.$$("[data-activity-list] li")).length === 2);
+    assert.equal(await page.evaluate(() => document.activeElement.closest("[data-row]")?.dataset.row), "w1");
+  } finally {
+    await context.close();
+  }
+});
+
+test("after Check balance the focus is on the balance; a restored key moves no focus", async () => {
+  const { context, page } = await openPage(walletWith([]));
+  try {
+    await page.fill("#topup-key", "sk_live_k");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("[data-key-active]:not([hidden])");
+    const focused = () => page.evaluate(() => document.activeElement.hasAttribute("data-balance-block"));
+    assert.equal(await focused(), true);
+    await page.reload();
+    await page.waitForSelector("[data-balance-value]:not([hidden])");
+    assert.equal(await focused(), false);
+  } finally {
+    await context.close();
+  }
+});
+
+test("without a connection the page says so in its own words", async () => {
+  const { context, page } = await openPage(walletWith([]));
+  try {
+    await context.route(`${API}/**`, (route) => route.abort());
+    await page.fill("#topup-key", "sk_live_k");
+    await page.click("[data-key-form] button");
+    await page.waitForSelector("[data-key-error]:not([hidden])");
+    assert.equal(await page.textContent("[data-key-error] span"), "Could not reach the server. Please try again.");
   } finally {
     await context.close();
   }
