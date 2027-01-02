@@ -80,3 +80,18 @@ it("page-speed-test: a batch that fits runs, a longer one is refused before anyt
   expect(unitsMock).toHaveBeenCalledTimes(1);
   expect((await post("vat-validate", 100)).status).toBe(200);
 });
+
+it("an option a batch cannot read or honour is refused before anything is held", async () => {
+  const unclear = [{ dry_run: "true" }, { dry_run: 1 }, { dryRun: true }, { require_fresh: "true" }, { max_latency_ms: "2000" }];
+  const unsupported = [{ require_fresh: true }, { max_latency_ms: 2000 }, { max_price_cents: 1 }];
+  for (const option of [...unclear, ...unsupported]) {
+    const { status, body } = await post("vat-validate", 2, option);
+    expect([status, body.error_code, body.details.charged], JSON.stringify(option)).toEqual([400, "invalid_request", false]);
+    expect(body.message).toContain("This request did not run and was not charged. An earlier request with the same Idempotency-Key is not affected.");
+  }
+  expect(reserveMock).not.toHaveBeenCalled();
+  expect((await post("vat-validate", 2, { dry_run: true })).body).toMatchObject({ dry_run: true, quoted_total_cents: 10 });
+  expect(reserveMock).not.toHaveBeenCalled();
+  expect((await post("vat-validate", 2, { dry_run: false, require_fresh: false, max_latency_ms: null })).status).toBe(200);
+  expect(reserveMock).toHaveBeenCalledTimes(1);
+});

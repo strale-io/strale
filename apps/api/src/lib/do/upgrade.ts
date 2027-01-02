@@ -2,6 +2,8 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { capabilities, solutions } from "../../db/schema.js";
 import { logWarn } from "../log.js";
+import { isStoppedEnding } from "../rdap/stopped-endings.js";
+import { toRegistrableDomain } from "../target-input.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
 
@@ -81,7 +83,7 @@ const FALLBACK_EXAMPLES: Record<string, Example[]> = {
   "url-to-markdown":  [{ slug: "web-extract", description: "Extract structured data from any web page" }, { slug: "meta-extract", description: "Extract Open Graph, title, and structured data" }, { slug: "screenshot-url", description: "Take a screenshot of any web page" }],
   "email-validate":   [{ slug: "domain-reputation", description: "Assess domain trust and reputation signals" }, { slug: "mx-lookup", description: "Mail server lookup for deliverability" }, { slug: "pep-check", description: "Screen against politically exposed persons lists" }],
   "iban-validate":    [{ slug: "vat-validate", description: "Validate EU VAT numbers via VIES" }, { slug: "swift-validate", description: "Validate SWIFT/BIC codes" }, { slug: "sanctions-check", description: "Screen against global sanctions lists" }],
-  "dns-lookup":       [{ slug: "whois-lookup", description: "WHOIS registration data for domains under common TLDs" }, { slug: "ssl-check", description: "SSL certificate validity and details" }, { slug: "domain-reputation", description: "Domain trust signals and reputation" }],
+  "dns-lookup":       [{ slug: "whois-lookup", description: "WHOIS registration data for domains under common TLDs (not .uk, .us, .no, .fr, .br or .biz)" }, { slug: "ssl-check", description: "SSL certificate validity and details" }, { slug: "domain-reputation", description: "Domain trust signals and reputation" }],
   "json-repair":      [{ slug: "json-schema-validate", description: "Validate JSON against a schema" }, { slug: "xml-to-json", description: "Convert XML to structured JSON" }, { slug: "csv-to-json", description: "Parse CSV to JSON array" }],
 };
 
@@ -98,6 +100,7 @@ const DEFAULT_EXAMPLES = [
  */
 export function buildUpgradeBlock(capabilitySlug: string, input?: Record<string, unknown>, output?: Record<string, unknown>, prices: UpgradePrices | null = null) {
   const nudge = inferContextualNudge(capabilitySlug, input, output);
+  const examples = nudge?.examples ?? FALLBACK_EXAMPLES[capabilitySlug] ?? DEFAULT_EXAMPLES;
   return {
     message: nudge?.message ?? "You're using a free capability. Create an account to access paid tools; trial credits are available where eligible.",
     signup_url: "https://strale.io/signup",
@@ -107,9 +110,16 @@ export function buildUpgradeBlock(capabilitySlug: string, input?: Record<string,
       body: { email: "your-agent@yourdomain.com" },
       description: "Create an account programmatically with trial credits where eligible.",
     },
-    paid_examples: pricedExamples(nudge?.examples ?? FALLBACK_EXAMPLES[capabilitySlug] ?? DEFAULT_EXAMPLES, prices),
+    paid_examples: pricedExamples(asksAboutStoppedEnding(input) ? examples.filter((e) => e.slug !== "whois-lookup") : examples, prices),
     x402_note: "Or pay per call with USDC on Base — no signup needed. Try: GET https://api.strale.io/x402/catalog",
   };
+}
+
+/** True when the call was about a domain whose ending whois-lookup refuses, so the advice must not name that tool. */
+function asksAboutStoppedEnding(input?: Record<string, unknown>): boolean {
+  const mailHost = String(input?.email ?? "").split("@").pop();
+  const domain = toRegistrableDomain(String(input?.domain ?? input?.url ?? input?.link ?? mailHost));
+  return domain !== null && isStoppedEnding(domain.slice(domain.lastIndexOf(".") + 1));
 }
 
 interface Nudge {

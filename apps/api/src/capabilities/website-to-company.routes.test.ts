@@ -29,12 +29,12 @@ describe("website-to-company routing table", () => {
   });
 });
 
-// brazilian-company-data is paused (2026-12-23, block 0181). It only ever took
-// a CNPJ, and this chain has a company name, so the route is gone.
-describe("website-to-company on a .br site while brazilian-company-data is paused", () => {
+// brazilian-company-data takes a CNPJ only, and this chain has a company name,
+// so there is no route for .br.
+describe("website-to-company on a .br site, which has no route", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("says no registry was used, and never calls the paused executor even if it is loaded", async () => {
+  it("says no registry was used, and never calls the Brazilian lookup", async () => {
     expect(COUNTRY_TO_CAPABILITY.BR).toBeUndefined();
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     const registryCall = vi.fn(async () => ({ output: { company_name: "WRONG" }, provenance: { source: "stub", fetched_at: "" } }));

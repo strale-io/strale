@@ -202,7 +202,7 @@ const monitorsPublished = monitorsLaunched();
 
 /** lib/not-kept-outputs.ts. A customer whose connection drops after the charge must know this beforehand. */
 const NOT_KEPT_EXCEPTION =
-  "Exception: some answers are posts written by other people, such as those of hacker-news-search. We send them once and do not keep them. A repeat then returns a record of the call without the posts, at no charge, even if the first answer never reached you.";
+  "Exception: some answers are posts written by other people on public networks. We send them once and do not keep them. A repeat then returns a record of the call without the posts, at no charge, even if the first answer never reached you.";
 
 export const openApiSpec = {
   openapi: "3.1.0",
@@ -293,7 +293,7 @@ export const openApiSpec = {
       },
       DoRequest: {
         type: "object" as const,
-        description: "Provide either capability_slug (direct execution) or task (semantic matching).",
+        description: "Provide either capability_slug (direct execution) or task (semantic matching). `max_total_price_cents`, which is for POST /v1/do/batch, is refused here with HTTP 400 before anything runs, and so is a `dry_run`, `require_fresh` or `max_latency_ms` of any other type than listed (`\"true\"` is not `true`).",
         properties: {
           task: { type: "string" as const, description: "Natural language task description. The system finds the best matching capability.", example: "Validate this IBAN: DE89370400440532013000" },
           capability_slug: { type: "string" as const, description: "Direct capability slug to execute. With an API key and an `Idempotency-Key`, the exact slug of a solution (a bundled check) runs that bundle.", example: "iban-validate" },
@@ -303,7 +303,7 @@ export const openApiSpec = {
           require_fresh: { type: "boolean" as const, default: false, description: "If true, a reference-data capability whose data is stale is refused with HTTP 422 freshness_check_failed before any charge." },
           max_latency_ms: { type: "integer" as const, minimum: 1, description: "Refuse with HTTP 422 latency_threshold_exceeded, before any charge, when the capability's p95 latency is above this many milliseconds." },
           timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, description: "Execution budget for synchronous paid calls, in seconds (default 30, unless a tool needs longer: page-speed-test defaults to 50 and refuses a budget under 40, without charge, translate defaults to 50, and us-company-data-cobalt defaults to 60 and refuses a budget under 40 before its lookup, without charge; effective minimum 5 and maximum 60). A value you send always wins over the default. Positive values below 5, including fractional values from existing clients, are clamped to 5; values above 60 are clamped to 60. Starts immediately before execution, including retries, and also bounds Anthropic SDK calls. On a wallet call, expiry returns HTTP 503 timeout_exceeded, with no wallet charge and the reservation released, and late executor completion cannot charge. On a call paid by x402 through this endpoint, the budget bounds the tool's own waits (Anthropic SDK calls, us-company-data-cobalt's lookup) but is not enforced as a 503. Does not change free-tier, async or solution execution. An executing Idempotency-Key returns HTTP 409 request_in_progress with details.retryable=true and details.retry_after_seconds=2; a completed key replays HTTP 200 with meta.idempotency_replay=true; use a new key to attempt execution again." },
-          dry_run: { type: "boolean" as const, description: "If true, returns matched capability without executing or charging. It takes no free call." + whenLimited(" For a free-tier capability called with an API key, `price_cents` is 0 while the account has free calls left and the list price after that, with `would_be_charged`, `list_price_cents` and `free_calls` beside it."), default: false },
+          dry_run: { type: "boolean" as const, description: "If true, returns matched capability without executing or charging. It takes no free call. A value that is not true or false is refused with HTTP 400 before anything runs." + whenLimited(" For a free-tier capability called with an API key, `price_cents` is 0 while the account has free calls left and the list price after that, with `would_be_charged`, `list_price_cents` and `free_calls` beside it."), default: false },
           callback_url: { type: "string" as const, format: "uri", description: "Optional public https URL that receives one signed POST when an async execution (HTTP 202) reaches a terminal state. Body: {event: job.completed|job.failed, transaction_id, status, capability_slug, completed_at, poll_url}; no output is sent, read it from poll_url. Headers: Strale-Signature (t=<unix seconds>,v1=<hex HMAC-SHA256 of '<t>.<raw body>'> keyed by the secret from GET /v1/jobs/webhook-secret) and Strale-Event-Id (the transaction id, stable across retries). Up to 6 attempts over about 7 hours on a non-2xx answer; redirects are not followed. Ignored when the capability executes synchronously, since the result is in the response. An invalid or non-public URL is HTTP 400 before any charge." },
         },
       },
@@ -614,7 +614,7 @@ export const openApiSpec = {
                   },
                   max_total_price_cents: { type: "integer" as const, minimum: 1, maximum: 10000, description: "The most the whole batch may cost, in EUR cents." },
                   timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, description: "Time budget per item in seconds (default 30, unless a tool needs longer: the same defaults as on POST /v1/do); values are clamped to 5–60." },
-                  dry_run: { type: "boolean" as const, description: "Validate and quote without reserving or running anything." },
+                  dry_run: { type: "boolean" as const, description: "Validate and quote without reserving or running anything. A value that is not true or false is refused with HTTP 400, uncharged; so are `require_fresh: true`, `max_latency_ms` and `max_price_cents`, which a batch does not support." },
                 },
               },
             },

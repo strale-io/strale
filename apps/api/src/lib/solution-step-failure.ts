@@ -58,6 +58,13 @@ export function anyStepRetryable(failures: readonly StepFailure[]): boolean {
   return failures.some((f) => f.details.retryable !== false);
 }
 
+/** `details.next_step` of a run that was charged. Only a step that can change is a reason to pay for another run. */
+export function chargedRunNextStep(retryable: boolean): string {
+  return retryable
+    ? "Inspect the failed steps before retrying; a rerun charges the solution price again."
+    : "Do not rerun this with the same input: the steps listed under 'errors' would answer the same, and a rerun charges the solution price again.";
+}
+
 /** The per-step entries a bundle response lists under `details.errors`. */
 export function stepFailureEntries(failures: readonly StepFailure[]): Record<string, unknown>[] {
   return failures.map((f) => ({ capability_slug: f.capability_slug, ...f.details }));

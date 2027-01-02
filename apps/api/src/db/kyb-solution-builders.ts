@@ -425,7 +425,7 @@ export function buildKybComplete(c: Country): SolutionDef {
     name: `KYB Complete — ${c.name}`,
     marketingName: `KYB Complete — ${c.name}`,
     description: `Comprehensive verification of ${companyPhrase(c)}. Full compliance check including ${c.code === "us" ? "an SEC filer lookup with filing dates (SEC data does not show legal status)" : "registry verification"}, sanctions screening, ${pepScreeningPhrase(c)}, adverse media search, digital presence analysis, and a plain-language risk narrative.`,
-    longDescription: `Performs ${checkCount} automated checks for ${c.adjective} companies: ${c.code === "us" ? "SEC filer lookup with filing dates" : "official registry lookup"}, ${c.isEU ? "VAT validation (registry-derived or caller-provided), " : ""}LEI check, GLEIF L2 UBO supplement (parent ownership for LEI-bearing entities), sanctions screening, ${pepScreeningPhrase(c)}, adverse media search, domain reputation, WHOIS, SSL, DNS, and email validation${
+    longDescription: `Performs ${checkCount} automated checks for ${c.adjective} companies: ${c.code === "us" ? "SEC filer lookup with filing dates" : "official registry lookup"}, ${c.isEU ? "VAT validation (registry-derived or caller-provided), " : ""}LEI check, GLEIF L2 UBO supplement (parent ownership for LEI-bearing entities), sanctions screening, ${pepScreeningPhrase(c)}, adverse media search, domain reputation, WHOIS (not for .uk, .us, .no, .fr, .br or .biz domains), SSL, DNS, and email validation${
       c.code === "fr" ? " plus BODACC commercial-registry and insolvency events" :
       c.code === "no" ? " plus Brreg bankruptcy / dissolution detail" :
       c.code === "uk" ? " plus Companies House insolvency cases" : ""
@@ -445,7 +445,7 @@ export function buildKybComplete(c: Country): SolutionDef {
       properties: {
         vat_number: { type: "string", description: "EU VAT number with country prefix (e.g. DE811128135). Auto-derived from registry data when possible." },
         [c.inputField]: { type: "string", description: c.inputLabel },
-        domain: { type: "string", description: "Company website domain (e.g., example.com)" },
+        domain: { type: "string", description: "Company website domain (e.g., example.com). The WHOIS check is not offered for .uk, .us, .no, .fr, .br or .biz domains." },
         contact_name: { type: "string", description: "Name of contact person for PEP screening" },
         contact_email: { type: "string", description: "Contact email for validation" },
       },
@@ -613,7 +613,7 @@ export function buildInvoiceVerify(c: Country): SolutionDef {
     name: `Invoice Verify — ${c.name}`,
     marketingName: `Invoice Verify — ${c.name}`,
     description: `Fraud detection for invoices from ${c.adjective} companies. ${c.code === "us" ? "Looks the invoicing company up among those that file with the SEC (SEC data does not show legal status)" : "Verifies the invoicing company exists"}, validates payment details (IBAN, BIC${c.isEU ? ", VAT" : ""}), screens for sanctions and adverse media, analyzes sender domain trustworthiness, and produces a plain-language fraud assessment.`,
-    longDescription: `Performs ${checkCount} automated checks for invoices from ${c.adjective} companies: ${c.code === "us" ? "SEC filer lookup with filing dates" : "company registry verification"}, ${c.isEU ? "VAT validation, " : ""}IBAN and BIC validation, sanctions screening, adverse media search, invoice format validation, domain reputation, WHOIS, email validation, DNS check, and redirect tracing. Returns a dual-output response with structured checks and a human-readable fraud assessment.`,
+    longDescription: `Performs ${checkCount} automated checks for invoices from ${c.adjective} companies: ${c.code === "us" ? "SEC filer lookup with filing dates" : "company registry verification"}, ${c.isEU ? "VAT validation, " : ""}IBAN and BIC validation, sanctions screening, adverse media search, invoice format validation, domain reputation, WHOIS (not for .uk, .us, .no, .fr, .br or .biz domains), email validation, DNS check, and redirect tracing. Returns a dual-output response with structured checks and a human-readable fraud assessment.`,
     agentDescription: `verify ${c.name.toLowerCase()} invoice, invoice fraud check ${c.code}, is this ${c.name.toLowerCase()} invoice legitimate, validate ${c.name.toLowerCase()} payment, ${c.code} invoice verification`,
     category: "compliance-verification",
     priceCents: 250,
@@ -631,7 +631,7 @@ export function buildInvoiceVerify(c: Country): SolutionDef {
         [c.inputField]: { type: "string", description: c.inputLabel },
         iban: { type: "string", description: "IBAN from the invoice payment details" },
         bic: { type: "string", description: "BIC/SWIFT code from the invoice" },
-        sender_domain: { type: "string", description: "Domain of the invoice sender" },
+        sender_domain: { type: "string", description: "Domain of the invoice sender. The WHOIS check is not offered for .uk, .us, .no, .fr, .br or .biz domains." },
         sender_email: { type: "string", description: "Email address of the invoice sender" },
         sender_url: { type: "string", description: "URL from the invoice for redirect tracing" },
         invoice_data: { type: "object", description: "Structured invoice data for validation" },

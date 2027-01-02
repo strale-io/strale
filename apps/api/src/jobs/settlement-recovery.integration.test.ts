@@ -25,7 +25,7 @@ import postgres from "postgres";
 import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
-import { transactions, x402SettlementIntents } from "../db/schema.js";
+import { transactions, x402OrphanSettlements, x402SettlementIntents } from "../db/schema.js";
 
 if (process.env.DATABASE_URL_TEST) {
   process.env.AUDIT_HMAC_SECRET ??= "wp5-secret-at-least-32-chars-long-000000";
@@ -210,6 +210,19 @@ describeMaybe("a crashed x402 settlement is recoverable", () => {
     expect(remaining.map((r) => r.paymentHash)).not.toContain(paymentHash);
   }, 120_000);
 
+  it("leaves the refund entry open when the paid call has no answer", async () => {
+    const settlementId = `wp5-set-${randomUUID().slice(0, 8)}`;
+    await seedIntent({ state: "settled", settlementId });
+    await db.insert(transactions).values({
+      userId: null, capabilityId: null, status: "failed", input: {}, priceCents: 25,
+      paymentMethod: "x402", x402SettlementId: settlementId, completedAt: new Date(),
+    });
+    await db.insert(x402OrphanSettlements).values({ settlementId, priceUsd: "0.2700", priceCents: 25, rawArgs: {}, failureReason: "the connection broke" });
+    await reconcile();
+    expect(await db.select().from(x402OrphanSettlements).where(eq(x402OrphanSettlements.settlementId, settlementId)))
+      .toMatchObject([{ reconciliationStatus: null, reconciledAt: null }]);
+  }, 120_000);
+
   it("discharges an intent whose transaction row already exists", async () => {
     // Bookkeeping only: the row landed, the mark did not. No money question.
     const settlementId = `wp5-set-${randomUUID().slice(0, 8)}`;
@@ -225,9 +238,14 @@ describeMaybe("a crashed x402 settlement is recoverable", () => {
       x402SettlementId: settlementId,
       completedAt: new Date(),
     });
+    // Left by a request that could not tell that its record was written.
+    await db.insert(x402OrphanSettlements).values({ settlementId, priceUsd: "0.2700", priceCents: 25, rawArgs: {}, failureReason: "the connection broke" });
 
     const summary = await reconcile();
     expect(summary.discharged).toBeGreaterThanOrEqual(1);
+    // Open, it would ask an operator to refund a call that was delivered.
+    expect(await db.select().from(x402OrphanSettlements).where(eq(x402OrphanSettlements.settlementId, settlementId)))
+      .toMatchObject([{ reconciliationStatus: "already_recorded", reconciledAt: expect.any(Date) }]);
 
     const rows = await db
       .select({ id: transactions.id })

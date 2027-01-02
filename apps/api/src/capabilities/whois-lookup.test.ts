@@ -21,6 +21,7 @@ import { getDirectExecutor } from "./index.js";
 import { assertBillableOutput, outcomeFromError } from "../lib/execution-outcome.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { REVIEWED_RDAP } from "../lib/rdap/registries.js";
+import { STOPPED_ENDINGS } from "../lib/rdap/stopped-endings.js";
 import { lookupRdapDomain } from "../lib/rdap/domain.js";
 import { WHOIS_SERVERS } from "./lib/whois-servers.js";
 import { VENDOR_TERMS_RECORDS } from "../lib/vendor-terms.js";
@@ -114,6 +115,11 @@ describe("the endings whose WHOIS server no longer exists", () => {
     expect(error.message).toContain(".co ");
     expect(safeFetch).not.toHaveBeenCalled();
     expect(netConnect).not.toHaveBeenCalled();
+  });
+
+  it("no server is listed for a stopped ending, or for .com and .net, whose WHOIS notice forbids our use", () => {
+    for (const ending of [...STOPPED_ENDINGS, "com", "net"]) expect(WHOIS_SERVERS[ending], ending).toBeUndefined();
+    for (const ending of STOPPED_ENDINGS) expect(REVIEWED_RDAP[ending], ending).toBeUndefined();
   });
 
   it("no server in the map is one of the dead ones", () => {
@@ -254,9 +260,22 @@ describe("what is asked for", () => {
     expect(asked()[0]).toMatch(new RegExp(`/${domain.replace(/\./g, "\\.")}$`));
   });
 
-  it("keeps a two-part ending: shop.example.co.uk asks about example.co.uk", async () => {
-    whoisAnswers("Domain name:\n\texample.co.uk\n\nRegistered on: 01-Aug-1996\n");
-    expect((await run("shop.example.co.uk")).output.domain).toBe("example.co.uk");
+  it("keeps a two-part ending: shop.example.com.au asks about example.com.au", async () => {
+    whoisAnswers("Domain Name: example.com.au\nRegistrar Name: Example Registrar\n");
+    expect((await run("shop.example.com.au")).output.domain).toBe("example.com.au");
+  });
+
+  it.each([
+    ["example.uk", "uk"], ["www.example.co.uk", "uk"], ["example.no", "no"], ["example.fr", "fr"],
+    ["https://example.com.br/", "br"], ["example.biz", "biz"], ["example.us", "us"], ["example.re", "re"],
+  ])("%s is under an ending we stopped (DEC-20270102-H): refused, uncharged, and nobody is asked", async (typed, ending) => {
+    const error = await failure(run(typed));
+    expect(isCapabilityRefusal(error)).toBe(true);
+    expect(isCapabilityRefusal(error.message)).toBe(true);
+    expect(error.message).toContain(`.${ending} is not covered`);
+    expect((error as { notCovered?: string }).notCovered).toBe(`WHOIS is not offered for .${ending} domains`);
+    expect(safeFetch).not.toHaveBeenCalled();
+    expect(netConnect).not.toHaveBeenCalled();
   });
 
   it.each(["co.uk", "192.0.2.1", "not a domain", "com", "a.dev\r\nb.dev"])("%j is refused, uncharged, and asks nobody", async (typed) => {
@@ -266,7 +285,9 @@ describe("what is asked for", () => {
   });
 
   it.each(["example.cl", "example.co.il", "example.id", "example.co.za", "example.xyz"])("%s is refused, uncharged", async (domain) => {
-    expect(isCapabilityRefusal(await failure(run(domain)))).toBe(true);
+    const error = await failure(run(domain));
+    expect(isCapabilityRefusal(error)).toBe(true);
+    expect((error as { notCovered?: string }).notCovered).toBe(`WHOIS is not offered for .${domain.split(".").pop()} domains`);
   });
 });
 

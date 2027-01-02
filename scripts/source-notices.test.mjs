@@ -38,6 +38,15 @@ test("a notice that ran out with no objection passes", () => {
   assert.deepEqual(problems({ text: queue({ tail: `${LINE.replace("N-4", "N-40")}\n\n**N-41** · a listing on lists.example.com · ends 2027-01-12 21:00 Stockholm time\n`, open: "N-44 and EN-4 are something else." }) }), []);
 });
 
+// An official register that names people (DEC-20270102-D).
+const PEOPLE = { about_people: true, official_register: true };
+const PEOPLE_LINE = LINE.replace("not about people", "official register that names people");
+const PEOPLE_TOOL = TOOL.replace("false", "true");
+test("an official register that names people passes on a notice that says so", () => {
+  assert.deepEqual(problems({ record: PEOPLE, text: queue({ line: PEOPLE_LINE }), tool: PEOPLE_TOOL }), []);
+  assert.deepEqual(problems({ record: PEOPLE, text: queue({ line: PEOPLE_LINE }), tool: `${PEOPLE_TOOL}personal_data_categories: [name]\n` }), []);
+});
+
 const line = (from, to) => { assert.ok(LINE.includes(from)); return { text: queue({ line: LINE.replace(from, to) }) }; };
 const REFUSED = {
   "terms that forbid it": [{ record: { resale: "prohibited" } }, /resale is "prohibited"/],
@@ -50,6 +59,11 @@ const REFUSED = {
   "a source that is not public": [{ record: { public_source: false } }, /public_source/],
   "a tool with personal data": [{ tool: TOOL.replace("false", "true") }, /no personal data/],
   "a tool that lists personal data": [{ tool: `${TOOL}personal_data_categories: [name]\n` }, /no personal data/],
+  "a register whose line says it is not about people": [{ record: PEOPLE, tool: PEOPLE_TOOL }, /says "not about people"/],
+  "a people line for a source that is not about people": [line("not about people", "official register that names people"), /says "official register/],
+  "a register tool that hides its personal data": [{ record: PEOPLE, text: queue({ line: PEOPLE_LINE }) }, /does not say that the tool returns personal data/],
+  "a register tool that screens": [{ record: PEOPLE, text: queue({ line: PEOPLE_LINE }), tool: `${PEOPLE_TOOL}gdpr_art_22_classification: screening_signal\n` }, /plain lookup/],
+  "a source about people that is no official register": [{ record: { ...PEOPLE, official_register: false }, text: queue({ line: PEOPLE_LINE }), tool: PEOPLE_TOOL }, /official_register: true/],
   "a tool that screens": [{ tool: `${TOOL}gdpr_art_22_classification: screening_signal\n` }, /plain lookup/],
   "a tool with no manifest": [{ record: { capabilities: ["other-tool"] } }, /manifests\/other-tool\.yaml/],
   "another record that forbids the same host": [{ others: [{ vendor: "Old row", hosts: [HOST], resale: "prohibited" }] }, /"Old row"/],
@@ -258,7 +272,8 @@ test("the register refuses a silent row in use without its three answers, and a 
   const bad = change => checkRecords([{ ...RECORD, ...change }], () => "x").length;
   assert.equal(bad({}), 0);
   assert.equal(bad({ capabilities: [], notice: undefined, public_source: undefined, about_people: undefined }), 0);
-  for (const change of [{ notice: undefined }, { public_source: undefined }, { about_people: true }, { resale: "prohibited" }, { resale: "permitted", basis: "published_terms" }]) {
+  assert.equal(bad({ about_people: true, official_register: true }), 0);
+  for (const change of [{ notice: undefined }, { public_source: undefined }, { about_people: true }, { about_people: undefined, official_register: true }, { resale: "prohibited" }, { resale: "permitted", basis: "published_terms" }]) {
     assert.equal(bad(change), 1, JSON.stringify(change));
   }
 });

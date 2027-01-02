@@ -75,7 +75,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | govlink | GovLink | rejected | 2026-09-11 | unknown | unknown |
 | groq | Groq | evaluating | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
 | hmrc-uk | HMRC (UK) | active | 2026-09-10 | unknown | unknown |
-| hn-algolia | Hacker News (Algolia) | active | 2026-09-10 | unknown | unknown |
+| hn-algolia | Hacker News (Algolia) | held | 2027-01-02 | unknown | prohibited (verified 2027-01-01) |
 | hong-kong-companies-registry | Hong Kong Companies Registry (DATA.GOV.HK) | active | 2026-12-24 | unknown | conditional (verified 2026-12-24) |
 | insee | INSEE | active | 2026-09-10 | unknown | unknown |
 | ipid | iPiD | rejected | 2026-09-11 | unknown | unknown |
