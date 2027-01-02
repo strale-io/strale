@@ -86,7 +86,7 @@ vi.mock("../lib/x402-settlement-intent.js", () => ({
 }));
 vi.mock("../lib/x402-gateway.js", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/x402-gateway.js")>(),
-  isX402Configured: () => true, extractPaymentHeader: () => "signed-payment",
+  isX402Configured: () => true, extractPaymentHeader: (headers: Headers) => headers.get("X-Payment") ? "signed-payment" : null,
   verifyX402PaymentOnly: async () => { state.events.push("verify"); return { valid: true, verified: {} }; },
   hashPaymentHeader: () => "same-payment-hash", extractPayerAddress: () => null,
   settleX402Payment: state.settle,
@@ -278,4 +278,50 @@ it.each(["capability", "solution"])("Round 2 malformed %s schema returns 503 bef
     expect(state.solution).not.toHaveBeenCalled();
     expect(state.settle).not.toHaveBeenCalled();
   } finally { vi.unstubAllEnvs(); }
+});
+
+// A payment buys a run. An option nothing reads here was dropped, and the
+// caller paid for what "dry_run" asked not to buy.
+describe.each(["test-capability", "solutions/test-solution"])("a call option sent with a payment to %s", (path) => {
+  const send = (body: unknown, { paid = true, query = "", method = "POST" } = {}) => new Hono().route("/x402", x402GatewayV2).request(`/x402/v2/${path}${query}`, {
+    method, headers: { "content-type": "application/json", ...(paid ? { "X-Payment": "signed-payment" } : {}) },
+    ...(method === "POST" ? { body: JSON.stringify(body) } : {}),
+  });
+  const ran = () => state.executor.mock.calls.length + state.solution.mock.calls.length;
+
+  it.each([{ dry_run: true }, { dry_run: "true" }, { dryRun: true }, { require_fresh: true }, { max_latency_ms: 5 }, { max_price_cents: 5 }])("refuses %j before the payment is claimed", async (option) => {
+    const res = await send({ value: "test", ...option });
+    const body = await res.json();
+    expect([res.status, body.error_code]).toEqual([400, "invalid_request"]);
+    expect(body.message).toBe(`Nothing reads '${Object.keys(option)[0]}' on a call paid over x402. This request did not run and no payment was taken for it.`);
+    expect(body.details).toMatchObject({ charged: false, confused_keys: Object.keys(option), fix: expect.any(String) });
+    expect(state.events).toEqual(["verify"]);
+    expect(ran()).toBe(0);
+  });
+
+  it("refuses one in the query too", async () => {
+    expect((await send({ value: "test" }, { query: "?dry_run=true" })).status).toBe(400);
+    expect(state.events).toEqual(["verify"]);
+  });
+
+  it("still answers an unpaid request with its 402", async () => {
+    expect((await send({ value: "test", dry_run: true }, { paid: false })).status).toBe(402);
+    expect(state.events).toEqual([]);
+  });
+
+  it.each([{ dry_run: false }, { dry_run: null }])("lets %j through, which asks for nothing", async (option) => {
+    await send({ value: "test", ...option });
+    expect(state.events).toContain("claim");
+  });
+
+  it("leaves a tool that declares the field alone", async () => {
+    state.schema = { type: "object", properties: { value: { type: "string" }, dry_run: { type: "boolean" } }, required: ["value"] };
+    await send({ value: "test", dry_run: true });
+    expect(state.events).toContain("claim");
+    expect(ran()).toBe(1);
+  });
+
+  it.each([[null], [["a"]], ["text"]])("leaves the body %j to the checks that follow", async (body) => {
+    expect((await send(body)).status).not.toBe(200);
+  });
 });

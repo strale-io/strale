@@ -77,6 +77,10 @@ this repository is public. They hold until Petter withdraws them. What the page 
 
 This section is the session's reading, not Petter's words.
 
+- **Changed by Petter on 2 January 2027** (DEC-20270102-N): a new free platform (number 4) and a
+  source whose terms say nothing (number 2) no longer wait 72 hours. Agents go ahead and tell
+  Petter the same day. They still stop at terms to accept, accounts, payments and sources that
+  forbid resale. The 72 hours in number 5 stay.
 - **A notice** ("72 hours to object") is a message to Petter in chat and a line under
   `## NOTICES` at the end of `docs/company/DECISION-QUEUE.md`, starting `**N-<number>**`
   (not `DQ-`, which the digest reads as a queue entry). Both hold the old and new text, or the source's terms, or the platform and what we will post there, and
@@ -108,7 +112,7 @@ Only where one of the nine covers the exact act, it replaces:
   known personal-data labels and for tools that read a page the customer names. Free
   tools still need it. It also replaces the condition that a source's terms allow resale,
   but only for a public source that is not about people, whose terms say nothing, and
-  after the 72-hour notice. The other conditions for a new tool still hold;
+  without a wait since DEC-20270102-N. The other conditions for a new tool still hold;
 - in `docs/strategy/2026-12-19-growth-decisions.md`, "Not doing": content marketing;
 - the older price rule: bundles above €1.00 and monthly plans.
 
@@ -116,8 +120,10 @@ Everything else in those texts still binds. An item that was already in
 `docs/company/DECISION-QUEUE.md` on 1 January 2027 stays there until Petter answers it.
 
 DEC-20261023-A (data access) stays, with one limited exception: a public source that
-is not about people, and whose terms say nothing, may be used after a 72-hour notice.
-Its "never" lane is unchanged, and a page that a search picked still needs its own yes
+is not about people, and whose terms say nothing, may be used (the 72-hour notice ended with
+DEC-20270102-N).
+Since 2 January 2027 the same holds for an official register that names people
+(DEC-20270102-D). Its "never" lane is unchanged, and a page that a search picked still needs its own yes
 (DEC-20261230-A).
 
 Unchanged: DEC-20261221-A (mail is drafted, never sent); DEC-20260428-B; DEC-20261027-B,

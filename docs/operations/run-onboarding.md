@@ -179,8 +179,9 @@ a solution waited for.
   manifest, the personal-data label must match it, and the tool must meet the readiness
   rules (`apps/api/src/lib/launch-review.ts`). If not, the tool is held and the job's log
   line says why. For a known answer that differs, run onboarding in backfill mode with
-  `discover` off and `fix` on. A changed question or expected answer starts the three
-  passes over.
+  `discover` off and `fix` on. Backfill skips a tool with several known answers; correct
+  its stored rows in a startup block. A changed question or expected answer starts the
+  three passes over.
 - **The real call** runs the code a customer's call runs, as our own system account at
   price 0, with the tool's first known answer as input. It is recorded and never counted
   as customer use. A failed one is tried again after an hour, at most four times a day.

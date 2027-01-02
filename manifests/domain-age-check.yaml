@@ -1,6 +1,6 @@
 slug: domain-age-check
 name: "Domain Age Check"
-description: "Find when a domain was registered: creation date, age in days, registrar and expiry. A newly registered domain is a common fraud signal."
+description: "Find when a domain was registered: creation date, age in days, registrar and expiry. Very new ones can signal fraud. Not for .uk, .us, .no, .fr, .br or .biz."
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none
@@ -13,7 +13,7 @@ input_schema:
   properties:
     domain:
       type: string
-      description: "Domain name to check, for example google.com. A host such as shop.example.com is reduced to example.com."
+      description: "Domain name to check, for example google.com. A host such as shop.example.com is reduced to example.com. Domains under .uk, .us, .no, .fr, .br or .biz are not covered."
 output_schema:
   type: object
   properties:
@@ -34,7 +34,7 @@ output_schema:
       type: boolean
     risk_indicator:
       type: string
-data_source: RDAP via the IANA bootstrap, with direct registry WHOIS fallback
+data_source: RDAP via the IANA bootstrap, with direct registry WHOIS fallback for some endings
 data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
@@ -73,11 +73,14 @@ output_field_reliability:
 limitations:
   - title: Registration-date coverage
     text: >-
-      Registration dates come from the registry's RDAP service, or WHOIS where the TLD has no RDAP service. Some
-      ccTLD registries never publish a creation date (DENIC for .de, EURid for .eu, nic.at for .at, and RDAP
-      registries whose record has no registration event); for those, and for a TLD with neither service, the call
-      is refused as outside coverage and is not charged. A registry that cannot be reached, answers empty or
-      rate-limits the lookup fails the call, also not charged.
+      Registration dates come from the registry's RDAP service. For some endings, such as .org, .io and .se, WHOIS is
+      asked when RDAP does not answer; .com and .net are asked over RDAP only. Domains under .uk, .us, .no, .fr, .br and
+      .biz, names below them such as .co.uk and .com.br, and other endings run by Nominet or Afnic (such as .wales, .re
+      and .paris) are refused and not charged: those registries' terms do not allow paid lookups. Some ccTLD
+      registries never publish a creation date (DENIC for .de, EURid for .eu, nic.at for .at, and RDAP registries whose
+      record has no registration event); for those, and for a TLD with neither service, the call is refused as outside
+      coverage and is not charged. A registry that cannot be reached, answers empty or rate-limits the lookup fails the
+      call, also not charged.
     category: coverage
     severity: info
   - title: Rate limiting
@@ -94,7 +97,7 @@ data_access:
   upstream_vendor: the domain's own registry
   checks: pending
   checks_note: >-
-    Pending DQ-56: one query per call to the domain's own registry, over the RDAP service IANA lists for the ending, or
-    its WHOIS server. It follows IANA's live list, so it also asks registries whose terms have not been read. The
-    published terms of the .uk, .no, .fr, .br and .biz registries and the .com and .net WHOIS notice bar commercial use
-    or reproduction (lib/vendor-terms.data.json).
+    One query per call to the domain's own registry, over the RDAP service IANA lists for the ending, or its WHOIS
+    server. It follows IANA's live list, so it also asks registries whose terms have not been read. The .uk, .us, .no, .fr,
+    .br and .biz registries and the .com and .net WHOIS server, whose terms bar commercial use or reproduction, are not
+    asked (DEC-20270102-H, and DEC-20261023-A for .us; lib/vendor-terms.data.json).

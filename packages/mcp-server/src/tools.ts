@@ -624,6 +624,12 @@ export const IDEMPOTENCY_KEY_INPUT = z
     "Only for a retry: the idempotency_key that an earlier call returned. With the same inputs, within 90 days, it returns what was recorded of that call, without a second charge. Leave it out for a new call.",
   );
 
+/** Input for a quote, on every tool that runs a capability. Undeclared, the SDK drops it and the call runs. */
+export const DRY_RUN_INPUT = z
+  .boolean()
+  .optional()
+  .describe("Set to true for a quote: the price comes back, nothing runs and nothing is charged.");
+
 /**
  * Send a call that can be charged. The answer comes back only when it says
  * what happened to the call; otherwise `failure` tells the caller whether
@@ -711,7 +717,7 @@ export async function executeCapability(
   inputs: Record<string, unknown>,
   options: StraleClientOptions,
   capabilities?: Capability[],
-  context?: { tool?: string; nextSteps?: string[]; isSolution?: boolean; idempotencyKey?: string; maxPriceCents?: number; listedPriceCents?: number | null },
+  context?: { tool?: string; nextSteps?: string[]; isSolution?: boolean; idempotencyKey?: string; maxPriceCents?: number; listedPriceCents?: number | null; dryRun?: boolean },
 ): Promise<ToolResult> {
   const checked = withCleanKey(options);
   if ("refused" in checked) return checked.refused;
@@ -773,7 +779,8 @@ export async function executeCapability(
   // A bundle runs at its own route, which answers with its status and steps.
   // POST /v1/do runs one too, but only for an API key with an Idempotency-Key.
   const isSolution = context?.isSolution === true;
-  const call = { tool, slug, idempotencyKey: context?.idempotencyKey };
+  const dryRun = context?.dryRun === true;
+  const call = { tool, slug, idempotencyKey: context?.idempotencyKey, dryRun };
   const limit = priceLimit(opts, {
     callerMax: context?.maxPriceCents,
     isFreeTool: isFreeTier && !isSolution,
@@ -789,7 +796,7 @@ export async function executeCapability(
   const answer = isSolution
     ? await postCharged(
         `/v1/solutions/${encodeURIComponent(slug)}/execute`,
-        { inputs, max_price_cents: maxPriceCents },
+        { inputs, max_price_cents: maxPriceCents, ...(dryRun ? { dry_run: true } : {}) },
         opts,
         call,
       )
@@ -799,6 +806,7 @@ export async function executeCapability(
           capability_slug: slug,
           inputs,
           max_price_cents: maxPriceCents,
+          ...(dryRun ? { dry_run: true } : {}),
         },
         opts,
         call,
@@ -899,6 +907,9 @@ export async function executeCapability(
 
     return toolError(errorText + (retryNote ?? ""));
   }
+
+  // A quote has no output, and no transaction to name in a next step.
+  if (data.dry_run === true) return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
 
   // A repeated key returns the recorded answer, also when that was a failure.
   if (isFailedReplay(data)) return toolError(JSON.stringify({ error: FAILED_BEFORE }));
@@ -1332,9 +1343,10 @@ export function registerStraleTools(
               (opts.accountLimitOff || opts.maxPriceSetByUser ? "" : " A free tool has no default: once the account's free calls this month are used up, it runs only when you set this to its price or more."),
           ),
         idempotency_key: IDEMPOTENCY_KEY_INPUT,
+        dry_run: DRY_RUN_INPUT,
       }),
     },
-    async ({ slug, inputs, max_price_cents, idempotency_key }, extra) => {
+    async ({ slug, inputs, max_price_cents, idempotency_key, dry_run }, extra) => {
       await reloadIfEmpty();
       if (excludedSolutionSlugs.has(slug)) {
         return toolError(JSON.stringify({ error: `'${slug}' is not available in this connector.`, details: { fix: CONNECTOR_UNAVAILABLE_FIX } }));
@@ -1360,7 +1372,7 @@ export function registerStraleTools(
           },
         }));
       }
-      const call = { tool: "strale_execute", slug, inputs, idempotencyKey: idempotency_key };
+      const call = { tool: "strale_execute", slug, inputs, idempotencyKey: idempotency_key, dryRun: dry_run };
       return runOrCollect(opts, call, extra, () => executeCapability(
         slug,
         inputs as Record<string, unknown>,
@@ -1370,6 +1382,7 @@ export function registerStraleTools(
           isSolution,
           idempotencyKey: idempotency_key,
           maxPriceCents: max_price_cents,
+          dryRun: dry_run,
           ...(solution ? { listedPriceCents: solution.price_cents } : {}),
         },
       ));

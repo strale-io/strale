@@ -373,6 +373,8 @@ describe("same-day launch", { timeout: 60_000 }, () => {
     ["lists it", () => pg.query(`UPDATE capabilities SET visible = true`)],
     ["changes its price", () => pg.query(`UPDATE capabilities SET price_cents = 20`)],
     ["records a takedown", () => event(A, "lifecycle_transition", "Unpublished by admin", {}, 0)],
+    ["changes its stored tests", () => { review = { problem: null, tests: "t2" }; }],
+    ["breaks its stored tests", () => { review = { problem: "its stored known answers are not the reviewed ones", tests: "t1" }; }],
   ])("leaves the tool as it is when someone %s during the real call", async (_what, act) => {
     await add(A); await green(A);
     const out = await runSameDayLaunchOnce({ version: () => "v1", review: async () => review, call: async () => { await act(); return { passed: true, reason: null, transactionId: null }; } });

@@ -14,40 +14,6 @@ fill the expanded panel.
 
 ## OPEN
 
-**DQ-60** · `your_call` · owner Petter · raised 2027-01-01 · no deadline — **our Hacker News search is on sale, and the site's owner has terms that forbid commercial use of it; ask them in writing, or take the tool off sale**
-
-*What is established (2027-01-01):*
-- `hacker-news-search` (€0.02) searches a copy of Hacker News that Algolia runs. No key, no cost. Your rule for public posts (DEC-20270101-D) names Hacker News as a network that openly permits automated reading.
-- For: the owner, Y Combinator, offers a public interface and writes "we're making the public Hacker News data available in near real time". It sets no condition and no limit. That interface has no search, so our tool does not use it.
-- Against: Y Combinator's Terms of Use name Hacker News and forbid to "sell, resell, exploit, transfer or upload for any commercial purposes, any portion of the Site", unless expressly authorized. They also forbid "data mining, robots, scraping".
-- Not settled: whether the public interface counts as permission for a paid service, and whether the terms reach Algolia's copy. We found no terms for that copy.
-
-*The options:*
-1. Take the tool off sale and ask Y Combinator in writing. A session drafts the question and you send it. It returns if they say yes.
-2. Keep it on sale while we ask.
-3. Keep it on sale and do not ask.
-
-*My recommendation:* option 1. Reselling against a source's terms is in the never lane, and the words above are plain unless the public interface is an exception.
-
-*Consequence:* with option 1 we have no Hacker News search until they answer. With options 2 and 3 we keep selling answers that the written terms may forbid.
-
-**DQ-54** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **the Brazilian company lookup is paused; a new source says commercial use is free but does not mention resale; decide whether that is enough to sell it again**
-
-*What is established (2026-12-23):*
-- `brazilian-company-data` is off sale since 2026-12-23. Its code now reads OpenCNPJ, a free monthly copy of the tax authority's company register. No key, no account.
-- OpenCNPJ's own question-and-answer page says: "O uso é gratuito, inclusive para fins comerciais" (use is free, including for commercial purposes). It does not mention selling each answer on, and it offers no dedicated support.
-- The register itself is open government data. Brazil's open-data decree (8.777/2016) allows unrestricted reuse with a credit to the source, which our answer carries. No licence text for this one register was found.
-- Four other sources were compared. One forbids commercial use, one has no finished terms, one is silent, and one refused our reader. The government's own paid service was not read.
-
-*The options:*
-1. Accept the reading and put the tool back on sale. No cost.
-2. Ask OpenCNPJ in writing first; a session drafts it and you send it. The tool stays off until they answer.
-3. Leave the tool off sale.
-
-*My recommendation:* option 2. A one-line yes settles the word the page leaves out, and the tool is already off sale while we wait.
-
-*Consequence:* with option 1 the tool sells again at the next deploy, without a written confirmation. With option 2 Brazil stays unavailable until they reply. With option 3 it stays unavailable for good.
-
 **DQ-53** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **six blockchain tools read their data through Alchemy, whose current terms do not say plainly whether a paid service like ours is covered; ask Alchemy in writing**
 
 *What is established (2026-12-23):*
@@ -63,61 +29,6 @@ fill the expanded panel.
 *My recommendation:* option 1: ask Alchemy in writing; keep the six tools running until they answer; replace the node provider if they refuse.
 
 *Consequence:* option 1 gives a written answer either way; the tools stay up while written confirmation is being requested. Option 2 costs a rebuild that may prove unnecessary. Option 3 removes six tools from sale for as long as the answer takes.
-
-**DQ-51** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **our UK charity lookup reads findthatcharity.uk, a free site that does not say whether a paid service may use it; ask them, or move to the regulator's own service**
-
-*What is established (2026-12-23):*
-- `charity-lookup-uk` (€0.05) reads one charity per call from findthatcharity.uk, run by Kane Data Ltd. No key, no cost.
-- The register data itself is open: the site lists the Charity Commission's data under the Open Government Licence, which allows commercial use with a credit. What the site does not state is terms for paid or automated use of the hosted service.
-- The Charity Commission has its own API, which needs a registered key. Its terms have not been read.
-- The tool's public source line named the Charity Commission's API; it now names findthatcharity.uk, which is what the code reads.
-
-*The options:*
-1. A session drafts a short question to Kane Data in your Outlook and you send it. No cost.
-2. You register for the Charity Commission's API once a session has read its terms, and the tool moves there.
-
-*My recommendation:* option 1 first; option 2 if the answer is no or none comes in two weeks.
-
-*Consequence:* the tool keeps running while written confirmation is being requested. With option 1 the answer is written down either way; with option 2 the question goes away.
-
-**DQ-52** · `your_call` · owner Petter · raised 2026-12-23 — **our email deliverability tool now checks one spam blocklist, SpamCop; its website invites free lookups from software and sets no commercial limit, but never says whether we may pass the answer on in a paid tool. Accept that, or drop the blocklist part?**
-
-*What is established (2026-12-23):*
-- The tool asked three blocklists. Spamhaus' free service is for non-commercial use only, and Barracuda's site refused our reader, so its terms are unread. Both lookups are removed.
-- SpamCop (owned by Cisco) says to query its list "manually, or from custom software", asks only for an optional donation, and disclaims all warranties. Nothing we read forbids commercial use or passing an answer on. Nothing grants it either. The quotes are in the vendor-terms record (`apps/api/src/lib/vendor-terms.data.json`, "SpamCop (Cisco)").
-- We make one lookup per paid call, plus retries and our own scheduled live tests of the tool, and never download the list.
-
-*Options:*
-1. **Accept the reading.** Your acceptance is recorded with a date on the vendor-terms row. The row itself stays "unverified", because it can only say "permitted" on published terms or a written permission.
-2. **Drop the blocklist part.** The tool keeps mail server, SPF, DKIM and DMARC checks, and its 20 blocklist points are shared out again.
-3. **Ask SpamCop in writing.** You would send it, as with Access2Markets (DQ-48).
-
-*My recommendation:* option 1. SpamCop publishes the list so that other people's software can query it, and our use is light: one lookup per call, plus retries and scheduled tests.
-
-*Consequence:* until you answer, the tool keeps checking SpamCop and the record stays "unverified". Saying no costs the tool its only blocklist answer; everything else in it is unaffected.
-
-**DQ-56** · `your_call` · owner Petter · raised 2026-12-24 · no deadline — **our domain lookup now asks the official web service of six domain registries; their terms allow single lookups for lawful purposes but never mention passing the answer on in a paid tool, and Google's can be read as barring it. Accept that, and may we add more endings? Five or six other registries we already ask limit commercial use**
-
-*What is established (2026-12-24):*
-- `whois-lookup` (€0.05) reads .com, .net, .org, .info, .ai, .dev, .app, .in and .sg from the registries' RDAP services, the official successor to WHOIS. It sold all nine endings before, over WHOIS, but .dev, .app and .in had stopped working.
-- The terms of all six registries were read. They bar mass marketing and high-volume automated queries. None mentions passing one answer on in a paid tool. Google's (.dev, .app) comes closest to barring it: the service "is intended solely for query-based access on an experimental basis and should not be used for or relied upon for any other purpose". Exact quotes are in the vendor-terms record (`apps/api/src/lib/vendor-terms.data.json`).
-- The older WHOIS service for .com and .net has a stricter notice: "The compilation, repackaging, dissemination or other use of this Data is expressly prohibited without the prior written consent of VeriSign." So `whois-lookup` no longer uses it at all: if RDAP is down, a .com or .net lookup fails and is not charged. `domain-age-check` (€0.03) still asks it when RDAP fails, as it did before.
-- The same registries, and Radix, run about 530 more endings on the same terms (.online, .store, .tech, .live, .agency and others). They are not added: that waits for you.
-- Five endings we have long read over WHOIS have published terms that bar commercial use or reproduction: .uk (Nominet), .no (Norid), .fr (Afnic), .br (Nic.br) and .biz (GoDaddy Registry). GoDaddy Registry also runs .us, and the same may apply there; we found no terms for it. Nothing about these changed.
-- For .au, .ca, .fi, .nl and .pl the terms were not found or could not be read. They stay on sale over WHOIS, as today.
-- .co, .cl and .za are refused because their terms bar our use; .il and .id because their terms could not be read.
-
-*Options:*
-1. **Accept the nine and allow the other endings on the same terms** (Google's own other endings left out).
-2. **Accept the nine only.**
-3. **Accept seven and refuse .dev and .app**, because of Google's line.
-4. **Go back to WHOIS.** This would send every .com and .net lookup to the server whose notice bars this use, so I advise against it. .dev, .app and .info have no WHOIS server and would be refused.
-
-Separately, for .uk, .no, .fr, .br, .biz and .us: keep them, ask the registries in writing, or stop them. Stopping would switch off something that earns money, so it is yours. And for `domain-age-check` on .com and .net: stop using the WHOIS server there too, or keep it as the backup.
-
-*My recommendation:* option 1; ask Google and the registries of the six endings in writing before changing anything there; and drop the .com and .net WHOIS backup in `domain-age-check`.
-
-*Consequence:* until you answer, the nine endings use the official services, no ending is added, the others stay as they are, and the records stay "unverified" or "prohibited" as the terms read.
 
 **DQ-50** · `answered` · owner Petter · raised 2026-12-21 · answered 2026-12-22 · closed 2026-12-22 (key set; Cobalt's permission accepted) — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key. Cobalt's 2026-04-21 email permitting resale is archived, and setting the key is also your acceptance of it**
 
@@ -1283,6 +1194,31 @@ one I would not leave indefinitely.
 
 ## DECIDED — visible so you can reverse them
 
+**Answers of 2 January: new tools, two sources we stop, website texts, lists** · `decided` · owner Petter · 2027-01-02
+Petter answered two rounds of questions in session, 11:09 and 11:14 Stockholm time. The words of each question and answer are in `docs/decisions/ACTIVE.md`.
+- **DQ-57**, **DQ-59** and two more tools: `local-business-search`, `company-open-jobs`, `free-image-search` and `topic-interest` go on sale once they pass review (DEC-20270102-E).
+- **DQ-61**, `public-posts-search`: goes on sale at €0.03 once it passes review (DEC-20270102-F).
+- **DQ-60**, `hacker-news-search`: comes off sale; Y Combinator is asked in writing (DEC-20270102-G).
+- **DQ-62**, domain endings .uk, .no, .fr, .br and .biz: lookups stop, without a charge; the registries are asked in writing (DEC-20270102-H).
+- **DQ-58** and three more website texts go live once they pass review (DEC-20270102-I).
+- **DQ-63**, unused balance when an account closes: Petter first answered "No refund", but the question left out that our Terms already promise one. Asked again with that said, Petter answered "Keep refund on request". The Terms stay as they are (DEC-20270102-K).
+- The page for uploading a list goes live (DEC-20270102-J).
+*What remains:* each of these is its own change; the mails are drafts for Petter to send. The answer a customer gets when closing an account does not mention the refund yet; that is being corrected.
+*How you'd reverse it:* say which one; a tool or page is paused the same day.
+
+**Sources whose terms say nothing: official registers that name people, and four older cases** · `decided` · owner Petter · 2027-01-02
+Data from an official register that names people follows the same 72-hour notice as other silent sources, and **DQ-51**, **DQ-52**, **DQ-54** and **DQ-56** are answered (DEC-20270102-D).
+*What was asked:* "Should the silent-terms rule also cover official registers that name people, and the four older cases?" The message before it said a yes "also keeps the UK charity, spam-list and domain lookups on sale, and puts the Brazilian company lookup back on".
+*The answer:* "Yes, cover them" (Petter in session, 2 January 2027, 10:59 Stockholm time).
+*What it means, one by one:*
+- **DQ-51**, `charity-lookup-uk`: keeps reading findthatcharity.uk. No mail to its operator is needed.
+- **DQ-52**, `email-deliverability-check`: keeps checking SpamCop.
+- **DQ-54**, `brazilian-company-data`: goes back on sale, reading OpenCNPJ.
+- **DQ-56**, `whois-lookup` and `domain-age-check`: the nine endings read from the registries' official services (.com, .net, .org, .info, .ai, .dev, .app, .in, .sg) stay.
+*Why:* nothing in these terms forbids our use, each call reads one answer, and the source is named.
+*What remains:* put the Brazilian lookup back on sale; take the .com and .net WHOIS backup, whose notice forbids our use, out of `domain-age-check`; give a 72-hour notice before more endings on the same terms are added. The five endings whose terms forbid it, and Hacker News, are in the entry above.
+*How you'd reverse it:* say which source to stop; its tool is paused the same day.
+
 **Offering Strale in your product: customers who already do** · `decided` · owner Petter · 2027-01-01
 The new paragraph in section 5 of the Terms goes live without a mass email, with one more sentence for customers who already offered our tools.
 *What was asked:* section 11 of the Terms promises 30 days' email before a material change to acceptable use. "Should we add that sentence and go live without a mass email, once the fixes pass review?"
@@ -1767,6 +1703,9 @@ A source whose terms say nothing has a fixed form, because `scripts/source-notic
 before its tool may go live. Nothing may be added to the line:
 
     **N-<number>** · `no objection` · source: <host>, <host> · public, not about people · ends <YYYY-MM-DD HH:MM> Stockholm time · terms: <terms_url> says nothing about reuse
+
+For data from an official register that names people, write "public, official register that names
+people" where the form says "public, not about people" (DEC-20270102-D). Nothing else changes.
 
 What the terms do say goes in the message to Petter and in the source's record. The line must stand on
 main, unchanged, for 72 hours. When Petter objects or asks something, replace `no objection` with

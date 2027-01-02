@@ -645,8 +645,8 @@ describe("failure: whois-lookup reads the registrar from the Registrar line (rev
   });
 
   it("takes a sponsoring-registrar line when the record has no plain Registrar line", async () => {
-    whoisServers({ data: "Domain Name: EXAMPLE.BIZ\r\nRegistrar WHOIS Server: whois.example-registrar.test\r\nSponsoring Registrar: Example Registrar LLC\r\n" });
-    const out = await billed("whois-lookup", exec("whois-lookup")({ domain: "example.biz" }));
+    whoisServers({ data: "Domain Name: EXAMPLE.ORG\r\nRegistrar WHOIS Server: whois.example-registrar.test\r\nSponsoring Registrar: Example Registrar LLC\r\n" });
+    const out = await billed("whois-lookup", exec("whois-lookup")({ domain: "example.org" }));
     expect(out.registrar).toBe("Example Registrar LLC");
   });
 

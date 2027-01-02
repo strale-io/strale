@@ -205,7 +205,7 @@ export const COUNTRY_ROUTES: readonly CountryRoute[] = [
  */
 export const EXCLUDED_COUNTRIES: Readonly<Record<string, string>> = {
   BE: "data-access checks for the Belgian source (a vendor wrapper of KBO/BCE) are recorded as pending, and the executor reports status \"active\" when the source gives none",
-  BR: "data-access checks for the Brazilian source (a vendor wrapper of the Receita Federal register) are recorded as pending",
+  BR: "the source (OpenCNPJ, an open copy of the Receita Federal register) is accepted (DEC-20270102-D), but its status vocabulary has not been verified or mapped here",
   CA: "the Corporations Canada status vocabulary could not be verified in this build, and the numeric lookup returns it unmapped",
   CH: "the Zefix status vocabulary could not be verified in this build; Zefix needs credentials that were not available to test against",
   DE: "data-access checks for the German source (OpenRegister, a vendor register API) are recorded as pending, and its free tier is a small monthly quota that a composite call would spend",

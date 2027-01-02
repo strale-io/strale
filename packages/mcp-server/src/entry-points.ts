@@ -29,6 +29,7 @@ import {
   executeCapability,
   maxPriceInputText,
   runOrCollect,
+  DRY_RUN_INPUT,
   IDEMPOTENCY_KEY_INPUT,
   type Capability,
   type StraleClientOptions,
@@ -162,19 +163,21 @@ export function registerEntryPointTools(
         // too: it may have a price by the time it is called.
         inputSchema: buildInputSchema(cap).extend({
           idempotency_key: IDEMPOTENCY_KEY_INPUT,
+          dry_run: DRY_RUN_INPUT,
           ...(!cap.is_free_tier
             ? { max_price_cents: z.number().optional().describe(maxPriceInputText(entryOpts)) }
             : entryOpts.accountLimitOff ? {} : { max_price_cents: FREE_TOOL_MAX_PRICE_INPUT }),
         }),
       },
       async (args, extra) => {
-        const { idempotency_key: idempotencyKey, max_price_cents: maxPriceCents, ...inputs } = args as Record<string, unknown>;
-        const call = { tool: slug, slug, inputs, idempotencyKey: idempotencyKey as string | undefined };
+        const { idempotency_key: idempotencyKey, max_price_cents: maxPriceCents, dry_run: dryRun, ...inputs } = args as Record<string, unknown>;
+        const call = { tool: slug, slug, inputs, idempotencyKey: idempotencyKey as string | undefined, dryRun: dryRun === true };
         return runOrCollect(entryOpts, call, extra, () => executeCapability(slug, inputs, entryOpts, capabilities, {
           tool: slug,
           nextSteps: [],
           idempotencyKey: call.idempotencyKey,
           maxPriceCents: maxPriceCents as number | undefined,
+          dryRun: call.dryRun,
         }));
       },
     );

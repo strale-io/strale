@@ -24,6 +24,7 @@ export const TOOL_TITLES: Record<string, SearchTitle | null> = {
   "llm-cost-calculate": ["LLM Cost Calculator API", "prompt and completion cost estimates"],
 
   // Company records
+  "brazilian-company-data": ["Brazilian Company Data API", "lookup by CNPJ"],
   "bulgarian-company-data": ["Bulgarian Company Data API", "lookup by UIC or EIK"],
   "cypriot-company-data": ["Cypriot Company Data API", "lookup by VAT or company number"],
   "dutch-company-data": ["Dutch Company Data API", "lookup by VAT number"],

@@ -1,5 +1,6 @@
 import { BUNDLE_REPAIRS_0171 } from "../startup-migrations/data/bundle-repairs-0171.js";
 import { describe, expect, it } from "vitest";
+import { ENDING_COPY_CHANGES_0231 } from "../startup-migrations/blocks/0231-narrow-whois-endings-copy.js";
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
 import {
@@ -97,12 +98,12 @@ describe("block 0154: narrow the WHOIS and phishing claims in solution copy (PR 
       // block's output must be exactly the text 0171 replaces (the chain
       // 0154 then 0171 is what production sees), and the catalogue holds 0171's.
       const later = BUNDLE_REPAIRS_0171.find((r) => r.slug === u.slug)?.fields[CATALOGUE_FIELD[u.column] as "longDescription"];
-      if (later) {
-        expect(later.from).toBe(u.to);
-        expect(catalogue(u.slug)[CATALOGUE_FIELD[u.column]]).toBe(later.to);
-      } else {
-        expect(catalogue(u.slug)[CATALOGUE_FIELD[u.column]]).toBe(u.to);
-      }
+      if (later) expect(later.from).toBe(u.to);
+      const text = String(later ? later.to : u.to);
+      // Block 0231 comes last and names the endings whois-lookup does not cover.
+      const ending = ENDING_COPY_CHANGES_0231.find((c) => c.slug === u.slug && c.column === u.column);
+      if (ending) expect(text).toContain(ending.from);
+      expect(catalogue(u.slug)[CATALOGUE_FIELD[u.column]]).toBe(ending ? text.replace(ending.from, ending.to) : text);
     }
     expect((catalogue("domain-trust").exampleOutput as Record<string, unknown>).registrar).toBe(DOMAIN_TRUST_NEW_EXAMPLE_REGISTRAR);
   });
