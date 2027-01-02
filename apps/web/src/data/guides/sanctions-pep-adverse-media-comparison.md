@@ -37,7 +37,7 @@ curl -X POST https://api.strale.io/v1/do \
   -H "Authorization: Bearer sk_live_YOUR_KEY" \
   -d '{
     "capability_slug": "adverse-media-check",
-    "inputs": { "name": "Wirecard AG", "entity_type": "company" },
+    "inputs": { "name": "Example Company (invented) Ltd", "entity_type": "company" },
     "max_price_cents": 30
   }'
 ```
