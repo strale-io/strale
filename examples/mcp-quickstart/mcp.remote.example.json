@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "strale": {
-      "type": "streamableHttp",
+      "type": "http",
       "url": "https://api.strale.io/mcp",
       "headers": {
         "Authorization": "Bearer sk_live_PLACEHOLDER"

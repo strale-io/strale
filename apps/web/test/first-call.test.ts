@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { firstCallOutcome, KEY_PLACEHOLDER } from "../src/lib/first-call.ts";
-import { firstCallWithKeySnippets } from "../src/lib/snippets.ts";
+import { firstCallWithKeySnippets, hostedMcpConfig } from "../src/lib/snippets.ts";
 import { NEXT_TOOL_LINES, nextTools } from "../src/content/next-tools.ts";
 import type { Tool } from "../src/lib/site-data.ts";
 
@@ -42,7 +42,7 @@ test("every other answer is a plain failure that says nothing was charged", () =
 
 test("each call to copy carries the key once, in the header or the client, and never in an address", () => {
   const snippets = firstCallWithKeySnippets({ slug: "iban-validate", inputs: { iban: "SE45" }, maxPriceCents: 1, key: KEY_PLACEHOLDER });
-  assert.deepEqual(snippets.map((s) => s.label), ["curl", "Python", "JavaScript", "Claude Code", "MCP"]);
+  assert.deepEqual(snippets.map((s) => s.label), ["curl", "Python", "JavaScript", "Claude Code", "Cursor"]);
   for (const { label, code } of snippets) {
     assert.equal(code.split(KEY_PLACEHOLDER).length, 2, label);
     for (const url of code.match(/https:[^"\s]+/g) ?? []) assert.ok(!url.includes(KEY_PLACEHOLDER), label);
@@ -50,6 +50,12 @@ test("each call to copy carries the key once, in the header or the client, and n
   // zsh treats a pasted # line as a command.
   for (const { code } of snippets.filter((s) => s.lang === "shell")) assert.doesNotMatch(code, /^\s*#/m);
   JSON.parse(snippets.at(-1)!.code);
+});
+
+test("a hosted MCP config has the type Claude Code accepts, and a key only when given one", () => {
+  const url = "https://api.strale.io/mcp";
+  assert.deepEqual(JSON.parse(hostedMcpConfig("strale", url)), { mcpServers: { strale: { type: "http", url } } });
+  assert.deepEqual(JSON.parse(hostedMcpConfig("strale", url, "k")).mcpServers.strale.headers, { Authorization: "Bearer k" });
 });
 
 test("inputs reach the tool as they are when the copied shell lines are run", () => {

@@ -5,7 +5,7 @@
 import DocsNav from "../../components/DocsNav.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
 import { getSiteData, toolBySlug, API_BASE } from "../../lib/site-data.ts";
-import { PACKAGES } from "../../lib/snippets.ts";
+import { PACKAGES, hostedMcpConfig } from "../../lib/snippets.ts";
 import { NARROW_MCP_SERVERS, mcpInstallLinks, narrowMcpUrl } from "../../lib/machine-readable.ts";
 import { formatEur, json } from "../../lib/format.ts";
 import { FREE_CALLS_START, FREE_TIER_MONTHLY_LIMIT } from "../../lib/code-facts.ts";
@@ -14,8 +14,8 @@ import { narrowServerSlugs, firstCallTool, MCP_FORMER_MAX_PRICE_CENTS, MCP_LAST_
 const data = await getSiteData();
 const { tool, inputs, output } = firstCallTool(data);
 const hosted = `${API_BASE}/mcp`;
-const hostedNoKey = json({ mcpServers: { strale: { type: "streamableHttp", url: hosted } } });
-const hostedKey = json({ mcpServers: { strale: { type: "streamableHttp", url: hosted, headers: { Authorization: "Bearer <your sk_live_ key>" } } } });
+const hostedNoKey = hostedMcpConfig("strale", hosted);
+const hostedKey = hostedMcpConfig("strale", hosted, "<your sk_live_ key>");
 const local = json({ mcpServers: { strale: { command: "npx", args: ["-y", PACKAGES.mcp] } } });
 const claudeCode = [
   "# Hosted, no key (free tools)",
@@ -49,7 +49,7 @@ const narrow = NARROW_MCP_SERVERS.map((m) => {
   const served = narrowServerSlugs(m.id).flatMap((s) => bySlug.get(s) ?? []);
   return { ...m, url: narrowMcpUrl(m.id), registry: served.filter((t) => t.country), other: served.filter((t) => !t.country) };
 });
-const narrowPanels = narrow.map((m) => ({ label: m.title.replace(/^Strale /, ""), lang: "json" as const, code: json({ mcpServers: { [`strale-${m.id}`]: { type: "streamableHttp", url: m.url } } }) }));
+const narrowPanels = narrow.map((m) => ({ label: m.title.replace(/^Strale /, ""), lang: "json" as const, code: hostedMcpConfig(`strale-${m.id}`, m.url) }));
 
 const toc = [
   { id: "connect", label: "Add the server" },
@@ -81,6 +81,7 @@ const toc = [
       </div>
     </div>
     <h3 class="t-subhead">Add it by hand</h3>
+    <p class="t-body">The two hosted configs are for Claude Code and Cursor. Other apps use another format, listed below.</p>
     <CodeBlock id="mcp-config" title="MCP client config" panels={[
       { label: "Hosted, no key", lang: "json", code: hostedNoKey },
       { label: "Hosted, with key (optional)", lang: "json", code: hostedKey },
@@ -89,8 +90,10 @@ const toc = [
     ]} />
     <ul class="doc-list t-body">
       <li><strong>Claude Desktop.</strong> For the hosted server, add <code>{hosted}</code> as a custom connector under Settings → Connectors. For the local server, merge the Local (npx) JSON into <code>claude_desktop_config.json</code> and restart the app. On macOS the file is in <code>~/Library/Application Support/Claude/</code>; on Windows it is in <code>%APPDATA%\Claude\</code>.</li>
+      <li><strong>Claude Code.</strong> Run the command, or put a hosted config in <code>.mcp.json</code> in your project. Claude Code asks you to approve a server from that file.</li>
       <li><strong>Cursor.</strong> Put the same JSON in <code>.cursor/mcp.json</code>.</li>
       <li><strong>VS Code.</strong> Run <code>MCP: Add Server</code> from the Command Palette and give it <code>{hosted}</code>.</li>
+      <li><strong>Cline.</strong> Use a hosted config in <code>cline_mcp_settings.json</code>, with <code>"type": "streamableHttp"</code> instead of <code>"http"</code>.</li>
       <li><strong>Any other MCP client.</strong> Point it at <code>{hosted}</code> over streamable HTTP. To use a key, send <code>Authorization: Bearer</code> with it.</li>
       <li><strong>Local.</strong> Needs Node.js 20 or later. The server reads <code>STRALE_API_KEY</code> from its environment. Leave it out to use free tools only.</li>
     </ul>
@@ -158,6 +161,7 @@ const toc = [
         </li>
       ))}
     </ul>
+    <p class="t-body">These configs are for Claude Code and Cursor too. In another app, use the address the way you added the main server.</p>
     <CodeBlock id="mcp-narrow" title="Narrow server config" wrap panels={narrowPanels} />
     <p class="t-body">For paid tools, add the same <code>Authorization</code> header as in the “Hosted, with key” config above. Narrow servers have no <code>strale_transaction</code> tool, so when a slow call returns a <code>poll_url</code>, request that URL with the same key until the status is <code>completed</code> or <code>failed</code>.</p>
   </section>

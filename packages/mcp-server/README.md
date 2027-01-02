@@ -40,31 +40,22 @@ No installation required. Connect directly to the hosted MCP server.
 
 Each link opens the app with the hosted server filled in, and the app asks before it adds it. No key is included, so you start on the free-tier tools.
 
-**Claude Desktop / Claude Code:**
+**Claude Code** (`.mcp.json`) and **Cursor** (`.cursor/mcp.json`):
 
 ```json
 {
   "mcpServers": {
     "strale": {
-      "type": "streamableHttp",
+      "type": "http",
       "url": "https://api.strale.io/mcp?src=npm-readme"
     }
   }
 }
 ```
 
-**Cursor** (`.cursor/mcp.json`):
+**Claude Desktop:** add `https://api.strale.io/mcp?src=npm-readme` as a custom connector under Settings → Connectors. Its config file takes local servers only (Option B).
 
-```json
-{
-  "mcpServers": {
-    "strale": {
-      "type": "streamableHttp",
-      "url": "https://api.strale.io/mcp?src=npm-readme"
-    }
-  }
-}
-```
+**Cline** (`cline_mcp_settings.json`): use the JSON above with `"type": "streamableHttp"`.
 
 **Any MCP client supporting Streamable HTTP:**
 

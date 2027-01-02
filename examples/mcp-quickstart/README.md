@@ -28,17 +28,18 @@ execute-by-slug instead).
 
 ## Option A: Remote (recommended — no install)
 
-1. Find your MCP client's config file. For **Claude Desktop**:
-   - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-   - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-2. Merge in [`claude_desktop_config.remote.example.json`](./claude_desktop_config.remote.example.json),
+For **Claude Code** and **Cursor**:
+
+1. Open the config file: `.mcp.json` in your project for Claude Code,
+   `.cursor/mcp.json` for Cursor.
+2. Merge in [`mcp.remote.example.json`](./mcp.remote.example.json),
    replacing `sk_live_PLACEHOLDER` with your real key:
 
    ```json
    {
      "mcpServers": {
        "strale": {
-         "type": "streamableHttp",
+         "type": "http",
          "url": "https://api.strale.io/mcp",
          "headers": {
            "Authorization": "Bearer sk_live_your_key_here"
@@ -48,15 +49,22 @@ execute-by-slug instead).
    }
    ```
 
-3. Restart Claude Desktop.
+3. Restart the client. Claude Code asks you to approve the server.
 
-Cursor uses the same shape in `.cursor/mcp.json`. Any other client that
-speaks MCP Streamable HTTP: point it at `https://api.strale.io/mcp` with
+**Claude Desktop** reads only local servers from its config file. Add
+`https://api.strale.io/mcp` as a custom connector under Settings → Connectors
+for the free tools, or use Option B with your key.
+
+**Cline** uses the same JSON with `"type": "streamableHttp"`. Any other client
+that speaks MCP Streamable HTTP: point it at `https://api.strale.io/mcp` with
 that same `Authorization` header.
 
 ## Option B: Local (stdio)
 
-1. Merge in [`claude_desktop_config.local.example.json`](./claude_desktop_config.local.example.json),
+1. Find your MCP client's config file. For **Claude Desktop**:
+   - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+   - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+2. Merge in [`claude_desktop_config.local.example.json`](./claude_desktop_config.local.example.json),
    replacing `sk_live_PLACEHOLDER`:
 
    ```json
@@ -73,7 +81,7 @@ that same `Authorization` header.
    }
    ```
 
-2. Restart your MCP client. It will run `npx -y strale-mcp` itself — no
+3. Restart your MCP client. It will run `npx -y strale-mcp` itself — no
    separate `npm install -g` step needed (though `npm install -g strale-mcp`
    works too, and avoids the download-on-every-launch npx behavior).
 

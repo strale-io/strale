@@ -5,7 +5,9 @@ Strale is a hosted MCP server. Nothing needs to be cloned, built or installed.
 ## 1. Add the server
 
 Add this entry to the MCP settings file (in Cline: MCP Servers, then
-"Configure MCP Servers", which opens `cline_mcp_settings.json`):
+"Configure MCP Servers", which opens `cline_mcp_settings.json`). The `type`
+below is the one Cline reads. Claude Code and Cursor need `"type": "http"`, and
+neither uses `disabled` or `autoApprove`:
 
 ```json
 {

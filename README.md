@@ -43,13 +43,14 @@ costs the tool's price, and is refused uncharged if `max_price_cents` is lower.
 
 ### MCP server (recommended: no install)
 
-No key needed to connect; free-tier tools run as is:
+No key needed to connect; free-tier tools run as is. For Claude Code
+(`.mcp.json`) and Cursor (`.cursor/mcp.json`):
 
 ```json
 {
   "mcpServers": {
     "strale": {
-      "type": "streamableHttp",
+      "type": "http",
       "url": "https://api.strale.io/mcp?src=gh-readme"
     }
   }
@@ -64,8 +65,10 @@ refused with "Invalid API key", even for free tools):
 "headers": { "Authorization": "Bearer <your sk_live_ key>" }
 ```
 
-Works with Claude Desktop, Claude Code, Cursor, and any MCP client
-supporting Streamable HTTP. For local stdio instead, or the full tool
+In Claude Desktop, add `https://api.strale.io/mcp?src=gh-readme` as a custom
+connector under Settings → Connectors instead. In Cline, use
+`"type": "streamableHttp"`. Any other MCP client that supports Streamable
+HTTP works with the same address. For local stdio instead, or the full tool
 surface, see [`packages/mcp-server/README.md`](packages/mcp-server/README.md).
 
 ### TypeScript SDK

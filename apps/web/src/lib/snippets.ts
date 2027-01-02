@@ -116,11 +116,21 @@ export function firstCallWithKeySnippets(opts: { slug: string; inputs: Record<st
       code: `claude mcp add --transport http strale ${API_BASE}/mcp --header "Authorization: Bearer ${key}"\nclaude ${shellArg(ask)}`,
     },
     {
-      label: "MCP",
+      label: "Cursor",
       lang: "json",
-      code: JSON.stringify({ mcpServers: { strale: { type: "streamableHttp", url: `${API_BASE}/mcp`, headers: { Authorization: `Bearer ${key}` } } } }, null, 2),
+      code: hostedMcpConfig("strale", `${API_BASE}/mcp`, key),
     },
   ];
+}
+
+/**
+ * The config file entry for a hosted MCP server, for Claude Code (.mcp.json) and Cursor
+ * (.cursor/mcp.json). Claude Code skips an entry whose type is "streamableHttp" and one with no type
+ * (code.claude.com/docs/en/mcp). Cline is the other way round: it needs "streamableHttp"
+ * (docs.cline.bot/mcp). Claude Desktop takes a hosted server only as a connector in its settings.
+ */
+export function hostedMcpConfig(name: string, url: string, key?: string): string {
+  return JSON.stringify({ mcpServers: { [name]: { type: "http", url, ...(key ? { headers: { Authorization: `Bearer ${key}` } } : {}) } } }, null, 2);
 }
 
 export function solutionSnippets(opts: { slug: string; inputs: Record<string, unknown>; priceCents: number; x402: X402Item | null }): Snippet[] {

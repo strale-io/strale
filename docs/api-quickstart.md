@@ -139,13 +139,13 @@ curl -X POST https://api.strale.io/v1/do \
 
 ## MCP Server (for AI coding agents)
 
-Connect any MCP client (Claude Code, Cursor, Windsurf, etc.) to Strale:
+For Claude Code (`.mcp.json`) and Cursor (`.cursor/mcp.json`):
 
 ```json
 {
   "mcpServers": {
     "strale": {
-      "type": "streamableHttp",
+      "type": "http",
       "url": "https://api.strale.io/mcp",
       "headers": {
         "Authorization": "Bearer sk_live_your_key_here"
@@ -156,6 +156,10 @@ Connect any MCP client (Claude Code, Cursor, Windsurf, etc.) to Strale:
 ```
 
 Free capabilities work without the Authorization header.
+
+In Claude Desktop, add `https://api.strale.io/mcp` as a custom connector under
+Settings → Connectors. In Cline, use `"type": "streamableHttp"`. Any other MCP
+client that supports Streamable HTTP works with the same address.
 
 ## Check sources and limitations before calling
 
