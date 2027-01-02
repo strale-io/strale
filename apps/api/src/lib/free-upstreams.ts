@@ -59,6 +59,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "slovenian-company-data": "OPSI open data",
   "swedish-company-data": "Bolagsverket high-value datasets API (free)",
   "swiss-company-data": "Zefix",
+  "topic-interest": "Wikimedia page views and Wikipedia API",
   "uk-companies-house-officers": "Companies House API (free key)",
   "uk-company-data": "Companies House API (free key)",
   "uk-disqualified-director-check": "Companies House API (free key)",
