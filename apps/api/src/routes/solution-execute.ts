@@ -47,6 +47,7 @@ import { validateDispatchInput } from "../lib/input-validation.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
 import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
 import { bundleAnswer, replayedBundle } from "../lib/solution-replay.js";
+import { replayBody } from "../lib/do/idempotency.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import {
   assessOutput,
@@ -885,7 +886,8 @@ function answerAsDo(c: Context<AppEnv>, { result, meta }: BundleResponse) {
 }
 
 /**
- * The recorded answer, in the flat shape POST /v1/do gives every replay. As in
+ * The recorded answer, in the shape POST /v1/do gives every replay: the fields
+ * under `result`, as in the first answer, and again at the top level. As in
  * `answerAsDo`, everything the solutions route says is under `output`: also why
  * a run was stopped or failed, and that it was not charged.
  */
@@ -898,7 +900,7 @@ async function replayAsDo(
 ) {
   const { transaction_id, latency_ms, price_cents, ...output } = result;
   const snap = await walletService.readWalletSnapshot(db, userId);
-  return c.json({
+  return c.json(replayBody({
     transaction_id,
     status: prior.status,
     capability_used: output.solution_slug,
@@ -909,7 +911,7 @@ async function replayAsDo(
     output,
     provenance: bundleProvenance(output.solution_slug, prior.completedAt),
     meta,
-  });
+  }));
 }
 
 /** What the run would cost and whether the account can pay for it. Writes nothing. */

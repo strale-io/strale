@@ -281,7 +281,7 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
       expect(await balance()).toBe(START - PRICE);
     });
 
-    it("a replay on /v1/do has the flat shape every /v1/do replay has", async () => {
+    it("a replay on /v1/do has the first answer's result, and the same fields at the top level", async () => {
       const key = `k-${randomUUID()}`;
       const { body: one } = await viaDo({}, { key });
       const { body } = await viaDo({}, { key });
@@ -291,6 +291,11 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
         output: { solution_slug: bundle, status: "completed", steps: one.result.output.steps },
         provenance: { source: `strale-bundle:${bundle}` }, meta: { idempotency_replay: true, audit: { solutionSlug: bundle } },
       });
+      // The time is that of the recorded end, a moment before the first answer's own.
+      // A bundle's record does not hold step_count; its steps are all listed.
+      const { step_count: _count, ...output } = one.result.output;
+      expect(body.result).toMatchObject({ ...one.result, output, provenance: { source: one.result.provenance.source } });
+      expect(Object.keys(body.result)).toEqual(expect.arrayContaining(Object.keys(one.result)));
     });
 
     it("a replay still says that a run was partial", async () => {
@@ -318,6 +323,9 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
       const { body } = await viaDo({}, { key });
       expect(body.output).toEqual(said);
       expect(body).toMatchObject({ transaction_id, latency_ms, price_cents });
+      const { result, meta: _meta, ...flat } = body;
+      expect(result).toEqual(flat);
+      expect(result.status).toBe(kind === "fail" ? "failed" : "completed");
       // The reasons are in it, so that a refunded run does not read as a success.
       if (kind === "gated" || kind === "fail") expect(body.output.gated.charged).toBe(false);
       if (kind === "partial" || kind === "fail") expect(body.output.details.errors.length).toBeGreaterThan(0);

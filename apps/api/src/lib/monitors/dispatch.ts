@@ -151,8 +151,9 @@ export async function readDispatchBody(res: Response): Promise<Record<string, un
 }
 
 /**
- * The parts of a /v1/do answer a run needs. A first call nests them under
- * `result`; an idempotent replay returns them at the top level.
+ * The parts of a /v1/do answer a run needs. First calls and idempotent replays
+ * have them under `result`; replays repeat them at the top level. An error has
+ * no `result`.
  */
 export interface CallOutcome {
   status: string | null;

@@ -14,7 +14,7 @@ const db = { select: () => ({ from: () => ({ where: () => ({ limit: async () => 
 describe("the answer to a repeated idempotency key", () => {
   for (const status of ["completed", "failed"]) {
     const body = fixture[status];
-    it(`is flat, not nested in "result", for a ${status} call`, async () => {
+    it(`has the first answer's "result", and the same fields at the top level, for a ${status} call`, async () => {
       const recorded = {
         id: body.transaction_id,
         status,
@@ -31,7 +31,10 @@ describe("the answer to a repeated idempotency key", () => {
       app.post("/", async (c) => (await replaySyncRequest(c, db, recorded, "f-1", "vat-validate", "u-1"))!);
       const res = await app.request("/", { method: "POST" });
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual(body);
+      const answer = await res.json() as Record<string, unknown>;
+      expect(answer).toEqual(body);
+      const { result, meta, ...flat } = answer;
+      expect(result).toEqual(flat);
     });
   }
 });
