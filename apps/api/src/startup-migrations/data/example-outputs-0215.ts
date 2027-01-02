@@ -1,9 +1,68 @@
-// Hand-written public examples for the closed tools whose texts the boot sync
-// only reports on (isReportOnly in lib/manifest-publication-policy.ts). The
-// values are invented. The manifests carry the same objects;
+// Invented public examples for the tools whose texts the boot sync only reports
+// on (isReportOnly in lib/manifest-publication-policy.ts). The manifests carry the same objects;
 // startup-migration-0215.pglite.test.ts keeps the two in step.
 
 export const EXAMPLE_OUTPUTS_0215: Readonly<Record<string, Record<string, unknown>>> = {
+  "adverse-media-check": {
+    query: "Example Company (invented) Ltd",
+    screened_as: [
+      "company",
+    ],
+    risk_level: "medium",
+    risk_level_thresholds: {
+      none: "total_hits == 0",
+      low: "total_hits > 0 AND no hits in severe categories (financial_crime, organized_crime, terrorism, violent_crime)",
+      medium: "1+ hits in any severe category",
+      high: "10+ hits in any single severe category",
+    },
+    total_hits: 2,
+    hit_counts_may_include_duplicates: false,
+    categories: {
+      financial_crime: 1,
+      regulatory: 1,
+    },
+    categories_found: [
+      "financial_crime",
+      "regulatory",
+    ],
+    severe_categories: [
+      "financial_crime",
+      "organized_crime",
+      "terrorism",
+      "violent_crime",
+    ],
+    top_articles: [
+      {
+        headline: "Invented headline: Example Company (invented) Ltd accused of fraud",
+        source_link: "https://example.com/invented-article-1",
+        timestamp: "2025-11-01T09:00:00",
+        language: "en",
+        category: "financial_crime",
+        matched_as: [
+          "company",
+        ],
+      },
+      {
+        headline: "Invented headline: Example Company (invented) Ltd fined by a regulator",
+        source_link: "https://example.com/invented-article-2",
+        timestamp: "2025-12-01T09:00:00",
+        language: "en",
+        category: "regulatory",
+        matched_as: [
+          "company",
+        ],
+      },
+    ],
+    lists_queried: {
+      collection: "dilisense/adverse-media",
+      source_count: 235000,
+      version: null,
+      last_updated_at: null,
+    },
+    screened_at: "2026-01-01T09:00:00.000Z",
+    period: "last 12 months",
+    source: "dilisense",
+  },
   "aml-risk-score": {
     entity_name: "Example Company (invented)",
     entity_type: "company",

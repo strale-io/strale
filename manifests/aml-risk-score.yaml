@@ -30,6 +30,7 @@ input_schema:
     adverse_media_match:
       type: boolean
       description: Whether adverse media was found
+example_is_invented: true
 output_schema:
   type: object
   example:

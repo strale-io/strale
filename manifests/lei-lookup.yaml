@@ -19,6 +19,7 @@ input_schema:
     company_name:
       type: string
       description: Company name to search for in GLEIF (alternative to LEI code)
+example_is_invented: true
 output_schema:
   type: object
   example:

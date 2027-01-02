@@ -9,7 +9,7 @@ import CodeBlock from "../../components/CodeBlock.astro";
 import InputsTable from "../../components/tool/InputsTable.astro";
 import OutputsTable from "../../components/tool/OutputsTable.astro";
 import Limitations from "../../components/tool/Limitations.astro";
-import { getSiteData, tools as allTools, solutionsFor, API_BASE, type Tool } from "../../lib/site-data.ts";
+import { getSiteData, INVENTED_EXAMPLE, tools as allTools, solutionsFor, API_BASE, type Tool } from "../../lib/site-data.ts";
 import { formatEur, formatUsd, formatDate, json } from "../../lib/format.ts";
 import { FREE_CALLS_START, FREE_TIER_MONTHLY_LIMIT } from "../../lib/code-facts.ts";
 import { toolSnippets } from "../../lib/snippets.ts";
@@ -86,7 +86,7 @@ const jsonLd = [
       <div class="tool-main">
         <section aria-labelledby="example-title" class="stack">
           <h2 id="example-title" class="t-section">Example</h2>
-          {page && <p class="t-compact muted">{page.example.note}</p>}
+          {page ? <p class="t-compact muted">{page.example.note}</p> : extras?.example_is_invented && <p class="t-compact muted">{INVENTED_EXAMPLE}</p>}
           {paired ? (
             <div class="grid-2 example-grid">
               <CodeBlock id="ex-in" title="Input" wrap panels={[{ label: "Input", lang: "json", code: json(inputs) }]} />

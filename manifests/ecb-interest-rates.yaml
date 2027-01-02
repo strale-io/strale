@@ -11,6 +11,7 @@ input_schema:
     task:
       type: string
       description: Optional description (capability requires no specific input)
+example_is_invented: true
 output_schema:
   type: object
   example:

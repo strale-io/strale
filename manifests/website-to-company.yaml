@@ -14,6 +14,7 @@ input_schema:
     url:
       type: string
       description: Website URL or domain name (e.g. spotify.com or https://bmw.de)
+example_is_invented: true
 output_schema:
   type: object
   example:

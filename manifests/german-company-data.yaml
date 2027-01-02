@@ -35,6 +35,7 @@ input_schema:
     company_name:
       type: string
       description: Company name for fuzzy search via /v1/autocomplete/company.
+example_is_invented: true
 output_schema:
   type: object
   example:

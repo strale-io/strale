@@ -18,6 +18,7 @@ input_schema:
     country_code:
       type: string
       description: ISO 2-letter country code (SE, FI, NO, DK, GB, US, DE)
+example_is_invented: true
 output_schema:
   type: object
   example:

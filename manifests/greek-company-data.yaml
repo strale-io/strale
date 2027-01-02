@@ -16,6 +16,7 @@ input_schema:
     afm:
       type: string
       description: Greek tax ID (AFM, 9 digits) — used as fallback when GEMI number is not known
+example_is_invented: true
 output_schema:
   type: object
   example:

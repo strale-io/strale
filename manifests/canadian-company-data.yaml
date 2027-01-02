@@ -33,6 +33,7 @@ input_schema:
     - required: [corporation_number]
     - required: [company_name]
     - required: [task]
+example_is_invented: true
 output_schema:
   type: object
   example:

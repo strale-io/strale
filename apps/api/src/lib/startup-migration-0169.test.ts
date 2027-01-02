@@ -10,6 +10,7 @@ import {
   PUBLICATIONS_0169,
   runMigration0169_publishComplianceTexts,
 } from "../startup-migrations/blocks/0169-publish-compliance-texts.js";
+import { EXAMPLE_OUTPUTS_0215 } from "../startup-migrations/data/example-outputs-0215.js";
 import type { MigrationExecutor } from "../startup-migrations/types.js";
 import { BLOCKS } from "./startup-migrations.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
@@ -46,6 +47,15 @@ function withoutLaterFields(slug: string, value: unknown): unknown {
   if (slug !== "adverse-media-check") return value;
   const later = new Set(["screened_as", "hit_counts_may_include_duplicates", "matched_as"]); // 2026-12-23
   return JSON.parse(JSON.stringify(value, (k, v) => (later.has(k) ? undefined : v)));
+}
+
+/** Block 0215 replaced this example (2026-12-31), so the manifest no longer has the one block 0169 wrote. */
+function withoutReplacedExample(slug: string, schema: Record<string, unknown>): Record<string, unknown> {
+  if (slug !== "adverse-media-check") return schema;
+  expect(EXAMPLE_OUTPUTS_0215[slug]).toBeDefined();
+  const { example, ...rest } = schema;
+  expect(example).toBeDefined();
+  return rest;
 }
 
 /** The sentence added to one limitation on 2026-12-23, taken off again; it must be there exactly once. */
@@ -101,7 +111,10 @@ describe("block 0169: publish the approved compliance tool texts", () => {
       expect(isReportOnly(manifest)).toBe(true);
       const payload = textPayload(manifest);
       expect(p.limitations).toEqual(withoutLaterText(p.slug, payload.limitations));
-      if (p.outputSchema) expect(p.outputSchema).toEqual(withoutLaterFields(p.slug, payload.patch.outputSchema));
+      if (p.outputSchema) {
+        const now = withoutReplacedExample(p.slug, payload.patch.outputSchema as Record<string, unknown>);
+        expect(withoutReplacedExample(p.slug, p.outputSchema)).toEqual(withoutLaterFields(p.slug, now));
+      }
       if (p.outputFieldReliability) expect(p.outputFieldReliability).toEqual(withoutLaterFields(p.slug, payload.patch.outputFieldReliability));
     });
   }

@@ -46,6 +46,7 @@ input_schema:
     - required: [url]
     - required: [base64]
     - required: [image_urls]
+example_is_invented: true
 output_schema:
   type: object
   example:

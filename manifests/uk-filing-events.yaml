@@ -31,6 +31,7 @@ input_schema:
       description: "Maximum filings to return (default 15, max 30)"
   required: []
 
+example_is_invented: true
 output_schema:
   type: "object"
   example:

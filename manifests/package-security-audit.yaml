@@ -23,6 +23,7 @@ input_schema:
       description: npm or pypi
   required:
     - name
+example_is_invented: true
 output_schema:
   type: object
   example:

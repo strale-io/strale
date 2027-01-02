@@ -53,7 +53,7 @@ export const COMPLIANCE_BUNDLE_TITLES: Record<string, SearchTitle | null> = {
   "kyc-norway": ["Nordic KYC API — Norway", "registry data, VAT, sanctions", "Check a Norwegian company: official registry data, VAT validation, sanctions screening and adverse media scan in one call."],
   "kyc-sweden": null,
   "token-project-dd": ["Token Project Due Diligence API", "domain, security, sanctions"],
-  "vendor-onboard": ["Vendor Onboarding Check API", "VAT, sanctions and address", "Onboard a new Swedish vendor: VAT validation, bank account verification, sanctions screening and address validation in one call."],
+  "vendor-onboard": ["Vendor Onboarding Check API", "VAT, sanctions and address", "Onboard a new Swedish vendor: VAT validation, IBAN check, sanctions screening and address validation in one call."],
   "vendor-risk-assess": ["Vendor Risk Assessment API", "SEC data, sanctions, domain", "SEC filing data, sanctions screening and domain security checks on a US company in one call."],
   "verify-us-company": ["US Company Verify API", "SEC filing data, sanctions, media"],
   "web3-counterparty-dd": null,

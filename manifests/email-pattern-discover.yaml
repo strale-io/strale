@@ -24,6 +24,7 @@ input_schema:
     url:
       type: string
       description: URL to extract the domain from (alternative to `domain`)
+example_is_invented: true
 output_schema:
   type: object
   example:

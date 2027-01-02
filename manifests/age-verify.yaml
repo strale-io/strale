@@ -20,6 +20,7 @@ input_schema:
     reference_date:
       type: string
       description: Date to check against (default today)
+example_is_invented: true
 output_schema:
   type: object
   example:

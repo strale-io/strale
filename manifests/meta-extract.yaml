@@ -17,6 +17,7 @@ input_schema:
     url:
       type: string
       description: URL to extract metadata from
+example_is_invented: true
 output_schema:
   type: object
   example:

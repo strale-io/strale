@@ -57,6 +57,10 @@ test_fixtures:
   health_check_input:
     field_name: "real_value"
 
+# Only when output_schema.example is written by hand, with invented values (a tool
+# that may not show a stored answer needs one). The website then says it is invented.
+example_is_invented: true
+
 output_field_reliability:
   output_field: "guaranteed"
   optional_field: "common"

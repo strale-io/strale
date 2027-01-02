@@ -23,6 +23,7 @@ input_schema:
     country_code:
       type: string
       description: "se (Sweden, default), fr (France) or us (US federal jobs). For fr, location is a department number (75) or 5-digit INSEE commune code; for us, a place name such as \"Denver, Colorado\"."
+example_is_invented: true
 output_schema:
   type: object
   example:

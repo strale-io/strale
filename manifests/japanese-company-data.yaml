@@ -34,6 +34,7 @@ input_schema:
       minLength: 2
       description: Corporate number or literal registered company name;
         natural-language requests are not resolved.
+example_is_invented: true
 output_schema:
   type: object
   example:

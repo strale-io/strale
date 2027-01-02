@@ -28,6 +28,7 @@ input_schema:
     category:
       type: string
       description: Restrict to an arXiv category such as cs.CL, stat.ML or astro-ph.GA
+example_is_invented: true
 output_schema:
   type: object
   example:

@@ -33,6 +33,7 @@ input_schema:
     company_number:
       type: string
       description: Optional UK company number (skips name lookup)
+example_is_invented: true
 output_schema:
   type: object
   example:

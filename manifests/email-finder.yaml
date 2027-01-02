@@ -44,6 +44,7 @@ input_schema:
     url:
       type: string
       description: Alias for domain — full URL, hostname is extracted
+example_is_invented: true
 output_schema:
   type: object
   example:

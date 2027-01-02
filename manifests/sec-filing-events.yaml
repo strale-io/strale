@@ -32,6 +32,7 @@ input_schema:
       type: number
       description: Maximum events to return (default 10, max 25)
   required: []
+example_is_invented: true
 output_schema:
   type: object
   example:

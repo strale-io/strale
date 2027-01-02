@@ -30,6 +30,7 @@ input_schema:
       type: string
       maxLength: 1000
       description: Czech IČO (8 digits) or company name for fuzzy lookup
+example_is_invented: true
 output_schema:
   type: object
   example:

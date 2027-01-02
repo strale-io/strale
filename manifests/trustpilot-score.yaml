@@ -15,6 +15,7 @@ input_schema:
     domain:
       type: string
       description: Domain name (e.g. stripe.com)
+example_is_invented: true
 output_schema:
   type: object
   example:

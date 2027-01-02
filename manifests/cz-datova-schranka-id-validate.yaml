@@ -19,6 +19,7 @@ input_schema:
     data_box_id:
       type: string
       description: 7-character Czech data box ID (letters A-Z excluding I/O, digits 2-9)
+example_is_invented: true
 output_schema:
   type: object
   example:

@@ -21,6 +21,7 @@ input_schema:
     doi:
       type: string
       description: A DOI (10.1038/s41586-020-2649-2 or https://doi.org/...), or an OpenAlex work id such as W3035965352
+example_is_invented: true
 output_schema:
   type: object
   example:

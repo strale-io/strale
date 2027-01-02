@@ -49,6 +49,7 @@ input_schema:
       type: string
       pattern: '^[A-Za-z]{2}$'
       description: ISO2 country code, required for registry identifiers.
+example_is_invented: true
 output_schema:
   type: object
   example:

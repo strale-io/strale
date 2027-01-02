@@ -20,6 +20,7 @@ input_schema:
       type: string
     max_results:
       type: integer
+example_is_invented: true
 output_schema:
   type: object
   example:

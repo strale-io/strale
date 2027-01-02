@@ -19,6 +19,7 @@ input_schema:
     account:
       type: string
       description: Czech bank account in format '[prefix-]account/bank_code' (e.g. '19-2000145399/0800' or '123456/0100')
+example_is_invented: true
 output_schema:
   type: object
   example:

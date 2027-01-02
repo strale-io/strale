@@ -31,6 +31,7 @@ input_schema:
       minimum: 1
       maximum: 100000
       default: 20000
+example_is_invented: true
 output_schema:
   type: object
   example:

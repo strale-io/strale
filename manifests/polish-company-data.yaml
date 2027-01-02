@@ -17,6 +17,7 @@ input_schema:
     krs_number:
       type: string
       description: KRS number (10 digits). Company-name search is not supported.
+example_is_invented: true
 output_schema:
   type: object
   example:

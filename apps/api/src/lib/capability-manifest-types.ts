@@ -218,6 +218,9 @@ export interface Manifest {
   // to read this field. See ManifestKnownRateLimit's doc comment for the
   // full context.
   known_rate_limit?: ManifestKnownRateLimit | ManifestKnownRateLimit[] | null;
+  // True when output_schema.example was written by hand with invented values.
+  // Read by apps/web, which then says so next to the example; not written to the row.
+  example_is_invented?: boolean;
   /** Data-access lane and acquisition method (DEC-20261023-A); see lib/data-access.ts. */
   data_access?: unknown;
 }

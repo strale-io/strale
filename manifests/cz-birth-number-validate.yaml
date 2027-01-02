@@ -19,6 +19,7 @@ input_schema:
     birth_number:
       type: string
       description: Czech rodné číslo (9 digits pre-1954 or 10 digits post-1954, optional slash/hyphen)
+example_is_invented: true
 output_schema:
   type: object
   example:

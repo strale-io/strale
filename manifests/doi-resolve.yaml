@@ -15,6 +15,7 @@ input_schema:
     doi:
       type: string
       description: "A bare DOI (10.1038/nature12373), a doi: prefixed string, or any doi.org URL"
+example_is_invented: true
 output_schema:
   type: object
   example:

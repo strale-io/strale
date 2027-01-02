@@ -17,6 +17,7 @@ input_schema:
     url:
       type: string
       description: YouTube video URL or video ID
+example_is_invented: true
 output_schema:
   type: object
   example:

@@ -19,6 +19,7 @@ input_schema:
     dic:
       type: string
       description: Czech DIČ (CZ + 8-10 digits) or bare IČO (8 digits)
+example_is_invented: true
 output_schema:
   type: object
   example:

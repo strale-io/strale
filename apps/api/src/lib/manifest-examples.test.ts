@@ -17,6 +17,7 @@ interface Manifest {
   slug: string;
   processes_personal_data?: unknown;
   data_access?: DataAccess;
+  example_is_invented?: unknown;
   output_schema?: Fields & { properties?: Fields; example?: Fields };
   output_field_reliability?: Record<string, string>;
 }
@@ -66,6 +67,17 @@ describe("the example in the manifest of a tool that may not show a stored answe
     // The tool always returns it. Listing it in the manifest changes a compliance text, which is a decision of its own.
     if (slug === "insolvency-check") known.add("country_code");
     expect(Object.keys(example).filter((field) => !known.has(field))).toEqual([]);
+  });
+
+  // The website shows "This example is invented" where the manifest says so.
+  it("is marked as invented where it is, and nowhere else", () => {
+    const marked = manifests.filter((m) => m.example_is_invented !== undefined);
+    expect(marked.filter((m) => m.example_is_invented !== true || !m.output_schema?.example).map((m) => m.slug)).toEqual([]);
+    const slugs = marked.map((m) => m.slug);
+    expect(slugs).toEqual(expect.arrayContaining([...Object.keys(EXAMPLE_CALLS), "flight-status", "ip-risk-score"]));
+    const saysSo = closed.filter((m) => /\binvented\b/i.test(JSON.stringify(m.output_schema?.example))).map((m) => m.slug);
+    expect(slugs).toEqual(expect.arrayContaining(saysSo));
+    expect(closed.map((m) => m.slug), "a tool that shows a captured answer").toEqual(expect.arrayContaining(slugs));
   });
 
   // The two are not run, and their schemas say nothing about the form of an ASN or the fields of a departure.

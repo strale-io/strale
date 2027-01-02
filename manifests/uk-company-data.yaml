@@ -32,6 +32,7 @@ input_schema:
       type: string
       maxLength: 1000
       description: Registered company name
+example_is_invented: true
 output_schema:
   type: object
   example:

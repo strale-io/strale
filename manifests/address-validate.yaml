@@ -22,6 +22,7 @@ input_schema:
     country_code:
       type: string
       description: ISO 2-letter country code hint (optional)
+example_is_invented: true
 output_schema:
   type: object
   example:

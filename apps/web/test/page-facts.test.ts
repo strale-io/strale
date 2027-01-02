@@ -48,3 +48,18 @@ test("skill gap analysis does not say an AI assesses the skills", () => {
     assert.match(text(file), /Compares skill names with fuzzy matching; it does not measure proficiency or certification\./);
   }
 });
+
+test("an invented example comes from the manifest, never from a stored answer, and the page says it is invented", async () => {
+  const { INVENTED_EXAMPLE, getSiteData, withRepositoryTexts } = await import("../src/lib/site-data.ts");
+  assert.match(INVENTED_EXAMPLE, /invented.*not a real result/);
+  const row = { slug: "x", name: "old", description: "old", output_schema: { type: "object", example: { rate: 2.15 } } } as never;
+  const schema = { type: "object", example: { rate: 1 } };
+  assert.deepEqual(withRepositoryTexts(row, { output_schema: schema, example_is_invented: true }).output_schema, schema);
+  assert.deepEqual(withRepositoryTexts(row, { output_schema: schema }).output_schema!.example, { rate: 2.15 });
+  assert.deepEqual(withRepositoryTexts(row, null), row);
+
+  const { manifests } = await getSiteData();
+  for (const slug of ["cz-unreliable-vat-payer", "places-search", "uk-companies-house-officers", "adverse-media-check"]) assert.equal(manifests.get(slug)?.example_is_invented, true, slug);
+  for (const slug of ["iban-validate", "dns-lookup", "sanctions-check"]) assert.equal(manifests.get(slug)?.example_is_invented, false, slug);
+  for (const page of ["tools/[slug]", "company-data/[country]"]) assert.match(text(`apps/web/src/pages/${page}.astro`), /extras\?\.example_is_invented && <p class="t-compact muted">\{INVENTED_EXAMPLE\}<\/p>/, page);
+});

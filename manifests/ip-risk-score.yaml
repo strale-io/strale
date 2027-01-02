@@ -19,6 +19,7 @@ input_schema:
     ip:
       type: string
       description: IP address (IPv4 or IPv6)
+example_is_invented: true
 output_schema:
   type: object
   example:

@@ -20,6 +20,7 @@ input_schema:
     cnpj:
       type: string
       description: CNPJ number (14 digits, e.g. 11222333000181)
+example_is_invented: true
 output_schema:
   type: object
   example:

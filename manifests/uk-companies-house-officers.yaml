@@ -21,6 +21,7 @@ input_schema:
       type: string
     company_number:
       type: string
+example_is_invented: true
 output_schema:
   type: object
   example:

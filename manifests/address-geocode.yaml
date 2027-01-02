@@ -19,6 +19,7 @@ input_schema:
     address:
       type: string
       description: Address or place name to geocode
+example_is_invented: true
 output_schema:
   type: object
   example:

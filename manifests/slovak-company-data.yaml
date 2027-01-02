@@ -24,6 +24,7 @@ input_schema:
     ico:
       type: string
       description: Slovak IČO (8-digit identifier, zero-padded if shorter)
+example_is_invented: true
 output_schema:
   type: object
   example:

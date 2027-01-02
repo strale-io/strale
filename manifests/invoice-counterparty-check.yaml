@@ -40,6 +40,7 @@ input_schema:
     company_name:
       type: string
       description: Name printed on the invoice; compared as a string with a registered name and used for screening only if neither registry nor VIES supplies one.
+example_is_invented: true
 output_schema:
   type: object
   example:

@@ -73,6 +73,18 @@ const mail = ["mx1.example.com", "mx2.example.com"];
 export const EXAMPLE_CALLS: Record<string, ExampleCall> = {
   "address-geocode": { input: { address: "1 Example Street, Exampleton" }, web: GEOAPIFY },
   "address-validate": { input: { address: "1 Example Street, Exampleton" }, web: GEOAPIFY },
+  "adverse-media-check": {
+    input: { name: "Example Company (invented) Ltd" },
+    web: {
+      "https://api.dilisense.com/v1/media/checkEntity": {
+        timestamp: "2026-01-01T09:00:00Z", total_hits: 2,
+        news_exposures: {
+          financial_crime: { category: "financial_crime", hits: 1, articles: [{ timestamp: "2025-11-01T09:00:00", id: "1", language: "en", headline: "Invented headline: Example Company (invented) Ltd accused of fraud", source_link: "https://example.com/invented-article-1", body: "" }] },
+          regulatory: { category: "regulatory", hits: 1, articles: [{ timestamp: "2025-12-01T09:00:00", id: "2", language: "en", headline: "Invented headline: Example Company (invented) Ltd fined by a regulator", source_link: "https://example.com/invented-article-2", body: "" }] },
+        },
+      },
+    },
+  },
   "age-verify": { input: { date_of_birth: "2000-01-01", minimum_age: 18 } },
   "aml-risk-score": { input: { entity_name: COMPANY, entity_type: "company", country_code: "GB", adverse_media_match: true } },
   "beneficial-ownership-lookup": {

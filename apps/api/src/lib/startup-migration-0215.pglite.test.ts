@@ -1,12 +1,13 @@
 /**
- * Block 0215 against the real schema (PGlite): a captured example on the tools
- * the boot sync does not write gives way to the one in the manifest.
+ * Block 0215 against the real schema (PGlite): the stored example on the tools
+ * the boot sync does not write gives way to the invented one in the manifest.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as yaml from "js-yaml";
 import { beforeAll, describe, expect, it } from "vitest";
 import { runMigration0155_publishCzVatAndDomainReputationText } from "../startup-migrations/blocks/0155-publish-cz-vat-and-domain-reputation-text.js";
+import { PUBLICATIONS_0169 } from "../startup-migrations/blocks/0169-publish-compliance-texts.js";
 import { runMigration0215_writtenExamples } from "../startup-migrations/blocks/0215-written-examples.js";
 import { EXAMPLE_OUTPUTS_0215 } from "../startup-migrations/data/example-outputs-0215.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
@@ -65,6 +66,18 @@ describe("block 0215 against the real schema", { timeout: 60_000 }, () => {
 
     expect((await boot()).rows_affected).toBe(0);
     expect(await rows()).toEqual(after);
+  });
+
+  // The one of the six whose stored example was written by hand: made-up hits about a real company.
+  it("replaces the example that block 0169 published for adverse-media-check", async () => {
+    const slug = "adverse-media-check";
+    const schema = PUBLICATIONS_0169.find((p) => p.slug === slug)!.outputSchema!;
+    expect(JSON.stringify(schema.example)).toContain("Wirecard");
+    const { boot, rows } = await production({ [slug]: schema });
+    expect((await boot()).rows_affected).toBe(1);
+    const stored = (await rows())[slug].output_schema;
+    expect(stored).toEqual({ ...schema, example: EXAMPLE_OUTPUTS_0215[slug] });
+    expect(JSON.stringify(stored)).not.toContain("Wirecard");
   });
 
   it("leaves a row without an example as it is", async () => {

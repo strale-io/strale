@@ -31,6 +31,7 @@ input_schema:
     max_date:
       type: string
       description: Latest publication date as YYYY, YYYY/MM or YYYY/MM/DD
+example_is_invented: true
 output_schema:
   type: object
   example:

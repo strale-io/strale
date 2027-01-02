@@ -36,6 +36,7 @@ input_schema:
     sort:
       type: string
       description: "relevance (default), cited (most cited first) or date (newest first)"
+example_is_invented: true
 output_schema:
   type: object
   example:

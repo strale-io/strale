@@ -19,6 +19,7 @@ input_schema:
     flight:
       type: string
       description: Flight number, e.g. LH400
+example_is_invented: true
 output_schema:
   type: object
   example:
