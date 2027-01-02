@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
 import { readFileSync } from "node:fs";
 import yaml from "js-yaml";
+import { encodePaymentRequiredHeader } from "@x402/core/http";
 import { validateDiscoveryExtension } from "@x402/extensions/bazaar";
 
 process.env.EUR_USD_RATE = "1.08";
@@ -271,6 +272,18 @@ describe("x402 POST tools with a public example are indexable by Bazaar", () => 
     const manifest = loadManifest(slug);
     expect(getDiscoveryMetadata("capability", slug)?.inputOmission).toBe(reason);
     expect(postChallenge(manifest).extensions).toEqual({});
+  });
+
+  it.each(Object.keys(WITHHELD_POST_TOOLS))("%s still names its input and output fields, without a sample value", (slug) => {
+    const manifest = loadManifest(slug);
+    const body = postChallenge(manifest);
+    const { input, output } = body.accepts[0].outputSchema;
+    expect(input).toMatchObject({ type: "http", method: "POST", bodyType: "json" });
+    expect(Object.keys(input.bodyFields)).toEqual(Object.keys(manifest.input_schema.properties));
+    for (const field of manifest.input_schema.required) expect(input.bodyFields[field].required).toBe(true);
+    expect(Object.keys(output)).toEqual(Object.keys(manifest.output_schema.properties));
+    for (const field of [...Object.values(input.bodyFields), ...Object.values(output)]) expect(field).not.toHaveProperty("example");
+    expect(Buffer.byteLength(encodePaymentRequiredHeader(body))).toBeLessThanOrEqual(8192);
   });
 });
 
