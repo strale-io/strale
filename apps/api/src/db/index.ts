@@ -82,7 +82,7 @@ export function getDb(): PostgresJsDatabase<typeof schema> {
       max: 30,
       // Version 4 holds every query back until the next reconnect attempt. Its
       // own wait grows to 20 s, which kept calls failing for up to 17 s after
-      // the database was back. One second at most.
+      // the database was back. At most one second between attempts.
       backoff: (attempt) => Math.min(3 ** attempt / 100, 1),
       connection: {
         statement_timeout: stmtTimeoutMs,

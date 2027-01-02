@@ -528,6 +528,11 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
       await expectUntouched();
     });
 
+    it("a task that is not text does not stop a call that names its tool", async () => {
+      const { status } = await viaDo({ task: { a: 1 } } as never);
+      expect(status).toBe(200);
+    });
+
     it("a bundle without an Idempotency-Key is refused before anything runs", async () => {
       const { result } = await send(bundle);
       expect(result.status.state).toBe("failed");
