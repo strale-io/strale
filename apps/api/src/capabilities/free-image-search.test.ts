@@ -12,6 +12,7 @@ import "./free-image-search.js";
 import { getExecutor } from "./index.js";
 import type { Manifest } from "../lib/capability-manifest-types.js";
 import { validateManifest } from "../lib/onboarding-gates.js";
+import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 import { readCredit, readLicence, readPicture } from "./free-image-search.js";
 import { resetWikimediaForTests } from "./lib/wikimedia.js";
 
@@ -77,9 +78,12 @@ describe("free-image-search", () => {
     expect(calls[0].searchParams.get("gsrsearch")).toBe("cat dog insource x filetype pdf filetype:bitmap|drawing filew:>2000");
   });
 
+  // The words count: the stored error is how health checks and the caller's advice tell a refusal from a fault.
   it("[not-found] refuses, uncharged, when nothing matches", async () => {
     reply = () => json(live.none);
-    await expect(run({ query: "qzxvwkjh" })).rejects.toMatchObject({ isCapabilityRefusal: true, message: "'query' must match pictures on Wikimedia Commons; none matched." });
+    const err = await failure({ query: "qzxvwkjh" });
+    expect(err).toMatchObject({ isCapabilityRefusal: true, message: "'query' must be words that match pictures on Wikimedia Commons; none matched." });
+    expect(classifyTransactionFailure(err.message)).toBe("caller_input");
     await expect(run({ query: "qzxvwkjh", min_width: 4000 })).rejects.toThrow("none at least 4000 pixels wide matched");
   });
 
@@ -87,7 +91,9 @@ describe("free-image-search", () => {
     const unusable = live.pages.filter((p) => p.title === "File:Air Asia Taylor Swift logojet.jpg");
     expect(unusable).toHaveLength(1);
     reply = () => json({ batchcomplete: true, query: { pages: unusable } });
-    await expect(run({ query: "swift" })).rejects.toThrow("None of the 1 that were looked at can be offered: 1 have no licence on this tool's list, 0 need a credit");
+    const err = await failure({ query: "swift" });
+    expect(err.message).toContain("None of the 1 that were looked at can be offered: 1 have no licence on this tool's list, 0 need a credit");
+    expect(classifyTransactionFailure(err.message)).toBe("caller_input");
   });
 
   it.each([
