@@ -577,8 +577,18 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
   const output = answer.output as Record<string, unknown>;
   const said = notCovered.map(([, result]) => `${result.reason.trim().replace(/\.$/, "")}.`);
   return {
-    ...answer,
-    output: { ...output, summary: [output.summary, ...said].join(" "), raw_checks: input.check_results },
+    output: {
+      risk_level: output.risk_level,
+      risk_score: output.risk_score,
+      summary: [output.summary, ...said].join(" "),
+      flags: output.flags,
+      passed_checks: output.passed_checks,
+      checks_performed: output.checks_performed,
+      data_sources_consulted: output.data_sources_consulted,
+      ...(output.note ? { note: output.note } : {}),
+      raw_checks: input.check_results,
+    },
+    provenance: answer.provenance,
   };
 });
 
