@@ -28,6 +28,9 @@ input_schema:
         - both
       description: "Search the name as a person or a company only, or both (optional). Without it, a name that ends in Ltd, Limited, Inc, GmbH or another form that cannot be a surname or initials is searched as a company, and any other name is searched both ways. That includes names ending in forms such as AB, SA, N.V., LLC, PLC or & Co, trading names (t/a, dba), and any name written all in capitals."
 example_is_invented: true
+example_input:
+  name: Example Company (invented) Ltd
+  entity_type: company
 output_schema:
   type: object
   example:

@@ -61,5 +61,7 @@ test("an invented example comes from the manifest, never from a stored answer, a
   const { manifests } = await getSiteData();
   for (const slug of ["cz-unreliable-vat-payer", "places-search", "uk-companies-house-officers", "adverse-media-check"]) assert.equal(manifests.get(slug)?.example_is_invented, true, slug);
   for (const slug of ["iban-validate", "dns-lookup", "sanctions-check"]) assert.equal(manifests.get(slug)?.example_is_invented, false, slug);
+  const media = manifests.get("adverse-media-check")!;
+  assert.deepEqual(media.example_input, { name: "Example Company (invented) Ltd", entity_type: "company" }, "the sample call names the company its example answer is about");
   for (const page of ["tools/[slug]", "company-data/[country]"]) assert.match(text(`apps/web/src/pages/${page}.astro`), /extras\?\.example_is_invented && <p class="t-compact muted">\{INVENTED_EXAMPLE\}<\/p>/, page);
 });

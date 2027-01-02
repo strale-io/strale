@@ -221,6 +221,9 @@ export interface Manifest {
   // True when output_schema.example was written by hand with invented values.
   // Read by apps/web, which then says so next to the example; not written to the row.
   example_is_invented?: boolean;
+  // The input the website shows in its sample call, where that is not a test input
+  // (an invented example answer needs the call it belongs to); not written to the row.
+  example_input?: Record<string, unknown>;
   /** Data-access lane and acquisition method (DEC-20261023-A); see lib/data-access.ts. */
   data_access?: unknown;
 }
