@@ -15,5 +15,17 @@
 			}
 		]
 	},
-	"alias": ["company", "registry", "VAT", "VIES", "name screening"]
+	"alias": [
+		"company",
+		"registry",
+		"VAT",
+		"VIES",
+		"IBAN",
+		"name screening",
+		"uptime",
+		"SSL certificate",
+		"page speed",
+		"web page",
+		"Markdown"
+	]
 }

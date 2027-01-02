@@ -1,18 +1,38 @@
 import type {
 	IDataObject,
 	IExecuteFunctions,
+	ILoadOptionsFunctions,
 	INodeExecutionData,
+	INodePropertyOptions,
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
 import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
-import { checkVatNumber, companyRoutes, JobInputError, lookUpCompany, screenName } from './jobs';
+import {
+	checkCertificate,
+	checkIban,
+	checkUptime,
+	checkVatNumber,
+	companyRoutes,
+	JobInputError,
+	lookUpCompany,
+	readPage,
+	screenName,
+	testSpeed,
+} from './jobs';
 import type { Execute } from './jobs';
-import { PaidItem } from './transport';
+import { isOnSale, PaidItem } from './transport';
+
+const countries: INodePropertyOptions[] = [
+	{ name: 'Finland', value: 'FI' },
+	{ name: 'Norway', value: 'NO' },
+	{ name: 'Sweden', value: 'SE' },
+	{ name: 'United Kingdom', value: 'GB' },
+];
 
 const rerunNotice =
-	'Each run is billed to your Strale wallet. Retrying or rerunning a workflow repeats its checks and their charges, unless you fill in the Idempotency Key of the earlier run.';
+	'A check that gives an answer is billed to your Strale wallet, unless its tool is free and you have free calls left this month. Retrying or rerunning a workflow repeats its checks and their charges, unless you fill in the Idempotency Key of the earlier run.';
 
 export class Strale implements INodeType {
 	description: INodeTypeDescription = {
@@ -22,7 +42,7 @@ export class Strale implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
-		description: 'Look up companies, check EU VAT numbers and screen names with Strale',
+		description: 'Look up companies, check VAT numbers, IBANs and websites, read web pages and screen names with Strale',
 		defaults: {
 			name: 'Strale',
 		},
@@ -49,8 +69,11 @@ export class Strale implements INodeType {
 				noDataExpression: true,
 				options: [
 					{ name: 'Company', value: 'company' },
+					{ name: 'IBAN', value: 'iban' },
 					{ name: 'Person', value: 'person' },
 					{ name: 'VAT Number', value: 'vatNumber' },
+					{ name: 'Web Page', value: 'webPage' },
+					{ name: 'Website', value: 'website' },
 				],
 				default: 'company',
 			},
@@ -104,18 +127,75 @@ export class Strale implements INodeType {
 				default: 'screenName',
 			},
 			{
-				displayName: 'Country',
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: { show: { resource: ['iban'] } },
+				options: [
+					{
+						name: 'Check',
+						value: 'check',
+						description:
+							'Check the length and check digits of an IBAN. Does not show whether the account is open or who owns it.',
+						action: 'Check IBAN',
+					},
+				],
+				default: 'check',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: { show: { resource: ['website'] } },
+				options: [
+					{
+						name: 'Check Certificate',
+						value: 'checkCertificate',
+						description: 'Check whether the security certificate is valid and when it expires',
+						action: 'Check website certificate',
+					},
+					{
+						name: 'Check Uptime',
+						value: 'checkUptime',
+						description: 'Check whether the website answers now, and how fast',
+						action: 'Check website uptime',
+					},
+					{
+						name: 'Test Speed',
+						value: 'testSpeed',
+						description: 'Test how fast a page loads. Takes up to a minute or so.',
+						action: 'Test website speed',
+					},
+				],
+				default: 'checkUptime',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: { show: { resource: ['webPage'] } },
+				options: [
+					{
+						name: 'Read',
+						value: 'read',
+						description: 'Read a public web page and return its text as Markdown',
+						action: 'Read web page',
+					},
+				],
+				default: 'read',
+			},
+			{
+				displayName: 'Country Name or ID',
 				name: 'country',
 				type: 'options',
 				displayOptions: { show: { resource: ['company'], operation: ['lookUp'] } },
-				options: [
-					{ name: 'Finland', value: 'FI' },
-					{ name: 'Norway', value: 'NO' },
-					{ name: 'Sweden', value: 'SE' },
-					{ name: 'United Kingdom', value: 'GB' },
-				],
+				typeOptions: { loadOptionsMethod: 'loadCountries' },
 				default: 'GB',
-				description: 'Country of the company registry to search',
+				description:
+					'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
 			},
 			{
 				displayName: 'Look Up By',
@@ -143,7 +223,7 @@ export class Strale implements INodeType {
 				default: '',
 				placeholder: 'e.g. 00445790',
 				description:
-					'Company number (GB), organisation number (SE, NO) or business ID (FI)',
+					'For example a company number (GB), organisation number (NO) or business ID (FI)',
 			},
 			{
 				displayName: 'Company Name',
@@ -166,6 +246,48 @@ export class Strale implements INodeType {
 				default: '',
 				placeholder: 'e.g. SE556703748501',
 				description: 'EU VAT number including its two-letter country prefix',
+			},
+			{
+				displayName: 'IBAN',
+				name: 'iban',
+				type: 'string',
+				required: true,
+				displayOptions: { show: { resource: ['iban'], operation: ['check'] } },
+				default: '',
+				placeholder: 'e.g. GB82 WEST 1234 5698 7654 32',
+			},
+			{
+				displayName: 'Website',
+				name: 'website',
+				type: 'string',
+				required: true,
+				displayOptions: {
+					show: { resource: ['website'], operation: ['checkCertificate', 'checkUptime', 'testSpeed'] },
+				},
+				default: '',
+				placeholder: 'e.g. https://example.com',
+			},
+			{
+				displayName: 'Device',
+				name: 'device',
+				type: 'options',
+				displayOptions: { show: { resource: ['website'], operation: ['testSpeed'] } },
+				options: [
+					{ name: 'Desktop', value: 'desktop' },
+					{ name: 'Phone', value: 'mobile' },
+				],
+				default: 'mobile',
+				description: 'The kind of device the test simulates',
+			},
+			{
+				displayName: 'Address',
+				name: 'address',
+				type: 'string',
+				required: true,
+				displayOptions: { show: { resource: ['webPage'], operation: ['read'] } },
+				default: '',
+				placeholder: 'e.g. https://example.com/about',
+				description: 'Address of a public page. A page that blocks automated reading gives an error.',
 			},
 			{
 				displayName: 'Name',
@@ -214,6 +336,18 @@ export class Strale implements INodeType {
 		],
 	};
 
+	methods = {
+		loadOptions: {
+			/** The countries whose company look-up Strale has on sale now. */
+			async loadCountries(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				const onSale = await Promise.all(
+					countries.map(async ({ value }) => await isOnSale(this, companyRoutes[String(value)].slug)),
+				);
+				return countries.filter((_, index) => onSale[index]);
+			},
+		},
+	};
+
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
 		const returnData: INodeExecutionData[] = [];
@@ -229,20 +363,13 @@ export class Strale implements INodeType {
 					String(this.getNodeParameter('idempotencyKey', i, '') ?? ''),
 				);
 				item = paid;
-				const execute: Execute = async (slug, inputs) =>
-					await paid.check(slug, inputs as IDataObject);
+				const execute: Execute = async (slug, inputs, seconds) =>
+					await paid.check(slug, inputs as IDataObject, seconds);
 
 				let json: IDataObject;
 				if (resource === 'company' && operation === 'lookUp') {
 					const country = this.getNodeParameter('country', i) as string;
 					const lookUpBy = this.getNodeParameter('lookUpBy', i) as string;
-					if (lookUpBy === 'companyName' && !companyRoutes[country]?.names) {
-						throw new NodeOperationError(
-							this.getNode(),
-							'Swedish lookup requires a registration number.',
-							{ itemIndex: i },
-						);
-					}
 					json = await lookUpCompany(
 						lookUpBy === 'companyName'
 							? { country, companyName: this.getNodeParameter('companyName', i) as string }
@@ -255,6 +382,31 @@ export class Strale implements INodeType {
 				} else if (resource === 'vatNumber' && operation === 'check') {
 					json = await checkVatNumber(
 						{ vatNumber: this.getNodeParameter('vatNumber', i) as string },
+						execute,
+					);
+				} else if (resource === 'iban' && operation === 'check') {
+					json = await checkIban({ iban: this.getNodeParameter('iban', i) as string }, execute);
+				} else if (resource === 'website' && operation === 'checkUptime') {
+					json = await checkUptime(
+						{ website: this.getNodeParameter('website', i) as string },
+						execute,
+					);
+				} else if (resource === 'website' && operation === 'checkCertificate') {
+					json = await checkCertificate(
+						{ website: this.getNodeParameter('website', i) as string },
+						execute,
+					);
+				} else if (resource === 'website' && operation === 'testSpeed') {
+					json = await testSpeed(
+						{
+							website: this.getNodeParameter('website', i) as string,
+							device: this.getNodeParameter('device', i) as string,
+						},
+						execute,
+					);
+				} else if (resource === 'webPage' && operation === 'read') {
+					json = await readPage(
+						{ address: this.getNodeParameter('address', i) as string },
 						execute,
 					);
 				} else if (resource === 'person' && operation === 'screenName') {

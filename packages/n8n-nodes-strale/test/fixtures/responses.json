@@ -239,5 +239,134 @@
       }
     },
     "meta": {}
+  },
+  "iban-validate": {
+    "result": {
+      "transaction_id": "synthetic-transaction",
+      "status": "completed",
+      "capability_used": "iban-validate",
+      "price_cents": 2,
+      "latency_ms": 10,
+      "wallet_balance_cents": 100,
+      "output": {
+        "valid": true,
+        "country_code": "SE",
+        "bank_code": "500",
+        "branch_code": null,
+        "check_digits": "45",
+        "bban": "50000000058398257466",
+        "expected_length": 24
+      },
+      "provenance": {
+        "source": "iban-validate:algorithmic",
+        "fetched_at": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    "meta": {}
+  },
+  "uptime-check": {
+    "result": {
+      "transaction_id": "synthetic-transaction",
+      "status": "completed",
+      "capability_used": "uptime-check",
+      "price_cents": 2,
+      "latency_ms": 10,
+      "wallet_balance_cents": 100,
+      "output": {
+        "url": "https://example.com",
+        "status": "up",
+        "status_code": 200,
+        "status_text": "OK",
+        "latency_ms": 123,
+        "redirected": true,
+        "final_url": "https://example.com/",
+        "headers": {
+          "server": null,
+          "content_type": "text/html",
+          "x_powered_by": null
+        },
+        "tls": true,
+        "checked_at": "2026-10-27T12:00:00.000Z"
+      },
+      "provenance": {
+        "source": "http-check",
+        "fetched_at": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    "meta": {}
+  },
+  "ssl-check": {
+    "result": {
+      "transaction_id": "synthetic-transaction",
+      "status": "completed",
+      "capability_used": "ssl-check",
+      "price_cents": 2,
+      "latency_ms": 10,
+      "wallet_balance_cents": 100,
+      "output": {
+        "valid": true,
+        "domain": "example.com",
+        "issuer": "Example CA",
+        "subject": "example.com",
+        "valid_from": "2026-09-01T00:00:00.000Z",
+        "valid_to": "2026-12-01T00:00:00.000Z",
+        "days_until_expiry": 34,
+        "is_expired": false,
+        "is_expiring_soon": false
+      },
+      "provenance": {
+        "source": "tls-handshake",
+        "fetched_at": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    "meta": {}
+  },
+  "page-speed-test": {
+    "result": {
+      "transaction_id": "synthetic-transaction",
+      "status": "completed",
+      "capability_used": "page-speed-test",
+      "price_cents": 2,
+      "latency_ms": 10,
+      "wallet_balance_cents": 100,
+      "output": {
+        "url": "https://example.com/",
+        "grade": "C",
+        "metrics": {
+          "fcp_ms": 1200,
+          "lcp_ms": 2400
+        },
+        "strategy": "mobile",
+        "final_url": "https://example.com/",
+        "opportunities": [],
+        "performance_score": 71
+      },
+      "provenance": {
+        "source": "lighthouse",
+        "fetched_at": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    "meta": {}
+  },
+  "url-to-markdown": {
+    "result": {
+      "transaction_id": "synthetic-transaction",
+      "status": "completed",
+      "capability_used": "url-to-markdown",
+      "price_cents": 2,
+      "latency_ms": 10,
+      "wallet_balance_cents": 100,
+      "output": {
+        "url": "https://example.com",
+        "title": "Example Domain",
+        "markdown": "# Example Domain",
+        "word_count": 2
+      },
+      "provenance": {
+        "source": "example.com",
+        "fetched_at": "2026-10-27T12:00:00.000Z"
+      }
+    },
+    "meta": {}
   }
 }
