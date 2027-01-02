@@ -24,6 +24,7 @@ import { getDataAccess } from "../lib/data-access.js";
 import { shouldExecuteAsync } from "../lib/execution-routing.js";
 import { registerJobSync } from "../lib/job-coordinator.js";
 import { makeLaunchCall, type LaunchCallResult } from "../lib/launch-call.js";
+import { reviewForLaunch, type LaunchReview } from "../lib/launch-review.js";
 import { logError, logWarn } from "../lib/log.js";
 import {
   failedTwiceInARow,
@@ -120,6 +121,7 @@ const SUITES_SQL = `
 export interface SameDayDeps {
   call: (slug: string) => Promise<LaunchCallResult>;
   version: (slug: string, priceCents: number) => string | null;
+  review: (slug: string) => Promise<LaunchReview>;
 }
 
 export interface SameDayOutcome {
@@ -130,7 +132,7 @@ export interface SameDayOutcome {
 }
 
 export async function runSameDayLaunchOnce(
-  deps: SameDayDeps = { call: makeLaunchCall, version: toolVersion },
+  deps: SameDayDeps = { call: makeLaunchCall, version: toolVersion, review: (slug) => reviewForLaunch(getDb(), slug) },
 ): Promise<SameDayOutcome> {
   const result: SameDayOutcome = { outcome: "ok", launched: [], takenOff: [], held: [] };
   const connStr = process.env.DATABASE_URL;
@@ -211,7 +213,9 @@ export async function runSameDayLaunchOnce(
           continue;
         }
         try {
-          const version = deps.version(t.slug, t.price_cents);
+          const { problem: reviewProblem, tests } = await deps.review(t.slug);
+          const running = deps.version(t.slug, t.price_cents);
+          const version = running === null ? null : `${running}:${tests}`;
           const versionSince = version === null ? null : await firstSeen(sql, t.slug, version);
           const suites = await suitesOf(t.slug);
           const calls = (await sql.unsafe<Array<{ created_at: Date | string; action_taken: string }>>(`
@@ -220,7 +224,7 @@ export async function runSameDayLaunchOnce(
             ORDER BY created_at DESC LIMIT 20`, [t.slug]))
             .map((c) => ({ at: new Date(c.created_at), passed: c.action_taken === "passed" }));
 
-          let step = nextStep(tool, { suites, versionSince, calls }, new Date());
+          let step = nextStep(tool, { suites, reviewProblem, versionSince, calls }, new Date());
           if ((step.action === "call" || step.action === "launch") && left <= 0) {
             step = { action: "hold", reason: `${SAME_DAY_CONFIG.maxLaunchesPerDay} tools already went on sale in the last 24 hours` };
             await alertOnce(`${JOB}:brake`, DAY_MS, {
@@ -239,7 +243,7 @@ export async function runSameDayLaunchOnce(
               actionTaken: call.passed ? "passed" : "failed",
               details: { rule: SAME_DAY_RULE, version, transaction_id: call.transactionId, reason: call.reason?.slice(0, 500) ?? null },
             });
-            step = nextStep(tool, { suites, versionSince, calls: [{ at, passed: call.passed }, ...calls] }, at);
+            step = nextStep(tool, { suites, reviewProblem, versionSince, calls: [{ at, passed: call.passed }, ...calls] }, at);
           }
           if (step.action === "launch" && await putOnSale(t, step.reason, version)) {
             result.launched.push(t.slug);

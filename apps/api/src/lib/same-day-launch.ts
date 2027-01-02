@@ -4,7 +4,7 @@
  *
  *   On sale:   every scheduled test has passes as its latest three results, and
  *              one real call through the customer's path has succeeded, all with
- *              the tool's current version.
+ *              the tool's current version, whose tests are the reviewed ones.
  *   Off sale:  the same test fails twice in a row. While most of the tools get no
  *              answer together, only wrong answers count: the fault is most
  *              likely ours.
@@ -245,6 +245,8 @@ export type LaunchStep =
 
 export interface LaunchEvidence {
   suites: ScheduledSuite[];
+  /** Why the tool is not tested with what was reviewed (lib/launch-review.ts); null when it is. */
+  reviewProblem: string | null;
   /** When the version now running was first seen; null when it cannot be told. */
   versionSince: Date | null;
   /** When real calls were tried with this version, newest first. */
@@ -264,6 +266,7 @@ export function nextStep(t: WaitingTool, e: LaunchEvidence, now: Date): LaunchSt
   if (t.maintenanceClass !== null && (SAME_DAY_CONFIG.manualReviewClasses as readonly string[]).includes(t.maintenanceClass)) {
     return hold(`maintenance class '${t.maintenanceClass}' needs a person's decision`);
   }
+  if (e.reviewProblem !== null) return hold(e.reviewProblem);
   if (e.versionSince === null) return hold("cannot tell which version is running");
   if (e.suites.length === 0) return hold("has no scheduled tests");
 

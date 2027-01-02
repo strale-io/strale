@@ -24,6 +24,7 @@ const ready: LaunchEvidence = {
     { id: "1", name: "known_answer", type: "known_answer", results: rounds(true, true, true) },
     { id: "2", name: "negative", type: "negative", results: rounds(true, true, true) },
   ],
+  reviewProblem: null,
   versionSince: LONG_AGO,
   calls: [{ at: ago(5), passed: true }],
 };
@@ -50,6 +51,7 @@ describe("going on sale", () => {
     const old = suites([result(1), result(40), result(80)]);
     expect(step({}, { versionSince: ago(90), suites: old, calls: [{ at: ago(95), passed: true }] })).toBe("call");
   });
+  it("holds when the tests are not the reviewed ones", () => expect(step({}, { reviewProblem: "its stored known answers differ" })).toBe("hold"));
   it("holds when the version is unknown", () => expect(step({}, { versionSince: null })).toBe("hold"));
   it("holds after a failed call, and tries again after an hour, four times a day", () => {
     const failed = (...m: number[]) => ({ calls: m.map((x) => ({ at: ago(x), passed: false })) });
@@ -152,7 +154,7 @@ describe("coming off sale", () => {
   });
   it("counts a wrong answer that reads like a fault of ours", () => {
     const reason = "category: expected 'software', got 'billing'";
-    expect(classifyFailure(reason, true, true, "known_answer").verdict).toBe("test_infrastructure");
+    expect(classifyFailure(reason, true, true, "known_answer", {}).verdict).toBe("test_infrastructure");
     const wrong = rounds(false, false).map((r) => ({ ...r, failureReason: reason, failureClassification: "test_infrastructure" }));
     expect(wrong.map(isOurOwnFailure)).toEqual([false, false]);
     expect(failedTwiceInARow(wrong, LONG_AGO)).toBe(true);

@@ -175,6 +175,12 @@ a solution waited for.
   minutes apart, and one real call has succeeded, all since the tool's code, manifest or
   price last changed. The tests run about once an hour while it waits, so this takes two
   to four hours. A tool on a free daily quota can need until the next UTC day.
+- **Tested with what was reviewed.** The stored known answers must be the ones in the tool's
+  manifest, the personal-data label must match it, and the tool must meet the readiness
+  rules (`apps/api/src/lib/launch-review.ts`). If not, the tool is held and the job's log
+  line says why. For a known answer that differs, run onboarding in backfill mode with
+  `discover` off and `fix` on. A changed question or expected answer starts the three
+  passes over.
 - **The real call** runs the code a customer's call runs, as our own system account at
   price 0, with the tool's first known answer as input. It is recorded and never counted
   as customer use. A failed one is tried again after an hour, at most four times a day.

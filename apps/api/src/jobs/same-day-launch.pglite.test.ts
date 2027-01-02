@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import type { PGlite } from "@electric-sql/pglite";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
+import type { LaunchReview } from "../lib/launch-review.js";
 import { realSchemaDb, realSchemaDdl } from "../test-helpers/real-schema-pglite.js";
 
 let pg: PGlite;
@@ -64,8 +65,10 @@ const A = "us-bank-check";
 const calls: string[] = [];
 let version = "v1";
 let callPasses = true;
+let review: LaunchReview = { problem: null, tests: "t1" };
 const run = () => runSameDayLaunchOnce({
   version: () => version,
+  review: async () => review,
   call: async (slug) => { calls.push(slug); return { passed: callPasses, reason: callPasses ? null : "HTTP 500", transactionId: null }; },
 });
 
@@ -80,7 +83,7 @@ async function add(slug: string, over = ""): Promise<void> {
       `INSERT INTO test_suites (capability_slug, test_name, test_type, input, validation_rules, active, scheduled_testing_eligible)
        VALUES ($1, $2, $2, '{}', '{"checks":[]}', true, true)`, [slug, type]);
   }
-  await event(slug, "tool_version", "first_seen", { version: "v1" }, 60 * 24 * 5);
+  await event(slug, "tool_version", "first_seen", { version: "v1:t1" }, 60 * 24 * 5);
 }
 const event = (slug: string, type: string, action: string, details: object, minutesAgo: number) =>
   pg.query(`INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details, created_at)
@@ -131,7 +134,7 @@ afterAll(() => { vi.unstubAllEnvs(); });
 beforeEach(async () => {
   vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", "true");
   pg = await realSchemaDb();
-  calls.length = 0; alerts.length = 0; version = "v1"; callPasses = true; lockTaken = false;
+  calls.length = 0; alerts.length = 0; version = "v1"; review = { problem: null, tests: "t1" }; callPasses = true; lockTaken = false;
   alerting.told.clear(); alerting.broken = false; rebuilt(2);
 }, 30_000);
 
@@ -163,6 +166,22 @@ describe("same-day launch", { timeout: 60_000 }, () => {
   it("starts over when the tool's version changes", async () => {
     await add(A); await green(A);
     version = "v2";
+    expect((await run()).launched).toEqual([]);
+    expect(calls).toEqual([]);
+    await later(200); await green(A);
+    expect((await run()).launched).toEqual([A]);
+  });
+
+  it("holds a tool whose stored tests are not the reviewed ones, without calling it", async () => {
+    await add(A); await green(A);
+    review = { problem: "its stored known answers are not the reviewed ones", tests: "t1" };
+    expect(await run()).toMatchObject({ launched: [], held: [{ slug: A, reason: review.problem }] });
+    expect(calls).toEqual([]);
+  });
+
+  it("starts over when a stored question or expected answer changes", async () => {
+    await add(A); await green(A);
+    review = { problem: null, tests: "t2" };
     expect((await run()).launched).toEqual([]);
     expect(calls).toEqual([]);
     await later(200); await green(A);
@@ -356,7 +375,7 @@ describe("same-day launch", { timeout: 60_000 }, () => {
     ["records a takedown", () => event(A, "lifecycle_transition", "Unpublished by admin", {}, 0)],
   ])("leaves the tool as it is when someone %s during the real call", async (_what, act) => {
     await add(A); await green(A);
-    const out = await runSameDayLaunchOnce({ version: () => "v1", call: async () => { await act(); return { passed: true, reason: null, transactionId: null }; } });
+    const out = await runSameDayLaunchOnce({ version: () => "v1", review: async () => review, call: async () => { await act(); return { passed: true, reason: null, transactionId: null }; } });
     expect(out.launched).toEqual([]);
     expect((await pg.query(`SELECT 1 FROM health_monitor_events WHERE action_taken LIKE 'promoted%'`)).rows).toEqual([]);
   });
