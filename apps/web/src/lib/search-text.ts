@@ -8,6 +8,7 @@
 import { COMPLIANCE_BUNDLE_TITLES, COMPLIANCE_TOOL_TITLES } from "../content/search-titles-compliance.ts";
 import { BUNDLE_TITLES, TOOL_TITLES } from "../content/search-titles.ts";
 import { toolPages } from "../content/tool-pages.ts";
+import { countryBundle } from "./country-bundles.ts";
 import { formatEur, metaDescription } from "./format.ts";
 import type { Tool } from "./site-data.ts";
 import type { Solution } from "./types.ts";
@@ -37,7 +38,7 @@ export function toolSearchText(t: Pick<Tool, "slug" | "name" | "description" | "
   const page = toolPages[t.slug];
   const approved = COMPLIANCE_TOOL_TITLES[t.slug];
   if (page) return { title: page.title, heading: approved === null ? t.name : page.title.split(" — ")[0], description: page.description };
-  const words = TOOL_TITLES[t.slug] ?? approved;
+  const words = t.slug in COMPLIANCE_TOOL_TITLES ? approved : TOOL_TITLES[t.slug];
   if (!words) return { title: t.name, heading: t.name, description: metaDescription(t.description) };
   const [heading, covers] = words;
   return { title: `${heading}: ${covers}`, heading, description: describe(t.description, t.free ? "Free to try." : `${formatEur(t.price_cents)} per call.`) };
@@ -61,13 +62,15 @@ type BundleFacts = Pick<Solution, "slug" | "name" | "description" | "price_cents
 
 /** `all` is every bundle on sale: two can share one name (the DeFi pair), and then the slug tells their titles apart. */
 export function bundleSearchText(s: BundleFacts, all: Pick<Solution, "slug" | "name">[]): SearchText {
-  const words = BUNDLE_TITLES[s.slug] ?? COMPLIANCE_BUNDLE_TITLES[s.slug];
+  const country = countryBundle(s);
+  // An entry is the last word, also when it is null: then nothing below may title the page.
+  const words = s.slug in COMPLIANCE_BUNDLE_TITLES ? COMPLIANCE_BUNDLE_TITLES[s.slug] : (BUNDLE_TITLES[s.slug] ?? country?.words);
   if (!words) {
     const shared = all.some((x) => x.slug !== s.slug && x.name === s.name);
     return { title: shared ? `${s.name} (${s.slug})` : s.name, heading: s.name, description: metaDescription(s.description) };
   }
   const [heading, covers, description] = words;
-  return { title: `${heading}: ${covers}`, heading, description: describe(description ?? wholeSentences(s.description.trim(), DESCRIPTION_MAX), `${formatEur(s.price_cents)} per check.`) };
+  return { title: `${heading}: ${covers}`, heading, description: describe(description ?? country?.description ?? wholeSentences(s.description.trim(), DESCRIPTION_MAX), `${formatEur(s.price_cents)} per check.`) };
 }
 
 // ---------- country pages ----------

@@ -1,6 +1,6 @@
 ---
 slug: multi-step-due-diligence-agent
-title: "How do I run a multi-step company check with a bundled check from an agent?"
+title: "Multi-step company check in one API call"
 description: "Call a bundled check from a CrewAI tool so one call runs the registry, VAT, screening and media steps and returns one record. Code included."
 group: agents
 framework: "CrewAI"
