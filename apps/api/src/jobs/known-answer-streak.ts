@@ -35,7 +35,8 @@ const ANSWERED = /^[\w.[\]-]+: expected [\s\S]*\bgot /;
 /** What a status falls back to when the lookup it depends on failed. */
 const STATUS_UNKNOWN = /^status: expected [\s\S]*, got 'unknown'$/;
 
-function gotNoAnswer(run: KnownAnswerRun): boolean {
+/** Of a failed run. The same-day launch job reads it too, for every type of test. */
+export function gotNoAnswer(run: KnownAnswerRun): boolean {
   const reason = run.failure_reason ?? "";
   if (run.lookup_failed && STATUS_UNKNOWN.test(reason)) return true;
   // Before the classes below: both read the message as text, so an answer of

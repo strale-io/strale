@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   failedTwiceInARow, failingTogether, isCovered, isNewTool, isOurOwnFailure, nextStep, NEW_TOOLS_SINCE, olderJobMustSkip,
-  passesInARow, RECORD_COMPLETE_DAYS, TAKEN_OFF, type LaunchEvidence, type SuiteResult, type WaitingTool,
+  passesInARow, REBUILT_ON, RECORD_COMPLETE_DAYS, TAKEN_OFF, type LaunchEvidence, type SuiteResult, type WaitingTool,
 } from "./same-day-launch.js";
 import { HEALTH_EVENT_RETENTION_DAYS } from "./data-retention.js";
 
@@ -105,6 +105,16 @@ describe("how long a missing takedown record means anything", () => {
     expect(isCovered({ ...off, createdAt: days(400), lastListingEventAt: days(169) }, NOW)).toBe(true);
     expect(isCovered({ ...off, createdAt: days(400), lastListingEventAt: days(170) }, NOW)).toBe(false);
   });
+  it("counts from the day the old Hong Kong row became the new tool", () => {
+    const hongKong = { ...waiting, slug: "hong-kong-company-data", createdAt: new Date("2026-02-26") };
+    const day = (n: number) => new Date(REBUILT_ON[hongKong.slug].getTime() + n * 24 * 60 * 60_000);
+    expect(isCovered(hongKong, NOW)).toBe(true);
+    expect(isCovered(hongKong, day(RECORD_COMPLETE_DAYS - 1))).toBe(true);
+    expect(isCovered(hongKong, day(RECORD_COMPLETE_DAYS))).toBe(false);
+    // Anything a person did since the founder's yes outlasts the window.
+    const yes = new Date("2026-12-30T17:47:00Z").getTime();
+    expect(yes + HEALTH_EVENT_RETENTION_DAYS * 24 * 60 * 60_000).toBeGreaterThan(day(RECORD_COMPLETE_DAYS).getTime());
+  });
   it("keeps a new tool from the older job unless a takedown is on record that this rule does not decide about", () => {
     const old = { ...waiting, createdAt: days(400) };
     expect(olderJobMustSkip(waiting, NOW)).toBe(true);
@@ -143,7 +153,7 @@ describe("coming off sale", () => {
 
 describe("an outage of our own", () => {
   const known = (...marks: boolean[]) => ({ since: LONG_AGO, suites: [
-    { id: "1", name: "known answer", type: "known_answer", results: rounds(...marks) },
+    { id: "1", name: "known answer", type: "known_answer", results: rounds(...marks).map((r) => ({ ...r, noAnswer: !r.passed })) },
     { id: "2", name: "bad input", type: "negative", results: rounds(true, true, true) },
   ] });
   const many = (n: number, ...marks: boolean[]) => Array.from({ length: n }, () => known(...marks));
@@ -157,6 +167,12 @@ describe("an outage of our own", () => {
     ["nothing is on sale", false, []],
   ])("when %s: %s", (_what, held, tools) => expect(failingTogether(tools)).toBe(held));
 
+  it("is not one when the tools answer wrongly, and counts them as tools that answer", () => {
+    const wrong = (n: number) => many(n, false, false).map((t) => ({ ...t, suites: t.suites.map((s) => ({ ...s, results: s.results.map((r) => ({ ...r, noAnswer: false })) })) }));
+    expect(failingTogether(wrong(15))).toBe(false);
+    expect(failingTogether([...wrong(5), ...many(5, false, false)])).toBe(false);
+    expect(failingTogether([...wrong(4), ...many(5, false, false)])).toBe(true);
+  });
   it("leaves out tools that were not tested since it began, and failures from before the last one", () => {
     const untested = { since: LONG_AGO, suites: [{ id: "1", name: "k", type: "known_answer", results: [result(600)] }, { id: "2", name: "n", type: "negative", results: rounds(true) }] };
     expect(failingTogether([...many(3, false, false), ...Array.from({ length: 10 }, () => untested)])).toBe(true);

@@ -13,7 +13,7 @@
  *   launch_call           passed | failed          the real call, with its transaction
  *   capability_promotion  promoted[_with_x402]     on sale, details.rule names the decision
  *   capability_promotion  taken_off_failed_tests   off sale again
- *   launch_hold           outage                   most tools fail together, so none was taken off
+ *   launch_hold           outage                   most tools get no answer together; only wrong answers take one off
  */
 import { and, eq, isNull, sql as dsql } from "drizzle-orm";
 import postgres from "postgres";
@@ -28,11 +28,13 @@ import { logError, logWarn } from "../lib/log.js";
 import {
   failedTwiceInARow,
   failingTogether,
-  isCovered,
+  isNewTool,
   nextStep,
+  outsideOutage,
   SAME_DAY_CONFIG,
   SAME_DAY_RULE,
   TAKEN_OFF,
+  whyNotCovered,
   type ScheduledSuite,
   type ToolOnSale,
   type WaitingTool,
@@ -40,6 +42,7 @@ import {
 import { toolVersion } from "../lib/tool-version.js";
 import { sourceTermsFor } from "../lib/vendor-terms.js";
 import { isEnforceMode, LISTING_EVENT_MATCH_SQL } from "./capability-promotion.js";
+import { gotNoAnswer } from "./known-answer-streak.js";
 
 const JOB = "same-day-launch";
 const HOLD = "launch_hold";
@@ -102,10 +105,11 @@ const TOOLS_SQL = `
   ORDER BY c.created_at, c.slug`;
 
 const SUITES_SQL = `
-  SELECT ts.id, ts.test_name, ts.test_type, r.passed, r.executed_at, r.failure_reason, r.failure_classification
+  SELECT ts.id, ts.test_name, ts.test_type, r.passed, r.executed_at, r.failure_reason, r.failure_classification, r.lookup_failed
   FROM test_suites ts
   LEFT JOIN LATERAL (
-    SELECT tr.passed, tr.executed_at, tr.failure_reason, tr.failure_classification
+    SELECT tr.passed, tr.executed_at, tr.failure_reason, tr.failure_classification,
+           tr.actual_output->>'tier_2_status' = 'upstream_unavailable' AS lookup_failed
     FROM test_results tr WHERE tr.test_suite_id = ts.id
     ORDER BY tr.executed_at DESC LIMIT ${RESULTS_PER_TEST}
   ) r ON true
@@ -142,7 +146,7 @@ export async function runSameDayLaunchOnce(
       const suitesOf = async (slug: string): Promise<ScheduledSuite[]> => {
         const rows = await sql.unsafe<Array<{
           id: string; test_name: string; test_type: string; passed: boolean | null; executed_at: Date | string | null;
-          failure_reason: string | null; failure_classification: string | null;
+          failure_reason: string | null; failure_classification: string | null; lookup_failed: boolean | null;
         }>>(SUITES_SQL, [slug]);
         const suites = new Map<string, ScheduledSuite>();
         for (const r of rows) {
@@ -154,6 +158,7 @@ export async function runSameDayLaunchOnce(
               executedAt: new Date(r.executed_at),
               failureReason: r.failure_reason,
               failureClassification: r.failure_classification,
+              noAnswer: r.passed !== true && gotNoAnswer({ ...r, passed: false }),
             });
           }
         }
@@ -166,25 +171,27 @@ export async function runSameDayLaunchOnce(
       const onSale: Array<ToolOnSale & { tool: ToolRow }> = [];
       for (const tool of tools.filter((x) => x.visible && x.launched_by_rule)) {
         try {
-          const since = new Date(Math.max(new Date(tool.last_event_at ?? 0).getTime(), new Date(held_at ?? 0).getTime()));
-          onSale.push({ tool, suites: await suitesOf(tool.slug), since });
+          const suites = (await suitesOf(tool.slug)).map((s) => ({ ...s, results: outsideOutage(s.results, new Date(held_at ?? 0)) }));
+          onSale.push({ tool, suites, since: new Date(tool.last_event_at ?? 0) });
         } catch (err) {
           logError("same-day-launch-tool-failed", err, { slug: tool.slug });
         }
       }
-      if (failingTogether(onSale)) {
-        // The failures so far stop counting, or tools would come off one by one as the rest recover.
+      const outage = failingTogether(onSale);
+      if (outage) {
+        // Failures without an answer so far stop counting, or tools would come off one by one as the rest recover.
         await getDb().insert(healthMonitorEvents).values({
           eventType: HOLD, tier: 2, actionTaken: "outage", details: { rule: SAME_DAY_RULE },
         });
-      } else {
-        for (const { tool, suites, since } of onSale) {
-          try {
-            const failed = suites.filter((s) => failedTwiceInARow(s.results, since));
-            if (failed.length > 0 && await takeOff(tool, failed)) result.takenOff.push(tool.slug);
-          } catch (err) {
-            logError("same-day-launch-tool-failed", err, { slug: tool.slug });
-          }
+      }
+      for (const { tool, suites, since } of onSale) {
+        try {
+          const failed = suites
+            .map((s) => outage ? { ...s, results: outsideOutage(s.results, new Date()) } : s)
+            .filter((s) => failedTwiceInARow(s.results, since));
+          if (failed.length > 0 && await takeOff(tool, failed)) result.takenOff.push(tool.slug);
+        } catch (err) {
+          logError("same-day-launch-tool-failed", err, { slug: tool.slug });
         }
       }
       await tellWhatHappened(sql);
@@ -197,7 +204,12 @@ export async function runSameDayLaunchOnce(
 
       for (const t of tools) {
         const tool = toWaitingTool(t);
-        if (!isCovered(tool, new Date())) continue;
+        if (tool.visible || !isNewTool(tool)) continue;
+        const notOurs = whyNotCovered(tool, new Date());
+        if (notOurs !== null) {
+          result.held.push({ slug: t.slug, reason: notOurs });
+          continue;
+        }
         try {
           const version = deps.version(t.slug, t.price_cents);
           const versionSince = version === null ? null : await firstSeen(sql, t.slug, version);
@@ -360,8 +372,8 @@ async function tellWhatHappened(sql: postgres.Sql): Promise<void> {
     const outage = e.event_type === HOLD;
     await alertOnce(`${JOB}:${outage ? "outage" : e.id}`, DAY_MS, outage ? {
       severity: "critical",
-      subject: "Most new tools on sale fail their tests together: none was taken off",
-      body: `This looks like a fault of ours (outgoing network, name lookup or a deploy), not of each tool, so ${SAME_DAY_RULE} held every takedown. The failures so far no longer count. If they all keep failing, they stay on sale: find the fault, or unpublish by hand.`,
+      subject: "Most new tools on sale fail their tests together, without an answer: they stay on sale",
+      body: `This looks like a fault of ours (outgoing network, name lookup or a deploy), not of each tool, so their failures so far do not count. A tool that gives wrong answers still comes off. If they all keep failing, they stay on sale: find the fault, or unpublish by hand.`,
     } : {
       severity: "warning",
       subject: `${e.capability_slug} was taken off sale: a test failed twice in a row`,

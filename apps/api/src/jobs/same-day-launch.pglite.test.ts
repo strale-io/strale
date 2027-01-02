@@ -50,7 +50,12 @@ vi.mock("../lib/alert-once.js", () => ({
 }));
 
 const { runSameDayLaunchOnce } = await import("./same-day-launch.js");
-const { WAITING_WHEN_DECIDED } = await import("../lib/same-day-launch.js");
+const { REBUILT_ON, WAITING_WHEN_DECIDED } = await import("../lib/same-day-launch.js");
+/** A new tool on a row from February 2026. Here it was rebuilt two days ago, so that this file does not age. */
+const OLD_ROW = "hong-kong-company-data";
+const DAY = 24 * 60 * 60_000;
+const rebuilt = (daysAgo: number) => { REBUILT_ON[OLD_ROW] = new Date(Date.now() - daysAgo * DAY); };
+rebuilt(2);
 const { SAME_DAY_ROUNDS } = await import("./test-scheduler.js");
 const { runCapabilityPromotionOnce } = await import("./capability-promotion.js");
 const { cleanupOldTestData } = await import("../lib/data-retention.js");
@@ -104,14 +109,19 @@ const olderJob = async () => {
   return runCapabilityPromotionOnce();
 };
 /** Half a year passes, the real purge runs, and then the tool passes everything again. */
-const halfAYearLater = async () => {
+const halfAYearLater = async (slug = A) => {
   await later(181 * 24 * 60);
   await pg.query(`UPDATE capabilities SET created_at = created_at - interval '181 days'`);
+  rebuilt(183);
   await cleanupOldTestData();
   await run();
-  await later(200); await green(A);
+  await later(200); await green(slug);
   return run();
 };
+const fastTests = async () => ((await drizzle(pg).execute(sql`
+  SELECT bool_and(${SAME_DAY_ROUNDS}) AS fast FROM capabilities c JOIN test_suites ts ON ts.capability_slug = c.slug`)).rows[0] as { fast: boolean }).fast;
+/** What us-bank-check's test stores when our name lookup is down. */
+const NO_ANSWER = "Execution error: Upstream unavailable: FDIC BankFind: network error (ENOTFOUND); retry shortly.";
 
 beforeAll(async () => {
   vi.stubEnv("DATABASE_URL", "postgres://unused.invalid/test");
@@ -122,7 +132,7 @@ beforeEach(async () => {
   vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", "true");
   pg = await realSchemaDb();
   calls.length = 0; alerts.length = 0; version = "v1"; callPasses = true; lockTaken = false;
-  alerting.told.clear(); alerting.broken = false;
+  alerting.told.clear(); alerting.broken = false; rebuilt(2);
 }, 30_000);
 
 describe("same-day launch", { timeout: 60_000 }, () => {
@@ -241,12 +251,66 @@ describe("same-day launch", { timeout: 60_000 }, () => {
     expect(await state(A)).toMatchObject({ visible: false });
   });
 
+  it("launches a new tool on a row from February 2026, and tests it hourly until then", async () => {
+    await add(OLD_ROW, "created_at = '2026-02-26'");
+    expect(await fastTests()).toBe(true);
+    await green(OLD_ROW);
+    expect((await run()).launched).toEqual([OLD_ROW]);
+    expect(await state(OLD_ROW)).toEqual(ON);
+  });
+
+  it.each([["after it was rebuilt", 0], ["the day before", 3]])("never brings back a new tool on an old row that a person took down %s", async (_when, days) => {
+    await add(OLD_ROW, "created_at = '2026-02-26'");
+    await event(OLD_ROW, "lifecycle_transition", "Unpublished: removed from catalog", {}, days * 24 * 60);
+    await green(OLD_ROW);
+    expect(await fastTests()).toBe(false);
+    expect((await run()).held).toEqual([{ slug: OLD_ROW, reason: expect.stringContaining("Unpublished: removed") }]);
+    const out = await halfAYearLater(OLD_ROW);
+    expect(await newestEvents()).toEqual([]);
+    expect(out.held).toEqual([{ slug: OLD_ROW, reason: expect.stringContaining("a person must list it") }]);
+    expect(calls).toEqual([]);
+    expect((await olderJob()).promoted).toEqual([]);
+    expect(await state(OLD_ROW)).toMatchObject({ visible: false });
+  });
+
+  it("says why a new tool that waited too long is held, and says nothing of older tools", async () => {
+    await add(A, "created_at = now() - interval '171 days'"); await green(A);
+    await add("german-company-data", "created_at = '2026-05-01'"); await green("german-company-data");
+    expect((await run()).held).toEqual([{ slug: A, reason: expect.stringContaining("a person must list it") }]);
+  });
+
+  it("takes off every tool that gives wrong answers, however many at once", async () => {
+    for (const slug of WAITING_WHEN_DECIDED) { await add(slug); await green(slug); }
+    await run(); await later(300);
+    for (const slug of WAITING_WHEN_DECIDED) for (const m of [130, 70]) await tested(slug, m, false, "known_answer", "status: expected 'active', got 'timeout'");
+    expect((await run()).takenOff).toHaveLength(15);
+    expect((await pg.query(`SELECT 1 FROM health_monitor_events WHERE event_type = 'launch_hold'`)).rows).toEqual([]);
+  });
+
+  it("takes off only the tools with two wrong answers while most get no answer", async () => {
+    const [wrong, once, ...rest] = WAITING_WHEN_DECIDED;
+    for (const slug of WAITING_WHEN_DECIDED) { await add(slug); await green(slug); }
+    await run(); await later(300);
+    for (const m of [130, 70]) {
+      await tested(wrong, m, false, "known_answer");
+      await tested(once, m, false, "known_answer", m === 130 ? "wrong answer" : NO_ANSWER);
+      for (const slug of rest) await tested(slug, m, false, "known_answer", NO_ANSWER);
+    }
+    expect((await run()).takenOff).toEqual([wrong]);
+    expect((await pg.query(`SELECT 1 FROM health_monitor_events WHERE event_type = 'launch_hold'`)).rows).toHaveLength(1);
+    // A wrong answer from before the hold still counts; the failures without an answer do not.
+    await later(60);
+    await tested(once, 5, false, "known_answer");
+    await tested(rest[0], 5, false, "known_answer");
+    expect((await run()).takenOff).toEqual([once]);
+  });
+
   it("takes nothing off while most tools fail together, tells once, and still takes off one that keeps failing", async () => {
     const slugs = WAITING_WHEN_DECIDED;
     for (const slug of slugs) { await add(slug); await green(slug); }
     expect((await run()).launched).toHaveLength(15);
     await later(300);
-    for (const slug of slugs) for (const m of [130, 70]) await tested(slug, m, false, "known_answer", "getaddrinfo ENOTFOUND");
+    for (const slug of slugs) for (const m of [130, 70]) await tested(slug, m, false, "known_answer", NO_ANSWER);
     expect((await run()).takenOff).toEqual([]);
     expect((await run()).takenOff).toEqual([]);
     expect(alerts).toHaveLength(1);

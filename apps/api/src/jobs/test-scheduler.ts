@@ -1,4 +1,4 @@
-import { NEW_TOOLS_SINCE, RECORD_COMPLETE_DAYS, SAME_DAY_RULE, TAKEN_OFF, WAITING_WHEN_DECIDED } from "../lib/same-day-launch.js";
+import { NEW_TOOLS_SINCE, REBUILT_ON, RECORD_COMPLETE_DAYS, SAME_DAY_RULE, TAKEN_OFF, WAITING_WHEN_DECIDED } from "../lib/same-day-launch.js";
 import { LISTING_EVENT_MATCH_SQL } from "./capability-promotion.js";
 import { checksCompleted, observeJobOutcome } from "../lib/job-run-context.js";
 import { markJobSuccess, persistJobSuccess } from "../lib/job-heartbeats.js";
@@ -391,7 +391,8 @@ export const SAME_DAY_ROUNDS = sql`(
        FROM health_monitor_events e
        WHERE e.capability_slug = c.slug AND ${sql.raw(LISTING_EVENT_MATCH_SQL)}
        ORDER BY e.created_at DESC LIMIT 1),
-      CASE WHEN c.lifecycle_state IN ('validating', 'probation') THEN c.created_at END
+      CASE WHEN c.lifecycle_state IN ('validating', 'probation') THEN GREATEST(c.created_at, CASE c.slug
+        ${sql.join(Object.entries(REBUILT_ON).map(([slug, day]) => sql`WHEN ${slug} THEN ${day.toISOString()}::timestamptz`), sql` `)} END) END
     ) > NOW() - make_interval(days => ${RECORD_COMPLETE_DAYS}::int)
   END IS TRUE
 )`;

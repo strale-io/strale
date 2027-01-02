@@ -5,8 +5,9 @@
  *   On sale:   every scheduled test has passes as its latest three results, and
  *              one real call through the customer's path has succeeded, all with
  *              the tool's current version.
- *   Off sale:  the same test fails twice in a row. Not while most of the tools
- *              fail together: then the fault is most likely ours.
+ *   Off sale:  the same test fails twice in a row. While most of the tools get no
+ *              answer together, only wrong answers count: the fault is most
+ *              likely ours.
  *   Back on:   when it meets the first rule again, on evidence from after the takedown.
  *
  * It covers only the tools in isNewTool(). Every other hidden tool stays with
@@ -60,6 +61,21 @@ export const TAKEN_OFF = "taken_off_failed_tests";
  */
 export const RECORD_COMPLETE_DAYS = 170;
 
+/**
+ * New tools on an old row: the day the row became the new tool. Its record is
+ * read from then, not from created_at. Block 0206 gave this one's row, from
+ * February 2026, to the rebuilt tool.
+ *
+ * A takedown from before that day still holds the tool while it is on record.
+ * It can expire inside the window only if it is older than the founder's yes to
+ * this tool by name (30 December 2026), and then the yes is the later word.
+ */
+export const REBUILT_ON: Record<string, Date> = {
+  "hong-kong-company-data": new Date("2026-12-31T04:48:52Z"),
+};
+const madeOn = (t: { slug: string; createdAt: Date }): Date =>
+  new Date(Math.max(t.createdAt.getTime(), REBUILT_ON[t.slug]?.getTime() ?? 0));
+
 export const SAME_DAY_CONFIG = {
   passesInARow: 3,
   failuresInARow: 2,
@@ -84,6 +100,8 @@ export interface SuiteResult {
   executedAt: Date;
   failureReason: string | null;
   failureClassification: string | null;
+  /** It failed without an answer from the tool (gotNoAnswer in jobs/known-answer-streak.ts). */
+  noAnswer?: boolean;
 }
 
 export interface ScheduledSuite {
@@ -130,14 +148,19 @@ export const failedTwiceInARow = (results: SuiteResult[], since: Date): boolean 
 
 export interface ToolOnSale {
   suites: ScheduledSuite[];
-  /** Older results do not count: when it went on sale, or the last outage. */
+  /** Older results do not count: when it went on sale. */
   since: Date;
 }
 
+/** The results without the failures that an outage up to this moment explains. */
+export const outsideOutage = (results: SuiteResult[], until: Date): SuiteResult[] =>
+  results.filter((r) => r.passed || !r.noAnswer || r.executedAt > until);
+
 /**
- * Whether most of the tools on sale fail at the same time. When our own network
- * or name lookup is down, every test fails as if its supplier were down, and
- * nothing in a single result tells the two apart.
+ * Whether most of the tools on sale get no answer at the same time. When our own
+ * network or name lookup is down, every test fails as if its supplier were down,
+ * and nothing in a single result tells the two apart. A wrong answer is an
+ * answer, so it never counts as part of an outage.
  *
  * It looks at the time since the failures that would take a tool off began, and
  * only at the types of test that fail: a test that needs no network still passes
@@ -146,7 +169,8 @@ export interface ToolOnSale {
 export function failingTogether(tools: ToolOnSale[]): boolean {
   const failed = tools.flatMap((t) => t.suites
     .filter((s) => failedTwiceInARow(s.results, t.since))
-    .map((s) => ({ type: s.type, from: streak(s.results, false, t.since).at(-1)!.executedAt.getTime() })));
+    .map((s) => ({ type: s.type, first: streak(s.results, false, t.since).filter((r) => r.noAnswer).at(-1) }))
+    .flatMap(({ type, first }) => first ? [{ type, from: first.executedAt.getTime() }] : []));
   const from = Math.min(...failed.map((f) => f.from));
   const latest = tools
     .map((t) => t.suites
@@ -154,7 +178,7 @@ export function failingTogether(tools: ToolOnSale[]): boolean {
       .map((s) => s.results.find((r) => !isOurOwnFailure(r)))
       .filter((r) => r !== undefined && r.executedAt > t.since && r.executedAt.getTime() >= from))
     .filter((results) => results.length > 0);
-  const failing = latest.filter((results) => results.some((r) => !r!.passed)).length;
+  const failing = latest.filter((results) => results.some((r) => r!.noAnswer)).length;
   return failing >= SAME_DAY_CONFIG.minToolsInOutage && failing * 2 > latest.length;
 }
 
@@ -186,11 +210,19 @@ type ListingRecord = Pick<WaitingTool, "slug" | "createdAt" | "visible" | "lifec
  * the tool was made, or since this rule's own takedown.
  */
 export function isCovered(t: ListingRecord, now: Date): boolean {
-  if (t.visible || !isNewTool(t)) return false;
-  const from = t.lastListingEventAt ?? t.createdAt;
-  if (now.getTime() - from.getTime() >= RECORD_COMPLETE_DAYS * 24 * 60 * 60_000) return false;
-  if (t.lastListingEvent === null) return t.lifecycleState === "validating" || t.lifecycleState === "probation";
-  return t.lastListingEvent === TAKEN_OFF && t.lifecycleState === "active";
+  return !t.visible && isNewTool(t) && whyNotCovered(t, now) === null;
+}
+
+/** Why this rule does not decide about a hidden new tool; null when it does. */
+export function whyNotCovered(t: ListingRecord, now: Date): string | null {
+  const last = t.lastListingEvent;
+  if (last !== null && last !== TAKEN_OFF) return `not this rule's to list: the last listing event is "${last}"`;
+  if (!(last === null ? ["validating", "probation"] : ["active"]).includes(t.lifecycleState)) {
+    return `not this rule's to list: its state is "${t.lifecycleState}"`;
+  }
+  const from = t.lastListingEventAt ?? madeOn(t);
+  if (now.getTime() - from.getTime() < RECORD_COMPLETE_DAYS * 24 * 60 * 60_000) return null;
+  return `hidden for ${RECORD_COMPLETE_DAYS} days or more, so a takedown by a person may have expired: a person must list it`;
 }
 
 /**

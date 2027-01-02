@@ -181,13 +181,21 @@ a solution waited for.
 - **Off sale** when the same test fails twice in a row, at least 30 minutes apart. One
   alert says which test, and is sent again if it could not be delivered. The tool comes
   back by itself on new evidence. A stop in our own test machinery does not count.
-- **Not taken off** while most of the tools this rule put on sale fail the same kind of
-  test together (at least three of them). That looks like a fault of ours, such as no
-  outgoing network. One alert a day says so, and the failures so far stop counting. If
-  they keep failing they stay on sale until someone finds the fault or unpublishes them.
+- **Not taken off** while most of the tools this rule put on sale get no answer in the
+  same kind of test together (at least three of them). That looks like a fault of ours,
+  such as no outgoing network. One alert a day says so, and the failures without an answer
+  so far stop counting. If they keep failing they stay on sale until someone finds the
+  fault or unpublishes them. A tool that gives two wrong answers comes off even then.
+- **Small groups are not protected.** The three must have been tested since the first
+  failure. With one or two tools on sale, or with four of which only two have been tested
+  since, tools can still come off one at a time in an outage. They come back by themselves.
 - **Taken off by a person** stays off. The record of that is deleted after 180 days, so
   the rule also lets go of every tool still hidden 170 days after it was made, or after
   the rule took it off. From then on only a person can put it on sale.
+- **A new tool on an old row:** `hong-kong-company-data` counts from the day its old row
+  became the new tool (`REBUILT_ON` in `apps/api/src/lib/same-day-launch.ts`). It is the only
+  one of the 15 with an older row. Any other retired name that is used again counts as an
+  old tool and stays with the older daily job.
 - **How fast it is gone:** a call is refused at once. The public list and the x402
   catalogue follow within a minute, search and the MCP server within ten.
 - **Not covered:** tools created before 2 January 2027 (except the 15 that were waiting
@@ -211,7 +219,8 @@ a solution waited for.
   once a day (`runDailyListing`). That is out of date: the daily run is gone, and old blocks
   are never edited.
 
-To see why a tool waits, read the `same-day-launch-tick` log line: `held` names the reason.
+To see why a tool waits, read the `same-day-launch-tick` log line: `held` names the reason
+for every hidden new tool that is switched on, also those only a person can list.
 
 ## Read the result
 
