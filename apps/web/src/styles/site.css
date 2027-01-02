@@ -180,12 +180,12 @@ main :where(.stack, .stack-tight, .stack-loose) > h2 + * { margin-top: var(--sta
   width: 100%; min-height: var(--control-h); padding: var(--space-8) var(--space-12);
   border: var(--border-width) solid var(--border-strong); border-radius: var(--radius-control);
   background: var(--surface); color: var(--text);
-  font-family: var(--type-compact-family); font-size: var(--type-compact-size); line-height: var(--type-compact-line);
+  font-family: var(--type-compact-family); font-size: var(--type-body-size); line-height: var(--type-compact-line);
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
 .textarea { min-height: calc(var(--control-h) * 2.5); resize: vertical; }
-/* iOS zooms into a field with text under 16px. */
-@media (max-width: 767.98px) { .input, .select, .textarea { font-size: var(--type-body-size); } }
+/* Phones keep 16px: iOS zooms into a field with smaller text. */
+@media (min-width: 768px) { .input, .select, .textarea { font-size: var(--type-compact-size); } }
 .input::placeholder, .textarea::placeholder { color: var(--text-muted); }
 .input:hover, .select:hover, .textarea:hover { border-color: var(--text-muted); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: 0; border-color: var(--focus); }
