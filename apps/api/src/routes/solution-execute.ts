@@ -47,6 +47,7 @@ import { validateDispatchInput } from "../lib/input-validation.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
 import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
 import { bundleAnswer, replayedBundle } from "../lib/solution-replay.js";
+import { replayBody } from "../lib/do/idempotency.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import {
   assessOutput,
@@ -899,7 +900,7 @@ async function replayAsDo(
 ) {
   const { transaction_id, latency_ms, price_cents, ...output } = result;
   const snap = await walletService.readWalletSnapshot(db, userId);
-  const again = {
+  return c.json(replayBody({
     transaction_id,
     status: prior.status,
     capability_used: output.solution_slug,
@@ -909,8 +910,8 @@ async function replayAsDo(
     wallet_balance_cents: snap?.balanceCents ?? 0,
     output,
     provenance: bundleProvenance(output.solution_slug, prior.completedAt),
-  };
-  return c.json({ result: again, ...again, meta });
+    meta,
+  }));
 }
 
 /** What the run would cost and whether the account can pay for it. Writes nothing. */

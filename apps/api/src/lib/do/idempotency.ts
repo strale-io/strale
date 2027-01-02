@@ -104,6 +104,15 @@ export async function callThatTookKey(db: any, err: unknown, userId: string, ide
   return existing;
 }
 
+/**
+ * The body of a replay. `result` is where the first answer has these fields.
+ * They are also at the top level, where a replay had them alone until
+ * 2027-01-02: clients that read them there must keep working.
+ */
+export function replayBody<M, R extends object>({ meta, ...result }: R & { meta: M }) {
+  return { result, ...result, meta };
+}
+
 export async function replaySyncRequest(c: Context<AppEnv>, db: any, existing: any, fingerprint: string, capabilitySlug: string | undefined, userId: string) {
     if (existing && (existing.solutionSlug != null || existing.toolRunForBundle || existing.deletedAt != null || !isReplayable(existing.idempotencyFingerprint, fingerprint))) {
       // The dangerous case, and the reason this package exists. Pre-WP6 this
@@ -145,7 +154,7 @@ export async function replaySyncRequest(c: Context<AppEnv>, db: any, existing: a
       // gets it on retry. Pre-fix, replays returned no meta.audit at all
       // and customers parsing audit data hit undefined. idempotency_replay:
       // true distinguishes replays from original calls in customer logs.
-      const result = {
+      return c.json(replayBody({
         transaction_id: existing.id,
         status: existing.status,
         capability_used: capabilitySlug ?? null,
@@ -154,13 +163,6 @@ export async function replaySyncRequest(c: Context<AppEnv>, db: any, existing: a
         wallet_balance_cents: wallet?.balanceCents ?? 0,
         output: existing.output,
         provenance: existing.provenance,
-      };
-      // `result` is where the first answer has these fields. They are also at
-      // the top level, where a replay had them alone until 2027-01-02: clients
-      // that read them there must keep working.
-      return c.json({
-        result,
-        ...result,
         meta: {
           idempotency_replay: true,
           // A STORED audit body, so it can predate the sanitising write below
@@ -168,7 +170,7 @@ export async function replaySyncRequest(c: Context<AppEnv>, db: any, existing: a
           // only GET /v1/transactions/:id and missed both replay paths.
           audit: redactAuditTrail(existing.auditTrail),
         },
-      });
+      }));
     }
 }
 
