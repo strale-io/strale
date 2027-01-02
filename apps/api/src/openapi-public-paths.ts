@@ -41,10 +41,16 @@ for (const [method, path, summary] of endpoints) {
 const execute = additionalPublicPaths["/v1/solutions/{slug}/execute"].post as Record<string, unknown>;
 execute.security = [{ BearerAuth: [] }];
 execute.requestBody = { required: true, content: { "application/json": { schema: {
-  type: "object", required: ["inputs"], properties: { inputs: { type: "object", additionalProperties: true }, max_price_cents: { type: "integer", minimum: 1 } },
+  type: "object", required: ["inputs"], properties: {
+    inputs: { type: "object", additionalProperties: true },
+    max_price_cents: { type: "integer", minimum: 1 },
+    dry_run: { type: "boolean", default: false, description: "If true, answers with the price and whether the wallet covers it. Nothing runs, nothing is charged, and an `Idempotency-Key` can still be used for the real call." },
+  },
 } } } };
+execute.description =
+  "`dry_run: true` returns a quote, the same as POST /v1/do gives for this bundle. These are refused with HTTP 400 before anything runs, uncharged: a `dry_run` that is not true or false; `require_fresh: true`, `max_latency_ms` and `max_total_price_cents`, which a bundle does not support; and any of these options inside `inputs`.";
 execute.responses = {
-  "200": { description: "The steps' results. `result.provenance.attributions` lists the notices the steps' sources ask for (`tool`, `attribution`, and the licence where the source names one); it is absent when no step has one. Keep them with the data if you pass it on. A bundle paid over x402 returns the same list in `_meta.provenance`, and GET /v1/transactions/{id} returns it in `provenance`." },
+  "200": { description: "With `dry_run: true`, `{dry_run, would_execute, price_cents, wallet_balance_cents, available_cents, held_cents, wallet_sufficient}`. Otherwise the steps' results. `result.provenance.attributions` lists the notices the steps' sources ask for (`tool`, `attribution`, and the licence where the source names one); it is absent when no step has one. Keep them with the data if you pass it on. A bundle paid over x402 returns the same list in `_meta.provenance`, and GET /v1/transactions/{id} returns it in `provenance`." },
   default: { description: "Endpoint response; errors use the standard error envelope." },
 };
 for (const path of ["/v1/public/ops/trust/capabilities/batch", "/v1/public/ops/trust/solutions/batch", "/v1/public/ops/limitations/batch", "/v1/public/ops/limitations/batch/solutions"]) {

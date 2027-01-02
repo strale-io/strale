@@ -145,8 +145,8 @@ export const LIMITATIONS: LimitationDef[] = [
     workaround: "Batch lookups with 1-2 second delays between requests" },
   { capabilitySlug: "whois-lookup", category: "coverage", severity: "info",
     title: "Only TLDs with a known registry server",
-    limitationText: "Only the domain's own registry is asked: its RDAP service for .com, .net, .org, .info, .ai, .dev, .app, .in and .sg, and its WHOIS server for .io, .us, .biz, .ca, .br, .au, .jp, .hk and many European country endings, including .se, .de, .uk and .eu. A domain under any other ending, such as .co, is refused and not billed.",
-    workaround: "For another ending, domain-age-check gives the creation date if the registry has an RDAP service. Neither tool can look up .co; use its registry's own lookup page." },
+    limitationText: "Only the domain's own registry is asked: its RDAP service for .com, .net, .org, .info, .ai, .dev, .app, .in and .sg, and its WHOIS server for .io, .ca, .au, .jp, .hk and many European country endings, including .se, .de and .eu. A domain under any other ending, such as .co, is refused and not billed. That includes .uk, .us, .no, .fr, .br and .biz, and names below them such as .co.uk and .com.br: their registries' terms do not allow paid lookups.",
+    workaround: "For another ending, domain-age-check gives the creation date if the registry has an RDAP service. Neither tool can look up .co, .uk, .us, .no, .fr, .br or .biz; use the registry's own lookup page." },
 
   // ── ssl-check ──
   { capabilitySlug: "ssl-check", category: "coverage", severity: "info",

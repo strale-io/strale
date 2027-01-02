@@ -29,6 +29,7 @@ describe("the answer to a repeated key of a bundle says what the first answer st
     expect(out).toMatchObject({ status: "partial", price_cents: 250, errors: [`license-check: ${starved}`] });
     expect(out.details?.errors).toEqual([expect.objectContaining({ capability_slug: "license-check", error: starved, retryable: false })]);
     expect(out.details).not.toHaveProperty("charged");
+    expect(out.details?.next_step).toMatch(/^Do not rerun this with the same input/);
   });
 
   it("the reason of a refund that the results do not show, and no gate that was added later", () => {

@@ -245,6 +245,11 @@ export async function runSameDayLaunchOnce(
             });
             step = nextStep(tool, { suites, reviewProblem, versionSince, calls: [{ at, passed: call.passed }, ...calls] }, at);
           }
+          if (step.action === "launch") {
+            // The real call takes time, and a backfill may have changed the stored tests meanwhile.
+            const again = await deps.review(t.slug);
+            if (again.problem !== null || again.tests !== tests) step = { action: "hold", reason: again.problem ?? "its stored tests changed while it was being tried" };
+          }
           if (step.action === "launch" && await putOnSale(t, step.reason, version)) {
             result.launched.push(t.slug);
             left--;

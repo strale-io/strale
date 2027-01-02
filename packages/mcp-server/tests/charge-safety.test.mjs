@@ -218,6 +218,45 @@ test('a call that never left says nothing was charged',async()=>{
     assert.match(read(await execute({...opts,baseUrl})).error,/Nothing was sent, so nothing was charged\.$/,baseUrl);
 });
 
+// The SDK drops an argument a tool does not declare, so each call here is parsed as it parses one.
+const ask=(tool,args)=>tool.call(tool.inputSchema.parse(args));
+const quotes={
+  'a tool':[o=>broadTools(o).strale_execute,{slug:'vat-validate',inputs:{vat_number:'SE1'}},'/v1/do',{dry_run:true,would_execute:'vat-validate',price_cents:2}],
+  'a bundle':[o=>broadTools(o,[bundle]).strale_execute,{slug:'kyb-bundle',inputs:{name:'A'}},'/v1/solutions/kyb-bundle/execute',{dry_run:true,would_execute:'kyb-bundle',price_cents:250,wallet_sufficient:true}],
+  'a narrow entry point':[o=>entryTools(o)['vat-validate'],{vat_number:'SE1'},'/v1/do',{dry_run:true,would_execute:'vat-validate',price_cents:2}],
+};
+for(const [name,[tool,args,path,quote]] of Object.entries(quotes)){
+  test(`${name}: dry_run reaches the API and its quote comes back unchanged`,async t=>{
+    const {calls,opts}=await api(t,(_q,res)=>json(res,200,quote));
+    const res=await ask(tool(opts),{...args,dry_run:true});
+    assert.equal(res.isError,undefined);
+    assert.deepEqual(read(res),quote);
+    assert.equal(calls.length,1);
+    assert.equal(new URL(calls[0].url,'http://a').pathname,path);
+    assert.equal(calls[0].body.dry_run,true);
+    assert.equal(calls[0].body.inputs.dry_run,undefined);
+  });
+  test(`${name}: a lost answer to a dry run never warns of a charge`,async t=>{
+    const {opts}=await api(t,broken['a gateway 502 in JSON']);
+    const res=await ask(tool(opts),{...args,dry_run:true});
+    assert.deepEqual(read(res),{error:'HTTP 502 came back without a result from Strale. Nothing was charged. Try again.'});
+  });
+  test(`${name}: without dry_run, or with false, the call runs`,async t=>{
+    const {calls,opts}=await api(t,(_q,res)=>json(res,200,done()));
+    for(const extra of [{},{dry_run:false}]) await ask(tool(opts),{...args,...extra});
+    assert.deepEqual(calls.map(c=>c.body.dry_run),[undefined,undefined]);
+  });
+}
+
+test('a dry run stays one when the API names the slug as a bundle',async t=>{
+  const {calls,opts}=await api(t,(_q,res,n)=>n===1
+    ?json(res,400,{error_code:'invalid_request',message:'is a solution',details:{solution_slug:'kyb-bundle'}})
+    :json(res,200,{dry_run:true,price_cents:250}));
+  const res=await ask(broadTools(opts).strale_execute,{slug:'kyb-bundle',inputs:{},dry_run:true});
+  assert.deepEqual(read(res),{dry_run:true,price_cents:250});
+  assert.deepEqual(calls.map(c=>c.body.dry_run),[true,true]);
+});
+
 test('a call that cannot cost anything never warns of a charge',async t=>{
   const {opts}=await api(t,broken['a gateway 502 in JSON']);
   const noAccount=await executeCapability('iban-validate',{},{...opts,apiKey:''},caps);

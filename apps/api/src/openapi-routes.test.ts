@@ -7,6 +7,9 @@ it("every documented operation exists and every endpoint is documented or explic
   for (const entry of internalRoutes) expect(entry.reason.length).toBeGreaterThan(20);
   expect(routeCoverage(app.routes, openApiSpec.paths, internalRoutes)).toEqual({ nonexistent: [], undocumented: [], staleExclusions: [] });
 });
+it("the /v1/do request says what it refuses: the batch's limit and an option of another type", () => {
+  expect(openApiSpec.components.schemas.DoRequest.description).toMatch(/`max_total_price_cents`.*refused.*`dry_run`, `require_fresh` or `max_latency_ms`/);
+});
 it("rejects planted undocumented GET and ALL handlers and nonexistent spec operations", () => {
   const extra = [{ method: "GET", path: "/v1/new-public" }, { method: "ALL", path: "/v1/new-transport" }, { method: "ALL", path: "/v1/capabilities" }];
   const result = routeCoverage([...app.routes, ...extra], { ...openApiSpec.paths, "/v1/nonexistent": { get: {} } }, internalRoutes);

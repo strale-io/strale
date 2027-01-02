@@ -32,7 +32,9 @@ import { getDb } from "../db/index.js";
 import { capabilities, solutionSteps, solutions, transactions } from "../db/schema.js";
 import { getExecutor } from "../capabilities/index.js";
 import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
-import { apiError, recoveryDetails } from "../lib/errors.js";
+import { apiError, recoveryDetails, type ApiError } from "../lib/errors.js";
+import { CALL_OPTION_KEYS, asksForSomething } from "../lib/do/call-options.js";
+import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import {
   assertGuardedAllow,
   CapabilityInvocationRefusedError,
@@ -431,6 +433,26 @@ export async function extractInputs(
     }
   }
   return result;
+}
+
+/**
+ * The 400 for a paid request that carries an option this rail does not read,
+ * such as `dry_run`, or null. Dropped, the option left a caller paying for what
+ * they had asked not to buy. Called after the payment is verified, like every read
+ * of the body, and before it is claimed, so nothing is taken. An unpaid request
+ * never gets here and keeps its 402, which is the quote. A field that the tool itself declares is an input, not an option.
+ */
+function unreadCallOption(query: Record<string, string>, inputs: unknown, schema: Record<string, unknown> | null): ApiError | null {
+  const sent: Record<string, unknown> = { ...query, ...(inputs && typeof inputs === "object" && !Array.isArray(inputs) ? inputs : {}) };
+  const unread = envelopeKeysIn(sent, new Set(CALL_OPTION_KEYS), schema?.properties as Record<string, unknown> | undefined)
+    .filter((key) => asksForSomething(sent[key]) && !["", "0", "false"].includes(sent[key] as string)); // A query has only text.
+  if (unread.length === 0) return null;
+  const names = unread.map((key) => `'${key}'`).join(", ");
+  return apiError("invalid_request", `Nothing reads ${names} on a call paid over x402. This request did not run and no payment was taken for it.`, {
+    fix: `Leave out ${names}. To see the price first, send the request without a payment: the 402 answer states it.`,
+    confused_keys: unread,
+    charged: false,
+  });
 }
 
 // ─── Bazaar discovery extension builder ─────────────────────────────────────
@@ -1433,6 +1455,8 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
       if ((err as { name?: string })?.name === "BodyLimitError") throw err;
       return c.json({ details: { fix: "Send a valid JSON object with Content-Type: application/json." }, error: "Invalid request body. Expected JSON." }, 400);
     }
+    const unread = unreadCallOption(c.req.query(), schemaInputs, sol.inputSchema);
+    if (unread) return c.json(unread, 400);
     // Before the payment is claimed: an input that cannot be recorded is never paid for.
     if (nestsTooDeep(schemaInputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const schemaFailure = validateDispatchInput(sol.slug, "x402", sol.inputSchema, schemaInputs);
@@ -1862,6 +1886,8 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       if ((err as { name?: string })?.name === "BodyLimitError") throw err;
       return c.json({ details: { fix: "Send a valid JSON object with Content-Type: application/json." }, error: "Invalid request body. Expected JSON." }, 400);
     }
+    const unread = unreadCallOption(c.req.query(), schemaInputs, cap.inputSchema);
+    if (unread) return c.json(unread, 400);
     // Before the payment is claimed: an input that cannot be recorded is never paid for.
     if (nestsTooDeep(schemaInputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const schemaFailure = validateDispatchInput(cap.slug, "x402", cap.inputSchema, schemaInputs);

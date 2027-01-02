@@ -1,5 +1,6 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
+import { sourceTermsFor } from "./new-tools-lib.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -48,6 +49,8 @@ const BASE = {
   "packages/mcp-server/src/entry-points.ts": "export const lists = [];\n",
   "packages/mcp-server/package.json": `{"name":"strale-mcp"}`,
   "docs/release/pending-tool-releases.yaml": "tools: []\n",
+  "docs/decisions/ACTIVE.md": "# Active\n",
+  "docs/company/DECISION-QUEUE.md": "## OPEN\n\n## DECIDED\n",
 };
 
 /** A small repository whose main has one old, non-compliant tool. */
@@ -495,4 +498,63 @@ test("CI runs the checks and their tests in the job a merge waits for, with the 
   assert.equal(job.steps.find(s => s.uses?.startsWith("actions/checkout"))?.with?.["fetch-depth"], 0);
   const { scripts } = JSON.parse(readFileSync(join(REPO, "package.json"), "utf8"));
   assert.match(scripts["price-changes:check"], /--test .*apps\/web\/test\/price-changes\.test\.ts$/);
+});
+
+// ── a source Petter accepted although its terms leave resale open: the gate and the listing job say the same ──
+
+const DECISION = "DEC-20990101-A";
+const decided = (title, head = "feature: demo, active", id = DECISION) => ({ "docs/decisions/ACTIVE.md": `- **${id}** (${head}): **${title}** Decided by Petter in session on 2099-01-01. It covers \`${SLUG}\`.\n` });
+const YES = decided("The demo lookup may go on sale.");
+const OPEN_TERMS = { resale: "unverified", accepted_in: DECISION, deciding_quote: undefined, decision_ref: DECISION };
+const PENDING = { data_access: { lane: "allowed_with_checks", acquisition_method: "vendor_api", checks: "pending" } };
+
+test("a tool whose source Petter accepted by name passes, with its checks still pending", async () => {
+  const { ok, lines } = await check({ manifest: PENDING, terms: OPEN_TERMS, files: YES });
+  assert.ok(ok, lines.join("\n"));
+  assert.equal(sourceTermsFor(SLUG, "allowed_with_checks", [{ ...TERMS, ...OPEN_TERMS }]), "permitted");
+});
+
+test("pending checks still stop a tool whose sources nobody had to accept", async () => {
+  const { lines } = await check({ manifest: PENDING, files: YES });
+  assert.match(lines.join("\n"), /TERMS CHECKS_PENDING/);
+});
+
+const NOT_SELLABLE = {
+  "no decision named": [{ ...OPEN_TERMS, accepted_in: undefined }, YES],
+  "something else in place of a decision": [{ ...OPEN_TERMS, accepted_in: "Petter said yes" }, YES],
+  "terms that forbid resale": [{ ...OPEN_TERMS, resale: "prohibited" }, YES],
+  "the older word for it": [{ ...OPEN_TERMS, resale: "forbidden" }, YES],
+  "a host on the list of sources we may not use": [{ ...OPEN_TERMS, hosts: [...TERMS.hosts, "api.llama.fi"] }, YES],
+  "a host under a site on the blocklist": [{ ...OPEN_TERMS, hosts: [...TERMS.hosts, "api.linkedin.com"] }, YES],
+};
+for (const [name, [terms, files]] of Object.entries(NOT_SELLABLE)) {
+  test(`both the gate and the listing job refuse ${name}`, async () => {
+    const { ok, lines } = await check({ manifest: PENDING, terms, files });
+    assert.equal(ok, false);
+    assert.match(lines.join("\n"), /TERMS RESALE_NOT_PERMITTED/);
+    assert.match(lines.join("\n"), /TERMS CHECKS_PENDING/);
+    assert.equal(sourceTermsFor(SLUG, "allowed_with_checks", [{ ...TERMS, ...terms }]), "not_permitted");
+  });
+}
+
+// The listing job cannot read the decisions. vendor-terms:check refuses these rows too, so they never reach it.
+const NOT_ACCEPTED = {
+  "a decision that is not there": { "docs/decisions/ACTIVE.md": "# Active\n" },
+  "a superseded decision": decided("The demo lookup may go on sale.", "feature: demo, superseded 2099-01-02 by DEC-20990102-A"),
+  "a decision that stops the tool": decided("The demo lookup comes off sale."),
+  "a decision about another tool": { "docs/decisions/ACTIVE.md": YES["docs/decisions/ACTIVE.md"].replace(SLUG, "other-tool") },
+};
+for (const [name, files] of Object.entries(NOT_ACCEPTED)) {
+  test(`the gate refuses ${name}`, async () => {
+    const { lines } = await check({ manifest: PENDING, terms: OPEN_TERMS, files });
+    assert.match(lines.join("\n"), /TERMS ACCEPTANCE_NOT_VALID/);
+    assert.match(lines.join("\n"), /TERMS CHECKS_PENDING/);
+  });
+}
+
+test("a second record that names the tool and forbids resale stops it, also when the code reaches only the first", async () => {
+  const records = [{ ...TERMS, ...OPEN_TERMS }, { ...TERMS, vendor: "Second Register", hosts: ["second.example-gov.net"], resale: "prohibited" }];
+  const { lines } = await check({ manifest: PENDING, records, files: YES });
+  assert.match(lines.join("\n"), /TERMS RESALE_NOT_PERMITTED: Second Register/);
+  assert.equal(sourceTermsFor(SLUG, "allowed_with_checks", records), "not_permitted");
 });

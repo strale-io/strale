@@ -77,7 +77,10 @@ export class CapabilityRefusalError extends Error {
    *  module-instance boundaries, which the async execution paths can cross. */
   readonly isCapabilityRefusal = true;
 
-  constructor(message: string, readonly details?: { fix: string; field?: string; retryable?: boolean; retry_after_seconds?: number; next_step?: string; candidates?: RefusalCandidate[] }) {
+  constructor(message: string, readonly details?: { fix: string; field?: string; retryable?: boolean; retry_after_seconds?: number; next_step?: string; candidates?: RefusalCandidate[] },
+    /** One sentence, set when Strale does not offer the lookup for this input at all. A bundle then marks the step as
+     *  not covered (solution-executor.ts) instead of as a check that failed. */
+    readonly notCovered?: string) {
     super(message);
     this.name = "CapabilityRefusalError";
   }
@@ -221,8 +224,8 @@ export function isRefusalMessage(message: string): boolean {
 }
 
 /** Input validation helper; retains the existing message and refusal marker. */
-export function inputRefusal(message: string, field: string, fix: string): CapabilityRefusalError {
-  return new CapabilityRefusalError(message, { field, fix });
+export function inputRefusal(message: string, field: string, fix: string, notCovered?: string): CapabilityRefusalError {
+  return new CapabilityRefusalError(message, { field, fix }, notCovered);
 }
 
 /** A robots transport failure is temporary; never try another route during this call. */

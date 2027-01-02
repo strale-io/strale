@@ -3,7 +3,7 @@
 
 slug: brazilian-company-data
 name: "Brazilian Company Data"
-description: "Currently unavailable. Look up a Brazilian company by its 14-digit CNPJ. Returns name, trade name, status, address, activity codes and partners."
+description: "Look up a Brazilian company in the Receita Federal CNPJ register by its 14-digit CNPJ. Returns name, trade name, status, address, activity codes and partners."
 category: company-data
 cost_class: free_quota
 quota_window: daily
@@ -143,4 +143,4 @@ data_access:
   checks_note: >-
     OpenCNPJ's FAQ (https://opencnpj.org/, read 2026-12-23) says use is free, including for commercial purposes, with no
     key or fixed quota for single lookups. The register files are free to reuse under Decreto 8.777/2016, art. 4. One
-    lookup per customer request, credited in provenance. The FAQ does not mention resale; decision queue DQ-54.
+    lookup per customer request, credited in provenance. The FAQ does not mention resale; Petter accepted the source (DEC-20270102-D).

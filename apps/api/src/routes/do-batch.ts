@@ -34,6 +34,7 @@ import {
   validateBatchItem,
   type BatchItemResult,
 } from "../lib/do/batch.js";
+import { readCallOptions } from "../lib/do/call-options.js";
 import { DO_MAX_TIMEOUT_SECONDS, doTimeoutSeconds } from "../lib/do/timeout.js";
 import { setCreditsHeaders } from "../lib/do/dispatch.js";
 import type { CapabilityInfo } from "../lib/do/types.js";
@@ -130,7 +131,15 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
     return c.json(apiError("invalid_request", "'timeout_seconds' must be a positive finite number.", { fix: "Send 'timeout_seconds' as a positive number of seconds per item (maximum 60)." }), 400);
   }
   const itemTimeoutMs = doTimeoutSeconds(body.timeout_seconds, slug) * 1000;
-  const dryRun = body.dry_run === true;
+  const read = readCallOptions(body, {
+    options: ["require_fresh", "max_latency_ms", "max_price_cents"],
+    what: "a batch",
+    fix: (option) => option === "max_price_cents"
+      ? "Leave out 'max_price_cents'; 'max_total_price_cents' is the most the whole batch may cost."
+      : `Leave out '${option}' to run the batch, or send each input to POST /v1/do, which supports it.`,
+  });
+  if (read.refusal) return c.json(read.refusal, 400);
+  const { dryRun } = read.options;
 
   const idempotencyKey = c.req.header("Idempotency-Key") || null;
   if (idempotencyKey && idempotencyKey.length > 255) {

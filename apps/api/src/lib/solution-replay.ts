@@ -1,7 +1,7 @@
 import { aggregateSolutionOutcome, outcomeFromOutput } from "./execution-outcome.js";
 import { evaluateGates, type SolutionExecutionResult } from "./solution-executor.js";
 import { sanitizeFailureReason } from "./sanitize.js";
-import { stepFailureEntries, type StepFailure } from "./solution-step-failure.js";
+import { chargedRunNextStep, stepFailureEntries, type StepFailure } from "./solution-step-failure.js";
 import { storedBundleProvenance } from "./source-notices.js";
 
 /** The columns of a finished bundle run that its replay is built from. */
@@ -21,7 +21,7 @@ interface BundleAnswer {
   /** Why the run was not charged. Null when it was. */
   refund_reason: string | null;
   /** The steps the answer listed as not done, skipped ones included. */
-  errors: Array<{ capability_slug: string; error?: unknown }>;
+  errors: Array<{ capability_slug: string; error?: unknown; retryable?: unknown }>;
   gated?: { stopped_at?: string; field?: string; observed?: unknown; reason: string; charged: false };
 }
 
@@ -98,7 +98,7 @@ export function replayedBundle(
               ...(refunded && !gated ? { charged: false, ...(reason ? { reason } : {}) } : {}),
               next_step: refunded
                 ? "This run was refunded, and this Idempotency-Key only returns its record. To run the bundle again, use a new key."
-                : "Inspect the failed steps before retrying; a rerun charges the solution price again.",
+                : chargedRunNextStep(errors.some((e) => e.retryable !== false)),
               errors,
             },
           }

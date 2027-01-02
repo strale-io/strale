@@ -40,6 +40,23 @@ describe("free-tier upgrade advice", () => {
     expect(block.paid_examples.map((e) => e.slug)).toEqual(["sanctions-check", "uk-company-data", "package-security-audit"]);
   });
 
+  it("does not suggest whois-lookup after a call about a domain it refuses", () => {
+    const prices = new Map([["whois-lookup", 2], ["domain-reputation", 5], ["ssl-check", 2], ["sanctions-check", 20]]);
+    const suggested = (slug: string, input: Record<string, unknown>) =>
+      buildUpgradeBlock(slug, input, undefined, prices).paid_examples.map((e) => e.slug);
+    expect(suggested("email-validate", { email: "anna@example.com" })).toContain("whois-lookup");
+    expect(suggested("dns-lookup", { domain: "example.com" })).toContain("whois-lookup");
+    for (const [slug, input] of [
+      ["email-validate", { email: "anna@mail.example.co.uk" }],
+      ["email-validate", { email: "anna@example.fr" }],
+      ["dns-lookup", { domain: "example.no" }],
+      ["url-to-markdown", { url: "https://shop.example.co.uk/@anna" }],
+    ] as const) {
+      expect(suggested(slug, input), JSON.stringify(input)).not.toContain("whois-lookup");
+      expect(suggested(slug, input), JSON.stringify(input)).toContain("domain-reputation");
+    }
+  });
+
   it("shows no prices rather than guessed ones when the catalogue is unavailable", () => {
     expect(buildUpgradeBlock("iban-validate", {}).paid_examples).toEqual([]);
   });
