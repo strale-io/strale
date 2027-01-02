@@ -108,6 +108,9 @@ const REVIEWED_NOT_DECIDING = new Set([
   "startup-migrations/blocks/0206-hong-kong-row-for-onboarding.ts",
   // 0212 WRITES the same transition as 0191, once each, for the two other openFDA tools.
   "startup-migrations/blocks/0212-list-us-openfda-tools.ts",
+  // 0232 restores the brazilian-company-data row the vendor-terms pause switched
+  // off, only while its lifecycle is already 'active', as 0182 did.
+  "startup-migrations/blocks/0232-relist-brazilian-company-data.ts",
   // Writes and reverses vendor-owned suspensions. It never gates a request;
   // the shared serving predicates observe the resulting capability state.
   "lib/vendor-control-tower.ts",

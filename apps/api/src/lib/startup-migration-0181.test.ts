@@ -21,9 +21,10 @@ import { wasDeactivatedDeliberately } from "./solution-activation.js";
  * reselling against vendor terms): brazilian-company-data (ReceitaWS) and
  * public-holiday-lookup, holiday-calendar and business-day-check (Nager.Date).
  *
- * The first describe block holds the paused state. PAUSED is the list to
- * shorten when a tool is relisted on another source; the second block tests
- * the append-only migration and stays as it is.
+ * All four are back on sale on other sources: block 0182 (2026-12-23) and
+ * block 0232 (2027-01-02, DEC-20270102-D). The first describe block holds what
+ * still applies, the prohibited hosts; the second tests the append-only
+ * migration and stays as it is.
  *
  * The SQL assertions compare the generated text and parameters: there is no
  * Postgres-backed harness for startup-migration blocks (CLAUDE.md
@@ -31,8 +32,6 @@ import { wasDeactivatedDeliberately } from "./solution-activation.js";
  */
 
 const SLUGS = ["brazilian-company-data", "public-holiday-lookup", "holiday-calendar", "business-day-check"] as const;
-/** Tools still paused; remove a slug here in the change that relists it. */
-const PAUSED: readonly string[] = ["brazilian-company-data"];
 
 const dialect = new PgDialect();
 function recordingTx(counts: number[]) {
@@ -48,25 +47,11 @@ function recordingTx(counts: number[]) {
 const flat = (s: string) => s.replace(/\s+/g, " ").trim();
 const repoRoot = resolve(import.meta.dirname, "../../../..");
 
-describe("four vendor-terms tools are paused (Petter, 2026-12-23)", () => {
-  it.each(PAUSED)("%s is in DEACTIVATED with the approval and the rule, so auto-register skips it", (slug) => {
-    const reason = getDeactivatedCapabilities().get(slug);
-    expect(reason, `${slug} must be in DEACTIVATED`).toBeDefined();
-    expect(reason).toContain("Petter, 2026-12-23");
-    expect(reason).toContain("DEC-20261023-A");
-    expect(reason).toContain("Block 0181");
-    expect(reason).toMatch(/Relist only/);
-    // The reason quotes the term that is the problem.
-    expect(reason).toContain(
-      slug === "brazilian-company-data"
-        ? "não sendo permitida qualquer comercialização"
-        : "For commercial purposes we require active sponsorship.",
-    );
-  });
-
-  it.each(PAUSED)("%s's manifest says it is unavailable", (slug) => {
+describe("the two sources behind the four tools stay prohibited (Petter, 2026-12-23)", () => {
+  it.each(SLUGS)("%s is out of DEACTIVATED: blocks 0182 and 0232 relisted all four on other sources", (slug) => {
+    expect(getDeactivatedCapabilities().has(slug)).toBe(false);
     const manifest = readFileSync(resolve(repoRoot, `manifests/${slug}.yaml`), "utf8");
-    expect(manifest).toMatch(/^description: "Currently unavailable\. /m);
+    expect(manifest).not.toMatch(/^description: "Currently unavailable/m);
   });
 
   it.each([

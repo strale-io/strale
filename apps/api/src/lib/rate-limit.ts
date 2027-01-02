@@ -44,6 +44,11 @@ setInterval(() => {
   }
 }, 60_000).unref();
 
+/** Test seam: suites that call faster than a caller may, from one account. */
+export function __resetRateLimitsForTests(): void {
+  store.clear();
+}
+
 interface RateCheckResult {
   allowed: boolean;
   retryAfterSeconds: number;

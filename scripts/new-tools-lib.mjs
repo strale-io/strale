@@ -14,11 +14,16 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { tsImport } from "tsx/esm/api";
 import ts from "typescript";
 import { parse as parseYaml } from "yaml";
 import { REGISTER as TERMS_REGISTER } from "./check-vendor-terms.mjs";
 import { sourceIndex, upstreamsOf } from "./new-tool-upstreams.mjs";
+import { acceptanceProblems } from "./source-acceptances.mjs";
 import { noticeProblems, queueOnMain } from "./source-notices.mjs";
+
+/** The listing job's own rule, blocklists included, so that the two cannot disagree about a record. */
+export const { recordPermitsResale, sourceTermsFor } = await tsImport("../apps/api/src/lib/vendor-terms.ts", import.meta.url);
 
 export const CONDITIONS = ["TERMS", "TESTS", "WEBSITE", "TEXT", "PRICE"];
 export const PENDING_RELEASES = "docs/release/pending-tool-releases.yaml";
@@ -221,7 +226,6 @@ export function checkTerms({ slug, manifest }, ctx) {
   const access = manifest.data_access ?? {};
   const computed = access.acquisition_method === "computed";
   if (!access.lane) fail("NO_DATA_ACCESS", "the manifest has no data_access block");
-  if (access.lane === "allowed_with_checks" && access.checks !== "recorded") fail("CHECKS_PENDING", "data_access.checks is not `recorded`: the source's terms are not settled yet");
   const untraced = untracedRequests(open);
   const noted = (manifest.upstream_note ?? "").trim().length >= 20;
   if (!noted) for (const where of untraced) fail("NO_UPSTREAM_NOTE", `${where}. Write the host out, or say in the manifest's upstream_note where the request goes and why that is allowed. A page the caller names must be read with the safe page reader (capabilities/lib/web-provider.ts, lib/safe-fetch.ts)`);
@@ -251,16 +255,26 @@ export function checkTerms({ slug, manifest }, ctx) {
     const record = ctx.terms.find(r => r.metered_id === id);
     if (record) records.set(record.vendor, record); else fail("NO_TERMS_RECORD", `metered vendor "${id}" has no record in ${TERMS_REGISTER}`);
   }
+  // The listing job asks every record that names the tool, so this does too, reached by the code or not.
+  for (const record of ctx.terms) if (record.capabilities?.includes(slug) && !records.has(record.vendor) && !recordPermitsResale(record)) fail("RESALE_NOT_PERMITTED", `${record.vendor}: resale is "${record.resale}", and the record names "${slug}"`);
+  let accepted = false;
   for (const record of records.values()) {
     const silent = record.resale === "silent";
+    const named = record.accepted_in !== undefined;
     if (silent) {
       for (const why of noticeProblems(record, { read: ctx.read, onMain: ctx.queueOnMain, register: ctx.terms, now: ctx.now })) fail("NOTICE_NOT_SETTLED", `${record.vendor}: ${why}`);
-    } else if (record.resale !== "permitted") fail("RESALE_NOT_PERMITTED", `${record.vendor}: resale is "${record.resale}"`);
+    } else if (!recordPermitsResale(record)) fail("RESALE_NOT_PERMITTED", `${record.vendor}: resale is "${record.resale}"`);
+    const against = named ? acceptanceProblems(record, { read: ctx.read }) : [];
+    for (const why of against) fail("ACCEPTANCE_NOT_VALID", `${record.vendor}: ${why}`);
+    const onDecision = named && !against.length && recordPermitsResale(record);
+    accepted ||= onDecision;
     if (!/^https:\/\/\S+$/.test(record.terms_url ?? "")) fail("TERMS_INCOMPLETE", `${record.vendor}: no terms_url`);
     if (!isoDay(record.accessed) || record.accessed > ctx.today) fail("TERMS_INCOMPLETE", `${record.vendor}: no valid date the terms were read (accessed)`);
-    if (!silent && (record.deciding_quote ?? "").trim().length < 20) fail("NO_DECIDING_QUOTE", `${record.vendor}: add deciding_quote, the sentence in the terms that allows resale, in the vendor's own words`);
+    if (!silent && !onDecision && (record.deciding_quote ?? "").trim().length < 20) fail("NO_DECIDING_QUOTE", `${record.vendor}: add deciding_quote, the sentence in the terms that allows resale, in the vendor's own words`);
     if (!record.capabilities?.includes(slug)) fail("NOT_ON_TERMS_RECORD", `${record.vendor}: the record does not list "${slug}" under capabilities`);
   }
+  // `recorded` says that the terms permit resale. A tool on a source Petter accepted stays `pending`; its other records are checked above.
+  if (access.lane === "allowed_with_checks" && access.checks !== "recorded" && !accepted) fail("CHECKS_PENDING", "data_access.checks is not `recorded`: the source's terms are not settled yet");
   if (!hosts.size && !metered.length && !untraced.length) {
     if (!computed && !noted) fail("NO_UPSTREAM_NOTE", `the executor names no upstream, but the manifest says it gets data by ${access.acquisition_method ?? "(nothing)"}. Say in upstream_note where the data comes from and why that is allowed; the reviewer reads it`);
     if (computed && network) fail("COMPUTED_CALLS_OUT", "the manifest says computed, but the executor uses the network");

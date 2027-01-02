@@ -107,7 +107,7 @@ async function measure<T>(call: () => Promise<T>): Promise<{ result: T | null; f
 const BOUND = TOTAL / 4;
 
 describe("WHOIS replies are read up to a cap, then the socket is closed", () => {
-  // .org: whois-lookup never sends .com to WHOIS (2026-12-24).
+  // .org: neither tool sends .com to WHOIS.
   it("whois-lookup stops reading and still returns the registry's header fields", async () => {
     const { result, flushedBytes } = await measure(() =>
       getExecutor("whois-lookup")!({ domain: "example.org" }),
@@ -122,7 +122,7 @@ describe("WHOIS replies are read up to a cap, then the socket is closed", () => 
 
   it("domain-age-check stops reading and still returns the creation date", async () => {
     const { result, flushedBytes } = await measure(() =>
-      getExecutor("domain-age-check")!({ domain: "example.com" }),
+      getExecutor("domain-age-check")!({ domain: "example.org" }),
     );
     expect(flushedBytes, `took ${(flushedBytes / 1048576).toFixed(0)} MiB of a ${TOTAL / 1048576} MiB reply`).toBeLessThan(BOUND);
     const out = (result as { output: Record<string, unknown> }).output;
