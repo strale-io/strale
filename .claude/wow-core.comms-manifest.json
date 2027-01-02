@@ -1,12 +1,13 @@
 {
   "schema_version": 1,
   "profile": "comms",
-  "wow_core_commit": "7902e0d7445fe376a7a15623716d158fc07d95be",
+  "wow_core_commit": "00add18e661856f538405f37045d8643614f2d09",
   "files": [
     ".claude/scripts/bus.mjs",
     ".claude/scripts/cloud-env.sh",
     ".claude/scripts/cloud-setup.sh",
     ".claude/scripts/gh-api.mjs",
+    ".claude/scripts/lane.mjs",
     ".claude/scripts/wow-hook.mjs",
     "docs/COMMS_CORE.md",
     "docs/FOUNDER_PROFILE.md"

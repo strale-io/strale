@@ -135,6 +135,11 @@ wow_cloud_record_lock() {
   local lock; lock=$(wow_cloud_lockfile) || return 0
   wow_cloud_lock_hash "$lock" > "$HOME/.wow-cloud-lock" 2>/dev/null || true
 }
+# An install that fails or is killed can leave half the packages while the lock record still matches. This flag in the
+# checkout's git directory stays until an install succeeds; only cloud-session.sh reads it, on a repeated session start.
+wow_cloud_install_flag() { local dir; dir=$(git rev-parse --absolute-git-dir 2>/dev/null) && printf '%s/wow-cloud-installing\n' "$dir"; }
+wow_cloud_install_begin() { local flag; flag=$(wow_cloud_install_flag) && touch "$flag" 2>/dev/null; return 0; }
+wow_cloud_install_done() { local flag; flag=$(wow_cloud_install_flag) && rm -f "$flag"; return 0; }
 wow_cloud_deps() {
   local lock record=$HOME/.wow-cloud-lock current; lock=$(wow_cloud_lockfile) || return 0
   current=$(wow_cloud_lock_hash "$lock")
@@ -144,11 +149,13 @@ wow_cloud_deps() {
   fi
   [[ -n $current && $current == "$(cat "$record")" ]] && return 0
   printf 'cloud-env: %s changed since setup; reinstalling (frozen)\n' "$lock" >&2
+  wow_cloud_install_begin
   case $lock in
     pnpm-lock.yaml) pnpm install --frozen-lockfile >&2 ;;
     yarn.lock) if [[ $(yarn --version 2>/dev/null) == 1.* ]]; then yarn install --frozen-lockfile >&2; else yarn install --immutable >&2; fi ;;
     *) npm ci >&2 ;;
   esac || { printf 'cloud-env: dependency reinstall FAILED for %s\n' "$lock" >&2; return 1; }
+  wow_cloud_install_done
   printf '%s\n' "$current" > "$record"
 }
 # Services started during setup do not survive into the agent phase of a cached

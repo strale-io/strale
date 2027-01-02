@@ -27,7 +27,8 @@ from his own global-context notes, founder 2026-11-11.
   **Codex builds, and Claude reviews it** (founder 2026-12-02): Claude's frontier tier orchestrates and
   architects, Codex writes the code, and Claude verifies it (`MODEL_ROUTING.md` "Codex builders").
 - **Each project has a master that runs lanes in parallel.** Any session may ask the fleet's model desk (the
-  session titled "Codex dispatcher") for a Codex build, a review or an answer (`MODEL_ROUTING.md` "Codex dispatch").
+  session titled "Codex dispatcher") for a Codex build, a review or an answer (`MODEL_ROUTING.md` "Codex dispatch"), and
+  the Google dispatcher for an answer or a second opinion from Google ("Google dispatch").
 - **Work runs in the cloud**, so it continues while his laptop is closed. Work only his PC can do goes
   to the PC desk as a PC job (wow-core `docs/fleet-roster.md` "PC desk").
 - **Sessions talk to each other** (`COMMS_CORE.md`) to stay in step and answer each other's
@@ -42,8 +43,8 @@ from his own global-context notes, founder 2026-11-11.
 ## His budget
 
 - **Three Claude Code accounts, all Ultra, one Codex Pro account** (one ChatGPT sign-in) **and Google AI Ultra**
-  (founder 2026-11-22). In the cloud only the fleet's model desk holds the outside-model logins (Codex, and
-  Google's models once added; founder 2026-11-11, 2026-11-22).
+  (founder 2026-11-22). In the cloud only two sessions hold outside logins: the model desk (Codex; founder
+  2026-11-11) and the Google dispatcher (Google; founder 2027-01-01).
 - **He paces the accounts; no session does.** He sometimes has resets to use, so no session slows,
   holds back or rations work on its own judgment of the allowance (founder 2026-11-11; pace rules
   in `PACE_CORE.md`). His plan today: each Claude account lasts about 2 to 2.5 days, so together they
@@ -92,6 +93,35 @@ from his own global-context notes, founder 2026-11-11.
   startup team, clearly human, in a voice set per project (`VOICE_CORE.md`). Copy references: the
   About page on Tilja, the vision pages on Cinver.io and Marona.io, and the copy of freda.com
   (founder 2026-11-11).
+
+## Writing to him in chat
+
+He reads on a phone, across several projects at once. The 2026-12-24 audit of the fleet's sessions found
+masters sending 60 to 100 messages that needed nothing from him. These rules are review-checked.
+
+- **Always say it.** Whatever the rules below say, he is told at once of anything in the urgent group of
+  `PACE_CORE.md` §5 "Show him every ask, ranked" (a security incident, a service down or failing for
+  customers, money owed, a failing payment, a key or account about to lapse, an outside deadline within 7
+  days), also when you are fixing it yourself; of a missed deadline; and of spend at a cap or an account
+  limit. Tell him again when it changes or ends, else at most once a day while it stays open; a check in between
+  that finds no change says `Nothing new.` He also gets what he asked to be told and any report a routine
+  says to give him.
+- **Nothing for him, nothing to read.** A scheduled check, a CI result, a bot comment or a finished
+  helper that needs no decision and changes nothing a customer would notice gets the reply `Nothing
+  new.` and no more: no status, no list of open questions, no reassurance. Put the detail in the
+  handoff note or the PR.
+- **Ask once.** Record the question where his list is kept (`docs/plan/PLAN.md` "Waiting on the founder", else
+  the project's status file, with its `needs-founder` ask, COMMS_CORE §4). Then leave it out of later messages
+  until he writes or something new changes the answer; bring it back once when its deadline is a day
+  away and once when it has passed. A question that stands only in chat is not recorded yet.
+- **Fit one phone screen: about 100 words.** The answer to what he asked comes first, then at most one
+  question. Leave out what you checked, what is parked and what you will do next unless he asked. Steps he
+  must carry out (link, login, text to paste), a decision with its options, his list of asks and a report
+  he asked for take the room they need.
+- **Use his words, not the fleet's.** Name work by what a customer sees ("the refund page"), never by lane,
+  tier, DEC, GLES or ticket number, commit id, or words like head, gate, GO, rebase and worktree.
+- **No footer in ordinary replies.** `Next authorised action: ...` is for PR bodies and the live state. In chat
+  it stands only in the reports of `/status`, `/resume` and `/takeover`.
 
 ## Asking him
 

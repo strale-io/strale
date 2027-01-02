@@ -38,8 +38,8 @@ Check: the connector list in the account's settings shows each as connected.
 
 A scheduled task lives on one account. [config/claude-routines.yaml](../../config/claude-routines.yaml) holds each Strale task with its full prompt and cron. On a new account:
 1. `list_triggers` and compare names with the file.
-2. Recreate any missing one with `create_trigger` from the entry (name, cron, prompt). Only the Strale master session creates the health check, since it needs the lease check.
-3. The old account's copy cannot be reached from here; the health check's own lease check makes a stale copy stand down.
+2. Recreate any missing one with `create_trigger` from the entry (name, cron, prompt). Only the Strale master session creates them, bound to itself: both start with the lease check, and a task that starts a fresh session gets neither this repository nor the mail connector.
+3. The old account's copy cannot be reached from here; each task's own lease check makes a stale copy stand down.
 
 The recurring-work due-list ([RECURRING.yaml](../company/RECURRING.yaml)) is the account-independent backstop: any session that sees a row overdue at session start runs it.
 
