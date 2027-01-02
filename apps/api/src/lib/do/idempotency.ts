@@ -5,6 +5,7 @@ import { pgErrorCode } from "../db-error.js";
 import { apiError } from "../errors.js";
 import { isReplayable } from "../idempotency-fingerprint.js";
 import { redactAuditTrail } from "../sanitize.js";
+import { storedProvenance } from "../settings-error-text.js";
 import type { AppEnv } from "../../types.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
@@ -162,7 +163,7 @@ export async function replaySyncRequest(c: Context<AppEnv>, db: any, existing: a
         latency_ms: existing.latencyMs,
         wallet_balance_cents: wallet?.balanceCents ?? 0,
         output: existing.output,
-        provenance: existing.provenance,
+        provenance: storedProvenance(existing.provenance),
         meta: {
           idempotency_replay: true,
           // A STORED audit body, so it can predate the sanitising write below

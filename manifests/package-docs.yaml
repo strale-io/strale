@@ -31,8 +31,45 @@ input_schema:
       minimum: 1
       maximum: 100000
       default: 20000
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    ecosystem: npm
+    name: Example-Package-Name
+    version: 1.0.0
+    latest_version: 1.0.0
+    summary: An invented package that shows what the answer looks like.
+    readme: |
+      # Example-Package-Name
+
+      An invented package.
+    readme_format: markdown
+    readme_truncated: false
+    readme_chars_total: 45
+    readme_version_note: "Registry packument README; not pinned to 1.0.0. It may describe a different version (latest dist-tag: 1.0.0). README attribution uses current registry metadata; the registry does not establish this README's version or licence separately."
+    docs_url: https://example.com/docs
+    homepage: https://example.com/docs
+    repository_raw: null
+    repository_url: https://example.com/example-package-name
+    changelog_url: null
+    versions:
+      - version: 1.0.0
+        released_at: "2025-10-01T00:00:00.000Z"
+      - version: 0.9.0
+        released_at: "2025-01-01T00:00:00.000Z"
+    yanked: null
+    yanked_reason: null
+    deprecated: null
+    license: MIT
+    attribution:
+      registry_url: https://www.npmjs.com/package/Example-Package-Name
+      license: MIT
+      author:
+        name: Jane Example
+        url: null
+      maintainer:
+        - jane-example
   required:
     - ecosystem
     - name

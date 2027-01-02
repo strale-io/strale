@@ -24,7 +24,7 @@ export const toolPages: Partial<Record<string, ToolPage>> = {
       input: { doi: "10.1038/nature12373" },
       output: { doi: "10.1038/nature12373", title: "Nanometre-scale thermometry in a living cell", container_title: "Nature", published: "2013-07-31", registration_agency: "Crossref", abstract: null },
       selected: true,
-      note: "Selected fields from the catalogue example, not a fresh metadata lookup. abstract: null means no abstract was returned; it does not mean the publication has no abstract. Author lists and citation counts are omitted here to keep the example short.",
+      note: "Selected fields from an earlier lookup, not a fresh metadata lookup. abstract: null means no abstract was returned; it does not mean the publication has no abstract. Author lists and citation counts are omitted here to keep the example short.",
     },
     uses: [
       "Enrich a bibliography with structured publication details from a DOI.",

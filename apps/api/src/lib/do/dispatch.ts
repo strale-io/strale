@@ -30,6 +30,7 @@ import { deployCommitOrNull } from "../receipt/deploy-identity.js";
 import { settleExecutionReceipt } from "../receipt/settle.js";
 import { executeWithTransientRetry } from "../retry.js";
 import { sanitizeFailureReason, redactAuditTrail } from "../sanitize.js";
+import { storedProvenance } from "../settings-error-text.js";
 import { trackBackgroundTask } from "../shutdown.js";
 import { type FreshnessInfo } from "../trust-grade.js";
 import * as reservations from "../wallet-reservations.js";
@@ -344,7 +345,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
         result: {
           transaction_id: cached.id, status: "completed", capability_used: capability.slug,
           price_cents: cached.priceCents, latency_ms: cached.latencyMs,
-          output: cached.output, provenance: cached.provenance,
+          output: cached.output, provenance: storedProvenance(cached.provenance),
         },
         meta: { audit: redactAuditTrail(cached.auditTrail), replayed: true },
         free_tier: false,

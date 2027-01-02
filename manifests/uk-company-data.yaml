@@ -32,20 +32,21 @@ input_schema:
       type: string
       maxLength: 1000
       description: Registered company name
+example_is_invented: true
 output_schema:
   type: object
   example:
     status: active
-    address: 424 London Road, Westcliff-On-Sea, SS0 9LA, England
+    address: 1 Example Street, Exampleton, ZZ99 9ZZ, England
     sic_codes:
-      - "82911"
+      - "62012"
     has_charges: false
-    company_name: FALSE DEMANDS - DO NOT PAY AS SOMEONE ELSE USING COMPANY NAME LTD
+    company_name: EXAMPLE COMPANY (INVENTED) LTD
     jurisdiction: england-wales
     business_type: ltd
-    company_number: "10843886"
+    company_number: "00000000"
     dissolution_date: null
-    incorporation_date: "2017-06-30"
+    incorporation_date: "2020-01-01"
   properties:
     ubo_availability:
       type: string

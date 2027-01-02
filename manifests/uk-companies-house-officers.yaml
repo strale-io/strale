@@ -21,32 +21,33 @@ input_schema:
       type: string
     company_number:
       type: string
+example_is_invented: true
 output_schema:
   type: object
   example:
     active_count: 1
-    company_number: "06770815"
+    company_number: "00000000"
     resigned_count: 1
     total_officers: 2
     active_officers:
-      - name: EMIN, Elaine
+      - name: EXAMPLE, Jane
         role: director
-        address: Nelmes Way, Hornchurch, RM11 2QY
+        address: 1 Example Street, Exampleton, ZZ99 9ZZ
         occupation: null
         nationality: British
         resigned_on: null
-        appointed_on: "2010-12-22"
-        date_of_birth: 1965-01
+        appointed_on: "2020-01-01"
+        date_of_birth: 1980-01
         country_of_residence: United Kingdom
     resigned_officers:
-      - name: BLAKE, Andrew Charles
+      - name: EXAMPLE, John
         role: director
-        address: Hainault Road, Chigwell, 1G7 5DL
+        address: 1 Example Street, Exampleton, ZZ99 9ZZ
         occupation: null
         nationality: British
-        resigned_on: "2010-12-22"
-        appointed_on: "2008-12-11"
-        date_of_birth: 1970-12
+        resigned_on: "2024-01-01"
+        appointed_on: "2020-01-01"
+        date_of_birth: 1980-01
         country_of_residence: null
   properties:
     active_count:

@@ -51,5 +51,22 @@ describeMaybe("manifest text sync against disposable Postgres", () => {
     expect(await applyManifestText(db, [{ slug, load: async () => ({ ...manifest, limitations: [] }) }])).toMatchObject({ failed: 1, updated: 0 });
     expect(await db.select().from(capabilityLimitations).where(eq(capabilityLimitations.capabilitySlug, slug))).toEqual(before);
   });
+  it("puts the manifest's example in place of a captured one, except on a row it only reports on", async () => {
+    const db = getDb();
+    const written = { ...manifest, output_schema: { type: "object", example: { value: "written by hand" } } };
+    const example = async () => {
+      const [row] = await db.select().from(capabilities).where(eq(capabilities.slug, slug));
+      return (row.outputSchema as { example?: unknown }).example;
+    };
+    const capture = (category: string) => db.update(capabilities)
+      .set({ category, outputSchema: { type: "object", example: { value: "captured" } } }).where(eq(capabilities.slug, slug));
 
+    await capture("compliance");
+    expect(await applyManifestText(db, [{ slug, load: async () => written }])).toMatchObject({ report_only: 1, updated: 0, failed: 0 });
+    expect(await example()).toEqual({ value: "captured" });
+
+    await capture("data");
+    expect(await applyManifestText(db, [{ slug, load: async () => written }])).toMatchObject({ updated: 1, failed: 0 });
+    expect(await example()).toEqual({ value: "written by hand" });
+  });
 });

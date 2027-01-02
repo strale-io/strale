@@ -16,72 +16,36 @@ input_schema:
   properties:
     package:
       type: string
+example_is_invented: true
 output_schema:
   type: object
   example:
-    name: requests
-    author: Kenneth Reitz
-    license: Apache Software License
-    summary: Python HTTP for Humans.
-    version: 2.32.5
-    homepage: https://requests.readthedocs.io
-    keywords: []
-    package_url: https://pypi.org/project/requests/
+    name: example-package-(invented)
+    author: Jane Example
+    license: MIT License
+    summary: An invented package that shows what the answer looks like.
+    version: 1.1.0
+    homepage: https://example.com
+    keywords:
+      - example
+      - invented
+    package_url: https://pypi.org/project/example-package-(invented)/
     dependencies:
-      - charset_normalizer<4,>=2
-      - idna<4,>=2.5
-      - urllib3<3,>=1.21.1
-      - certifi>=2017.4.17
-      - PySocks!=1.5.7,>=1.5.6; extra == "socks"
-      - chardet<6,>=3.0.2; extra == "use-chardet-on-py3"
+      - example-dependency-(invented)>=2.0
     project_urls:
-      Source: https://github.com/psf/requests
-      Homepage: https://requests.readthedocs.io
-      Documentation: https://requests.readthedocs.io
-    total_releases: 157
+      Documentation: https://example.com/docs
+    total_releases: 2
     python_versions:
-      - "3"
-      - Only
-      - "3.10"
-      - "3.11"
       - "3.12"
       - "3.13"
-      - "3.14"
-      - "3.9"
-      - CPython
-      - PyPy
     recent_releases:
-      - version: 2.9.2
-        upload_date: "2016-04-29T21:57:23.021820Z"
-        python_requires: null
-      - version: 2.9.1
-        upload_date: "2015-12-21T14:55:10.646407Z"
-        python_requires: null
-      - version: 2.9.0
-        upload_date: "2015-12-15T15:30:34.276097Z"
-        python_requires: null
-      - version: 2.8.1
-        upload_date: "2015-10-13T12:56:41.375848Z"
-        python_requires: null
-      - version: 2.8.0
-        upload_date: "2015-10-06T14:47:57.677398Z"
-        python_requires: null
-      - version: 2.7.0
-        upload_date: "2015-05-03T15:01:28.821871Z"
-        python_requires: null
-      - version: 2.6.2
-        upload_date: "2015-04-23T16:30:52.318157Z"
-        python_requires: null
-      - version: 2.6.1
-        upload_date: "2015-04-23T02:27:04.893535Z"
-        python_requires: null
-      - version: 2.6.0
-        upload_date: "2015-03-14T16:44:37.146829Z"
-        python_requires: null
-      - version: 2.5.3
-        upload_date: "2015-02-24T16:33:49.703522Z"
-        python_requires: null
-    requires_python: ">=3.9"
+      - version: 1.1.0
+        upload_date: "2025-10-01T09:00:00.000000Z"
+        python_requires: ">=3.10"
+      - version: 1.0.0
+        upload_date: "2025-01-01T09:00:00.000000Z"
+        python_requires: ">=3.10"
+    requires_python: ">=3.10"
     description_content_type: text/markdown
   properties:
     name:

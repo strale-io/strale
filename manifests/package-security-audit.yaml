@@ -23,8 +23,51 @@ input_schema:
       description: npm or pypi
   required:
     - name
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    name: Example-Package-Name
+    version: 1.0.0
+    ecosystem: npm
+    risk_score: 100
+    risk_level: low
+    risk_score_complete: true
+    vulnerabilities:
+      total: 0
+      critical: 0
+      high: 0
+      medium: 0
+      low: 0
+      unknown: 0
+      details: []
+    license:
+      spdx: MIT
+      spdx_list:
+        - MIT
+      is_osi_approved: true
+      is_copyleft: false
+    freshness:
+      latest_version: 1.0.0
+      published_at: "2025-10-01T00:00:00.000Z"
+      is_latest: true
+      is_deprecated: false
+      days_since_last_release: 92
+      version_age_hours: 2217
+      recently_published: false
+    scorecard: null
+    supply_chain:
+      publisher_changed: false
+      previous_publisher: jane-example
+      current_publisher: jane-example
+      provenance:
+        has_attestation: false
+        previous_had_attestation: false
+        attestation_missing: false
+      has_install_scripts: false
+      install_script_names: []
+    maintainers: 1
+    dependency_count: 0
   properties:
     name:
       type: string

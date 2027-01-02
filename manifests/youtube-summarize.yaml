@@ -17,8 +17,25 @@ input_schema:
     url:
       type: string
       description: YouTube video URL or video ID
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    title: How to repot a houseplant (example)
+    channel: Example Channel
+    summary: The presenter shows how to move a houseplant to a larger pot. They explain how to choose the pot and soil, loosen the roots and water the plant afterwards.
+    key_points:
+      - Pick a pot one size larger
+      - Loosen the roots before planting
+      - Water well after repotting
+    topics:
+      - gardening
+      - houseplants
+    sentiment: educational
+    recommended_for: People who are new to keeping houseplants
+    video_id: EXAMPLEVID1
+    video_url: https://www.youtube.com/watch?v=EXAMPLEVID1
+    transcript_length: 2799
   properties:
     title:
       type: string

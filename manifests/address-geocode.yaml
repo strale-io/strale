@@ -19,8 +19,24 @@ input_schema:
     address:
       type: string
       description: Address or place name to geocode
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    input_address: 1 Example Street, Exampleton
+    found: true
+    latitude: 10.5
+    longitude: 20.5
+    display_name: 1 Example Street, 00000 Exampleton, Exampleland
+    bounding_box:
+      south: 10.49
+      north: 10.51
+      west: 20.49
+      east: 20.51
+    place_type: house
+    importance_score: 0.5
+    confidence: 0.95
+    attribution: Powered by Geoapify (https://www.geoapify.com/); © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)
   properties:
     latitude:
       type: number

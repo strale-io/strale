@@ -19,6 +19,7 @@
  */
 
 import { registerEvaluator } from "./index.js";
+import { CHECK_NOT_RUN } from "../types.js";
 import { etherscanFetch } from "../../capabilities/lib/etherscan-client.js";
 import type { Evaluator } from "../types.js";
 
@@ -62,7 +63,7 @@ const evaluator: Evaluator = {
         evidence: {
           target: ctx.target,
           enabled: false,
-          note: "Wallet-velocity evaluator requires ETHERSCAN_API_KEY; verdict treats absence as neutral.",
+          note: CHECK_NOT_RUN,
         },
         provenance: { source: "etherscan.io", fetched_at: now },
       };

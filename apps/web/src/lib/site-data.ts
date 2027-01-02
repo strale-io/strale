@@ -48,8 +48,28 @@ function publicExample(input: Record<string, unknown> | null): Record<string, un
 function extras(m: Record<string, any> | null): ManifestExtras {
   return {
     output_field_reliability: m?.output_field_reliability ?? {},
-    example_input: publicExample(m?.test_fixtures?.known_answer?.input ?? m?.test_fixtures?.health_check_input ?? null),
+    example_input: publicExample(m?.example_input ?? m?.test_fixtures?.known_answer?.input ?? m?.test_fixtures?.health_check_input ?? null),
     gdpr_art_22_classification: m?.gdpr_art_22_classification,
+    example_is_invented: m?.example_is_invented === true,
+  };
+}
+
+/** Shown with every example answer that its manifest marks `example_is_invented: true`. */
+export const INVENTED_EXAMPLE = "This example is invented. We wrote it to show what comes back; it is not a real result.";
+
+/**
+ * A catalogue row with the texts this repository decides. A tool's name and description are
+ * manifest-canonical (capability-field-authority.ts): the database holds a copy that a startup
+ * migration or sync brings up to date after deploy. The site is built from this repository, so it
+ * reads the canonical text rather than a copy that can lag it. The same goes for an invented
+ * example: the page calls it invented, so it must never show a stored answer in its place.
+ */
+export function withRepositoryTexts(c: Capability, m: Record<string, any> | null): Capability {
+  return {
+    ...c,
+    name: typeof m?.name === "string" ? m.name : c.name,
+    description: typeof m?.description === "string" ? m.description : c.description,
+    output_schema: m?.example_is_invented === true ? { ...c.output_schema, example: m.output_schema.example } : c.output_schema,
   };
 }
 
@@ -68,14 +88,10 @@ export function getSiteData(): Promise<SiteData> {
     const base = mode === "live" ? await loadLive(API_BASE) : loadPreview(REPO_ROOT);
     const raw = "raw" in base ? (base.raw as Map<string, Record<string, unknown>>) : undefined;
     const manifests = new Map<string, ManifestExtras>();
-    // A tool's name and description are manifest-canonical (capability-field-authority.ts): the
-    // database holds a copy that a startup migration or sync brings up to date after deploy. The
-    // site is built from this repository, so it reads the canonical text rather than a copy that
-    // can lag it.
     const capabilities = base.capabilities.filter((c) => !isInternalSlug(c.slug)).map((c) => {
       const m = readManifest(c.slug, raw);
       manifests.set(c.slug, extras(m));
-      return { ...c, name: typeof m?.name === "string" ? m.name : c.name, description: typeof m?.description === "string" ? m.description : c.description };
+      return withRepositoryTexts(c, m);
     });
     return {
       mode,

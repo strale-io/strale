@@ -24,15 +24,58 @@ input_schema:
     url:
       type: string
       description: URL to extract the domain from (alternative to `domain`)
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    domain: example.com
+    accepts_email: true
+    email_provider: null
+    mx_records:
+      - mx1.example.com
+      - mx2.example.com
+    inferred_pattern: null
+    patterns:
+      - pattern: "{first}.{last}"
+        example: john.doe@example.com
+        likelihood: most_common
+      - pattern: "{first}{last}"
+        example: johndoe@example.com
+        likelihood: common
+      - pattern: "{f}{last}"
+        example: jdoe@example.com
+        likelihood: common
+      - pattern: "{first}_{last}"
+        example: john_doe@example.com
+        likelihood: possible
+      - pattern: "{first}"
+        example: john@example.com
+        likelihood: possible
+      - pattern: "{last}.{first}"
+        example: doe.john@example.com
+        likelihood: possible
+      - pattern: "{f}.{last}"
+        example: j.doe@example.com
+        likelihood: possible
+    public_emails_found:
+      - info@example.com
+    website_checked: true
+    website_note: null
+    common_pattern_addresses:
+      - info@example.com
+      - hello@example.com
+      - contact@example.com
+      - sales@example.com
+      - support@example.com
+      - admin@example.com
+    recommendation: example.com accepts email. Try first.last@example.com as the most common pattern. Verify with email-validate before sending.
   properties:
     domain:
       type: string
     accepts_email:
       type: boolean
     email_provider:
-      type: string
+      type: [string, "null"]
     mx_records:
       type: array
     patterns:

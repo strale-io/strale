@@ -21,35 +21,39 @@ input_schema:
     doi:
       type: string
       description: A DOI (10.1038/s41586-020-2649-2 or https://doi.org/...), or an OpenAlex work id such as W3035965352
+example_is_invented: true
 output_schema:
   type: object
   example:
-    openalex_id: https://openalex.org/W3035965352
-    doi: https://doi.org/10.1038/s41586-020-2649-2
-    title: Array programming with NumPy
-    publication_year: 2020
-    publication_date: "2020-09-16"
+    openalex_id: https://openalex.org/W0
+    doi: https://doi.org/10.5555/example
+    title: An invented paper that shows what the answer looks like
+    publication_year: 2026
+    publication_date: "2026-01-01"
     type: article
     language: en
-    venue: Nature
+    venue: Example Journal
     venue_type: journal
-    landing_page_url: https://doi.org/10.1038/s41586-020-2649-2
-    pdf_url: https://www.nature.com/articles/s41586-020-2649-2.pdf
+    landing_page_url: https://doi.org/10.5555/example
+    pdf_url: https://example.com/paper.pdf
     is_open_access: true
     open_access_status: hybrid
     is_retracted: false
-    cited_by_count: 23533
-    referenced_works_count: 41
-    author_count: 26
+    cited_by_count: 10
+    referenced_works_count: 20
+    author_count: 2
     authors:
-      - name: Charles R. Harris
+      - name: Jane Example
+        orcid: null
+        institutions: []
+      - name: John Example
         orcid: null
         institutions: []
     topics:
       - Computational Physics and Python Applications
     keywords:
       - Python (programming language)
-    abstract: Array programming provides a powerful, compact and expressive syntax for accessing, manipulating and operating on data...
+    abstract: This paper does not exist.
   properties:
     openalex_id:
       type: string

@@ -44,8 +44,55 @@ input_schema:
     url:
       type: string
       description: Alias for domain — full URL, hostname is extracted
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    domain: example.com
+    accepts_email: true
+    email_provider: null
+    first_name: Jane
+    last_name: Example
+    best_candidate:
+      email: jane.example@example.com
+      pattern: "{first}.{last}"
+      confidence: medium
+      basis: Matches the dot-separated (first.last) format of 1 address published on example.com.
+    candidates:
+      - email: jane.example@example.com
+        pattern: "{first}.{last}"
+        confidence: medium
+        basis: Matches the dot-separated (first.last) format of 1 address published on example.com.
+      - email: janeexample@example.com
+        pattern: "{first}{last}"
+        confidence: low
+        basis: Generic "{first}{last}" convention guess — no domain-specific evidence found on example.com for this pattern.
+      - email: jexample@example.com
+        pattern: "{f}{last}"
+        confidence: low
+        basis: Generic "{f}{last}" convention guess — no domain-specific evidence found on example.com for this pattern.
+      - email: jane_example@example.com
+        pattern: "{first}_{last}"
+        confidence: low
+        basis: Generic "{first}_{last}" convention guess — no domain-specific evidence found on example.com for this pattern.
+      - email: j.example@example.com
+        pattern: "{f}.{last}"
+        confidence: low
+        basis: Generic "{f}.{last}" convention guess — no domain-specific evidence found on example.com for this pattern.
+      - email: jane@example.com
+        pattern: "{first}"
+        confidence: low
+        basis: Generic "{first}" convention guess — no domain-specific evidence found on example.com for this pattern.
+      - email: example.jane@example.com
+        pattern: "{last}.{first}"
+        confidence: low
+        basis: Generic "{last}.{first}" convention guess — no domain-specific evidence found on example.com for this pattern.
+    evidence:
+      published_addresses_found:
+        - test.person@example.com
+      inferred_pattern: "{first}.{last}"
+      corroborating_count: 1
+    disclaimer: All addresses returned are inferred from public domain conventions and/or publicly published addresses. None have been verified for mailbox existence or deliverability — email-finder never performs SMTP callback/VRFY/RCPT-TO probing. The caller is responsible for establishing a lawful basis for processing this personal data under applicable data-protection law before using it (e.g. GDPR Art. 6).
   properties:
     domain:
       type: string

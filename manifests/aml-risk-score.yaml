@@ -30,8 +30,26 @@ input_schema:
     adverse_media_match:
       type: boolean
       description: Whether adverse media was found
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    entity_name: Example Company (invented)
+    entity_type: company
+    country_code: GB
+    risk_score: 20
+    risk_level: medium
+    risk_factors:
+      - factor: adverse_media
+        points: 20
+        description: Negative media coverage found (fraud, litigation, regulatory action)
+    jurisdiction_risk: standard
+    recommendation: Standard Due Diligence (SDD) with enhanced monitoring. Review annually.
+    inputs_received:
+      sanctions_match: false
+      pep_match: false
+      adverse_media_match: true
+    scored_at: "2026-01-01T09:00:00.000Z"
   properties:
     entity_name:
       type: string

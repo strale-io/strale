@@ -40,8 +40,153 @@ input_schema:
     company_name:
       type: string
       description: Name printed on the invoice; compared as a string with a registered name and used for screening only if neither registry nor VIES supplies one.
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    tax_id:
+      status: completed
+      source: ec.europa.eu/taxation_customs/vies
+      valid: true
+      verification: vies
+      tax_id: FI00000000
+      country: FI
+      checked_at: "2026-01-01T09:00:00.000Z"
+      registered_name: Example Company (invented) Oy
+      registered_address: Example Street 1, 00000 Exampleton
+    registry_status:
+      status: completed
+      source: avoindata.prh.fi
+      found: true
+      company_status: active
+      registry_status_raw: active
+      registered_name: Example Company (invented) Oy
+      identifier: 0000000-0
+      identifier_source: tax_id_mapping
+      registry:
+        name: PRH (Finnish Patent and Registration Office)
+        slug: finnish-company-data
+      insolvency:
+        checked: false
+        reason: No official insolvency source is connected for FI.
+      checked_at: "2026-01-01T09:00:00.000Z"
+    sanctions:
+      status: completed
+      source: dilisense.com
+      screened_name: Example Company (invented) Oy
+      name_source: registry_status
+      potential_match_count: 0
+      matches: []
+      matches_truncated: false
+      lists_queried:
+        collection: dilisense/consolidated-sanctions
+        source_count: 120
+        major_lists:
+          - UN Security Council — Consolidated List
+          - UN Security Council — ISIL (Da'esh) & Al-Qaida Sanctions List
+          - UN Security Council — 1718 Designated Vessels List
+          - European Commission — Consolidated List of Financial Sanctions
+          - European Commission — Consolidated List of Travel Bans
+          - European Council — Decisions (CFSP)
+          - European Council — Regulations
+          - OFAC — Specially Designated Nationals (SDN)
+          - OFAC — Non-SDN Sanction List
+          - BIS — Entity List
+          - BIS — Denied Persons List
+          - BIS — Military End User (MEU) List
+          - DOS — Foreign Terrorist Organizations
+          - DOS — Nonproliferation Sanctions
+          - DDTC — AECA Debarred Administrative List
+          - DDTC — AECA Debarred Statutory List
+          - DOD — Section 1260H Chinese Military Companies
+          - DHS — UFLPA Entity List
+          - HMT OFSI — Ukraine Restrictive Measures
+          - UK Government — Sanctions List
+          - Home Office — Proscribed Terrorist Groups
+          - SECO — Switzerland Sanctions
+          - Norwegian MFA — Sanctions and Restrictive Measures
+          - Bundesministerium des Innern — Verbotene Organisationen (DE)
+          - France Trésor — Registre des Gels
+          - Belgium FPS Finance — Consolidated List
+          - Estonian Government — Sanctions
+          - Latvia FIS — Sankciju subjekti
+          - Czech MFA — National Sanctions List
+          - Australia DFAT — Consolidated List
+          - Japan MOF — Asset Freeze List
+          - Singapore MAS — Targeted Financial Sanctions
+        freshness_note: Dilisense consolidates 120 sanctions and restrictive-measure lists into one index, and states that it is updated every 60 minutes. Per-list timestamps are not exposed by the screening API.
+        source_catalog_url: https://dilisense.com/en/sources/sanction-sources
+        version: null
+        last_updated_at: null
+      checked_at: "2026-01-01T09:00:00.000Z"
+      screenings:
+        - status: completed
+          source: dilisense.com
+          screened_name: Example Company (invented) Oy
+          name_source: registry_status
+          potential_match_count: 0
+          matches: []
+          matches_truncated: false
+          lists_queried:
+            collection: dilisense/consolidated-sanctions
+            source_count: 120
+            major_lists:
+              - UN Security Council — Consolidated List
+              - UN Security Council — ISIL (Da'esh) & Al-Qaida Sanctions List
+              - UN Security Council — 1718 Designated Vessels List
+              - European Commission — Consolidated List of Financial Sanctions
+              - European Commission — Consolidated List of Travel Bans
+              - European Council — Decisions (CFSP)
+              - European Council — Regulations
+              - OFAC — Specially Designated Nationals (SDN)
+              - OFAC — Non-SDN Sanction List
+              - BIS — Entity List
+              - BIS — Denied Persons List
+              - BIS — Military End User (MEU) List
+              - DOS — Foreign Terrorist Organizations
+              - DOS — Nonproliferation Sanctions
+              - DDTC — AECA Debarred Administrative List
+              - DDTC — AECA Debarred Statutory List
+              - DOD — Section 1260H Chinese Military Companies
+              - DHS — UFLPA Entity List
+              - HMT OFSI — Ukraine Restrictive Measures
+              - UK Government — Sanctions List
+              - Home Office — Proscribed Terrorist Groups
+              - SECO — Switzerland Sanctions
+              - Norwegian MFA — Sanctions and Restrictive Measures
+              - Bundesministerium des Innern — Verbotene Organisationen (DE)
+              - France Trésor — Registre des Gels
+              - Belgium FPS Finance — Consolidated List
+              - Estonian Government — Sanctions
+              - Latvia FIS — Sankciju subjekti
+              - Czech MFA — National Sanctions List
+              - Australia DFAT — Consolidated List
+              - Japan MOF — Asset Freeze List
+              - Singapore MAS — Targeted Financial Sanctions
+            freshness_note: Dilisense consolidates 120 sanctions and restrictive-measure lists into one index, and states that it is updated every 60 minutes. Per-list timestamps are not exposed by the screening API.
+            source_catalog_url: https://dilisense.com/en/sources/sanction-sources
+            version: null
+            last_updated_at: null
+          checked_at: "2026-01-01T09:00:00.000Z"
+    name_match:
+      status: completed
+      source: deterministic string comparison
+      match: exact
+      legal_form_differs: false
+      invoice_name: Example Company (invented) Oy
+      registered_name: Example Company (invented) Oy
+    identifiers: {}
+    checks_completed:
+      - tax_id
+      - registry_status
+      - sanctions
+      - name_match
+    checks_not_available: []
+    checks_errored: []
+    findings:
+      - VIES reports the VAT number as valid.
+      - The registry reports the company status as active.
+      - Sanctions screening checks found 0 potential matches.
   required: [tax_id, registry_status, sanctions, identifiers, checks_completed, checks_not_available, checks_errored, findings]
   properties:
     identifiers:

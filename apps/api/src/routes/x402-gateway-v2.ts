@@ -79,6 +79,7 @@ import {
 import { recordPaidInvocation } from "../lib/invocation-facts.js";
 import { logFailedExecution } from "../lib/failed-execution-log.js";
 import { logError, logWarn } from "../lib/log.js";
+import { namesOurSetting, storedBundleOutput } from "../lib/settings-error-text.js";
 import { getProcessingJurisdictions } from "../lib/provenance-builder.js";
 import { getProcessingLocation } from "../lib/processing-location.js";
 import { getShareableUrl } from "../lib/audit-token.js";
@@ -1472,10 +1473,10 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
     }
     if (!claimId) {
       if (cached?.status === "completed") {
-        const { steps, errors = [] } = (cached.output ?? {}) as { steps?: unknown; errors?: string[] };
+        const { steps, errors = [] } = (storedBundleOutput(cached.output) ?? {}) as { steps?: unknown; errors?: string[] };
         return c.json({
           solution: sol.slug,
-          steps: steps ?? cached.output,
+          steps: steps ?? storedBundleOutput(cached.output),
           // The first answer named the steps that were not done. Without them
           // this one reads as a complete run.
           ...(errors.length ? { errors: errors.map(redactedStepError) } : {}),
@@ -2052,6 +2053,8 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     const message = err instanceof Error ? err.message : String(err);
     const latencyMs = Date.now() - startMs;
     const sanitized = sanitizeFailureReason(message, { input: inputs, inputSchema: cap.inputSchema });
+    // The row below holds the customer's text, so this line is the only record of which setting it was.
+    if (namesOurSetting(message)) logWarn("x402-tool-setting", message.slice(0, 300), { slug: cap.slug });
     if (!factRecorded) {
       await recordPaidInvocation({
         capabilitySlug: cap.slug,

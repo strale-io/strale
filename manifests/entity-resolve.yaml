@@ -49,8 +49,38 @@ input_schema:
       type: string
       pattern: '^[A-Za-z]{2}$'
       description: ISO2 country code, required for registry identifiers.
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    resolved: true
+    match_method: lei_direct
+    confidence: exact
+    entity:
+      legal_name: Example Company (invented) Ltd
+      lei: 0000EXAMPLE000000086
+      lei_status: ISSUED
+      jurisdiction: GB
+      legal_form: H0PO
+      registration_authority_id: RA000585
+      registry_number: "00000000"
+      entity_status: ACTIVE
+      headquarters_country: GB
+      legal_address:
+        language: en
+        addressLines:
+          - 1 Example Street
+        city: Exampleton
+        region: null
+        country: GB
+        postalCode: ZZ99 9ZZ
+    identifiers:
+      lei: 0000EXAMPLE000000086
+      bic: []
+      bic_count: 0
+      isin_count: 0
+      registry_number: "00000000"
+    as_of: "2026-01-01T00:00:00Z"
   required: [resolved, as_of]
   properties:
     resolved:

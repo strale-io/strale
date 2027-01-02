@@ -28,28 +28,30 @@ input_schema:
     category:
       type: string
       description: Restrict to an arXiv category such as cs.CL, stat.ML or astro-ph.GA
+example_is_invented: true
 output_schema:
   type: object
   example:
     query: transformer attention
     category: null
-    total_results: 258539
+    total_results: 1
     returned: 1
     papers:
-      - arxiv_id: "2209.15001"
-        version: 3
-        title: Dilated Neighborhood Attention Transformer
-        summary: Transformers are quickly becoming one of the most heavily applied deep learning architectures...
+      - arxiv_id: "0000.00000"
+        version: 1
+        title: An invented paper that shows what the answer looks like
+        summary: This paper does not exist.
         authors:
-          - Ali Hassani
-        published: "2022-09-29T17:57:08Z"
-        updated: "2023-01-16T18:58:58Z"
+          - Jane Example
+          - John Example
+        published: "2026-01-01T00:00:00Z"
+        updated: "2026-01-01T00:00:00Z"
         primary_category: cs.CV
         categories:
           - cs.CV
         doi: null
-        abs_url: http://arxiv.org/abs/2209.15001v3
-        pdf_url: https://arxiv.org/pdf/2209.15001v3
+        abs_url: http://arxiv.org/abs/0000.00000v1
+        pdf_url: https://arxiv.org/pdf/0000.00000v1
   properties:
     query:
       type: string

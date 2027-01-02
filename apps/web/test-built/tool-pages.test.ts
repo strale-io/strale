@@ -198,3 +198,11 @@ test("DNS trial is discoverable without signup and EORI never presents a free ru
   assert.match(eori, /format_valid/);
   assert.doesNotMatch(read("pdf-extract"), /id="uses-title"/);
 });
+
+test("a tool page says that its example is invented, and only where it is", () => {
+  for (const slug of ["cz-unreliable-vat-payer", "places-search", "uk-companies-house-officers", "postal-code-lookup"]) assert.match(read(slug), /This example is invented\./, slug);
+  for (const slug of ["iban-validate", "dns-lookup", "doi-resolve"]) assert.doesNotMatch(read(slug), /This example is invented\./, slug);
+  const media = read("adverse-media-check");
+  assert.match(media, /This example is invented\./);
+  assert.equal(example(media, "ex-out").query, "Example Company (invented) Ltd");
+});

@@ -14,8 +14,23 @@ input_schema:
     email:
       type: string
       description: Email address to score
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    email: info@example.com
+    email_valid: true
+    reputation_score: 65
+    risk_level: medium
+    domain: example.com
+    provider_type: custom
+    factors:
+      - factor: custom_domain
+        impact: 5
+        detail: Not a large or known disposable email provider
+      - factor: valid_mx
+        impact: 10
+        detail: 2 MX record(s) found
   properties:
     email:
       type: string

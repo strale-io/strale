@@ -17,8 +17,23 @@ input_schema:
     system:
       type: string
       description: "Scoring system: fico, vantagescore, experian, equifax (default: fico)"
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    score: 750
+    system: fico
+    system_name: FICO Score
+    band: Very Good
+    universal_risk_level: low
+    percentile_estimate: 50-77th
+    typical_characteristics: Better than average rates
+    next_band_threshold: 800
+    next_band_name: Exceptional
+    points_to_next: 50
+    score_range:
+      min: 300
+      max: 850
   properties:
     score:
       type: number

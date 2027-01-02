@@ -33,8 +33,27 @@ input_schema:
     company_number:
       type: string
       description: Optional UK company number (skips name lookup)
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    company_name: EXAMPLE COMPANY (INVENTED) LTD
+    country: GB
+    source: UK Companies House
+    total_officers: 2
+    active_officers: 1
+    officers:
+      - name: EXAMPLE, Jane
+        role: director
+        appointed: "2020-01-01"
+        resigned: null
+        nationality: British
+    former_officers:
+      - name: EXAMPLE, John
+        role: secretary
+        appointed: "2020-01-01"
+        resigned: "2024-01-01"
+        nationality: null
   properties:
     company_name:
       type: string

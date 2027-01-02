@@ -22,8 +22,28 @@ input_schema:
     country_code:
       type: string
       description: ISO 2-letter country code hint (optional)
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    valid: true
+    confidence: 0.95
+    formatted_address: 1 Example Street, 00000 Exampleton, Exampleland
+    components:
+      street: Example Street
+      house_number: "1"
+      city: Exampleton
+      state: null
+      postal_code: "00000"
+      country: Exampleland
+      country_code: XX
+    latitude: 10.5
+    longitude: 20.5
+    match_type: exact
+    input_address: 1 Example Street, Exampleton
+    attribution: >-
+      Powered by Geoapify (https://www.geoapify.com/); © OpenStreetMap contributors
+      (https://www.openstreetmap.org/copyright)
   properties:
     valid:
       type: boolean

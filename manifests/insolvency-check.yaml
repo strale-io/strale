@@ -26,8 +26,24 @@ input_schema:
     company_number:
       type: string
       description: Company registration number if known (optional)
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    query: Example Company (invented) Ltd
+    company_number: "00000000"
+    country_code: GB
+    supported_country: true
+    has_insolvency_proceedings: true
+    proceedings:
+      - type: creditors-voluntary-liquidation
+        date_started: "2025-01-01"
+        status: unknown
+        practitioners:
+          - name: Jane Example
+            role: practitioner
+            appointed_on: "2025-01-01"
+    data_source: companies-house-uk
   properties:
     has_insolvency_proceedings:
       type:

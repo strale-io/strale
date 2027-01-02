@@ -14,8 +14,18 @@ input_schema:
     domain:
       type: string
       description: "Domain name to check, for example google.com. A host such as shop.example.com is reduced to example.com. Domains under .uk, .us, .no, .fr, .br or .biz are not covered."
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    domain: example.com
+    created_date: "1995-08-14"
+    age_days: 11098
+    age_years: 30.4
+    registrar: Example Registrar
+    expiry_date: "2026-08-13"
+    is_new: false
+    risk_indicator: low
   properties:
     domain:
       type: string

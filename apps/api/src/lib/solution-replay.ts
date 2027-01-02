@@ -1,6 +1,7 @@
 import { aggregateSolutionOutcome, outcomeFromOutput } from "./execution-outcome.js";
 import { evaluateGates, type SolutionExecutionResult } from "./solution-executor.js";
 import { sanitizeFailureReason } from "./sanitize.js";
+import { storedBundleOutput } from "./settings-error-text.js";
 import { chargedRunNextStep, stepFailureEntries, type StepFailure } from "./solution-step-failure.js";
 import { storedBundleProvenance } from "./source-notices.js";
 
@@ -77,7 +78,8 @@ export function replayedBundle(
   const audit = storedAudit as StoredAudit | null;
   const failed = prior.status === "failed";
   const refunded = failed || audit?.refunded === true;
-  const steps = (prior.output as { steps?: unknown } | null)?.steps ?? prior.output;
+  const output = storedBundleOutput(prior.output);
+  const steps = (output as { steps?: unknown } | null)?.steps ?? output;
   const results = (steps ?? {}) as Record<string, Record<string, unknown> | null>;
 
   const answer = audit?.answer ?? answerFromResults(prior, audit, results, refunded, gates);

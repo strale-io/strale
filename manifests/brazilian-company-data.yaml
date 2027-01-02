@@ -20,28 +20,29 @@ input_schema:
     cnpj:
       type: string
       description: CNPJ number (14 digits, e.g. 11222333000181)
+example_is_invented: true
 output_schema:
   type: object
   example:
-    cnpj: 11.222.333/0001-81
+    cnpj: 00.000.000/0000-00
     size: DEMAIS
     type: MATRIZ
     status: ATIVA
-    address: RUA GARIBALDI, 070, VILA RICA, 95.760-000 SAO SEBASTIAO DO CAI, RS
+    address: RUA EXEMPLO, 1, CENTRO, 00.000-000 EXEMPLO, RS
     # Placeholder name. The live capability returns real partners; this example
     # must not, since manifests are hand-authored and never pass through the
     # fixture scrubber. Shape preserved: { name, role }.
     partners:
       - name: EXEMPLO PRIMEIRO SOCIO
-        role: Presidente
-    trade_name: CAIXA ESCOLA DA ESCOLA ESTADUAL DE ENSINO FUNDAMENTAL J
-    company_name: CAIXA ESCOLAR DA ESCOLA ESTADUAL DE ENSINO FUNDAMENTAL JOSEFINA JACQUES NORONHA
-    legal_nature: 399-9 - Associacao Privada
-    opening_date: 02/09/2009
-    share_capital: "0.00"
+        role: Socio-Administrador
+    trade_name: EXEMPLO
+    company_name: EMPRESA EXEMPLO (NAO EXISTE) LTDA
+    legal_nature: 206-2 - Sociedade Empresaria Limitada
+    opening_date: 01/01/2020
+    share_capital: "10000.00"
     activity_codes:
-      - code: 85.50-3-01
-        description: Administração de caixas escolares
+      - code: 62.01-5-01
+        description: Desenvolvimento de programas de computador sob encomenda
     data_as_of: "2026-12-16"
   properties:
     cnpj:

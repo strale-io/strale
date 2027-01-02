@@ -17,6 +17,7 @@ input_schema:
     krs_number:
       type: string
       description: KRS number (10 digits). Company-name search is not supported.
+example_is_invented: true
 output_schema:
   type: object
   example:
@@ -26,10 +27,10 @@ output_schema:
     legal_situation_description: registration ended
     legal_situation_category: ceased
     address: null
-    krs_number: "0000033945"
+    krs_number: "0000000000"
     legal_form: SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ
-    company_name: PRZEDSIĘBIORSTWO PRODUKCYJNE I HANDLOWO-USŁUGOWE "MARTOM" SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ
-    share_capital: 90000,00 PLN
+    company_name: SPÓŁKA PRZYKŁADOWA (NIE ISTNIEJE) SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ
+    share_capital: 5000,00 PLN
     registration_date: null
     jurisdiction: PL
   properties:

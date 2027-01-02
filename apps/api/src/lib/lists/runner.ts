@@ -31,6 +31,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { log, logError } from "../log.js";
 import { dispatchToolCall, loadActor, readOutcome, type DispatchResult } from "../monitors/dispatch.js";
+import { isSettingFailureText, namesOurSetting, SETTING_FAILURE_TEXT } from "../settings-error-text.js";
 import { isShuttingDown, trackBackgroundTask } from "../shutdown.js";
 import {
   LIST_ACCOUNT_CONCURRENCY,
@@ -153,6 +154,7 @@ export type Settlement =
 
 /** Why a call failed: the tool's own reason in one line, and that it cost nothing. */
 function notCharged(raw: unknown, tool: ListTool): string {
+  if (typeof raw === "string" && (namesOurSetting(raw) || isSettingFailureText(raw))) raw = SETTING_FAILURE_TEXT;
   const line = typeof raw !== "string" ? "" : /^(?:external service|upstream) unavailable\b/i.test(raw) ? tool.noAnswer
     : raw.slice(0, 2_000).replace(/\s+/g, " ").replace(/ ?You were not charged\.?/gi, "").trim().slice(0, MAX_ERROR_CHARS);
   return `${line ? (/[.!?]$/.test(line) ? line : `${line}.`) : "The check did not finish."} Not charged.`;
@@ -190,7 +192,7 @@ export function settlementFor(r: DispatchResult, tool: ListTool, values: readonl
 }
 
 /** The same for a call whose transaction has ended and whose answer nobody wrote down. */
-function settlementFromLedger(t: { status: string; output: unknown; error: string | null }, tool: ListTool, values: readonly string[]): Settlement {
+export function settlementFromLedger(t: { status: string; output: unknown; error: string | null }, tool: ListTool, values: readonly string[]): Settlement {
   return t.status === "completed" && t.output && typeof t.output === "object"
     ? { kind: "done", answers: tool.answers(t.output as Record<string, unknown>, values) }
     : { kind: "failed", outcome: "interrupted", error: notCharged(t.error, tool) };

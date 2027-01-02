@@ -16,6 +16,7 @@ import { walkChain, isRowRedacted, redactionReasonText } from "./verify.js";
 import { generateAuditToken } from "../lib/audit-token.js";
 import { sanitizeFailureReason, redactAuditTrail } from "../lib/sanitize.js";
 import { isTransactionId } from "../lib/transaction-id.js";
+import { storedBundleOutput, storedProvenance, withoutSettingNames } from "../lib/settings-error-text.js";
 import type { AppEnv } from "../types.js";
 
 export const transactionsRoute = new Hono<AppEnv>();
@@ -120,6 +121,9 @@ transactionsRoute.get(
     function formatRow(row: typeof selectFields extends infer T ? { [K in keyof T]: any } : never) {
       const isSolution = row.solution_slug != null;
       const call = { input: row.input, inputSchema: row.input_schema };
+      // Only a failed run may say that it was not charged.
+      const stored = row.error && row.status !== "failed" ? withoutSettingNames(row.error) : row.error;
+      const error = stored ? sanitizeFailureReason(stored, call) : null;
       return {
         id: row.id,
         type: isSolution ? "solution" as const : "capability" as const,
@@ -127,13 +131,13 @@ transactionsRoute.get(
         capability_slug: row.capability_slug ?? null,
         solution_slug: row.solution_slug ?? null,
         input: row.input,
-        output: row.output,
-        error: row.error ? sanitizeFailureReason(row.error, call) : null,
-        ...(row.error ? { details: recoveryDetails("execution_failed", "", { error: sanitizeFailureReason(row.error, call) }) } : {}),
+        output: isSolution ? storedBundleOutput(row.output) : row.output,
+        error,
+        ...(error ? { details: recoveryDetails("execution_failed", "", { error }) } : {}),
         price_cents: row.price_cents,
         ...chargedField(row.charged_cents),
         latency_ms: row.latency_ms,
-        provenance: row.provenance,
+        provenance: storedProvenance(row.provenance),
         // The stored audit body is sanitised at the point it is BUILT
         // (`buildFailureAudit`), which is the authority. This second
         // application exists for the rows written before that was true: 51 of

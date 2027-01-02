@@ -31,31 +31,33 @@ input_schema:
     max_date:
       type: string
       description: Latest publication date as YYYY, YYYY/MM or YYYY/MM/DD
+example_is_invented: true
 output_schema:
   type: object
   example:
     query: crispr
-    total_results: 70584
+    total_results: 1
     returned: 1
     articles:
-      - pmid: "25315507"
-        title: Genome modification by CRISPR/Cas9.
+      - pmid: "0"
+        title: An invented paper that shows what the answer looks like.
         authors:
-          - Ma Y
-        journal: The FEBS journal
-        journal_abbrev: FEBS J
-        pub_date: 2014 Dec
-        epub_date: 2014 Nov 7
-        volume: "281"
-        issue: "23"
-        pages: 5186-93
+          - Example J
+          - Sample J
+        journal: Example journal
+        journal_abbrev: Example J
+        pub_date: 2026 Jan
+        epub_date: 2026 Jan 1
+        volume: "1"
+        issue: "1"
+        pages: 1-10
         languages:
           - eng
         publication_types:
           - Journal Article
-        doi: 10.1111/febs.13110
+        doi: 10.5555/example
         pmc_id: null
-        url: https://pubmed.ncbi.nlm.nih.gov/25315507/
+        url: https://pubmed.ncbi.nlm.nih.gov/0/
   properties:
     query:
       type: string

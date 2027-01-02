@@ -19,8 +19,23 @@ input_schema:
     dic:
       type: string
       description: Czech DIČ (CZ + 8-10 digits) or bare IČO (8 digits)
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    input_dic: "00000000"
+    dic: "00000000"
+    is_registered_vat_payer: true
+    is_unreliable_payer: false
+    financial_office_code: "000"
+    published_accounts:
+      - published_at: "2020-01-01"
+        account_number: "0000000000"
+        bank_code: "0000"
+        is_standard: true
+    published_account_count: 1
+    response_generated_at: "2026-01-01"
+    joint_liability_risk: "LOW: Payer is reliable. Pay only to one of the published accounts to avoid §109 joint liability."
   properties:
     input_dic:
       type: string

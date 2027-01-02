@@ -33,19 +33,22 @@ input_schema:
     - required: [corporation_number]
     - required: [company_name]
     - required: [task]
+example_is_invented: true
 output_schema:
   type: object
   example:
     status: Active
-    address: 207 - 32900 SOUTH FRASER WAY, ABBOTSFORD BC, V2S 5A1, CA
-    company_name: Abbotsford Chamber of Commerce
-    business_type: Boards of Trade Act - Part II
-    corporation_number: "1007"
-    registration_number: "1007"
-    business_number: "106679285"
-    registration_date: "1947-01-10"
+    address: 1 EXAMPLE STREET, EXAMPLETON BC, V0V 0V0, CA
+    company_name: EXAMPLE COMPANY (INVENTED) INC.
+    business_type: Canada Business Corporations Act
+    corporation_number: "0000000"
+    registration_number: "0000000"
+    business_number: "000000000"
+    registration_date: "2020-01-01"
     name_history: []
-    director_limits: { minimum: 3, maximum: 30 }
+    director_limits:
+      minimum: 1
+      maximum: 10
     latest_annual_return_year: "2026"
     industry: null
     jurisdiction: CA

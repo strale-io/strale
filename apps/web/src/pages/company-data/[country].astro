@@ -8,7 +8,7 @@ import CodeBlock from "../../components/CodeBlock.astro";
 import InputsTable from "../../components/tool/InputsTable.astro";
 import OutputsTable from "../../components/tool/OutputsTable.astro";
 import Limitations from "../../components/tool/Limitations.astro";
-import { getSiteData } from "../../lib/site-data.ts";
+import { getSiteData, INVENTED_EXAMPLE } from "../../lib/site-data.ts";
 import { countryRows, returns, screeningTools, SCREENING, BUNDLE_LABEL } from "../../lib/company-data.ts";
 import { formatEur, formatUsd, formatDate, json } from "../../lib/format.ts";
 import { toolSnippets } from "../../lib/snippets.ts";
@@ -76,6 +76,7 @@ const testOf = (slug: string) => {
 
           <div class="stack tool-subsection">
             <h3 class="t-subhead">Example answer</h3>
+            {extras?.example_is_invented && <p class="t-compact muted">{INVENTED_EXAMPLE}</p>}
             {example ? <CodeBlock id={`ex-${t.slug}`} title="Example output (published, not live)" wrap panels={[{ label: "Output", lang: "json", code: json(example) }]} /> : <p class="muted">No published example.</p>}
           </div>
 

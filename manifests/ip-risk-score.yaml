@@ -19,8 +19,24 @@ input_schema:
     ip:
       type: string
       description: IP address (IPv4 or IPv6)
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    ip: 203.0.113.10
+    risk_score: 30
+    risk_level: medium
+    is_vpn: false
+    is_proxy: false
+    is_tor: false
+    is_datacenter: true
+    is_residential: false
+    is_mobile: false
+    asn: "64496"
+    isp: Example Hosting
+    country_code: GB
+    threats:
+      - datacenter_ip
   properties:
     ip:
       type: string

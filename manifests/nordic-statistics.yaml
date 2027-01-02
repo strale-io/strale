@@ -47,8 +47,42 @@ input_schema:
     until_period:
       type: string
       pattern: ^\d{4}(-Q[1-4]|-(0[1-9]|1[0-2]))?$
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    office: SSB
+    table: "07459"
+    label: "07459: Population, by region, contents and year (invented figures)"
+    updated: "2026-01-01T07:00:00.000Z"
+    dimensions:
+      - id: Region
+        label: region
+        categories:
+          - code: "0"
+            label: The whole country
+      - id: ContentsCode
+        label: contents
+        categories:
+          - code: Personer1
+            label: Persons
+      - id: Tid
+        label: year
+        categories:
+          - code: "2024"
+            label: "2024"
+    observations:
+      - Tid: "2024"
+        ContentsCode: Personer1
+        Region: "0"
+        period: "2024"
+        value: 1000
+    observation_count: 1
+    source: Statistics Norway
+    licence_note: Statistics Norway API data is licensed under CC BY 4.0. Attribute Statistics Norway, link the licence, and identify Strale’s reshaping.
+    source_url: https://data.ssb.no/api/v0/en/table/07459
+    accessed_at: "2026-01-01"
+    as_of: "2026-01-01T09:00:00.000Z"
   required:
     - office
     - table

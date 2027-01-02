@@ -75,7 +75,7 @@ test("written titles fit a search result and belong to a tool that exists", () =
 test("a person decides the title of every tool on sale", () => {
   for (const t of tools) {
     if (regulated(t.slug)) {
-      assert.ok(t.slug in COMPLIANCE_TOOL_TITLES, `${t.slug} screens someone or reports a legal status: it needs an entry in src/content/search-titles-compliance.ts, an approved title or null to keep its plain name`);
+      assert.ok(t.slug in COMPLIANCE_TOOL_TITLES || toolPages[t.slug], `${t.slug} screens someone or reports a legal status: it needs an entry in src/content/search-titles-compliance.ts, an approved title or null to keep its plain name`);
       assert.ok(!(t.slug in TOOL_TITLES), `${t.slug} belongs in search-titles-compliance.ts, not search-titles.ts`);
     } else assert.ok(t.slug in TOOL_TITLES || t.slug in COMPLIANCE_TOOL_TITLES || toolPages[t.slug], `${t.slug} needs an entry in src/content/search-titles.ts: a title, or null to keep its plain name`);
   }
@@ -121,6 +121,76 @@ test("every word of a tool's title comes from the tool's own record, its limits 
     const own = `${slug} ${m.name} ${m.description} ${m.data_source} ${JSON.stringify(m.input_schema)} ${JSON.stringify(m.output_schema)} ${JSON.stringify(m.limitations)}`;
     const known = new Set([...tokens(own), ...EVERYDAY, ...CONNECTORS].map(stem));
     for (const w of tokens(title.slice(0, 2).join(" "))) assert.ok(known.has(stem(w)), `${slug}: "${w}" is not in its name, description, source or fields`);
+  }
+});
+
+test("compliance titles use the words of the approved name and description", () => {
+  for (const t of tools) {
+    const title = COMPLIANCE_TOOL_TITLES[t.slug];
+    if (!title) continue;
+    const known = new Set([...tokens(`${t.name} ${t.description}`), ...CONNECTORS].map(stem));
+    for (const w of tokens(title.slice(0, 2).join(" "))) assert.ok(known.has(stem(w)), `${t.slug}: "${w}" is not in its name or description`);
+  }
+  for (const b of SOLUTIONS) {
+    const title = COMPLIANCE_BUNDLE_TITLES[b.slug];
+    if (!title) continue;
+    const known = new Set([...tokens(`${b.name} ${b.description} ${b.steps.map((x) => x.capabilitySlug).join(" ")}`), ...CONNECTORS].map(stem));
+    for (const w of tokens(title.slice(0, 2).join(" "))) assert.ok(known.has(stem(w)), `${b.slug}: "${w}" is not in its name, description or steps`);
+  }
+});
+
+const family = (slug: string, name: string, description: string) => bundleSearchText({ slug, name: `${name} — Atlantis`, description, price_cents: 150 }, []);
+
+test("a country bundle only names the checks its own description lists", () => {
+  const all = { registry: "Confirms the company exists in the official registry", vat: "validates VAT registration", sanctions: "screens against international sanctions lists", lei: "checks LEI status" };
+  const essentials = (leftOut?: keyof typeof all) => family("kyb-essentials-xx", "KYB Essentials", `Quick verification of an Atlantean company. ${Object.entries(all).filter(([k]) => k !== leftOut).map(([, v]) => v).join(", ")}.`);
+  assert.equal(essentials().title, "KYB Essentials API — Atlantis: registry, sanctions, LEI");
+  assert.equal(essentials().description, "Quick verification of an Atlantean company: official registry, VAT registration, sanctions lists and LEI status. €1.50 per check.");
+  for (const [check, word] of [["registry", /registry/i], ["vat", /VAT/], ["sanctions", /sanctions/i], ["lei", /LEI/]] as const) {
+    const text = essentials(check);
+    assert.match(text.title, /^KYB Essentials API — Atlantis: /);
+    assert.doesNotMatch(`${text.title} ${text.description}`, word, `${check} is not in the description`);
+  }
+  const onlyOne = "Quick verification of an Atlantean company. Checks LEI status.";
+  assert.deepEqual(family("kyb-essentials-xx", "KYB Essentials", onlyOne), { title: "KYB Essentials — Atlantis", heading: "KYB Essentials — Atlantis", description: onlyOne });
+});
+
+test("KYB Complete names only its own checks, and says who the PEP screening covers", () => {
+  const complete = (...checks: string[]) => family("kyb-complete-xx", "KYB Complete", `Comprehensive verification of an Atlantean company. Full compliance check including ${checks.join(", ")}.`);
+  const base = ["registry verification", "sanctions screening", "adverse media search", "a plain-language risk narrative"];
+  assert.match(complete(...base, "PEP screening of a contact person you name").description, /PEP screening of a contact person you name/);
+  const officers = complete(...base, "PEP screening of up to 5 company officers and of any contact person you name");
+  assert.match(officers.description, /PEP screening of up to 5 officers/);
+  assert.doesNotMatch(officers.title, /PEP/);
+  for (const [i, word] of [/registry/i, /sanctions/i, /media/i, /narrative/i].entries()) {
+    const text = complete(...base.filter((_, n) => n !== i));
+    assert.doesNotMatch(`${text.title} ${text.description}`, word);
+  }
+});
+
+test("Invoice Verify names only its own checks and promises no fraud detection", () => {
+  const invoice = (...checks: string[]) => family("invoice-verify-xx", "Invoice Verify", `Fraud detection for invoices from Atlantean companies. ${checks.join(", ")}.`);
+  const base = ["Verifies the invoicing company exists", "validates payment details (IBAN, BIC)", "screens for sanctions", "screens for adverse media", "analyzes sender domain trustworthiness"];
+  const full = invoice(...base);
+  assert.equal(full.title, "Invoice Verify API — Atlantis: invoice checks");
+  assert.equal(full.description, "Checks for invoices from Atlantean companies: the company, IBAN, BIC, sanctions, adverse media and sender domain. €1.50 per check.");
+  for (const [i, word] of [/the company/i, /IBAN|BIC/, /sanctions/i, /media/i, /domain/i].entries()) assert.doesNotMatch(invoice(...base.filter((_, n) => n !== i)).description, word);
+});
+
+test("null holds a title back: a country bundle and a hand-written page's heading keep the plain name", () => {
+  const country = { slug: "kyb-essentials-se", name: "KYB Essentials — Atlantis", description: "Quick verification of an Atlantean company. Official registry, sanctions lists, LEI status.", price_cents: 150 };
+  const screen = tools.find((t) => t.slug === "sanctions-check")!;
+  assert.notEqual(bundleSearchText(country, []).title, country.name);
+  assert.notEqual(toolSearchText(screen).heading, screen.name);
+  assert.ok(!(country.slug in COMPLIANCE_BUNDLE_TITLES) && !(screen.slug in COMPLIANCE_TOOL_TITLES));
+  COMPLIANCE_BUNDLE_TITLES[country.slug] = null;
+  COMPLIANCE_TOOL_TITLES[screen.slug] = null;
+  try {
+    assert.deepEqual(bundleSearchText(country, []), { title: country.name, heading: country.name, description: country.description });
+    assert.equal(toolSearchText(screen).heading, screen.name);
+  } finally {
+    delete COMPLIANCE_BUNDLE_TITLES[country.slug];
+    delete COMPLIANCE_TOOL_TITLES[screen.slug];
   }
 });
 

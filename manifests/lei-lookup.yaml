@@ -19,28 +19,29 @@ input_schema:
     company_name:
       type: string
       description: Company name to search for in GLEIF (alternative to LEI code)
+example_is_invented: true
 output_schema:
   type: object
   example:
-    lei: 549300MLUDYVRQOOXS22
+    lei: 0000EXAMPLE000000086
     status: ACTIVE
     category: GENERAL
     legal_form: YI42
-    legal_name: NORDIC CREDIT RATING AS
+    legal_name: EXAMPLE COMPANY (INVENTED) AS
     jurisdiction: "NO"
     legal_address:
-      city: OSLO
-      line1: Ruseløkkveien 34
+      city: EXAMPLETON
+      line1: Example Street 1
       country: "NO"
-      postal_code: "0251"
-    last_update_date: "2025-10-08T11:04:06Z"
+      postal_code: "0000"
+    last_update_date: "2026-01-01T00:00:00Z"
     registration_status: ISSUED
     headquarters_address:
-      city: OSLO
-      line1: Ruseløkkveien 34
+      city: EXAMPLETON
+      line1: Example Street 1
       country: "NO"
-      postal_code: "0251"
-    initial_registration_date: "2017-04-29T02:02:00Z"
+      postal_code: "0000"
+    initial_registration_date: "2020-01-01T00:00:00Z"
   properties:
     lei:
       type: string

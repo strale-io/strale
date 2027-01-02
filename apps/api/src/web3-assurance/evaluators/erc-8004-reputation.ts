@@ -21,6 +21,7 @@
  */
 
 import { registerEvaluator } from "./index.js";
+import { CHECK_NOT_RUN } from "../types.js";
 import { getEthRpcEndpoints } from "../../lib/eth-rpc-endpoints.js";
 import type { Evaluator } from "../types.js";
 
@@ -79,7 +80,7 @@ const evaluator: Evaluator = {
           target: ctx.target,
           chain: ctx.chain,
           registry_configured: false,
-          note: "ERC-8004 registry address not configured for this chain (env var ERC8004_REGISTRY_*). Returning positive-signal-only evidence; absence is not negative.",
+          note: CHECK_NOT_RUN,
         },
         provenance: { source: "erc-8004-registry", fetched_at: now },
       };

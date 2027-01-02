@@ -19,8 +19,34 @@ input_schema:
     flight:
       type: string
       description: Flight number, e.g. LH400
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    flight_number: XX000
+    status: active
+    airline:
+      name: Example Airways
+      iata: XX
+      icao: XXX
+    departure:
+      airport: Exampleton International
+      iata: XXA
+      scheduled: "2026-01-01T08:00:00+00:00"
+      estimated: "2026-01-01T08:10:00+00:00"
+      actual: "2026-01-01T08:12:00+00:00"
+      terminal: "1"
+      gate: A1
+      delay_minutes: 12
+    arrival:
+      airport: Sampleville Airport
+      iata: XXB
+      scheduled: "2026-01-01T11:00:00+00:00"
+      estimated: "2026-01-01T11:05:00+00:00"
+      actual: null
+      terminal: "2"
+      gate: null
+      delay_minutes: null
   properties:
     status:
       type:

@@ -25,8 +25,29 @@ input_schema:
     company_number:
       type: string
       description: Company registration number if known (optional)
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    company_name: EXAMPLE COMPANY (INVENTED) LTD
+    company_number: "00000000"
+    jurisdiction: gb
+    company_status: active
+    beneficial_owners:
+      - name: Jane Example
+        type: individual
+        nationality: British
+        country_of_residence: United Kingdom
+        date_of_birth:
+          month: 1
+          year: 1970
+        ownership_level: 75-100%
+        natures_of_control:
+          - ownership-of-shares-75-to-100-percent
+        notified_on: "2020-01-01"
+    total_beneficial_owners: 1
+    has_psc_data: true
+    data_source: UK Companies House PSC Register
   properties:
     company_name:
       type: string

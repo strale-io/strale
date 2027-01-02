@@ -19,8 +19,21 @@ input_schema:
     birth_number:
       type: string
       description: Czech rodné číslo (9 digits pre-1954 or 10 digits post-1954, optional slash/hyphen)
+example_is_invented: true
 output_schema:
   type: object
+  example:
+    input: 000101/0001
+    normalized: "0001010001"
+    is_valid: false
+    birth_year: 2000
+    birth_month: 1
+    birth_day: 1
+    gender: male
+    date_valid: true
+    has_check_digit: true
+    checksum_ok: false
+    reason: Mod-11 checksum on 10-digit number failed.
   properties:
     input:
       type: string

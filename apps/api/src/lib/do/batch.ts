@@ -49,6 +49,7 @@ import { buildFailureProvenance, getProcessingJurisdictions } from "../provenanc
 import { recordQuality } from "../quality-capture.js";
 import { deployCommitOrNull } from "../receipt/deploy-identity.js";
 import { sanitizeFailureReason } from "../sanitize.js";
+import { storedProvenance } from "../settings-error-text.js";
 import * as reservations from "../wallet-reservations.js";
 import * as walletService from "../wallet-service.js";
 import { validateX402Input } from "../x402-input-validation.js";
@@ -591,7 +592,7 @@ async function recordedResults(db: Pick<ReturnType<typeof getDb>, "select">, ids
     if (hold?.state === "captured") {
       return {
         index, status: "completed", transaction_id: hold.transactionId, price_cents: unitPriceCents,
-        latency_ms: row?.latencyMs ?? null, output: row?.output ?? null, provenance: row?.provenance ?? null,
+        latency_ms: row?.latencyMs ?? null, output: row?.output ?? null, provenance: storedProvenance(row?.provenance ?? null),
       };
     }
     if (!hold?.transactionId) {
