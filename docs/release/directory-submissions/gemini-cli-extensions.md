@@ -39,11 +39,14 @@ through one hosted MCP server.
 
 ## Steps
 
-1. Petter creates the public repository `strale-io/strale-gemini-extension`, empty.
-2. A session adds the three files at its root and makes no GitHub release.
-3. Petter or a session with admin rights sets the description and topics.
-4. Run `gemini extensions install https://github.com/strale-io/strale-gemini-extension`.
-5. After two days, look for it in the gallery and update the register row.
+1. Put the 72-hour notice: the message to Petter in chat and its line in
+   `docs/company/DECISION-QUEUE.md` on `main`, with the exact text above (standing
+   permissions, "A notice"). Go on only when 72 hours have passed without an objection.
+2. Petter creates the public repository `strale-io/strale-gemini-extension`, empty.
+3. A session adds the three files at its root and makes no GitHub release.
+4. Petter or a session with admin rights sets the description and topics.
+5. Run `gemini extensions install https://github.com/strale-io/strale-gemini-extension`.
+6. After two days, look for it in the gallery and update the register row.
 
 ## Checked here
 

@@ -332,6 +332,8 @@
         "docs/programs/promise-audit/tracks.yaml",
         "docs/programs/robustness/PROGRAM.md",
         "docs/release/directory-submissions/README.md",
+        "docs/release/directory-submissions/gemini-cli-extensions.md",
+        "docs/release/directory-submissions/vercel-ai-tools-registry.md",
         "docs/remediation/DECISION-BRIEFS.md",
         "docs/remediation/REMEDIATION-LEDGER.md",
         "docs/remediation/packages/WP17.yaml",

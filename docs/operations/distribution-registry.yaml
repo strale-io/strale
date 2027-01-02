@@ -1055,7 +1055,8 @@ surfaces:
     evidence: docs/release/directory-submissions/gemini-cli-extensions.md
     notes: >-
       Open. Listed by a daily crawl of public repositories; needs a small
-      public repository of its own, which is Petter's to create.
+      public repository of its own, which is Petter's to create after the
+      72-hour notice.
     watch:
       read: none
       why: "Not listed yet."
@@ -1069,7 +1070,7 @@ surfaces:
     evidence: docs/release/directory-submissions/vercel-ai-tools-registry.md
     notes: >-
       Open. One entry in content/tools-registry/registry.ts for
-      strale-ai-sdk, by pull request.
+      strale-ai-sdk, by pull request after the 72-hour notice.
     watch:
       read: none
       why: "Not listed yet."

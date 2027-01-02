@@ -6,6 +6,8 @@ Intent: do the marketplace and directory work that needs nobody's account.
   `strale-mcp` release.
 - `composio-strale` 0.2.0 (not released) runs a paid tool only when its price was approved. Merge PR
   1296 only after 0.2.0 is on PyPI.
-- Every x402 tool whose 402 named no fields now names its inputs and outputs.
+- The x402 field lists are their own change, on `feat/x402-field-list`.
+- `cz-company-data`, `eurostat-data` and `linkedin-url-validate` now name strale.io, not strale.dev,
+  in their User-Agent.
 - Five submission texts are in `docs/release/directory-submissions/`; nothing was sent. The AI SDK
-  registry pull request needs https://strale.io/docs/sdks#ai-sdk live first.
+  registry pull request needs https://strale.io/docs/sdks#ai-sdk live first, then the 72-hour notice.

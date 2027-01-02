@@ -72,9 +72,12 @@ console.log(text);`,
 ## Steps
 
 1. Wait until https://strale.io/docs/sdks#ai-sdk shows the AI SDK section.
-2. From a GitHub account outside this cloud session: fork `vercel/ai`, branch
+2. Put the 72-hour notice: the message to Petter in chat and its line in
+   `docs/company/DECISION-QUEUE.md` on `main`, with the exact text above (standing
+   permissions, "A notice"). Go on only when 72 hours have passed without an objection.
+3. From a GitHub account outside this cloud session: fork `vercel/ai`, branch
    `feat/add-tool-strale`, add the entry, and run the repository's formatter on the file.
-3. Open the pull request, then set the register row to `open` with its address.
+4. Open the pull request, then set the register row to `open` with its address.
 
 ## Checked here
 

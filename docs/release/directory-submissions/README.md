@@ -28,9 +28,9 @@ submissions below are still to be made.
 
 | Place | State | What it waits for |
 | --- | --- | --- |
-| [Vercel AI SDK tools registry](vercel-ai-tools-registry.md) | open | our AI SDK section live, then a pull request |
+| [Vercel AI SDK tools registry](vercel-ai-tools-registry.md) | open | our AI SDK section live, then the 72-hour notice, then a pull request |
 | [gold-402](gold-402.md) | already listed, old text | an issue asking for the correction |
-| [Gemini CLI extensions gallery](gemini-cli-extensions.md) | open | Petter: a small public repository |
+| [Gemini CLI extensions gallery](gemini-cli-extensions.md) | open | the 72-hour notice, then Petter: a small public repository |
 | [Dify marketplace](dify-marketplace.md) | open | Petter: yes to a new plugin package |
 | [x402.org ecosystem page](x402-org-ecosystem.md) | closed | nothing |
 
