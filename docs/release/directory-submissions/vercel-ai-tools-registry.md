@@ -37,7 +37,7 @@ Rules for the whole job:
 
 1. Open https://strale.io/docs/sdks#ai-sdk . If the page has no "Vercel AI SDK" section, stop: it is not live yet.
 2. Open https://github.com/vercel/ai/pulls?q=is%3Apr+strale . If a pull request that adds Strale exists, stop and report its address.
-3. Open https://github.com/vercel/ai/edit/main/content/tools-registry/registry.ts . If GitHub says you need a fork, press "Fork this repository".
+3. Open https://github.com/vercel/ai/edit/main/content/tools-registry/registry.ts . If GitHub says you need a fork, press "Fork this repository". That makes a public copy of vercel/ai on Petter's own account, which the pull request needs.
 4. Go to the end of the file. The last two lines are "  }," and "];". Paste the entry below between them, so that "];" is still the last line.
 
 ENTRY START
@@ -77,8 +77,8 @@ ENTRY END
 
 5. Press "Commit changes...". Commit message: feat(tools-registry): add strale
    If it asks for a branch name: feat/add-tool-strale . Then press "Propose changes" (or "Commit changes").
-6. On the comparison page, check three things: base repository vercel/ai, base branch main, and one changed file with only added lines. If not, stop.
-7. Press "Create pull request". Title: feat(tools-registry): add strale
+6. On the comparison page, check three things: base repository vercel/ai, base branch main, and one changed file with only added lines. Then find the commit in the list on that page and check that it says "Verified". If any of these is not so, stop.
+7. Press "Create pull request". This only opens the form. Title: feat(tools-registry): add strale
 8. Replace the whole description with this text:
 
 DESCRIPTION START
@@ -100,13 +100,12 @@ Installed `strale-ai-sdk` 0.1.0, `ai` 7.1.23 and `zod` 4.6.7 from npm in an empt
 - [ ] Tests have been added / updated (for bug fixes / features)
 - [ ] Documentation has been added / updated (for bug fixes / features)
 - [ ] A _patch_ changeset for relevant packages has been added (for bug fixes / features - run `pnpm changeset` in the project root)
-- [x] I have reviewed this pull request (self-review)
+- [ ] I have reviewed this pull request (self-review)
 DESCRIPTION END
 
-9. Press "Create pull request".
-10. On the new page, open "Commits" and check that the commit says "Verified". If it does not, say so in the report.
+9. STOP. Do not press "Create pull request" on the form. Petter reads the change, ticks "I have reviewed this pull request" and presses it.
 
-Report: the address of the pull request, or the step you stopped at and why.
+Report: that the form is filled in and waits for Petter, or the step you stopped at and why. When Petter has pressed it, report the address of the pull request.
 ~~~~
 
 Then a session sets the register row `vercel-ai-tools-registry` to `open` with that address,

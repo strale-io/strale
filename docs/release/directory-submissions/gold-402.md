@@ -57,9 +57,9 @@ price range has changed. Please replace it with:
 The endpoint is unchanged and answers a 402 without parameters.
 TEXT END
 
-6. Press "Create" (or "Submit new issue").
+6. STOP. Do not press "Create" (or "Submit new issue"). Petter reads the issue and presses it.
 
-Report: the address of the issue, or the step you stopped at and why.
+Report: that the issue is filled in and waits for Petter, or the step you stopped at and why. When Petter has pressed it, report the address of the issue.
 ~~~~
 
 When the entry has changed, a session runs `npm run listings -- --only gold-402-listing` and
