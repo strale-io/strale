@@ -111,8 +111,8 @@ Only where one of the nine covers the exact act, it replaces:
 - in `docs/strategy/2026-12-23-new-tools-standing-approval.md`, the yes one by one for
   known personal-data labels and for tools that read a page the customer names. Free
   tools still need it. It also replaces the condition that a source's terms allow resale,
-  but only for a public source that is not about people, whose terms say nothing
-  (the 72-hour notice ended with DEC-20270102-N). The other conditions for a new tool still hold;
+  but only for a public source that is not about people, whose terms say nothing, and
+  without a wait since DEC-20270102-N. The other conditions for a new tool still hold;
 - in `docs/strategy/2026-12-19-growth-decisions.md`, "Not doing": content marketing;
 - the older price rule: bundles above €1.00 and monthly plans.
 

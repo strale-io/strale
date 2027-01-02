@@ -24,7 +24,7 @@ This page is the procedure. Any session follows it, whether Claude Code or Codex
 - **Signed agreements with a named counterparty.** These are agreements that carry liability, audit rights, an indemnity or a signature. The session prepares the agreement and a one-paragraph summary, then puts it to Petter.
 - **CAPTCHAs.** A session never solves or bypasses a CAPTCHA, and never uses a solving service.
 - **SMS or phone verification**, and **identity checks with personal documents**.
-- **Public posts on social media, and any new account.** Pages, guides and listings where we already have an account, and a new free platform that needs no account and no terms to accept (tell Petter the same day, DEC-20270102-N), follow DEC-20270101-A number 4.
+- **Public posts on social media, and any new account.** Pages, guides and listings where we already have an account, and a new free platform that needs no new account or terms, follow DEC-20270101-A number 4: right away, and tell Petter the same day (DEC-20270102-N).
 - **Writing to customers or prospects.** The customer-data boundary in CHARTER.md is unchanged.
 
 ## Before a sign-up

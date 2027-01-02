@@ -97,7 +97,7 @@ routines:
       Look for demand in public places only: what sells on the x402 lists, Apify, RapidAPI, MCP directories and similar; new official data sources; and, where production's own summaries show it, what people searched for in Strale without finding (as counts, never tied to a customer).
       Pick the best candidates by: a job many already pay for, a source we may use, next to no cost to keep, and a fit with an engine we already have. Proof of demand decides the order, never whether. Leave out what the plan, the catalogue or a closed decision already covers.
       For each, read the source's terms and record them (apps/api/src/lib/vendor-terms.ts). Terms that allow it: start building today with the onboard-capability skill. Terms that say nothing: follow SOURCE_RULES.md. Terms that forbid it: drop it and write why.
-      Do the same for channels: a place where agents or developers find tools and Strale is missing. Prepare the listing from the one set of facts. A new free platform: go ahead and tell Petter the same day (DEC-20270102-N), but stop at terms to accept, accounts and payments.
+      Do the same for channels: a place where agents or developers find tools and Strale is missing. Prepare the listing from the one set of facts. A free platform new to us: list us right away and tell Petter the same day (DEC-20270102-N). Stop for Petter when it needs a new account, new terms or a payment.
       Report in plain language: what was started, what was dropped and why, and what needs Petter.
 
   - id: strale-fixer
