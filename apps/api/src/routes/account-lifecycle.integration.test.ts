@@ -37,6 +37,7 @@ import {
   transactions,
   trialGrants,
   users,
+  walletReservations,
   wallets,
   walletTransactions,
 } from "../db/schema.js";
@@ -226,6 +227,7 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
         await db
           .delete(walletTransactions)
           .where(inArray(walletTransactions.walletId, walletIds));
+        await db.delete(walletReservations).where(inArray(walletReservations.walletId, walletIds));
         await db.delete(wallets).where(inArray(wallets.id, walletIds));
       }
       await db
@@ -1647,25 +1649,50 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     // Cleanup is afterEach's.
   });
 
-  it("closing an empty wallet says nothing about a refund", async () => {
-    const created = await register({ email: emailFor("closure-empty") });
+  /** An account whose whole balance was taken up front by one call, as async and wallet-solution calls do. */
+  async function accountWithBalanceInACall(label: string) {
+    const created = await register({ email: emailFor(label) });
     const { api_key, user_id } = (await created.json()) as { api_key: string; user_id: string };
-    const wallet = await walletOf(user_id);
-    const { debit, lockWalletForUser } = await import("../lib/wallet-service.js");
-    await db.transaction(async (tx) => {
-      const locked = await lockWalletForUser(tx, user_id);
-      await debit(tx, { wallet: locked!, amountCents: wallet!.balanceCents, description: "spent before closing" });
+    const { lockWalletForUser } = await import("../lib/wallet-service.js");
+    const reservations = await import("../lib/wallet-reservations.js");
+    const reservation = await db.transaction(async (tx) => {
+      const wallet = (await lockWalletForUser(tx, user_id))!;
+      return reservations.reserve(tx, {
+        wallet, userId: user_id, amountCents: wallet.balanceCents, transactionId: null, description: "wp11 call",
+      });
     });
+    const close = async () => {
+      const closed = await app.request("http://localhost/v1/auth/me", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${api_key}` },
+      });
+      expect(closed.status).toBe(200);
+      return (await closed.json()) as ClosureReceipt;
+    };
+    return { user_id, reservation, reservations, close };
+  }
 
-    const closed = await app.request("http://localhost/v1/auth/me", {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${api_key}` },
-    });
-    expect(closed.status).toBe(200);
-    const receipt = (await closed.json()) as ClosureReceipt;
+  it("closing an empty wallet says nothing about a refund", async () => {
+    const { reservation, reservations, close } = await accountWithBalanceInACall("closure-empty");
+    await db.transaction((tx) => reservations.capture(tx, { reservationId: reservation.id }));
+
+    const receipt = await close();
     expect(receipt.wallet_status).toBe("balance_zeroed");
     expect(receipt).not.toHaveProperty("unused_balance");
     expect(JSON.stringify(receipt)).not.toMatch(/ask for a refund|refundable/i);
+  });
+
+  it("closing while a paid call runs says its money can still come back", async () => {
+    const { user_id, reservation, reservations, close } = await accountWithBalanceInACall("closure-running");
+
+    const receipt = await close();
+    expectRefundNotice(receipt, user_id, 0);
+    expect(receipt.unused_balance!.message).toContain("A paid call was still running");
+
+    // Why it matters: the call fails after the answer was sent, and its price
+    // lands on the closed wallet.
+    await db.transaction((tx) => reservations.release(tx, { reservationId: reservation.id, reason: "wp11 call failed" }));
+    expect((await walletOf(user_id))!.balanceCents).toBe(reservation.amountCents);
   });
 
   it("the operator path runs the same closure and refuses a second run", async () => {

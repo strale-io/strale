@@ -318,6 +318,26 @@ export async function release(
   return true;
 }
 
+/**
+ * Whether a call that already took its price from this customer's balance is
+ * still unfinished, so `release` could yet return the money. Holds do not
+ * count: they never left the balance.
+ */
+export async function hasOpenDebit(tx: WalletTx, userId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: walletReservations.id })
+    .from(walletReservations)
+    .where(
+      and(
+        eq(walletReservations.userId, userId),
+        eq(walletReservations.mode, "debit"),
+        inArray(walletReservations.state, OPEN_STATES),
+      ),
+    )
+    .limit(1);
+  return !!row;
+}
+
 export interface AbandonedReservation {
   mode: string;
   id: string;

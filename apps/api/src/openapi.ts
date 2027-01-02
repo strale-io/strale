@@ -918,10 +918,10 @@ export const openApiSpec = {
             wallet_status: { type: "string", enum: ["balance_zeroed"] },
             unused_balance: {
               type: "object",
-              description: "Only when the wallet held a balance at closure",
+              description: "Only when the wallet held a balance at closure, or a paid call was still running (`amount_cents` can then be 0)",
               required: ["amount_cents", "currency", "refund_request_deadline", "message"],
               properties: {
-                amount_cents: { type: "integer", description: "The unused balance at closure. Top-up bonus credit and trial credit in it are not refundable." },
+                amount_cents: { type: "integer", description: "The unused balance at closure. The refundable amount is the unused balance minus any top-up bonus credit you received, and never less than zero. Trial credit has no cash value and cannot be redeemed." },
                 currency: { type: "string", enum: ["EUR"] },
                 refund_request_deadline: { type: "string", format: "date", description: "Last day (UTC) to ask for a refund" },
                 message: { type: "string", description: "The same in plain words, with the address to write to" },

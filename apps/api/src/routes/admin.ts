@@ -966,6 +966,9 @@ adminRoute.post("/create-solution", async (c) => {
 // ledger, the whole CLOSURE_PLAN, the same itemised response — behind the
 // admin wall.
 //
+// After closing, send `unused_balance.message` from the answer, when there is
+// one, on to the account holder: nothing else tells them about their balance.
+//
 // The account is named by its email address, the one identifier the operator
 // holds from the holder's message. It goes in the body, never the path, so it
 // does not land in access logs.
