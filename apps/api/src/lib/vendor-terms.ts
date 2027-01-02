@@ -184,12 +184,13 @@ export type VendorTermsRecord = VendorTermsFields & {
     accepted_in?: string;
   }
   | {
-    /** The terms say nothing. Usable only for public data that is not about people, or that comes from
-     *  an official register that names people, after a 72-hour notice (DEC-20270101-A, number 2;
-     *  DEC-20270102-D). vendor-terms:check holds the row to its notice. */
+    /** The terms say nothing. Usable at once, but only for public data that is not about people, or that
+     *  comes from an official register that names people (DEC-20270101-A, number 2; DEC-20270102-D and
+     *  -N). vendor-terms:check holds the row to these fields. */
     resale: "silent"; basis?: never; permission?: never;
-    /** Its line under `## NOTICES` in docs/company/DECISION-QUEUE.md, as "N-<number>". */
-    notice?: string;
+    /** The day Petter was told that this source is used, as "YYYY-MM-DD" in UTC: the day it is taken into
+     *  use. Required as soon as a tool is on the record. */
+    told_petter_on?: string;
     public_source?: boolean;
     about_people?: boolean;
     /** True when about_people is true and the data comes from an official register. */
@@ -235,24 +236,24 @@ export const APPROVED_CALLER_PAGE_TOOLS: Readonly<Record<string, string>> = {
 };
 
 /** What a record must hold for the question whether its tools may be sold. */
-type SaleTerms = Pick<VendorTermsRecord, "resale"> & { hosts?: readonly string[]; notice?: string; accepted_in?: string };
+type SaleTerms = Pick<VendorTermsRecord, "resale"> & { hosts?: readonly string[]; told_petter_on?: string; accepted_in?: string };
 
 const isBarred = (host: string): boolean =>
   findProhibitedTarget(host) !== null || [...PROHIBITED_UPSTREAM_HOSTS.keys()].some((barred) => host === barred || host.endsWith(`.${barred}`));
 
 /**
  * The one rule for the listing job and for `npm run new-tools:check`, which loads this function.
- *   - silent terms count once the record carries its notice;
+ *   - silent terms count once the record says which day Petter was told;
  *   - unverified terms count once the record names the decision in which Petter accepted them, and
  *     none of its hosts is barred;
  *   - prohibited never counts.
- * Production has no docs/, so this reads only the fields. vendor-terms:check keeps a notice that has
- * not run out, and a decision that is missing, superseded or about another tool, off main.
+ * Production has no docs/, so this reads only the fields. vendor-terms:check keeps a silent source
+ * that may not be used, and a decision that is missing, superseded or about another tool, off main.
  */
 export function recordPermitsResale(record: SaleTerms): boolean {
   switch (record.resale) {
     case "permitted": return true;
-    case "silent": return /^N-\d+$/.test(record.notice ?? "");
+    case "silent": return /^\d{4}-\d{2}-\d{2}$/.test(record.told_petter_on ?? "");
     case "unverified": return /^DEC-\d{8}-[A-Z]+$/.test(record.accepted_in ?? "") && !!record.hosts?.length && !record.hosts.some(isBarred);
     default: return false;
   }

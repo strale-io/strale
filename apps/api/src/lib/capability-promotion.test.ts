@@ -161,10 +161,10 @@ describe("sourceTermsFor", () => {
     ["no record, fetches nothing", "not_applicable", [], "no_source"],
     ["a record for another tool", "preferred", [{ capabilities: ["u"], resale: "permitted" as const }], "unrecorded"],
     ["one permitted record", "preferred", [permitted], "permitted"],
-    ["silent terms with a notice", "preferred", [{ ...silent, notice: "N-1" }], "permitted"],
-    ["silent terms without a notice", "preferred", [silent], "not_permitted"],
-    ["silent terms with something else for a notice", "preferred", [{ ...silent, notice: "asked in chat" }], "not_permitted"],
-    ["forbidden terms with a notice", "preferred", [{ ...silent, resale: "prohibited" as const, notice: "N-1" }], "not_permitted"],
+    ["silent terms Petter was told about", "preferred", [{ ...silent, told_petter_on: "2027-01-03" }], "permitted"],
+    ["silent terms Petter was not told about", "preferred", [silent], "not_permitted"],
+    ["silent terms with something else for the day", "preferred", [{ ...silent, told_petter_on: "told in chat" }], "not_permitted"],
+    ["forbidden terms Petter was told about", "preferred", [{ ...silent, resale: "prohibited" as const, told_petter_on: "2027-01-03" }], "not_permitted"],
     ["one permitted and one unverified record", "preferred", [permitted, unverified], "not_permitted"],
     ["unverified terms a decision accepted", "preferred", [accepted], "permitted"],
     ["an accepted record beside one that is not", "preferred", [accepted, unverified], "not_permitted"],
@@ -174,7 +174,7 @@ describe("sourceTermsFor", () => {
     ["an accepted record under a host we may not use", "preferred", [{ ...accepted, hosts: ["v2.api.llama.fi"] }], "not_permitted"],
     ["an accepted record on a blocklisted site", "preferred", [{ ...accepted, hosts: ["api.linkedin.com"] }], "not_permitted"],
     ["forbidden terms with a decision", "preferred", [{ ...accepted, resale: "prohibited" as const }], "not_permitted"],
-    ["silent terms with a decision but no notice", "preferred", [{ ...accepted, resale: "silent" as const }], "not_permitted"],
+    ["silent terms with a decision, but Petter was not told", "preferred", [{ ...accepted, resale: "silent" as const }], "not_permitted"],
   ])("%s", (_label, lane, register, expected) => {
     expect(sourceTermsFor("t", lane, register)).toBe(expected);
   });

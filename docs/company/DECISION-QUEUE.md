@@ -1216,7 +1216,7 @@ Data from an official register that names people follows the same 72-hour notice
 - **DQ-54**, `brazilian-company-data`: goes back on sale, reading OpenCNPJ.
 - **DQ-56**, `whois-lookup` and `domain-age-check`: the nine endings read from the registries' official services (.com, .net, .org, .info, .ai, .dev, .app, .in, .sg) stay.
 *Why:* nothing in these terms forbids our use, each call reads one answer, and the source is named.
-*What remains:* put the Brazilian lookup back on sale; take the .com and .net WHOIS backup, whose notice forbids our use, out of `domain-age-check`; give a 72-hour notice before more endings on the same terms are added. The five endings whose terms forbid it, and Hacker News, are in the entry above.
+*What remains:* put the Brazilian lookup back on sale; take the .com and .net WHOIS backup, whose notice forbids our use, out of `domain-age-check`; tell Petter the same day when more endings on the same terms are added (DEC-20270102-N, which ended the 72-hour notice for these sources). The five endings whose terms forbid it, and Hacker News, are in the entry above.
 *How you'd reverse it:* say which source to stop; its tool is paused the same day.
 
 **Offering Strale in your product: customers who already do** · `decided` · owner Petter · 2027-01-01
@@ -1695,25 +1695,13 @@ in today's handoff.
 
 ## NOTICES
 
-Changes that go live unless Petter objects within 72 hours (DEC-20270101-A). One line each,
-starting `**N-<number>**`: what changes, with the old and new text or the source's terms, and
-when the time ends. How it works: `docs/strategy/2027-01-01-standing-permissions.md`.
+Corrections on our privacy, security, method and compliance pages that go live unless Petter objects
+within 72 hours (DEC-20270101-A, number 5). One line each, starting `**N-<number>**`: what changes,
+with the old and new text, and when the time ends in Stockholm time. An objection or a question goes
+on the line the same day and stops the clock. How it works:
+`docs/strategy/2027-01-01-standing-permissions.md`.
 
-A source whose terms say nothing has a fixed form, because `scripts/source-notices.mjs` reads it
-before its tool may go live. Nothing may be added to the line:
-
-    **N-<number>** · `no objection` · source: <host>, <host> · public, not about people · ends <YYYY-MM-DD HH:MM> Stockholm time · terms: <terms_url> says nothing about reuse
-
-For data from an official register that names people, write "public, official register that names
-people" where the form says "public, not about people" (DEC-20270102-D). Nothing else changes.
-
-What the terms do say goes in the message to Petter and in the source's record. The line must stand on
-main, unchanged, for 72 hours. When Petter objects or asks something, replace `no objection` with
-`objection` or `open question` the same day; that stops the clock. Any other mention of the number in
-this file stops it too, so write about a notice by its number, and only when it must stop. Put
-`no objection` back, and take the other mentions away, only when Petter has withdrawn the objection
-or has had an answer and says so; 72 new hours start then.
+A new free platform, and a source whose terms say nothing, need no line here: agents go ahead and
+tell Petter the same day (DEC-20270102-N).
 
 None yet.
-
-<!-- Notices below, one to a line and nothing else. -->

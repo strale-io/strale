@@ -15,7 +15,7 @@ before launch.
 | What the source's terms say | What we do | Decision |
 |---|---|---|
 | They allow automated reading, commercial use and passing the answer on (in the site's terms, or in the licence or API terms that cover the data) | Sell it, if nothing under "Still Petter's" or "Never" applies | DEC-20261023-A, DEC-20261223-A, DEC-20270101-A (2) |
-| They say nothing, and the data is public and not about people | Sell it, and tell Petter the same day | DEC-20270102-N |
+| They say nothing, and the data is public and not about people | Sell it, and tell Petter the same day (`told_petter_on` in the record) | DEC-20270102-N |
 | They say nothing, and the data comes from an official register that names people | The same: sell it, and tell Petter the same day | DEC-20270102-D, DEC-20270102-N |
 | They say nothing, and the data is about people in any other way | Ask Petter | DEC-20270101-A (2, 3) |
 | They forbid any of it | Never, unless the source gives written permission. Sessions draft that request; Petter sends it | DEC-20261023-A, DEC-20270101-A (2) |

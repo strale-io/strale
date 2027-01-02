@@ -38,7 +38,7 @@ flagship (DEC-20261023-B).
    - **Petter's standing yes covers nine areas** (DEC-20270101-A). Read the limits first in
      `docs/strategy/2027-01-01-standing-permissions.md`: reviewed changes going live; tools;
      known personal-data labels; pages, guides and listings; corrections; prices; partner
-     rewards; new versions of our packages; small trials. Some need a 72-hour notice. Also
+     rewards; new versions of our packages; small trials. Some corrections need a 72-hour notice. Also
      covered: refunds, retries, quarantine, promotion, €50 a week. A new tool still meets
      DEC-20261223-A's conditions, and `npm run new-tools:check` must pass.
    - **Only Petter decides:** signatures, accounts, terms, identity checks; anything legally

@@ -5,8 +5,9 @@
  * per-tool yes, on four conditions he named: its terms are checked, it has
  * relevant tests, the website gets updated, and the external text gets updated.
  * This file is those conditions, plus the price floor, as code. DEC-20270101-A
- * widened it: a source whose terms say nothing may pass after a 72-hour notice
- * (source-notices.mjs), and a tool may read a page the caller names.
+ * widened it: a source whose terms say nothing may pass (source-notices.mjs;
+ * Petter is told the same day, DEC-20270102-N), and a tool may read a page the
+ * caller names.
  *
  * A tool is new when its slug is in no manifest at the merge base with main.
  * Existing tools are never failed; `--all` counts how they would do.
@@ -20,7 +21,7 @@ import { parse as parseYaml } from "yaml";
 import { REGISTER as TERMS_REGISTER } from "./check-vendor-terms.mjs";
 import { sourceIndex, upstreamsOf } from "./new-tool-upstreams.mjs";
 import { acceptanceProblems } from "./source-acceptances.mjs";
-import { noticeProblems, queueOnMain } from "./source-notices.mjs";
+import { isoDay, silentUseProblems } from "./source-notices.mjs";
 
 /** The listing job's own rule, blocklists included, so that the two cannot disagree about a record. */
 export const { recordPermitsResale, sourceTermsFor } = await tsImport("../apps/api/src/lib/vendor-terms.ts", import.meta.url);
@@ -45,8 +46,6 @@ const CASES = {
 const UNBILLED_PROBES = new Map([["anthropic", "/v1/models"]]);
 
 const filled = value => typeof value === "string" && value.trim().length > 0;
-const isoDay = value => filled(value) && /^\d{4}-\d{2}-\d{2}$/.test(value)
-  && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 
 // ── inputs ──────────────────────────────────────────────────────────────────
 
@@ -166,9 +165,8 @@ export async function loadContext(root, now = new Date()) {
   const sources = sourceIndex(root);
   const found = new Map();
   return {
-    root, now, today: now.toISOString().slice(0, 10),
+    root, today: now.toISOString().slice(0, 10),
     read: path => readFileSync(join(root, path), "utf8"),
-    queueOnMain: () => queueOnMain(root, now),
     upstreams: slug => { if (!found.has(slug)) found.set(slug, upstreamsOf(slug, sources)); return found.get(slug); },
     terms: JSON.parse(readFileSync(join(root, TERMS_REGISTER), "utf8")),
     deactivated: deactivatedSlugs(root),
@@ -262,7 +260,7 @@ export function checkTerms({ slug, manifest }, ctx) {
     const silent = record.resale === "silent";
     const named = record.accepted_in !== undefined;
     if (silent) {
-      for (const why of noticeProblems(record, { read: ctx.read, onMain: ctx.queueOnMain, register: ctx.terms, now: ctx.now })) fail("NOTICE_NOT_SETTLED", `${record.vendor}: ${why}`);
+      for (const why of silentUseProblems(record, { read: ctx.read, register: ctx.terms, today: ctx.today })) fail("SILENT_TERMS_NOT_READY", `${record.vendor}: ${why}`);
     } else if (!recordPermitsResale(record)) fail("RESALE_NOT_PERMITTED", `${record.vendor}: resale is "${record.resale}"`);
     const against = named ? acceptanceProblems(record, { read: ctx.read }) : [];
     for (const why of against) fail("ACCEPTANCE_NOT_VALID", `${record.vendor}: ${why}`);

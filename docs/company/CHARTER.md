@@ -372,7 +372,7 @@ reversibility, which was the earlier draft's conceptual error:
   that day stays until Petter answers it.*
 - **`preauthorized_notice`** — already inside acts-alone authority; queued only
   so Petter can object first. Executes after the stated window (default 48h)
-  unless he says otherwise. A notice under DEC-20270101-A runs for 72 hours.
+  unless he says otherwise. A notice under DEC-20270101-A, number 5, runs for 72 hours.
 
 If an item's class is unclear, it is `approval_required`. Every entry carries
 an explicit UTC deadline, an owner, and — once acted on — what was done.

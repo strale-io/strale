@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "ee2f911e3a52e980104cbef82efdffb9b432a11f4ec2ef72025558213bdc8092",
+      "sha256": "d068c73daa7a7ffb2bd467b88e43b393dcdecaf5793b47476aecfe67cd3d6788",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -230,7 +230,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "d68f5c892e1c8d71ed26da13837f366a48c1865a030efea11136b40919c3d589",
+      "sha256": "c3112a3e29d7920bf278d2d9b93eb22315e10a75b4e7311f2bde5b843b389385",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -259,11 +259,9 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "a8e5a61fd15a3c05f05bbd326a336322f27ead27636d1253615cbb6503f59fcc",
+      "sha256": "154719ae61f5adb19654c8b92c8880d22511b97137987f1c6a8abe969f9aa06d",
       "detected_references": [
-        ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
-        ".claude/skills/onboard-capability/SKILL.md",
         ".github/workflows/ci.yml",
         ".github/workflows/m3-digest-shadow.yml",
         ".gitignore",
@@ -287,7 +285,6 @@
         "apps/api/src/lib/seller-rank.ts",
         "apps/api/src/lib/vendor-terms.data.json",
         "apps/api/src/lib/vendor-terms.test.ts",
-        "apps/api/src/lib/vendor-terms.ts",
         "apps/api/src/routes/admin.ts",
         "apps/api/src/startup-migrations/blocks/0085-actor-identity.ts",
         "apps/api/src/startup-migrations/blocks/0149-publish-dilisense-source-text.ts",
@@ -390,7 +387,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "bc1d948548246b9d9f1c6cc832d537ed58400e4179273a404e88375186b8477d",
+      "sha256": "2792d39395cb4f59079d07668aba38ab15240e5823609b7b941794626821b019",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/skills/onboard-capability/SKILL.md",

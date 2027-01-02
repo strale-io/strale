@@ -8,12 +8,10 @@ import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { acceptanceProblems } from './source-acceptances.mjs';
-import { noticeProblems, queueOnMain, silentProblems } from './source-notices.mjs';
+import { isoDay, silentProblems, silentUseProblems } from './source-notices.mjs';
 
 export const REGISTER = 'apps/api/src/lib/vendor-terms.data.json';
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
-const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
-  && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 const repoPath = path => nonempty(path) && !isAbsolute(path) && !path.includes('\\')
   && !path.split('/').some(part => part === '..' || part === '.') && !/^[a-z]+:/i.test(path);
 
@@ -43,17 +41,17 @@ export function checkRecords(records, read) {
     const fail = message => errors.push(`${r.vendor}: ${message}`);
     if (!['permitted', 'prohibited', 'unverified', 'silent'].includes(r.resale)) fail('invalid resale');
     if (r.resale === 'permitted' && !['published_terms', 'written_permission'].includes(r.basis)) fail('permitted row needs basis');
-    // Terms that say nothing. checkRepository reads the notice itself, which needs Git.
-    if (r.notice !== undefined && r.resale !== 'silent') fail('a notice belongs only to a row whose terms say nothing (silent)');
-    if (r.resale === 'silent' && r.capabilities?.length && (!/^N-\d+$/.test(r.notice ?? '') || r.public_source !== true
+    // Terms that say nothing. checkRepository asks the rest (silentUseProblems). The listing job trusts told_petter_on.
+    if (r.told_petter_on !== undefined && r.resale !== 'silent') fail('told_petter_on belongs only to a row whose terms say nothing (silent)');
+    if (r.resale === 'silent' && r.capabilities?.length && (!isoDay(r.told_petter_on) || r.public_source !== true
       || !(r.about_people === false || (r.about_people === true && r.official_register === true)))) {
-      fail('a silent row in use needs notice, public_source: true and about_people: false, or official_register: true when it names people (DEC-20270101-A, number 2; DEC-20270102-D)');
+      fail('a silent row in use needs told_petter_on, public_source: true and about_people: false, or official_register: true when it names people (DEC-20270102-D and -N)');
     }
     // Terms that leave resale open, which Petter accepted in a decision. The listing job trusts this field.
     if (r.accepted_in !== undefined) for (const why of acceptanceProblems(r, { read })) fail(why);
     if (r.basis === 'written_permission' || r.permission !== undefined) {
       const p = r.permission;
-      if (!p || !date(p.received_on) || !date(p.accepted_on) || p.accepted_by !== 'petter'
+      if (!p || !isoDay(p.received_on) || !isoDay(p.accepted_on) || p.accepted_by !== 'petter'
         || !nonempty(p.from) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.from)
         || !nonempty(p.condition) || !decision(p.decision_ref) || !evidence(p.evidence_path)
         || !Array.isArray(p.reopen_only_if) || !p.reopen_only_if.length || !p.reopen_only_if.every(nonempty)) {
@@ -128,8 +126,8 @@ export function checkRepository(root, now = new Date()) {
     for (const r of silent) errors.push(...silentProblems(r, { registers, register: working, decisions }).map(why => `${r.vendor}: ${why}`));
   }
   for (const r of silent.filter(row => row.capabilities?.length)) {
-    const problems = noticeProblems(r, { read: disk, onMain: () => queueOnMain(root, now), register: working, now });
-    errors.push(...problems.map(why => `${r.vendor}: ${why}. After an objection, pause the tools on this row and change its resale`));
+    const problems = silentUseProblems(r, { read: disk, register: working, today: now.toISOString().slice(0, 10) });
+    errors.push(...problems.map(why => `${r.vendor}: ${why}`));
   }
   errors.push(...checkDowngrades(before, working, disk, newSince(base)),
     ...checkDowngrades(head, working, disk, newSince('HEAD')));

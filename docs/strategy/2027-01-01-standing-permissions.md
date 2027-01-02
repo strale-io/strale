@@ -81,10 +81,10 @@ This section is the session's reading, not Petter's words.
   source whose terms say nothing (number 2) no longer wait 72 hours. Agents go ahead and tell
   Petter the same day. They still stop at terms to accept, accounts, payments and sources that
   forbid resale. The 72 hours in number 5 stay.
-- **A notice** ("72 hours to object") is a message to Petter in chat and a line under
+- **A notice** ("72 hours to object", now only for number 5) is a message to Petter in chat and a line under
   `## NOTICES` at the end of `docs/company/DECISION-QUEUE.md`, starting `**N-<number>**`
-  (not `DQ-`, which the digest reads as a queue entry). Both hold the old and new text, or the source's terms, or the platform and what we will post there, and
-  the time it ends in Stockholm time. The clock starts when both exist. An objection
+  (not `DQ-`, which the digest reads as a queue entry). Both hold the old and new text, and the
+  time it ends in Stockholm time. The clock starts when both exist. An objection
   or a question that is still open stops it. No other silence counts as a yes.
 - **Risky changes go one at a time.** Review today uses one company's model. So a
   change that touches money, privacy or security goes live alone and is checked in
@@ -111,8 +111,8 @@ Only where one of the nine covers the exact act, it replaces:
 - in `docs/strategy/2026-12-23-new-tools-standing-approval.md`, the yes one by one for
   known personal-data labels and for tools that read a page the customer names. Free
   tools still need it. It also replaces the condition that a source's terms allow resale,
-  but only for a public source that is not about people, whose terms say nothing, and
-  after the 72-hour notice. The other conditions for a new tool still hold;
+  but only for a public source that is not about people, whose terms say nothing
+  (the 72-hour notice ended with DEC-20270102-N). The other conditions for a new tool still hold;
 - in `docs/strategy/2026-12-19-growth-decisions.md`, "Not doing": content marketing;
 - the older price rule: bundles above €1.00 and monthly plans.
 
