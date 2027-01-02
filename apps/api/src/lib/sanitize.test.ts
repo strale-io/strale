@@ -49,6 +49,8 @@ describe("sanitizeFailureReason — still strips what it should", () => {
     const out = sanitizeFailureReason('Failed query: update "transactions" set "status" = $1\nparams: completed,Anna Berg');
     expect(out).toBe("Our database did not answer");
     expect(sanitizeFailureReason(out)).toBe(out);
+    expect(sanitizeFailureReason('Execution error: Failed query: select "email" from "users"\nparams: Anna Berg'))
+      .toBe("Execution error: Our database did not answer");
   });
   it("strips an internal infrastructure hostname", () => {
     const out = sanitizeFailureReason("connect ECONNREFUSED chromium.railway.internal:8080");
