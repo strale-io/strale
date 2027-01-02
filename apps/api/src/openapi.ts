@@ -13,6 +13,8 @@ import { ACCOUNT_SPEND_LIMIT_MAX_CENTS, ACCOUNT_SPEND_LIMIT_MIN_CENTS } from "./
 import { TOPUP_BONUS_TIERS } from "./lib/topup-bonus.js";
 import { monitorsLaunched } from "./lib/monitors/config.js";
 import { monitorPaths, monitorsTag } from "./openapi-monitors.js";
+import { checkAListLive } from "./lib/lists/config.js";
+import { listPaths, listsTag } from "./openapi-lists.js";
 /**
  * OpenAPI 3.1.0 specification for the Strale API.
  *
@@ -228,6 +230,7 @@ export const openApiSpec = {
     { name: "suggest", description: "AI-powered capability suggestions" },
     { name: "discovery", description: "Agent discovery endpoints" },
     ...(monitorsPublished ? [monitorsTag] : []),
+    ...(checkAListLive() ? [listsTag] : []),
   ],
   components: {
     securitySchemes: {
@@ -395,6 +398,7 @@ export const openApiSpec = {
   paths: {
     ...additionalPublicPaths,
     ...(monitorsPublished ? monitorPaths(errorResponse) : {}),
+    ...(checkAListLive() ? listPaths(errorResponse) : {}),
     "/v1/api-keys": {
       post: {
         tags: ["auth"], summary: "Create an additional API key",

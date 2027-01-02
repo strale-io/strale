@@ -37,8 +37,8 @@ const problem = (text: string, tool = email, wanted?: string) => {
 const known = (p: ListPlan) => ({ delimiter: p.delimiter, hasHeader: p.hasHeader, column: p.column });
 const done = (...cells: string[]): ItemAnswer => ({ state: "done", cells, error: null, checkedAt: "2027-01-01 10:00:00" });
 
-it("is switched off", () => {
-  expect(CHECK_A_LIST_LIVE).toBe(0);
+it("is switched on", () => {
+  expect(CHECK_A_LIST_LIVE).toBe(1);
 });
 
 describe("reading a file", () => {
@@ -160,7 +160,7 @@ describe("the download", () => {
       "Olle;A@b.se;Domain accepts email;;No;;2027-01-01 10:00:00",
       "Tom;;Not checked;The cell is empty.;;;",
       "Per;p@q.se;Could not be checked;The lookup timed out. Not charged.;;;",
-      "Eva;e@f.se;Not checked;The list stopped before this row.;;;",
+      "Eva;e@f.se;Not checked;The list had not reached this row when this file was made.;;;",
       "",
     ]);
   });

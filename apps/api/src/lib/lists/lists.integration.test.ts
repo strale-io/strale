@@ -264,7 +264,7 @@ describeMaybe("check a list — real wallet path", () => {
     await drain();
     expect((await items(id)).map((i) => i.state)).toEqual(["done", "queued", "queued"]);
     expect(await balance(userId)).toBe(97);
-    expect((await call(apiKey, "GET", `/lists/${id}/file`)).text).toContain("The list stopped before this row.");
+    expect((await call(apiKey, "GET", `/lists/${id}/file`)).text).toContain("The list had not reached this row when this file was made.");
 
     await call(apiKey, "POST", `/lists/${id}/start`, JSON.stringify({ max_total_price_cents: 9 }));
     await drain();

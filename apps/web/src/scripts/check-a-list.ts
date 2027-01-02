@@ -253,6 +253,8 @@ if (root) {
     if (unstarted === l.id) unstarted = null;
     fileInput.value = "";
     startOver();
+    // So that "Your lists" does not go on saying "Not started".
+    void refreshAccount().catch(() => {});
   }));
   stop.addEventListener("click", () => during(stop, currentError, async () => {
     show(await listOf(post(`/lists/${list!.id}/stop`)), true);

@@ -72,8 +72,8 @@ export function paidFor(l: List): string {
 /** What else a buyer should know before starting, one sentence each. */
 export function quoteNotes(l: List): string[] {
   const notes: string[] = [];
-  const empty = l.rows - l.rows_to_check;
-  if (empty > 0) notes.push(`${n(empty)} ${empty === 1 ? "row has" : "rows have"} an empty cell in this column and will not be checked or charged.`);
+  const empty = l.rows - l.rows_to_check; // empty, or longer than LIST_MAX_VALUE_CHARS
+  if (empty > 0) notes.push(`${n(empty)} ${empty === 1 ? "row has" : "rows have"} no value to check in this column: the cell is empty or too long. ${empty === 1 ? "It is" : "They are"} not checked or charged.`);
   if (l.rows_to_check > l.checks) notes.push("Some values appear more than once. Each is checked once, and every row gets its answer.");
   if (l.unlikely) notes.push(`${things(l.check, l.unlikely).replace(/^(\S+) .*/, "$1")} of them ${l.unlikely === 1 ? "does" : "do"} not look like ${l.check === "iban" ? "an IBAN" : l.check === "website" ? "a website" : "an email address"}. They are checked like the rest.`);
   if (l.free_calls) {
@@ -119,7 +119,9 @@ const LABEL: Record<List["status"], string> = { quoted: "Not started", running: 
 /** One row under "Your lists". */
 export function rowWords(l: List): { title: string; meta: string } {
   const day = new Date(l.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  return { title: things(l.check, l.checks), meta: `${LABEL[l.status]} · uploaded ${day} · ${centsToEur(l.charged_cents)} charged` };
+  // While it runs the charge grows, and only the card above this row follows it.
+  const charged = l.status === "running" ? "" : ` · ${centsToEur(l.charged_cents)} charged`;
+  return { title: things(l.check, l.checks), meta: `${LABEL[l.status]} · uploaded ${day}${charged}` };
 }
 
 export function deletedOn(l: List): string {

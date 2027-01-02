@@ -23,7 +23,7 @@ const list = (over) => ({
 const file = { name: 'Kunder.csv', mimeType: 'text/csv', buffer: Buffer.from('Name,Email\nA,a@example.org\nB,b@example.org\n') };
 
 /** `answer(method, path, body)` gives the reply; every call is recorded. */
-async function open(answer, slowBalance = false) {
+async function open(answer, slowBalance = false, history = () => []) {
   const browser = await chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
   const page = await browser.newPage();
   const calls = [];
@@ -36,7 +36,7 @@ async function open(answer, slowBalance = false) {
       if (slowBalance && calls.filter((c) => c.endsWith('/wallet/balance')).length > 1) return;
       return r.fulfill({ json: { balance_cents: 200 } });
     }
-    if (path === '/lists' && req.method() === 'GET') return r.fulfill({ json: { lists: [] } });
+    if (path === '/lists' && req.method() === 'GET') return r.fulfill({ json: { lists: history() } });
     return r.fulfill(answer(req.method(), path, req.postData()));
   });
   await page.goto('https://strale.io/check-a-list');
@@ -76,6 +76,20 @@ test('Start works at once, also while the page still fetches the balance', async
     await page.locator('[data-start]').click();
     await page.getByRole('heading', { name: 'Your file is ready' }).waitFor({ timeout: 5000 });
     assert.equal(calls.filter((c) => c.endsWith('/start')).length, 1);
+  } finally { await browser.close(); }
+});
+
+test('a started list does not stay "Not started" under "Your lists"', async () => {
+  let now = list();
+  const { browser, page } = await open((_method, path) => {
+    if (path.endsWith('/start')) now = list({ status: 'running' });
+    return { json: { list: now } };
+  }, false, () => [now]);
+  try {
+    await see(page);
+    await page.locator('[data-history-rows]', { hasText: 'Not started' }).waitFor();
+    await page.locator('[data-start]').click();
+    await page.locator('[data-history-rows]', { hasText: 'Running' }).waitFor({ timeout: 2000 });
   } finally { await browser.close(); }
 });
 

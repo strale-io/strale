@@ -1,7 +1,9 @@
-Intent: let someone with a spreadsheet, or an agent with one API call, check up to 1,000 emails, IBANs or websites at today's prices. Built and switched off.
+Intent: let someone with a spreadsheet, or an agent with one API call, check up to 1,000 emails, IBANs or websites at today's prices. Switched on by Petter on 2 January 2027
+("turn it on but also show me the page").
 
-- **Switch:** `CHECK_A_LIST_LIVE` in `apps/api/src/lib/lists/config.ts`. At 0 the page is not built and `/v1/lists` answers 404. Turning
-  it on needs Petter's yes to the page's sentences, and the routes moved from `openapi-internal-routes.ts` to the public API document.
+- **Switch:** `CHECK_A_LIST_LIVE` in `apps/api/src/lib/lists/config.ts`. At 0 the page is not built, `/v1/lists` answers 404 and the
+  API document leaves the routes out. They are described in `openapi-lists.ts`. Switching off: set it to 0 and list the routes in
+  `openapi-internal-routes.ts` again (a test says so).
 - **How it charges:** each call is one ordinary `POST /v1/do` with its own idempotency key, so a repeat after a crash returns the
   stored answer and never a second charge. A list never costs more than the total the buyer confirmed. What it cost is read from the
   calls' transactions, not kept a second time.
@@ -25,4 +27,6 @@ Intent: let someone with a spreadsheet, or an agent with one API call, check up 
   `x402-discovery-metadata.ts` and the stored health check, which still passes but now answers `valid: false`) and the bundle
   examples in the database (`john@`, `sales@`). They need one change together, with a migration.
 - **Left out:** VAT numbers. No terms on file say that the EU's VIES service may be used in bulk. Domain age: registries limit automated volume.
-- **Open for Petter:** email lists at the bulk price, 7 days, the sentences.
+- **Not linked yet:** the page is in no menu and no sitemap, and is `noindex`, so a person reaches it only by its address.
+- **Open for Petter:** where the page is linked from, and one sentence on the Privacy page: its section 6 gives one storage time for
+  everything sent to the API, and a checked list goes sooner (7 days; 24 hours if it is not started).

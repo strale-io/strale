@@ -14,7 +14,7 @@
  * writing down why it is retained.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -163,10 +163,24 @@ describe("buildClosureSummary", () => {
     expect(total).toBe(CLOSURE_PLAN.filter((r) => !r.feature || r.feature()).length);
   });
 
-  it("does not name a feature that is not launched, and still clears it", () => {
-    const hidden = CLOSURE_PLAN.filter((r) => r.feature).map((r) => r.table);
-    expect(hidden).toEqual(["check_lists", "check_list_items"]);
-    expect(JSON.stringify(buildClosureSummary())).not.toMatch(/check_list|list checked/);
+  it("says that checked lists are deleted, now that they are launched", () => {
+    const switched = CLOSURE_PLAN.filter((r) => r.feature).map((r) => r.table);
+    expect(switched).toEqual(["check_lists", "check_list_items"]);
+    const s = buildClosureSummary();
+    for (const table of switched) expect(JSON.stringify(s.deleted)).toContain(table);
+    expect(JSON.stringify(s.disclosures)).toMatch(/list checked/);
+  });
+
+  it("does not name a feature that is switched off", async () => {
+    vi.resetModules();
+    vi.doMock("./lists/config.js", async (importOriginal) => ({ ...(await importOriginal<object>()), checkAListLive: () => false }));
+    try {
+      const off = await import("./account-closure.js");
+      expect(JSON.stringify(off.buildClosureSummary())).not.toMatch(/check_list|list checked/);
+    } finally {
+      vi.doUnmock("./lists/config.js");
+      vi.resetModules();
+    }
   });
 
   it("carries the per-item reasons rather than one undifferentiated paragraph", () => {
