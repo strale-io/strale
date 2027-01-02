@@ -236,7 +236,7 @@ input" heuristic 400s paid traffic after payment verification (PR #171, 2026-08-
 error-response examples are agent instructions (a generated `true` for default-less booleans handed every 400 recipient `allow_low_confidence: true`). ~45 either-or manifests
 still need `anyOf`.
 
-**Auto-promotion cadence: "a green week" is only true for `free_unlimited`.** `lib/capability-promotion.ts` needs >= 40 results over >= 5 distinct days at >= 95%,
+**Auto-promotion cadence: "a green week" is only true for `free_unlimited`.** (New tools from 2027-01-02 on, and the 15 that were waiting then, follow DEC-20270102-B instead: `jobs/same-day-launch.ts`. This is the older job, for every other hidden tool.) `lib/capability-promotion.ts` needs >= 40 results over >= 5 distinct days at >= 95%,
 `known_answer` green and most recent a pass, trailing 24h >= 95%, max 3 promotions per run. `jobs/test-scheduler.ts` takes `GREATEST(tier interval, cost_class floor, status
 floor, canary floor)`: `free_unlimited` (or NULL) is 1 h (~2 days, 5 distinct days binds); `free_quota` adds a 24 h floor (tier C 72 h, ~4.3 results/day, ~9-10 days);
 `paid_with_free_tier` 72 h. Trap: `onboard.ts` generated `dependency_health` rules `{"checks":[{"field":"status","operator":"not_null"}]}` for outputs with no `status` field,

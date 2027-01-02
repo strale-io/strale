@@ -1,3 +1,4 @@
+import { SAME_DAY_RULE } from "./same-day-launch.js";
 import { sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { CUSTOMER_CONTENT_CLEAR_SQL } from "./customer-content.js";
@@ -297,6 +298,13 @@ export const DURABLE_OVERRIDE_ROW = sql`(human_override AND event_type IN (${sql
 )}))`;
 
 /**
+ * The launches and takedowns of DEC-20270102-B. They say which tools on sale
+ * must be taken off when a test fails twice in a row, so they are kept as long
+ * as an override: without the launch, a tool would quietly leave the rule.
+ */
+export const SAME_DAY_LAUNCH_ROW = sql`(event_type = ${"capability_promotion"} AND details->>'rule' = ${SAME_DAY_RULE})`;
+
+/**
  * Types deliberately NOT in the list above, with the reason, because the first
  * version of this change added five of them on a reading of their reply-webhook
  * writers alone and an independent review found that reading incomplete:
@@ -414,7 +422,7 @@ async function purgeHealthMonitorEvents(
       DELETE FROM health_monitor_events
       WHERE id IN (
         SELECT id FROM health_monitor_events
-        WHERE CASE WHEN ${DURABLE_OVERRIDE_ROW}
+        WHERE CASE WHEN ${DURABLE_OVERRIDE_ROW} OR ${SAME_DAY_LAUNCH_ROW}
                    THEN created_at < ${durableCutoff.toISOString()}::timestamptz
                    ELSE created_at < ${cutoff.toISOString()}::timestamptz
               END

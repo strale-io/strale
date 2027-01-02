@@ -130,3 +130,8 @@ jobs:
     title: Daily website rebuild
     runs_as: github-action
     where: .github/workflows/web-daily-rebuild.yml
+
+  - id: web-catalogue-refresh
+    title: Hourly website rebuild when the tools on sale changed
+    runs_as: github-action
+    where: .github/workflows/web-catalogue-refresh.yml

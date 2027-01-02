@@ -67,6 +67,7 @@ import { sourceTermsFor } from "../lib/vendor-terms.js";
 import { shouldExecuteAsync } from "../lib/execution-routing.js";
 import { logError, logWarn } from "../lib/log.js";
 import { registerJobSync } from "../lib/job-coordinator.js";
+import { isCovered, TAKEN_OFF } from "../lib/same-day-launch.js";
 
 const STARTUP_DELAY_MS = 20 * 60 * 1000; // after the floor's 15min, so the two never race a boot
 const INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -208,7 +209,7 @@ const PRE_LISTING_MOVE = "^(draft|validating|probation) → (draft|validating|pr
  * bypasses one but not the other.
  */
 export const LISTING_EVENT_MATCH_SQL = `(   (e.event_type = 'quality_floor'        AND e.action_taken = 'quarantined' AND e.details->>'mode' = 'enforce')
-        OR (e.event_type = 'capability_promotion' AND e.action_taken LIKE 'promoted%' AND e.details->>'mode' = 'enforce')
+        OR (e.event_type = 'capability_promotion' AND (e.action_taken LIKE 'promoted%' OR e.action_taken = '${TAKEN_OFF}') AND e.details->>'mode' = 'enforce')
         OR (e.event_type = 'lifecycle_transition' AND (e.action_taken LIKE 'Unpublished%'
                                                     OR e.action_taken LIKE 'Suspended%'
                                                     OR e.action_taken LIKE 'Published%'
@@ -234,7 +235,7 @@ export function isListingStateEvent(
     return actionTaken === "quarantined" && detailsMode === "enforce";
   }
   if (eventType === "capability_promotion") {
-    return actionTaken.startsWith("promoted") && detailsMode === "enforce";
+    return (actionTaken.startsWith("promoted") || actionTaken === TAKEN_OFF) && detailsMode === "enforce";
   }
   if (eventType === "lifecycle_transition") {
     return (
@@ -377,7 +378,21 @@ export async function runCapabilityPromotionOnce(): Promise<{
       // LEFT JOIN on test_results: a capability with zero results must still
       // appear, as a zero-evidence row the core rejects — an INNER JOIN would
       // make "never tested" indistinguishable from "not a candidate".
-      const rows = await sql.unsafe<PromotionEvidenceRow[]>(PROMOTION_EVIDENCE_SQL);
+      const evidence = await sql.unsafe<PromotionEvidenceRow[]>(PROMOTION_EVIDENCE_SQL);
+      // New tools go on sale by DEC-20270102-B alone (jobs/same-day-launch.ts).
+      // Left in here, one would also go on sale after a green week without a
+      // real call, and one that rule took off would be flagged every day.
+      const added = await sql.unsafe<Array<{ slug: string; created_at: Date | string }>>(
+        "SELECT slug, created_at FROM capabilities WHERE visible = false",
+      );
+      const createdAt = new Map(added.map((r) => [r.slug, new Date(r.created_at)]));
+      const rows = evidence.filter((r) => !isCovered({
+        slug: r.slug,
+        createdAt: createdAt.get(r.slug) ?? new Date(0),
+        visible: r.visible,
+        lifecycleState: r.lifecycle_state,
+        lastListingEvent: r.last_listing_event,
+      }));
 
       const decisions = evaluatePromotion(toPromotionStats(rows), DEFAULT_PROMOTION_CONFIG);
       const promoted: string[] = [];
@@ -528,24 +543,6 @@ class PromotionRaced extends Error {
   }
 }
 
-/**
- * Lists the two openFDA tools that the tick above cannot reach (block 0212 says
- * why) on the day their green week is done, not at the first deploy after it.
- * The block asks the same questions as at boot and records each tool, so
- * running it here and at boot is safe. A failure is logged and never stops the
- * promotion tick. Remove this once both tools are recorded.
- */
-export async function runDailyListing(): Promise<void> {
-  try {
-    // Imported here because the block imports this file's evidence query.
-    const { runMigration0212_listUsOpenFdaTools } = await import("../startup-migrations/blocks/0212-list-us-openfda-tools.js");
-    const { outcome, rows_affected } = await getDb().transaction((tx) => runMigration0212_listUsOpenFdaTools(tx));
-    logWarn("capability-promotion-openfda-listing", outcome, { rows_affected });
-  } catch (err) {
-    logError("capability-promotion-openfda-listing-failed", err);
-  }
-}
-
 export function startCapabilityPromotion(): void {
   // WP10 (CR-08): cadence moved into `job_schedule`. Declared 24h; measured
   // 45 completed ticks in the seven days to 2026-08-23, because the interval
@@ -556,11 +553,7 @@ export function startCapabilityPromotion(): void {
     name: "capability-promotion",
     intervalMs: INTERVAL_MS,
     startupDelayMs: STARTUP_DELAY_MS,
-    handler: async () => {
-      const tick = await runCapabilityPromotionOnce();
-      await runDailyListing();
-      return tick;
-    },
+    handler: () => runCapabilityPromotionOnce(),
   });
   logWarn("capability-promotion-scheduled", "daily capability-promotion tick scheduled", {
     mode: isEnforceMode() ? "enforce" : "dry_run",
