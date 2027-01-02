@@ -295,6 +295,11 @@ async function main() {
   const { startCapabilityPromotion } = await import("./jobs/capability-promotion.js");
   startCapabilityPromotion();
 
+  // New tools only: on sale the day they pass, off again when a test fails twice
+  // in a row (DEC-20270102-B). Every 15 minutes; advisory lock 20270102.
+  const { startSameDayLaunch } = await import("./jobs/same-day-launch.js");
+  startSameDayLaunch();
+
   const { startActivationDrip } = await import("./jobs/activation-drip.js");
   startActivationDrip();
 
