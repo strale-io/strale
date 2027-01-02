@@ -41,6 +41,25 @@ describe("invoice-extract hardening", () => {
     expect(output.total_amount).toBe(125.5); // numeric string accepted and normalised
   });
 
+  const NOTHING_READ = {
+    vendor_name: null, vendor_vat: null, invoice_number: null, invoice_date: null, due_date: null, currency: null,
+    total_amount: null, vat_amount: null, vat_rate: null, subtotal: null, line_items: [], iban: null,
+    payment_reference: null, buyer_name: null, buyer_vat: null,
+  };
+  const CONFIDENCE = { vendor_name: "low", total_amount: "low", line_items: "low", vat_amount: "low" };
+
+  // An error is never charged, an answer is.
+  it("fails when no invoice field was read and the answer holds only the model's own confidence", async () => {
+    reply(JSON.stringify({ ...NOTHING_READ, confidence: CONFIDENCE }));
+    await expect(exec()({ base64: PNG })).rejects.toThrow(/No invoice data could be extracted/);
+  });
+
+  it("answers, confidence included, when a single field was read", async () => {
+    reply(JSON.stringify({ ...NOTHING_READ, total_amount: 0, confidence: CONFIDENCE }));
+    const { output } = await exec()({ base64: PNG });
+    expect(output).toMatchObject({ total_amount: 0, confidence: CONFIDENCE });
+  });
+
   it("rejects a wrongly shaped answer without echoing it", async () => {
     reply('{"vendor_name":"ACME","total_amount":"MODEL-LEAK-not-a-number"}');
     const err = (await exec()({ base64: PNG }).catch((e: unknown) => e)) as Error;

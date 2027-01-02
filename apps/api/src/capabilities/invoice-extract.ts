@@ -234,7 +234,10 @@ registerCapability("invoice-extract", async (input: CapabilityInput) => {
   }
   const parsed = validateLlmOutput(invoiceSchema, rawParsed, "invoice extraction result") as Record<string, unknown>;
 
-  if (isEmptyExtraction(parsed)) {
+  // `confidence` rates the reading and is filled in for a blank page too, so it
+  // is no invoice data. Thrown, so a page with nothing on it is not charged.
+  const { confidence: _confidence, ...invoiceData } = parsed;
+  if (isEmptyExtraction(invoiceData)) {
     throw new Error(
       `No invoice data could be extracted. The document may not be an invoice, or may be ` +
         `too low-resolution to read.`,
