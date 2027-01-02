@@ -34,6 +34,18 @@ def test_an_agent_gets_the_tools_with_their_inputs(session_with):
     assert "query" in tools["LOCAL_STRALE_SEARCH"]["parameters"]["properties"]
 
 
+def test_an_agent_is_told_that_a_call_costs_money_and_who_approves_it(session_with):
+    tools = {t["function"]["name"]: t["function"] for t in session_with().tools()}
+    execute = tools["LOCAL_STRALE_EXECUTE"]
+    assert "spend money" in execute["description"]
+    assert "strale_search first" in execute["description"]
+    limit = execute["parameters"]["properties"]["max_price_cents"]
+    assert "approve that price" in limit["description"]
+    assert limit.get("default") is None
+    assert "max_price_cents" not in execute["parameters"]["required"]
+    assert "price_cents" in tools["LOCAL_STRALE_SEARCH"]["description"]
+
+
 def test_a_models_tool_call_runs_once(composio, session_with, server):
     arguments = json.dumps({"capability_slug": "iban-validate", "inputs": {"iban": "x"}})
     call = {"id": "c1", "type": "function", "function": {"name": "LOCAL_STRALE_EXECUTE", "arguments": arguments}}

@@ -27,16 +27,18 @@ session = composio.create(
     experimental={"local_tools": strale_tools(composio, api_key="sk_live_...")},
 )
 
-# Search for capabilities
+# Find a tool, with its price and inputs (free)
 found = session.execute("STRALE_SEARCH", arguments={"query": "sanctions screening"})
-print(found.data)
+tool = found.data["capabilities"][0]  # sanctions-check
+print(tool["price_cents"], tool["input_fields"])
 
-# Execute a capability (paid from your Strale wallet)
+# Run it, paid from your Strale wallet. max_price_cents approves the price search showed.
 result = session.execute(
     "STRALE_EXECUTE",
     arguments={
-        "capability_slug": "sanctions-check",
+        "capability_slug": tool["slug"],
         "inputs": {"name": "Acme Corp"},
+        "max_price_cents": tool["price_cents"],
     },
 )
 print(result.data)
@@ -73,13 +75,22 @@ Three local tools. In `session.tools()` their names start with `LOCAL_`, for exa
 
 | Tool | Description |
 |------|-------------|
-| `STRALE_SEARCH` | Search available capabilities by keyword or category |
-| `STRALE_EXECUTE` | Execute any capability with structured input |
-| `STRALE_BALANCE` | Check your wallet balance |
+| `STRALE_SEARCH` | Find a tool by what it does, with its price per call in euro cents and the inputs it takes |
+| `STRALE_EXECUTE` | Run one tool and return its result; paid tools spend money from your Strale wallet |
+| `STRALE_BALANCE` | Show how much money is left in that wallet |
 
-`STRALE_EXECUTE` refuses a capability that costs more than `max_price_cents`, which is 200 (€2.00) unless you send another limit. Free tools are free within your account's monthly free calls; after that they are charged too, under the same limit.
+## Who approves the price
 
-It waits up to 65 seconds. After a timeout, a lost connection or an answer that does not come from Strale, such as a gateway error, the call may still have run and been charged. The error then returns an `idempotency_key`: call again with the same inputs and that key to collect the result without a second charge. Exception: posts written by other people, such as those `hacker-news-search` returns, are sent once and not kept, so a repeat returns only a record of the call.
+A paid tool runs only when its price was approved before the call, in one of two ways:
+
+- **By the agent, per call:** it sends the price it accepts as `max_price_cents`, in euro cents.
+- **By you, beforehand:** `strale_tools(composio, max_price_cents=50)` approves every call up to that price. No call can cost more, whatever the agent sends.
+
+Without either, `STRALE_EXECUTE` runs free tools only. For a paid tool it answers with the price, and nothing is charged. Free tools are free within your account's monthly free calls; after that they cost their listed price and need the same approval.
+
+## Timeouts and slow tools
+
+`STRALE_EXECUTE` waits up to 65 seconds. After a timeout, a lost connection or an answer that does not come from Strale, such as a gateway error, the call may still have run and been charged. The error then returns an `idempotency_key`: call again with the same inputs and that key to collect the result without a second charge. Exception: posts written by other people, such as those `hacker-news-search` returns, are sent once and not kept, so a repeat returns only a record of the call.
 
 Slow tools, such as `document-ocr`, are paid for up front and answer with `status: "executing"` and an `idempotency_key`: call again with the same inputs and that key after a few seconds to collect the result.
 

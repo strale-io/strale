@@ -3,6 +3,8 @@
 ## 0.2.0
 
 - **Breaking:** the tools now attach to a Composio session. `register_strale_tools(composio)` and `StraleToolkit.register(composio)` are gone; pass `strale_tools(composio)` to `composio.create(..., experimental={"local_tools": ...})`. Composio 0.14 removed the registration the old functions used.
+- **Breaking:** a paid tool no longer runs under a silent limit of €2.00. Its price has to be approved first: the agent sends `max_price_cents`, or you set `strale_tools(composio, max_price_cents=50)`, which no call can go above. Without either, `STRALE_EXECUTE` runs free tools only and answers a paid one with its price, uncharged.
+- `STRALE_SEARCH` now returns each tool's `price_cents`, `is_free_tier` and `input_fields`, and its full description. The three tools' descriptions say what each one does, that `STRALE_EXECUTE` spends money, and in which order to use them.
 - Tested with `composio` 0.20 to 0.37. Earlier versions of this package could not run their tools on any Composio release tried.
 - Tool names start with `LOCAL_` when an agent sees them, for example `LOCAL_STRALE_EXECUTE`. `session.execute()` also takes the name without it.
 - Fixed: a paid call that timed out after 30 seconds and was sent again could be charged twice. `STRALE_EXECUTE` now waits 65 seconds, longer than the server may run, and sends an `Idempotency-Key`. After a timeout, a lost connection, a gateway error or any other answer that is not Strale's own it returns that key; calling again with it collects the first result without a second charge.

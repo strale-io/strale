@@ -46,7 +46,7 @@ def server(monkeypatch):
     answers = {
         "/session": composio_session,
         "/session/trs_fixture/tools": lambda _: {"items": [], "total_items": 0, "total_pages": 0, "current_page": 1},
-        "/v1/suggest/typeahead": lambda _: {"results": [{"type": "capability", "slug": "iban-validate", "name": "IBAN"}]},
+        "/v1/capabilities": lambda _: {"capabilities": [{"slug": "iban-validate", "name": "IBAN", "price_cents": 5}]},
         "/v1/do": lambda _: {"result": {"transaction_id": "txn_1", "status": "completed", "output": {"valid": True}}, "meta": {}},
         "/v1/wallet/balance": lambda _: {"balance_cents": 200},
     }
@@ -99,8 +99,8 @@ def composio(server):
 def session_with(composio, server):
     """A real session with the tools attached, made with the given Strale key."""
 
-    def make(api_key="sk_fixture"):
-        tools = strale_tools(composio, api_key=api_key, base_url=server.url)
+    def make(api_key="sk_fixture", **options):
+        tools = strale_tools(composio, api_key=api_key, base_url=server.url, **options)
         return composio.create(user_id="user_1", experimental={LOCAL_TOOLS: tools})
 
     return make
@@ -111,10 +111,11 @@ def run(session_with):
     """Run a tool as a session does and return what the agent gets back."""
     sessions = {}
 
-    def call(slug, arguments, api_key="sk_fixture"):
-        if api_key not in sessions:
-            sessions[api_key] = session_with(api_key)
-        result = sessions[api_key].execute(slug, arguments=arguments)
+    def call(slug, arguments, api_key="sk_fixture", **options):
+        made_with = (api_key, *options.items())
+        if made_with not in sessions:
+            sessions[made_with] = session_with(api_key, **options)
+        result = sessions[made_with].execute(slug, arguments=arguments)
         assert result.error is None, result.error
         return result.data
 

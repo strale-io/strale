@@ -147,9 +147,93 @@ def test_a_damaged_key_is_refused_instead_of_starting_a_new_call(execute, damage
     assert "exactly as the earlier call returned it" in result["error"]
 
 
-def test_the_price_cap_is_sent_and_defaults_to_two_euro(execute):
-    assert _body(execute(_request(), **OK)[1])["max_price_cents"] == 200
-    assert _body(execute(_request(max_price_cents=5), **OK)[1])["max_price_cents"] == 5
+@pytest.fixture
+def priced_tool(server):
+    """Strale's own rule on price (apps/api/src/routes/do.ts) for a tool that costs 20 cents. Returns what was charged."""
+    charged = []
+
+    def do(body):
+        if body["max_price_cents"] < 20:
+            refusal = {
+                "error_code": "budget_exceeded",
+                "message": f"Capability 'page-speed-test' costs €0.20 (20 cents) which exceeds your max_price_cents of {body['max_price_cents']}.",
+                "details": {"capability_slug": "page-speed-test", "actual_price_cents": 20, "fix": "Raise 'max_price_cents' to at least 20."},
+            }
+            return 402, {}, json.dumps(refusal).encode()
+        charged.append(20)
+        return {"result": {"transaction_id": "txn_1", "status": "completed", "price_cents": 20}, "meta": {}}
+
+    server.answers["/v1/do"] = do
+    return charged
+
+
+def test_a_paid_tool_does_not_run_until_its_price_is_approved(run, priced_tool):
+    refused = run("STRALE_EXECUTE", _request())
+    assert priced_tool == []
+    assert refused == {
+        "error_code": "budget_exceeded",
+        "error": (
+            "'page-speed-test' costs €0.20 (20 cents) a call and did not run. This call was not charged. No price "
+            "that high was approved. To run it, tell your user the price, then call strale_execute again with "
+            "max_price_cents 20."
+        ),
+        "price_cents": 20,
+    }
+    assert run("STRALE_EXECUTE", _request(max_price_cents=refused["price_cents"]))["status"] == "completed"
+    assert priced_tool == [20]
+
+
+def test_the_application_can_approve_a_price_beforehand(run, priced_tool):
+    assert run("STRALE_EXECUTE", _request(), max_price_cents=20)["status"] == "completed"
+    assert priced_tool == [20]
+
+
+def test_an_agent_cannot_go_above_the_applications_limit(run, priced_tool):
+    refused = run("STRALE_EXECUTE", _request(max_price_cents=500), max_price_cents=10)
+    assert priced_tool == []
+    assert "allows at most €0.10 (10 cents) a call, and max_price_cents cannot raise that" in refused["error"]
+    assert "call strale_execute again" not in refused["error"]
+
+
+def test_an_agent_can_go_below_the_applications_limit(run, priced_tool):
+    assert run("STRALE_EXECUTE", _request(max_price_cents=5), max_price_cents=50)["price_cents"] == 20
+    assert priced_tool == []
+
+
+def test_a_retry_refused_for_its_price_keeps_the_key(run, priced_tool):
+    """The first call never arrived, so this one would be the first charge and needs its own approval."""
+    refused = run("STRALE_EXECUTE", _request(idempotency_key="order-7"))
+    assert priced_tool == []
+    assert refused["idempotency_key"] == "order-7"
+    assert refused["error"].endswith("with max_price_cents 20 and the same idempotency_key.")
+
+
+def test_a_free_tool_past_its_free_calls_says_when_they_reset(execute):
+    calls = {"monthly_limit": 1, "resets_at": "2027-02-01T00:00:00Z"}
+    body = {"error_code": "budget_exceeded", "message": "…", "details": {"actual_price_cents": 5, "free_calls": calls}}
+    result, _ = execute(_request(), return_value=httpx.Response(402, json=body))
+    assert result["price_cents"] == 5 and result["free_calls"] == calls
+
+
+@pytest.mark.parametrize("details", [None, {}, {"actual_price_cents": "20"}])
+def test_a_price_refusal_without_a_price_is_passed_on(execute, details):
+    body = {"error_code": "budget_exceeded", "message": "Too dear.", "details": details}
+    assert execute(_request(), return_value=httpx.Response(402, json=body))[0] == body
+
+
+def test_the_limit_sent_without_an_approved_price_is_the_mcp_servers_free_only_limit(execute):
+    sent = _body(execute(_request(), **OK)[1])["max_price_cents"]
+    source = Path(__file__).resolve().parents[2] / "mcp-server/src/tools.ts"
+    if not source.is_file():
+        pytest.skip("MCP server source not in this checkout")
+    found = re.search(r"FREE_ONLY_MAX_PRICE_CENTS = (\d+);", source.read_text(encoding="utf-8"))
+    assert found and int(found[1]) == sent
+
+
+@pytest.mark.parametrize("limit", [0, -5, 2.5, "20", True])
+def test_a_limit_that_is_not_whole_cents_is_refused_when_the_tools_are_made(composio, limit):
+    with pytest.raises(ValueError, match="whole number of euro cents"):
+        strale_tools(composio, api_key="sk_fixture", max_price_cents=limit)
 
 
 @pytest.mark.parametrize(

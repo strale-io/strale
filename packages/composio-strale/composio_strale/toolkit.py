@@ -23,6 +23,10 @@ _BASE_URL = "https://api.strale.io"
 _EXECUTE_TIMEOUT_SECONDS = 65
 # The call with this key ran, failed and was not charged.
 _RAN_AND_NOT_CHARGED = ("execution_failed", "timeout_exceeded", "transaction_finalization_failed")
+# Sent as the limit when nobody approved a price. Every paid tool costs more, so
+# Strale runs a free tool and refuses a paid one uncharged, naming its price. The
+# same as FREE_ONLY_MAX_PRICE_CENTS in packages/mcp-server/src/tools.ts.
+_NO_PRICE_APPROVED = 1
 _HEADER_SAFE = re.compile(r"[\x20-\x7e]+")
 # Raised before any of the request leaves this machine. Not InvalidURL: a bad
 # redirect in the answer raises it too.
@@ -142,34 +146,65 @@ def _warn_if_local_tools_is_ignored() -> None:
         )
 
 
-def _matches(items: list, category: Optional[str]) -> list[dict]:
-    """Shape search hits for the agent, keep the category asked for, at most 10."""
-    out = []
-    for c in items:
-        if not isinstance(c, dict) or not c.get("slug"):
-            continue
-        if c.get("type", "capability") != "capability":
-            continue
-        if category and c.get("category") != category:
-            continue
-        out.append(
-            {
-                "slug": c.get("slug"),
-                "name": c.get("name"),
-                "description": (c.get("description") or "")[:120],
-                "category": c.get("category"),
-            }
+def _input_fields(schema: Any) -> str:
+    """The inputs a tool takes, in the words the Strale MCP server uses."""
+    schema = schema if isinstance(schema, dict) else {}
+    fields, required = schema.get("properties"), schema.get("required")
+    parts: dict[str, list[str]] = {"Required": [], "Optional": []}
+    for name, field in (fields if isinstance(fields, dict) else {}).items():
+        kind = field.get("type", "any") if isinstance(field, dict) else "any"
+        kind = " or ".join(map(str, kind)) if isinstance(kind, list) else kind
+        needed = isinstance(required, list) and name in required
+        parts["Required" if needed else "Optional"].append(f"{name} ({kind})")
+    return ". ".join(f"{label}: {', '.join(names)}" for label, names in parts.items() if names)
+
+
+def _for_the_agent(tool: dict) -> dict:
+    return {
+        "slug": tool["slug"],
+        "name": tool.get("name"),
+        "description": tool.get("description"),
+        "category": tool.get("category"),
+        "price_cents": tool.get("price_cents"),
+        "is_free_tier": tool.get("is_free_tier") is True,
+        "input_fields": _input_fields(tool.get("input_schema")),
+    }
+
+
+def _euros(cents: int) -> str:
+    return f"€{cents / 100:.2f} ({cents} cents)"
+
+
+def _price_not_approved(data: dict, slug: str, app_limit: Optional[int], earlier_key: Optional[str]) -> Optional[dict]:
+    """Strale refused the call for its price: say the price and who can approve it. None if it names no price."""
+    details = data.get("details")
+    price = details.get("actual_price_cents") if isinstance(details, dict) else None
+    if not isinstance(price, int):
+        return None
+    why = f"'{slug}' costs {_euros(price)} a call and did not run. This call was not charged."
+    if app_limit is not None and price > app_limit:
+        why += f" This application allows at most {_euros(app_limit)} a call, and max_price_cents cannot raise that."
+    else:
+        same_call = " and the same idempotency_key" if earlier_key else ""
+        why += (
+            f" No price that high was approved. To run it, tell your user the price, then call strale_execute again "
+            f"with max_price_cents {price}{same_call}."
         )
-    return out[:10]
+    out = {"error_code": "budget_exceeded", "error": why, "price_cents": price}
+    if details.get("free_calls"):  # a free tool whose free calls are used up
+        out["free_calls"] = details["free_calls"]
+    if earlier_key:
+        out["idempotency_key"] = earlier_key
+    return out
 
 
 class StraleSearchInput(BaseModel):
-    query: str = Field(..., description="Search keyword (e.g., 'sanctions', 'IBAN', 'company data')")
+    query: str = Field(..., description="What the tool should do, in a few words (e.g., 'sanctions', 'IBAN', 'company data')")
     category: Optional[str] = Field(
         None,
         description=(
-            "Exact category to filter by, e.g. data-extraction, developer-tools, validation, "
-            "data-processing, company-data, compliance, web3"
+            "Only tools in this category, e.g. validation, company-data or compliance. Leave out to search all. "
+            "An unknown category is answered with the list of valid ones."
         ),
     )
 
@@ -177,23 +212,28 @@ class StraleSearchInput(BaseModel):
 class StraleExecuteInput(BaseModel):
     capability_slug: str = Field(
         ...,
-        description="Capability slug from strale_search results (e.g., 'sanctions-check', 'iban-validate')",
+        description="The tool to run: its slug from strale_search (e.g., 'sanctions-check', 'iban-validate')",
     )
     inputs: dict = Field(
         ...,
-        description="Input parameters matching the capability's required fields",
+        description="The tool's own inputs, by name. strale_search lists them for each tool in input_fields.",
     )
-    max_price_cents: int = Field(
-        200,
-        description="Maximum price in EUR cents. Default: 200 (€2.00). Execution fails if capability costs more.",
+    max_price_cents: Optional[int] = Field(
+        None,
+        ge=1,
+        description=(
+            "The most this call may cost, in euro cents. Send the price_cents that strale_search showed to approve "
+            "that price. Left out, a paid tool does not run unless the application approved a price beforehand: "
+            "the answer names the price and nothing is charged."
+        ),
     )
     idempotency_key: Optional[str] = Field(
         None,
         min_length=1,
         max_length=255,
         description=(
-            "Leave out for a new call. After an answer that returned an idempotency_key, send it with the same "
-            "inputs to collect the result without a second charge."
+            "Leave out for a new call. Only after an answer that returned an idempotency_key: send that key with "
+            "the same inputs to collect the result without a second charge."
         ),
     )
 
@@ -209,6 +249,7 @@ class StraleToolkit:
         self,
         api_key: str | None = None,
         base_url: str = _BASE_URL,
+        max_price_cents: int | None = None,
     ):
         self.api_key = (api_key or os.environ.get("STRALE_API_KEY", "")).strip()
         if self.api_key and not _HEADER_SAFE.fullmatch(self.api_key):
@@ -216,12 +257,20 @@ class StraleToolkit:
                 "The Strale API key contains a line break or another character that cannot be sent. Copy it again."
             )
         self.base_url = base_url.rstrip("/")
+        if max_price_cents is not None and (type(max_price_cents) is not int or max_price_cents < 1):
+            raise ValueError("max_price_cents must be a whole number of euro cents, 1 or more.")
+        self.max_price_cents = max_price_cents
 
     def _headers(self) -> dict[str, str]:
         h: dict[str, str] = {"Content-Type": "application/json", "Accept": "application/json", "X-Strale-Client": f"composio-strale/{_client_version()}"}
         if self.api_key:
             h["Authorization"] = f"Bearer {self.api_key}"
         return h
+
+    def _price_limit(self, asked: Optional[int]) -> int:
+        """What this call may cost: never above the application's own limit, and nothing if nobody approved a price."""
+        approved = [cents for cents in (asked, self.max_price_cents) if cents is not None]
+        return min(approved, default=_NO_PRICE_APPROVED)
 
     def _get(self, path: str, **kwargs: Any) -> tuple[Optional[dict], str]:
         """The JSON object at ``path``, or None and why. Exception text stays here: it can quote a header."""
@@ -251,44 +300,23 @@ class StraleToolkit:
 
         @tool(preload=True)
         def strale_search(request: StraleSearchInput) -> dict:
-            """Search Strale's available API capabilities. Returns matching capabilities with slugs, names, descriptions and categories. Prices are not part of search results; max_price_cents on strale_execute caps what a call can cost. Use this first to discover available capabilities, then use strale_execute to run one."""
+            """Find a Strale tool by what it does. Free, and needs no API key. Strale runs pay-per-call tools for AI agents, such as company data, compliance checks, validation and web reading. Returns up to 10 matches, best first, each with the slug and input_fields that strale_execute needs and its price_cents (euro cents per call). is_free_tier marks tools that are free within the account's monthly free calls; after those they cost price_cents. Use this before strale_execute."""
             query = request.query.strip()
             if len(query) < 2:
                 return {"error": "query must be at least 2 characters"}
-            if not request.category:
-                # The typeahead endpoint returns its matches under "results",
-                # capped at 10. Solutions are left out: strale_execute runs
-                # capabilities only.
-                found, _ = toolkit._get(
-                    "/v1/suggest/typeahead", params={"q": query, "limit": "10", "type": "capability"}
-                )
-                if found and "error_code" not in found:
-                    hits = found.get("results")
-                    return {"capabilities": _matches(hits if isinstance(hits, list) else [], None)}
-            # The catalogue path serves a category filter (typeahead takes none,
-            # and filtering its top 10 loses most matches) and stands in when
-            # typeahead fails. The catalogue ignores search terms, so the query
-            # is matched here.
-            catalogue, problem = toolkit._get("/v1/capabilities")
-            if catalogue is None:
+            params = {"q": query, "limit": "10", **({"category": request.category} if request.category else {})}
+            found, problem = toolkit._get("/v1/capabilities", params=params)
+            if found is None:
                 return {"error": f"Search failed: {problem}"}
-            if "error_code" in catalogue:
-                return catalogue
-            terms = query.lower().split()
-            caps = [
-                c
-                for c in (catalogue.get("capabilities") or [])
-                if isinstance(c, dict)
-                and all(
-                    t in " ".join(str(c.get(k) or "") for k in ("slug", "name", "description", "category")).lower()
-                    for t in terms
-                )
-            ]
-            return {"capabilities": _matches(caps, request.category)}
+            if "error_code" in found:
+                return found
+            hits = found.get("capabilities")
+            hits = hits if isinstance(hits, list) else []
+            return {"capabilities": [_for_the_agent(t) for t in hits if isinstance(t, dict) and t.get("slug")][:10]}
 
         @tool(preload=True)
         def strale_execute(request: StraleExecuteInput) -> dict:
-            """Execute a Strale capability. Pass the slug from strale_search and the required inputs. Returns structured output with execution status, latency, and data provenance."""
+            """Run one Strale tool and return its result. Paid tools spend money from the account's Strale wallet. Call strale_search first for the slug, the inputs and the price, tell your user the price, and send it as max_price_cents to approve it. A failed call is not charged. If the answer holds an idempotency_key, call again with the same inputs and that key instead of starting a new, second paid call."""
             if not toolkit.api_key:
                 return {"error": "STRALE_API_KEY required. Get one at https://strale.io/signup (trial credits where eligible)."}
             earlier_key = request.idempotency_key
@@ -308,7 +336,7 @@ class StraleToolkit:
                     {
                         "capability_slug": request.capability_slug,
                         "inputs": request.inputs,
-                        "max_price_cents": request.max_price_cents,
+                        "max_price_cents": toolkit._price_limit(request.max_price_cents),
                     },
                     ensure_ascii=False,
                     allow_nan=False,
@@ -342,6 +370,10 @@ class StraleToolkit:
             if data.get("error_code") == "request_in_progress":
                 # Also possible for a new call: something on the way can send it twice.
                 return _still_running(data, "The call with this idempotency_key is still running.", key, slug)
+            if data.get("error_code") == "budget_exceeded":
+                refusal = _price_not_approved(data, slug, toolkit.max_price_cents, earlier_key)
+                if refusal:
+                    return refusal
             if isinstance(data.get("error_code"), str):
                 return data if earlier_key is None else _error_on_retry(data, key, slug)
             # The key belongs to a call that already failed: sending it again
@@ -366,7 +398,7 @@ class StraleToolkit:
 
         @tool(preload=True)
         def strale_balance(request: StraleBalanceInput) -> dict:
-            """Check your Strale wallet balance in EUR cents."""
+            """Show how much money is left in the Strale wallet that strale_execute pays from, in euro cents. Free; changes nothing."""
             if not toolkit.api_key:
                 return {"error": "STRALE_API_KEY required."}
             balance, problem = toolkit._get("/v1/wallet/balance")
@@ -379,8 +411,13 @@ def strale_tools(
     composio: Composio,
     api_key: str | None = None,
     base_url: str = _BASE_URL,
+    max_price_cents: int | None = None,
 ) -> list:
     """The Strale tools, ready to attach to a Composio session.
+
+    ``max_price_cents`` approves, beforehand, calls up to that price in euro
+    cents, and no call can cost more, whatever the agent sends. Without it the
+    agent must send the price it accepts with each paid call.
 
     Usage::
 
@@ -396,4 +433,4 @@ def strale_tools(
 
     Before composio 0.32 the option is called ``custom_tools``.
     """
-    return StraleToolkit(api_key=api_key, base_url=base_url).tools(composio)
+    return StraleToolkit(api_key=api_key, base_url=base_url, max_price_cents=max_price_cents).tools(composio)

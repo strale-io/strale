@@ -1,34 +1,36 @@
-"""strale_search against the response shapes the API actually serves.
+"""strale_search against the answer GET /v1/capabilities?q= gives (seen in production on 2027-01-02, trimmed)."""
 
-The typeahead body below is the shape GET /v1/suggest/typeahead returned in
-production on 2026-11-12 (trimmed): matches under "results", each with a
-"type". composio-strale 0.1.5 and earlier read "suggestions" or
-"capabilities", so every search answered with an empty list.
-"""
 from unittest.mock import Mock, patch
 
 import pytest
 
-TYPEAHEAD = {
-    "results": [
-        {"type": "capability", "slug": "iban-validate", "name": "IBAN Validation",
-         "description": "Check an IBAN's format, length and checksum.", "category": "validation",
-         "price_cents": None, "geography": "global", "is_free_tier": True},
-        {"type": "capability", "slug": "iban-to-bank", "name": "IBAN to Bank",
-         "description": "Identify the bank behind an IBAN.", "category": "data-extraction",
-         "price_cents": None, "geography": "global"},
-        {"type": "solution", "slug": "payment-validate", "name": "B2B Payment Validation",
-         "description": "Verify bank details and tax IDs.", "category": "finance-banking",
-         "price_cents": 25, "geography": "eu", "step_count": 2},
-    ]
-}
-
-CATALOGUE = {
+FOUND = {
     "capabilities": [
-        {"slug": "irish-company-data", "name": "Irish Company Data", "description": "CRO lookup.", "category": "company-data", "price_cents": 10},
-        {"slug": "iban-validate", "name": "IBAN Validation", "description": "Check an IBAN.", "category": "validation", "price_cents": 0},
-        {"slug": "vat-validate", "name": "VAT Validation", "description": "Check an EU VAT number.", "category": "compliance", "price_cents": 2},
-    ]
+        {
+            "slug": "iban-validate",
+            "name": "IBAN Validation",
+            "description": "Check an IBAN's format, length and checksum.",
+            "category": "validation",
+            "price_cents": 5,
+            "is_free_tier": True,
+            "input_schema": {"type": "object", "required": ["iban"], "properties": {"iban": {"type": "string"}}},
+            "output_schema": {"type": "object"},
+        },
+        {
+            "slug": "sanctions-check",
+            "name": "Sanctions Check",
+            "description": "Screen a name against published sanctions lists.",
+            "category": "compliance",
+            "price_cents": 20,
+            "is_free_tier": False,
+            "input_schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {"name": {"type": "string"}, "date_of_birth": {"type": ["string", "null"]}, "extra": {}},
+            },
+        },
+    ],
+    "total": 2,
 }
 
 
@@ -37,33 +39,47 @@ def search(run):
     return lambda **arguments: run("STRALE_SEARCH", arguments, api_key="")
 
 
-def test_typeahead_results_are_returned_and_solutions_left_out(search):
+def test_a_match_says_what_it_costs_and_which_inputs_it_takes(search):
     with patch("composio_strale.toolkit.httpx.get") as get:
-        get.return_value = Mock(status_code=200, json=lambda: TYPEAHEAD)
+        get.return_value = Mock(status_code=200, json=lambda: FOUND)
         out = search(query="iban")
-    assert [c["slug"] for c in out["capabilities"]] == ["iban-validate", "iban-to-bank"]
-    assert out["capabilities"][0] == {
-        "slug": "iban-validate", "name": "IBAN Validation",
-        "description": "Check an IBAN's format, length and checksum.",
-        "category": "validation",
-    }
-    assert get.call_args.kwargs["params"] == {"q": "iban", "limit": "10", "type": "capability"}
-
-
-def test_category_uses_the_catalogue_so_matches_past_the_top_ten_are_kept(search):
-    with patch("composio_strale.toolkit.httpx.get") as get:
-        get.return_value = Mock(status_code=200, json=lambda: CATALOGUE)
-        out = search(query="check", category="compliance")
-    assert [c["slug"] for c in out["capabilities"]] == ["vat-validate"]
+    assert out["capabilities"] == [
+        {
+            "slug": "iban-validate",
+            "name": "IBAN Validation",
+            "description": "Check an IBAN's format, length and checksum.",
+            "category": "validation",
+            "price_cents": 5,
+            "is_free_tier": True,
+            "input_fields": "Required: iban (string)",
+        },
+        {
+            "slug": "sanctions-check",
+            "name": "Sanctions Check",
+            "description": "Screen a name against published sanctions lists.",
+            "category": "compliance",
+            "price_cents": 20,
+            "is_free_tier": False,
+            "input_fields": "Required: name (string). Optional: date_of_birth (string or null), extra (any)",
+        },
+    ]
     assert get.call_count == 1
     assert get.call_args.args[0].endswith("/v1/capabilities")
+    assert get.call_args.kwargs["params"] == {"q": "iban", "limit": "10"}
 
 
-def test_search_results_carry_no_price_on_either_path(search):
+def test_the_category_goes_to_the_server_so_it_filters_every_match(search):
     with patch("composio_strale.toolkit.httpx.get") as get:
-        get.side_effect = [Mock(status_code=503, json=lambda: {"status": "error"}), Mock(status_code=200, json=lambda: CATALOGUE)]
-        out = search(query="iban")
-    assert out["capabilities"] and all("price_cents" not in c for c in out["capabilities"])
+        get.return_value = Mock(status_code=200, json=lambda: FOUND)
+        search(query="check", category="compliance")
+    assert get.call_args.kwargs["params"] == {"q": "check", "limit": "10", "category": "compliance"}
+
+
+def test_an_unknown_category_is_answered_with_the_valid_ones(search):
+    refusal = {"error_code": "invalid_request", "details": {"categories": ["compliance"]}}
+    with patch("composio_strale.toolkit.httpx.get") as get:
+        get.return_value = Mock(status_code=400, json=lambda: refusal)
+        assert search(query="check", category="nope") == refusal
 
 
 def test_a_query_under_two_characters_is_refused_without_a_request(search):
@@ -73,20 +89,27 @@ def test_a_query_under_two_characters_is_refused_without_a_request(search):
     get.assert_not_called()
 
 
-def test_fallback_matches_the_query_instead_of_returning_the_catalogue_head(search):
+@pytest.mark.parametrize("hits", [None, "x", ["x", {}, {"name": "no slug"}]])
+def test_an_answer_without_usable_matches_is_an_empty_list(search, hits):
     with patch("composio_strale.toolkit.httpx.get") as get:
-        get.side_effect = [Mock(status_code=503, json=lambda: {"status": "error"}), Mock(status_code=200, json=lambda: CATALOGUE)]
-        out = search(query="IBAN")
-    assert [c["slug"] for c in out["capabilities"]] == ["iban-validate"]
-    assert "params" not in get.call_args_list[1].kwargs
+        get.return_value = Mock(status_code=200, json=lambda: {"capabilities": hits})
+        assert search(query="iban") == {"capabilities": []}
 
 
-def test_fallback_failure_is_reported(search):
+@pytest.mark.parametrize("schema", [None, {}, {"properties": []}, {"properties": {"iban": "x"}, "required": "iban"}])
+def test_a_match_with_an_odd_input_schema_is_still_returned(search, schema):
     with patch("composio_strale.toolkit.httpx.get") as get:
-        get.side_effect = [Mock(status_code=503, json=lambda: {"status": "error"}), Mock(status_code=502, json=lambda: {"status": "error"})]
+        get.return_value = Mock(status_code=200, json=lambda: {"capabilities": [{"slug": "x", "input_schema": schema}]})
+        (match,) = search(query="iban")["capabilities"]
+    assert match["slug"] == "x" and match["price_cents"] is None and match["is_free_tier"] is False
+
+
+def test_a_failed_search_is_reported(search):
+    with patch("composio_strale.toolkit.httpx.get") as get:
+        get.return_value = Mock(status_code=502, json=lambda: {"status": "error"})
         assert search(query="iban") == {"error": "Search failed: HTTP 502"}
 
 
 def test_a_bad_redirect_is_an_error_not_a_crash(run, server):
-    server.answers["/v1/suggest/typeahead"] = server.answers["/v1/capabilities"] = lambda _: (307, {"Location": "http://xn--/"}, b"")
+    server.answers["/v1/capabilities"] = lambda _: (307, {"Location": "http://xn--/"}, b"")
     assert run("STRALE_SEARCH", {"query": "iban"})["error"].startswith("Search failed: ")
