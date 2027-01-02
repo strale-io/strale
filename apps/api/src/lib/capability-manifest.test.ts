@@ -263,6 +263,13 @@ describe("Phase 4a authority enforcement in partial mode", () => {
       .toThrow(/\[name\]/);
   });
 
+  it("partial mode: a stored sample answer neither throws nor gets dropped", () => {
+    const m = fullManifest();
+    const stored = { ...(m.output_schema as Record<string, unknown>), example: { ok: true } };
+    const row = normalizeManifestToRow(m, { partial: true, existingRow: { slug: "test-cap", outputSchema: stored } });
+    expect(row.outputSchema).toEqual(stored);
+  });
+
   it("partial mode: hybrid freshness_category with DB null → kept (fills gap)", () => {
     const m = fullManifest({ freshness_category: "live-fetch" });
     const existingRow = { slug: "test-cap", freshnessCategory: null };

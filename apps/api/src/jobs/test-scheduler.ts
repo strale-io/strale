@@ -1,3 +1,5 @@
+import { NEW_TOOLS_SINCE, REBUILT_ON, RECORD_COMPLETE_DAYS, SAME_DAY_RULE, TAKEN_OFF, WAITING_WHEN_DECIDED } from "../lib/same-day-launch.js";
+import { LISTING_EVENT_MATCH_SQL } from "./capability-promotion.js";
 import { checksCompleted, observeJobOutcome } from "../lib/job-run-context.js";
 import { markJobSuccess, persistJobSuccess } from "../lib/job-heartbeats.js";
 /**
@@ -347,6 +349,7 @@ export function minRetestIntervalHours(
   };
   const finiteLive = testMode !== "fixture"
     && (costClass === "free_quota" || costClass === "paid_with_free_tier");
+  // A new tool's first rounds are faster: SAME_DAY_ROUNDS, in the SQL only.
   return Math.max(
     finiteLive ? (tierHours[scheduleTier ?? ""] ?? 24) : 1,
     statusHours[testStatus ?? ""] ?? 0,
@@ -354,6 +357,45 @@ export function minRetestIntervalHours(
     finiteLive ? (quotaHours[costClass ?? ""] ?? 0) : 0,
   );
 }
+
+/**
+ * True for a test that DEC-20270102-B needs an answer from today: of a new tool
+ * waiting to go on sale (or taken off by that rule and by nobody since: the
+ * hidden half below is isCovered in SQL), or one whose latest result
+ * failed while that rule has the tool on sale, since a second failure takes it
+ * off. Such a test runs about once an hour: 50 minutes here, because a test only
+ * ever runs in its own minute and a full hour would often miss it by seconds.
+ *
+ * It lifts only the spacing by cost class and risk tier. The daily allowance for
+ * our tests, the back-off for a broken supplier and the canary floor still hold.
+ * A test that uses a supplier's free quota runs at most four times in 24 hours
+ * this way, so three passes cannot eat the allowance; then the normal spacing
+ * applies again. Tools with a small free tier (paid_with_free_tier) never get it.
+ */
+export const SAME_DAY_ROUNDS = sql`(
+  c.cost_class IN ('free_unlimited', 'free_quota')
+  AND (c.slug IN (${sql.join(WAITING_WHEN_DECIDED.map((slug) => sql`${slug}`), sql`, `)})
+       OR c.created_at >= ${NEW_TOOLS_SINCE.toISOString()}::timestamptz)
+  AND (c.cost_class = 'free_unlimited' OR ts.test_mode = 'fixture' OR (
+    SELECT COUNT(*) FROM test_results q
+    WHERE q.test_suite_id = ts.id AND q.executed_at > NOW() - INTERVAL '24 hours') < 4)
+  AND CASE WHEN c.visible THEN
+    EXISTS (SELECT 1 FROM health_monitor_events e
+            WHERE e.capability_slug = c.slug AND e.event_type = 'capability_promotion'
+              AND e.action_taken LIKE 'promoted%' AND e.details->>'rule' = ${SAME_DAY_RULE})
+    AND (SELECT NOT q.passed FROM test_results q WHERE q.test_suite_id = ts.id ORDER BY q.executed_at DESC LIMIT 1)
+  ELSE
+    COALESCE(
+      (SELECT CASE WHEN e.action_taken = ${TAKEN_OFF} AND c.lifecycle_state = 'active'
+                   THEN e.created_at ELSE '-infinity' END
+       FROM health_monitor_events e
+       WHERE e.capability_slug = c.slug AND ${sql.raw(LISTING_EVENT_MATCH_SQL)}
+       ORDER BY e.created_at DESC LIMIT 1),
+      CASE WHEN c.lifecycle_state IN ('validating', 'probation') THEN GREATEST(c.created_at, CASE c.slug
+        ${sql.join(Object.entries(REBUILT_ON).map(([slug, day]) => sql`WHEN ${slug} THEN ${day.toISOString()}::timestamptz`), sql` `)} END) END
+    ) > NOW() - make_interval(days => ${RECORD_COMPLETE_DAYS}::int)
+  END IS TRUE
+)`;
 
 /**
  * Find suites (capability × test_type pairs) due for testing this minute.
@@ -416,6 +458,7 @@ async function findOverdueSuites(): Promise<OverdueSuite[]> {
         OR (SELECT MAX(tr.executed_at) FROM test_results tr WHERE tr.test_suite_id = ts.id)
            < NOW() - GREATEST(
           CASE
+            WHEN ${SAME_DAY_ROUNDS} THEN INTERVAL '50 minutes'
             WHEN ts.test_mode <> 'fixture'
               AND c.cost_class IN ('free_quota', 'paid_with_free_tier')
             THEN CASE ts.schedule_tier
@@ -436,7 +479,7 @@ async function findOverdueSuites(): Promise<OverdueSuite[]> {
             WHEN 'canary' THEN INTERVAL '24 hours'
             ELSE INTERVAL '0 hours'
           END,
-          CASE WHEN ts.test_mode <> 'fixture' THEN
+          CASE WHEN ts.test_mode <> 'fixture' AND NOT ${SAME_DAY_ROUNDS} THEN
             CASE c.cost_class
               WHEN 'free_quota' THEN INTERVAL '24 hours'
               WHEN 'paid_with_free_tier' THEN INTERVAL '72 hours'
@@ -520,6 +563,7 @@ async function countOverdueCapabilities(): Promise<number> {
         OR (SELECT MAX(tr.executed_at) FROM test_results tr WHERE tr.test_suite_id = ts.id)
            < NOW() - GREATEST(
           CASE
+            WHEN ${SAME_DAY_ROUNDS} THEN INTERVAL '50 minutes'
             WHEN ts.test_mode <> 'fixture'
               AND c.cost_class IN ('free_quota', 'paid_with_free_tier')
             THEN CASE ts.schedule_tier
@@ -540,7 +584,7 @@ async function countOverdueCapabilities(): Promise<number> {
             WHEN 'canary' THEN INTERVAL '24 hours'
             ELSE INTERVAL '0 hours'
           END,
-          CASE WHEN ts.test_mode <> 'fixture' THEN
+          CASE WHEN ts.test_mode <> 'fixture' AND NOT ${SAME_DAY_ROUNDS} THEN
             CASE c.cost_class
               WHEN 'free_quota' THEN INTERVAL '24 hours'
               WHEN 'paid_with_free_tier' THEN INTERVAL '72 hours'

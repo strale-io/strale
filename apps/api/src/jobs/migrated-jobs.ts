@@ -45,6 +45,7 @@ export interface MigratedJob {
 export const MIGRATED_JOBS: readonly MigratedJob[] = [
   { module: "./quality-floor.js", file: "quality-floor.ts", start: "startQualityFloor", job: "quality-floor", intervalMs: DAY },
   { module: "./capability-promotion.js", file: "capability-promotion.ts", start: "startCapabilityPromotion", job: "capability-promotion", intervalMs: DAY },
+  { module: "./same-day-launch.js", file: "same-day-launch.ts", start: "startSameDayLaunch", job: "same-day-launch", intervalMs: 15 * 60 * 1000 },
   { module: "./db-retention.js", file: "db-retention.ts", start: "startDbRetention", job: "db-retention", intervalMs: DAY },
   { module: "./activation-drip.js", file: "activation-drip.ts", start: "startActivationDrip", job: "activation-drip", intervalMs: 6 * HOUR },
   { module: "./invariant-checker.js", file: "invariant-checker.ts", start: "startInvariantChecker", job: "invariant-checker", intervalMs: 2 * HOUR },
