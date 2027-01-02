@@ -11,9 +11,13 @@ import { z } from "zod";
 
 /** Compared without case and punctuation: dryRun, dry-run, is_dry_run. */
 const DRY_RUN = /^(is)?dryrun$/;
-/** maxPriceCents, max_price, max-cost-eur, price_limit, spendLimitCents. */
-const PRICE_LIMIT =
-  /^(max(imum)?(total)?(price|cost|spend)|(price|cost|spend(ing)?)(max|limit|cap))(in)?(eur|euros?)?(cents?)?$/;
+const AMOUNT = "(price|cost|spend(ing)?|charge|budget)";
+const UNIT = "(in)?(eur|euros?|usd|dollars?)?(cents?)?";
+/** maxPriceCents, max_price_usd, max_price_per_call, price_limit, budget_cents, max_cents. */
+const PRICE_LIMIT = new RegExp(
+  `^((max(imum)?(total)?${AMOUNT}|${AMOUNT}(max|limit|cap))(per(call|request))?${UNIT}(per(call|request))?` +
+    "|(max(imum)?|budget)(in)?(eur|euros?|usd|dollars?|cents?|(eur|euro|usd|dollar)cents?))$",
+);
 
 const NOTHING = "Nothing ran and nothing was charged.";
 
@@ -49,6 +53,10 @@ class RefusingObject<T extends z.ZodRawShape> extends z.ZodObject<T> {
         for (const message of refusals) z.addIssueToContext(ctx, { code: z.ZodIssueCode.custom, message });
         return z.INVALID;
       }
+    }
+    // A null dry_run counts as left out, as in the API. The listed type stays boolean.
+    if (typeof args === "object" && args !== null && "dry_run" in args && args.dry_run === null) {
+      return super._parse({ data: { ...args, dry_run: undefined }, path: input.path, parent: input.parent });
     }
     return super._parse(input);
   }

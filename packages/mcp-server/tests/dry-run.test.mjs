@@ -10,7 +10,7 @@ import {findEntryPoint,registerEntryPointTools} from '../dist/entry-points.js';
 // tool does not declare. The stand-in API runs and charges whatever it is sent,
 // unless POST /v1/do is asked for a dry run, as the real one.
 const cap=(slug,price_cents,is_free_tier=false,properties={q:{type:'string'}})=>({slug,name:slug,description:`${slug}.`,category:'validation',price_cents,is_free_tier,input_schema:{type:'object',properties},output_schema:null});
-const caps=[cap('dear-tool',15),cap('url-to-markdown',5,true),cap('web-extract',15),cap('link-extract',15,false,{q:{type:'string'},max_price:{type:'number'},dryRun:{type:'boolean'}})];
+const caps=[cap('dear-tool',15),cap('url-to-markdown',5,true),cap('web-extract',15),cap('link-extract',15,false,{q:{type:'string'},max_price:{type:'number'},budget_cents:{type:'number'},dryRun:{type:'boolean'}})];
 const sols=[{slug:'kyb-bundle',name:'b',description:'d',category:'compliance',price_cents:250,geography:'eu',step_count:2,capabilities:[]}];
 const text=r=>r.content.map(c=>c.text).join('\n');
 
@@ -92,7 +92,8 @@ const refusedOn=async(t,options,tool,args,right)=>{
   assert.equal(sent.length,0);
 };
 const DRY=[['dryRun',true],['dry-run',true],['DryRun','true'],['dryrun',1],['is_dry_run',true]];
-const LIMIT=[['maxPriceCents',1],['max_price',1],['max-price-cents',1],['maxPrice',1],['max_cost_cents',1],['max_price_eur',1],['price_limit',1],['spendLimitCents',1]];
+const LIMIT=[['maxPriceCents',1],['max_price',1],['max-price-cents',1],['maxPrice',1],['max_cost_cents',1],['max_price_eur',1],['price_limit',1],['spendLimitCents',1],
+  ['max_price_usd',1],['maxPriceUsdCents',1],['max_price_per_call',1],['max_price_per_call_cents',1],['max_price_cents_per_call',1],['max_budget_cents',1],['max_budget_usd',1],['budget_cents',1],['budget_usd',1],['max_cents',1],['max_usd',1],['max_charge_cents',1],['max_cost_usd',1]];
 
 test('strale_execute refuses a misspelt dry run and price limit, and names the right one',async t=>{
   await refusedOn(t,{},'strale_execute',run(),{names:DRY,says:/Use dry_run\./});
@@ -109,7 +110,7 @@ test('a narrow server refuses them, also dry_run itself, which it does not have'
 });
 test("a tool's own input is never taken for a misspelling",async t=>{
   const {call,sent}=await connect(t,{entry:'web-reader'});
-  const own={q:'x',max_price:9,dryRun:true};
+  const own={q:'x',max_price:9,budget_cents:9,dryRun:true};
   assert.notEqual((await call('link-extract',own)).isError,true);
   assert.deepEqual(sent[0].body.inputs,own);
   const broad=await connect(t);
@@ -118,7 +119,7 @@ test("a tool's own input is never taken for a misspelling",async t=>{
 });
 test('other unknown arguments, and a misspelling that asks for nothing, still run as before',async t=>{
   const {call,sent}=await connect(t);
-  for(const extra of [{min_sqs:50},{timeout_seconds:20},{task:'x'},{price:3},{max_pages:2},{dryRun:false},{maxPriceCents:null}]){
+  for(const extra of [{min_sqs:50},{timeout_seconds:20},{task:'x'},{price:3},{max_pages:2},{max_results:5},{max:1},{dryRun:false},{maxPriceCents:null},{dry_run:null}]){
     assert.notEqual((await call('strale_execute',run(extra))).isError,true,JSON.stringify(extra));
     assert.deepEqual(sent.at(-1).body,{capability_slug:'dear-tool',inputs:{q:'x'},max_price_cents:15});
   }
