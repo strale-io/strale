@@ -9,7 +9,8 @@
 The customer sends a topic. Strale makes one request to mastodon.social for the
 hashtag with that name and returns up to 20 recent public posts that were
 written on that server. Posts that come from other Mastodon servers are dropped,
-because we have only read the terms of this one.
+because we have only read the terms of this one. Our own tests of the tool read
+the same timeline the same way, and keep no posts either.
 
 **Personal data in the answer**: the text of each post, the author's public
 handle, the time, the language and the like, reply and repost counts. The

@@ -15,7 +15,7 @@ Intent: build one new paid tool, `local-business-search` (€0.05), up to a draf
 Approved by the founder on 2 January 2027 (DEC-20270102-E): the launch and the personal-data label (name, address, phone, email; the
 phones and addresses of one-person firms are returned, and an email can spell the name of a firm named after its owner).
 
-With the launch: name its 50-second default beside the other tools' in `apps/web/src/pages/docs/index.astro`.
+Its 50-second default is named beside the other tools' in `apps/web/src/pages/docs/index.astro`.
 
 Left for after onboarding: one live search by town name in production (Geoapify has no key outside it), and the time a large city
 takes there.
