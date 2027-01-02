@@ -228,12 +228,16 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
     value: { current_prompt: "Summarize this article in three bullet points." },
     reason: "A generic instruction with no person, place or contact in it. The value screen reads any two words as a possible personal name.",
   },
-  // The two rows below were added on 2026-12-31, when these tools were labelled
-  // as handling personal data (startup block 0210). The label is about what the
+  // The company-news and pypi-package-info rows were added on 2026-12-31, when
+  // these tools were labelled as handling personal data (startup block 0210). The label is about what the
   // answers can contain; these inputs name no one.
   "company-news": {
     value: { company_name: "Apple Inc" },
     reason: "A listed company, not a person. The label is there because news headlines can name people.",
+  },
+  "company-open-jobs": {
+    value: { company: "https://boards.greenhouse.io/figma" },
+    reason: "The public job board of a company, not a person. The label is there because someone can type a person's name into a job title.",
   },
   "pypi-package-info": {
     value: { package: "requests" },
@@ -294,6 +298,10 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
   "us-company-data": {
     value: { company: "320193" },
     reason: "The public SEC number of Apple Inc., a listed company.",
+  },
+  "local-business-search": {
+    value: { business_type: "dentist", location: "Gothenburg, Sweden" },
+    reason: "A kind of business and a city, both already quoted in the input schema description. The tool is labelled for personal data because some businesses are one person; the sample names no firm and no person.",
   },
 };
 

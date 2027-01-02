@@ -149,7 +149,7 @@ export function strangeAnswer(status: number): string {
  * a retry cannot return them. The same slugs as in
  * apps/api/src/lib/not-kept-outputs.ts, whose test compares the lists.
  */
-const ANSWERS_NOT_KEPT = ["hacker-news-search"];
+const ANSWERS_NOT_KEPT = ["hacker-news-search", "public-posts-search"];
 
 /** Follows a promise of the result, for a tool that cannot keep it. Empty for every other tool, and when the tool is not known. */
 function notKept(slug?: string): string {

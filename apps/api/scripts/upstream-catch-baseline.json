@@ -297,12 +297,6 @@
     },
     {
       "file": "apps/api/src/capabilities/lib/overture-places/worker.ts",
-      "fingerprint": "189dff7058deb0cf17e1af3a0a7eca3fcc14e1ae50545a55aca7b62e0d99296a",
-      "count": 1,
-      "line": 194
-    },
-    {
-      "file": "apps/api/src/capabilities/lib/overture-places/worker.ts",
       "fingerprint": "b809229742eef9595d64e9ac70f3c736af21831aa410e85c889133df6b8ce6c2",
       "count": 1,
       "line": 98

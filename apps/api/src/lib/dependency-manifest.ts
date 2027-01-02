@@ -567,7 +567,7 @@ export const PROVIDERS: DependencyProvider[] = [
     description: "Monthly open places GeoParquet release on the AWS Open Data bucket, read anonymously.",
     baseUrl: "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com",
     authType: "none",
-    // The release listing places-search itself reads first: free, keyless,
+    // The release listing both tools read first: free, keyless,
     // a few hundred bytes (Principle A).
     healthProbe: {
       path: "/?list-type=2&prefix=release/&delimiter=/",
@@ -575,7 +575,7 @@ export const PROVIDERS: DependencyProvider[] = [
       healthyStatuses: [200],
       timeoutMs: 6000,
     },
-    capabilities: ["places-search"],
+    capabilities: ["places-search", "local-business-search"],
     tier: "free",
   },
   {

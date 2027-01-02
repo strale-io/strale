@@ -1,0 +1,26 @@
+{
+  "slug": "company-open-jobs",
+  "recorded_at": "2027-01-01T11:48:33.000Z",
+  "input": {
+    "company": "https://boards.greenhouse.io/figma"
+  },
+  "redactions": [
+    "Three of the 16 departments are kept, each with its first two jobs. Nothing else was changed."
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://boards-api.greenhouse.io/v1/boards/figma/departments"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"departments\": [{\"id\": 4016249004, \"name\": \"Design\", \"parent_id\": null, \"child_ids\": [], \"jobs\": [{\"absolute_url\": \"https://boards.greenhouse.io/figma/jobs/5711913004?gh_jid=5711913004\", \"data_compliance\": [{\"type\": \"gdpr\", \"requires_consent\": false, \"requires_processing_consent\": false, \"requires_retention_consent\": false, \"retention_period\": null, \"demographic_data_consent_applies\": false}], \"internal_job_id\": 5007959004, \"location\": {\"name\": \"San Francisco, CA • New York, NY • United States\"}, \"metadata\": null, \"id\": 5711913004, \"updated_at\": \"2026-10-27T13:40:12-04:00\", \"requisition_id\": \"1978\", \"title\": \"Product Designer, AI Models\", \"company_name\": \"Figma\", \"first_published\": \"2025-11-21T11:05:35-05:00\", \"language\": \"en\", \"application_deadline\": null}, {\"absolute_url\": \"https://boards.greenhouse.io/figma/jobs/6126976004?gh_jid=6126976004\", \"data_compliance\": [{\"type\": \"gdpr\", \"requires_consent\": false, \"requires_processing_consent\": false, \"requires_retention_consent\": false, \"retention_period\": null, \"demographic_data_consent_applies\": false}], \"internal_job_id\": 5191938004, \"location\": {\"name\": \"San Francisco, CA • New York, NY • United States\"}, \"metadata\": null, \"id\": 6126976004, \"updated_at\": \"2026-10-27T13:40:12-04:00\", \"requisition_id\": \"2479\", \"title\": \"Product Designer, CMS\", \"company_name\": \"Figma\", \"first_published\": \"2026-07-29T12:33:52-04:00\", \"language\": \"en\", \"application_deadline\": null}]}, {\"id\": 4016256004, \"name\": \"Early Career\", \"parent_id\": null, \"child_ids\": [], \"jobs\": [{\"absolute_url\": \"https://boards.greenhouse.io/figma/jobs/6143238004?gh_jid=6143238004\", \"data_compliance\": [{\"type\": \"gdpr\", \"requires_consent\": false, \"requires_processing_consent\": false, \"requires_retention_consent\": false, \"retention_period\": null, \"demographic_data_consent_applies\": false}], \"internal_job_id\": 5199854004, \"location\": {\"name\": \"San Francisco, CA • New York, NY\"}, \"metadata\": null, \"id\": 6143238004, \"updated_at\": \"2026-10-27T13:40:12-04:00\", \"requisition_id\": \"2524\", \"title\": \"Software Engineer Intern (Summer 2027)\", \"company_name\": \"Figma\", \"first_published\": \"2026-09-14T13:36:20-04:00\", \"language\": \"en\", \"application_deadline\": null}, {\"absolute_url\": \"https://boards.greenhouse.io/figma/jobs/6152695004?gh_jid=6152695004\", \"data_compliance\": [{\"type\": \"gdpr\", \"requires_consent\": false, \"requires_processing_consent\": false, \"requires_retention_consent\": false, \"retention_period\": null, \"demographic_data_consent_applies\": false}], \"internal_job_id\": 5204085004, \"location\": {\"name\": \"London, England\"}, \"metadata\": null, \"id\": 6152695004, \"updated_at\": \"2026-10-27T13:40:12-04:00\", \"requisition_id\": \"2544\", \"title\": \"Software Engineer Intern (London, United Kingdom) (Summer 2027) \", \"company_name\": \"Figma\", \"first_published\": \"2026-09-14T13:36:24-04:00\", \"language\": \"en\", \"application_deadline\": null}]}, {\"id\": 4016250004, \"name\": \"Engineering\", \"parent_id\": null, \"child_ids\": [], \"jobs\": [{\"absolute_url\": \"https://boards.greenhouse.io/figma/jobs/5551532004?gh_jid=5551532004\", \"data_compliance\": [{\"type\": \"gdpr\", \"requires_consent\": false, \"requires_processing_consent\": false, \"requires_retention_consent\": false, \"retention_period\": null, \"demographic_data_consent_applies\": false}], \"internal_job_id\": 4936093004, \"location\": {\"name\": \"San Francisco, CA • New York, NY • United States\"}, \"metadata\": null, \"id\": 5551532004, \"updated_at\": \"2026-10-27T13:40:12-04:00\", \"requisition_id\": \"1649\", \"title\": \"Software Engineer - Machine Learning\", \"company_name\": \"Figma\", \"first_published\": \"2025-06-02T06:24:11-04:00\", \"language\": \"en\", \"application_deadline\": null}, {\"absolute_url\": \"https://boards.greenhouse.io/figma/jobs/5551686004?gh_jid=5551686004\", \"data_compliance\": [{\"type\": \"gdpr\", \"requires_consent\": false, \"requires_processing_consent\": false, \"requires_retention_consent\": false, \"retention_period\": null, \"demographic_data_consent_applies\": false}], \"internal_job_id\": 4936173004, \"location\": {\"name\": \"San Francisco, CA • New York, NY • United States\"}, \"metadata\": null, \"id\": 5551686004, \"updated_at\": \"2026-10-27T13:40:12-04:00\", \"requisition_id\": \"1662\", \"title\": \"Software Engineer - Data Infrastructure\", \"company_name\": \"Figma\", \"first_published\": \"2025-06-02T06:16:21-04:00\", \"language\": \"en\", \"application_deadline\": null}]}]}",
+        "body_encoding": "utf8"
+      }
+    }
+  ]
+}

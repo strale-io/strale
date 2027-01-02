@@ -1,6 +1,7 @@
 /**
- * Child-process side of places-search: DuckDB over the Overture Maps places
- * GeoParquet release on its public S3 bucket (AWS Open Data, anonymous reads).
+ * Child-process side of places-search and local-business-search, which run one
+ * such process each: DuckDB over the Overture Maps places GeoParquet release on
+ * its public S3 bucket (AWS Open Data, anonymous reads).
  * The parent names the release and its files (shared.ts resolvePlacesRelease);
  * DuckDB reads only byte ranges of those files.
  *
@@ -19,8 +20,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
+import { commonFields, queryBusinessRows } from "./rows.js";
+import { spillFolder } from "./spill.js";
 import {
   PLACE_FILE_URL,
+  type BusinessQuery,
+  type BusinessResult,
   type PlacesQuery,
   type PlacesRelease,
   type PlacesResult,
@@ -39,7 +44,11 @@ let index: { release: string; files: FileIndex[] } | null = null;
 
 async function connection(): Promise<DuckDBConnection> {
   if (conn) return conn;
-  const db = await DuckDBInstance.create(":memory:", { memory_limit: "256MB", threads: "2" });
+  const db = await DuckDBInstance.create(":memory:", {
+    memory_limit: "256MB",
+    threads: "2",
+    temp_directory: spillFolder(),
+  });
   const c = await db.connect();
   // Anonymous reads: blank keys stop DuckDB picking up any AWS_* credentials
   // from the environment, which the public bucket refuses.
@@ -154,27 +163,9 @@ async function search(r: PlacesRelease, q: PlacesQuery): Promise<PlacesResult> {
     release,
     files_scanned: targets.length,
     rows: rows.map((r) => {
-      const a = (r.address ?? {}) as Record<string, string | null>;
       return {
-        id: String(r.id),
-        name: String(r.name),
-        category: (r.basic_category as string | null) ?? null,
-        taxonomy: (r.taxonomy_primary as string | null) ?? null,
-        brand: (r.brand as string | null) ?? null,
-        address: {
-          freeform: a.freeform ?? null,
-          locality: a.locality ?? null,
-          postcode: a.postcode ?? null,
-          region: a.region ?? null,
-          country: a.country ?? null,
-        },
-        latitude: Number(r.lat),
-        longitude: Number(r.lon),
+        ...commonFields(r),
         distance_m: Math.round(Number(r.distance_m)),
-        confidence: r.confidence == null ? null : Math.round(Number(r.confidence) * 1000) / 1000,
-        operating_status: (r.operating_status as string | null) ?? null,
-        phones: (r.phones as string[] | null) ?? [],
-        websites: (r.websites as string[] | null) ?? [],
         sources: ((r.row_sources as { dataset: string | null; license: string | null }[] | null) ?? [])
           .map((x) => ({ dataset: x.dataset ?? "unknown", license: x.license ?? null }))
           .sort((a, b) => (a.dataset + (a.license ?? "")).localeCompare(b.dataset + (b.license ?? ""))),
@@ -183,15 +174,38 @@ async function search(r: PlacesRelease, q: PlacesQuery): Promise<PlacesResult> {
   };
 }
 
+/**
+ * A large city is some 100 row groups, fetched one per thread: twice the
+ * threads take half the time. Half the memory limit more than pays for them
+ * (measured 2027-01-01 over 40 by 40 km of New York and Tokyo: 385 MB resident
+ * at most; 4 threads at the full limit, over 50 by 50 km, had taken 590 MB).
+ * The settings stay: this worker gets no other kind of query (client.ts).
+ */
+const BUSINESS_SETTINGS = "SET threads=4; SET memory_limit='128MB'; SET parquet_metadata_cache=true;";
+
+async function businesses(r: PlacesRelease, q: BusinessQuery): Promise<BusinessResult> {
+  const { release, files } = await ensureIndex(r);
+  const { west: w, east: e, south: s, north: n } = q.box;
+  const targets = filesFor(files, { w, e, s, n });
+  if (targets.length === 0) return { release, total: 0, withheld_unknown_license: 0, rows: [] };
+
+  const c = await connection();
+  await c.run(BUSINESS_SETTINGS);
+  const list = targets.map((u) => `'${u}'`).join(",");
+  return { release, ...(await queryBusinessRows(c, `read_parquet([${list}])`, q)) };
+}
+
 /** Above this resident size the worker retires after replying; the next call forks a fresh one. */
 const RSS_CAP_BYTES = 450 * 1024 * 1024;
 
 process.on("message", async (msg: WorkerRequest) => {
   let reply: WorkerResponse;
   try {
-    const result = await search(msg.release, msg.query);
+    const { job } = msg;
+    const result = job.kind === "search" ? await search(msg.release, job.query) : await businesses(msg.release, job.query);
     reply = { id: msg.id, ok: true, result, retire: process.memoryUsage().rss > RSS_CAP_BYTES };
   } catch (err) {
+    // degraded-ok: the parent gets ok:false with the message and rejects the call with it, unbilled (client.ts run).
     const error = err instanceof Error ? err.message : String(err);
     reply = { id: msg.id, ok: false, error, retire: process.memoryUsage().rss > RSS_CAP_BYTES };
   }

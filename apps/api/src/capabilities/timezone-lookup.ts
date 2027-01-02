@@ -1,7 +1,8 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { ALL_ISO_IDENTIFIERS, resolveCountryAlpha2 } from "./lib/iso-3166.js";
-import { TIME_ZONE_ATTRIBUTION, TIME_ZONE_BOUNDARIES_URL, isTimeZone, timeZoneAt } from "./lib/time-zone-at.js";
+import { TIME_ZONE_ATTRIBUTION, TIME_ZONE_BOUNDARIES_URL, timeZoneAt } from "./lib/time-zone-at.js";
+import { isTimeZone } from "./lib/time-zone-name.js";
 
 // Zones, offsets and daylight saving all come from the IANA time zone database
 // that ships with Node.js, so they follow its updates. The tables below hold

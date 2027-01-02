@@ -1,0 +1,291 @@
+slug: company-open-jobs
+name: "Company Open Jobs"
+description: "List the jobs a company has open now, from its own public job board, with totals by team and place. Reads Greenhouse, Ashby and Recruitee."
+search_tags:
+  - company open jobs
+  - jobs at a company
+  - who is hiring
+  - hiring signals
+  - job openings by company
+  - greenhouse ashby recruitee jobs
+  - careers page jobs
+category: data-extraction
+# No key, no account and no charge. What the three systems say about use by others is in DQ-57.
+cost_class: free_unlimited
+quota_window: none
+price_cents: 5
+external_cost_cents: 0
+is_free_tier: false
+avg_latency_ms: 1500
+input_schema:
+  type: object
+  required: [company]
+  properties:
+    company:
+      type: string
+      description: "The company, as its domain (example.com), its name (Figma) or the address of its job board (https://boards.greenhouse.io/figma). With a domain, the board is looked for on that website and must carry the domain's name. Of a website, send only the main address or the careers page: any other path, or an address with a query, is refused and not charged. With a name, the board itself must confirm it. The address of the job board is the surest."
+    country:
+      type: string
+      description: "Only jobs in this country: an ISO code or a name (DE or Germany)."
+    team:
+      type: string
+      description: "Only jobs whose team or department holds these words, such as engineering."
+    keyword:
+      type: string
+      description: "Only jobs whose title or team holds these words, such as data engineer. The advert text is not searched."
+    limit:
+      type: integer
+      default: 50
+      description: "The most jobs to return, newest first. Above 200 returns 200. The totals always cover every matching job."
+output_schema:
+  type: object
+  example:
+    company: Example Robotics
+    board:
+      system: Greenhouse
+      url: https://boards.greenhouse.io/examplerobotics
+      found_by: company_website
+      found_on: https://examplerobotics.example/careers
+    summary: "Example Robotics lists 2 open jobs on its Greenhouse job board. Largest teams: Engineering (1), Sales (1)."
+    filters: { country: null, team: null, keyword: null }
+    open_jobs: 2
+    open_applications: 0
+    matching_jobs: 2
+    jobs_returned: 2
+    truncated: false
+    country_unknown_count: 0
+    newest_published_at: "2026-12-28T09:00:00.000Z"
+    published_last_30_days: 2
+    team_count: 2
+    by_team:
+      - { team: Engineering, jobs: 1 }
+      - { team: Sales, jobs: 1 }
+    location_count: 2
+    by_location:
+      - { location: "Berlin, Germany", jobs: 1 }
+      - { location: "Remote - US", jobs: 1 }
+    by_country:
+      - { country_code: DE, jobs: 1 }
+      - { country_code: US, jobs: 1 }
+    by_workplace: { remote: 1, hybrid: 0, on_site: 0, not_stated: 1 }
+    jobs:
+      - title: Controls Engineer
+        team: Engineering
+        sub_team: null
+        locations: ["Berlin, Germany"]
+        countries: [DE]
+        workplace: not_stated
+        employment_type: null
+        salary: null
+        published_at: "2026-12-28T09:00:00.000Z"
+        updated_at: "2026-12-29T09:00:00.000Z"
+        url: https://boards.greenhouse.io/examplerobotics/jobs/103
+      - title: Account Executive
+        team: Sales
+        sub_team: null
+        locations: ["Remote - US"]
+        countries: [US]
+        workplace: remote
+        employment_type: null
+        salary: null
+        published_at: "2026-12-20T14:00:00.000Z"
+        updated_at: "2026-12-21T14:00:00.000Z"
+        url: https://boards.greenhouse.io/examplerobotics/jobs/102
+    notes:
+      - "The board was found on https://examplerobotics.example/careers, and the company name it gives is the same as the name of examplerobotics.example."
+      - "Only this job board was read. Jobs the company publishes elsewhere are not included."
+      - "Greenhouse does not give the employment type or the salary in its job list, so both are null here. The advert may state them."
+    attribution: "Jobs published by the company on its own job board, hosted by Greenhouse. Each job links to the original advert. Strale is not affiliated with either."
+    read_at: "2027-01-01T12:00:00.000Z"
+  properties:
+    company: { type: [string, "null"], description: "The company's name as the board gives it. Null on Ashby, which gives none, and on a board without jobs." }
+    board:
+      type: object
+      properties:
+        system: { type: string, enum: [Greenhouse, Ashby, Recruitee] }
+        url: { type: string, description: "The board's public address." }
+        found_by: { type: string, enum: [address_given, company_website, company_name] }
+        found_on: { type: [string, "null"], description: "The page of the company's website that names the board; null when the board was not found that way." }
+    summary: { type: string, description: "The answer in one or two sentences." }
+    filters: { type: object, description: "The filters as they were read: country as a two-letter code, team and keyword. Null where none was sent." }
+    open_jobs: { type: integer, description: "All jobs on the board, before the filters. Zero only for a board whose address was sent." }
+    open_applications: { type: integer, description: "Entries such as a talent pool or an open application. They are not jobs: they are not in open_jobs or in the list." }
+    matching_jobs: { type: integer, description: "Jobs that match the filters; the same as open_jobs without filters. The totals below cover these." }
+    jobs_returned: { type: integer }
+    truncated: { type: boolean, description: "True when more jobs match than are returned." }
+    country_unknown_count: { type: integer, description: "Jobs on the board whose place does not settle a country. A country filter leaves them out." }
+    newest_published_at: { type: [string, "null"], description: "When the newest matching job was published." }
+    published_last_30_days: { type: integer }
+    team_count: { type: integer, description: "Different teams among the matching jobs." }
+    by_team:
+      type: array
+      description: "Jobs per team, most first, at most 50 rows. Team is null for jobs without one."
+      items: { type: object }
+    location_count: { type: integer, description: "Different places among the matching jobs." }
+    by_location:
+      type: array
+      description: "Jobs per place as the company writes it, most first, at most 50 rows. A job in several places counts once in each."
+      items: { type: object }
+    by_country:
+      type: array
+      description: "Jobs per country, most first, at most 50 rows. country_code is null for jobs whose country is not known."
+      items: { type: object }
+    by_workplace: { type: object, description: "Jobs that are remote, hybrid or on site, and those that do not say." }
+    jobs:
+      type: array
+      description: "The matching jobs, newest first."
+      items:
+        type: object
+        properties:
+          title: { type: string }
+          team: { type: [string, "null"], description: "The department, or the team when the board gives no department." }
+          sub_team: { type: [string, "null"] }
+          locations: { type: array, items: { type: string } }
+          countries: { type: array, description: "ISO 3166-1 alpha-2 codes. Empty when the place does not settle a country.", items: { type: string } }
+          workplace: { type: string, enum: [remote, hybrid, on_site, not_stated] }
+          employment_type: { type: [string, "null"], enum: [full_time, part_time, contract, temporary, internship, other, null] }
+          salary: { type: [object, "null"], description: "min, max, currency and period (year, month, week, day or hour), when the company publishes one range." }
+          published_at: { type: [string, "null"] }
+          updated_at: { type: [string, "null"], description: "Null on Ashby, which does not give it." }
+          url: { type: string, description: "The original advert, or the board when the advert's own address holds contact details." }
+    notes: { type: array, items: { type: string }, description: "What this answer does not cover." }
+    attribution: { type: string }
+    read_at: { type: string, description: "ISO 8601 time the board was read." }
+data_source: "The company's own public job board on Greenhouse, Ashby or Recruitee"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+# Facts about jobs. The advert text, recruiter mailboxes and application forms are not passed on, and an email address
+# and most phone numbers typed into a title, team or place are taken out. A person's name typed there is not recognised
+# and stays, as a name in a headline does in company-news. The founder confirmed this label in DEC-20270102-E.
+processes_personal_data: true
+personal_data_categories:
+  - name
+geography: global
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    # A board address needs one request and no company website.
+    input:
+      company: https://boards.greenhouse.io/figma
+    expected_fields:
+      - { field: board.system, operator: equals, value: "Greenhouse", reliability: guaranteed }
+      - { field: board.url, operator: equals, value: "https://boards.greenhouse.io/figma", reliability: guaranteed }
+      - { field: open_jobs, operator: gt, value: 0, reliability: guaranteed }
+      - { field: matching_jobs, operator: gt, value: 0, reliability: guaranteed }
+      - { field: jobs, operator: type, value: array, reliability: guaranteed }
+      - { field: summary, operator: contains, value: "Figma lists", reliability: guaranteed }
+      - { field: by_team, operator: type, value: array, reliability: guaranteed }
+      - { field: read_at, operator: not_null, reliability: guaranteed }
+  health_check_input:
+    company: https://boards.greenhouse.io/figma
+output_field_reliability:
+  company: common
+  board: guaranteed
+  summary: guaranteed
+  filters: guaranteed
+  open_jobs: guaranteed
+  open_applications: guaranteed
+  matching_jobs: guaranteed
+  jobs_returned: guaranteed
+  truncated: guaranteed
+  country_unknown_count: guaranteed
+  newest_published_at: common
+  published_last_30_days: guaranteed
+  team_count: guaranteed
+  by_team: guaranteed
+  location_count: guaranteed
+  by_location: guaranteed
+  by_country: guaranteed
+  by_workplace: guaranteed
+  jobs: guaranteed
+  notes: guaranteed
+  attribution: guaranteed
+  read_at: guaranteed
+limitations:
+  - title: Three job-board systems
+    text: >-
+      Only public boards on Greenhouse, Ashby and Recruitee are read. Many companies, above all large ones, use another
+      system or their own. The call then fails, says so and is not charged. It never answers that such a company has no
+      open jobs.
+    category: coverage
+    severity: warning
+  - title: The board is not always found
+    text: >-
+      From a domain, up to four pages of the company's own website are read for the address of its board. Links added by
+      JavaScript are not seen, a page over 8 MB is refused, and a site that does not allow robots is not read. Of 20 well-known technology and
+      consumer companies tried by domain on 1 January 2027, the websites of seven named their board. One of
+      those seven, N26, sends some visitors to another page first and is then refused. Six of the other 13 were found when
+      asked by name. Another six were not tried by name, and one site led to a board with only a talent pool.
+    category: coverage
+    severity: warning
+    workaround: Send the company's name, or the address of its job board.
+  - title: A board found on a website must carry the domain's name
+    text: >-
+      From a domain, a board is used only when the company name it gives is the domain's name. Case, spaces, accents,
+      punctuation and a legal form such as Inc. are left out of the comparison, so "Disney+" matches disney.com. Ashby gives no company name, so there the name in the board's address is
+      compared. A company whose board has another name, such as a brand or a parent company, is refused and not charged.
+      The refusal names the board that was found. So is a board without open jobs, because the company may publish them
+      elsewhere. Zero open jobs is answered only for a board whose address was sent.
+    category: coverage
+    severity: warning
+    workaround: Send the address of the job board.
+  - title: Only a website's main address or careers page is taken
+    text: >-
+      Many companies can share one website. Accepted are the main address and a plain careers path such as /careers,
+      /jobs, /about/careers or /karriere, also after a language or region such as /en or /de-at. Any other path, a query,
+      a "#" part, a user name or a port is refused before a page is read, and not charged. The same goes for a page that
+      redirects to such an address.
+    category: coverage
+    severity: warning
+    workaround: Send the main address of the company's own website, or the address of its job board.
+  - title: Greenhouse's EU job boards are not read
+    text: >-
+      Boards on job-boards.eu.greenhouse.io and other regional Greenhouse addresses are on another service than the one
+      this tool reads, where a board of the same name can belong to someone else. Such a board is refused and not
+      charged, whether its address was sent or a website links to it.
+    category: coverage
+    severity: warning
+  - title: Two companies can share a name
+    text: >-
+      From a name, a board is used only when the board gives that company name, or on Ashby when at least half of its
+      adverts write it with a capital letter. That does not rule out another company with the same name. An Ashby board
+      for a name that is also a common word, a place or a well-known tool, such as Ramp, Berlin or Python, is refused and
+      not charged.
+    category: accuracy
+    severity: warning
+    workaround: Check board.url, or send the company's domain.
+  - title: Fields a system does not give are empty
+    text: >-
+      Greenhouse gives no employment type or salary in its job list. Ashby gives no company name and no date of the last
+      change. Salary is given only when the company publishes it, and several ranges in one currency become one from the lowest to
+      the highest.
+    category: coverage
+    severity: info
+  - title: Country is read from the place the company wrote
+    text: >-
+      Greenhouse gives places as free text. A place that does not settle a country, such as "EMEA" or "Remote", is
+      counted in country_unknown_count, and a country filter leaves that job out. So is a city the tool does not know,
+      written with two letters that can be a US state or a country, such as "Smalltown, CO".
+    category: accuracy
+    severity: info
+  - title: No advert text or contact fields
+    text: >-
+      The answer holds facts about each job and a link to the original advert. The advert's text and the board's contact
+      fields are not returned. Email addresses and most phone numbers typed into a title, team or place are removed. A
+      person's name typed there stays. A link can repeat the words of the title; when those hold a phone number or email
+      address, the link opens the job board or careers site instead of the advert.
+    category: coverage
+    severity: info
+
+# For the reviewer (scripts/check-new-tools.mjs): requests to addresses that are not in the code.
+upstream_note: "Two addresses are made at run time. {company}.recruitee.com: every Recruitee board has a host name of its own, covered by the Recruitee record. The company's own website, when the caller sends a domain: at most four pages, each with up to three redirects, through safeFetch. A tool that opens an address the caller names needs the founder's yes by name: DEC-20270102-E says this one may open the company's own website to find the board."
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: allowed_with_checks
+  acquisition_method: vendor_api
+  upstream_vendor: "Greenhouse, Ashby or Recruitee"
+  checks: pending
+  checks_note: "Pending, because `recorded` needs terms that permit resale and these say nothing of it. Each system documents a public address for a company's published jobs, without a key, and none says whether a paid service may pass the answers on (apps/api/src/lib/vendor-terms.ts); the founder accepted that in DEC-20270102-E (DQ-57). A call makes one board request for a board address, one for a domain, and at most six for a name (two spellings on three systems). After a timeout or server error the platform may run the whole call once more, so these can double. A rate limit from a job board ends the call, stops the other systems and is not tried again. No crawling and nothing kept. For a domain, at most four pages of the company's own website are read, each with up to three redirects, through safeFetch as customer_directed_fetch: honest user agent, robots.txt, the blocklist, stop at a block. A redirect to a job-board system the tool knows is not opened; any other redirect must end at a main address or a careers page, or the call is refused."

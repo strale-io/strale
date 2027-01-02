@@ -43,6 +43,7 @@ const BUCKET_A = [
   "meta-extract",
   "link-extract",
   "broken-link-check",
+  "company-open-jobs",
   "og-image-check",
   "tech-stack-detect",
   "website-carbon-estimate",

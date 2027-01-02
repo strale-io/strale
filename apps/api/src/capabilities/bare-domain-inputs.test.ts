@@ -93,6 +93,7 @@ import "./html-to-pdf.js";
 import "./job-posting-analyze.js";
 import "./landing-page-roast.js";
 import "./broken-link-check.js";
+import "./company-open-jobs.js";
 import "./link-extract.js";
 import "./og-image-check.js";
 import "./page-exists.js";
@@ -153,6 +154,8 @@ const TOOLS: Array<[string, (v: string) => Record<string, unknown>]> = [
   ["api-health-check", (v) => ({ url: v })],
   ["base64-encode-url", (v) => ({ url: v })],
   ["broken-link-check", (v) => ({ url: v })],
+  // Takes a site's main address or careers page, and refuses any other path.
+  ["company-open-jobs", (v) => ({ company: v.replace(/\/a$/, "/careers") })],
   ["competitor-compare", (v) => ({ domain1: v, domain2: v })],
   ["cookie-scan", (v) => ({ url: v })],
   ["gdpr-website-check", (v) => ({ url: v })],

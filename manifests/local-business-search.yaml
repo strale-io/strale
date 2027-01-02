@@ -1,0 +1,286 @@
+slug: local-business-search
+name: "Local Business Search"
+description: "List businesses of one kind in a town, such as dentists in Gothenburg: address, phone, website, social links and some emails. Up to 50 per call."
+search_tags:
+  - local business search
+  - find businesses in a city
+  - list of dentists in a town
+  - business phone numbers and websites
+  - chain store locations
+category: data-extraction
+price_cents: 5
+# The place data is free and has no limit. A named town costs one or a few
+# Geoapify credits on the free plan; coordinates cost none.
+cost_class: free_quota
+quota_window: daily
+# Our own daily budget for tests, well under Geoapify's allowance, which
+# address-geocode, address-validate and weather-lookup share.
+quota_cap: 240
+known_rate_limit:
+  - value: 3000
+    unit: per_day
+    source_url: https://www.geoapify.com/pricing/
+is_free_tier: false
+external_cost_cents: 0
+avg_latency_ms: 5000
+input_schema:
+  type: object
+  anyOf:
+    - required: [business_type]
+    - required: [brand]
+  properties:
+    business_type:
+      type: string
+      minLength: 2
+      maxLength: 80
+      description: "The kind of business, in English and without the place: dentist, plumber, hair salon, Italian restaurant. A kind we do not know is refused, with the closest ones we do. Required unless brand is given."
+    location:
+      type: string
+      maxLength: 200
+      description: "Town, city or district, best with its country (Gothenburg, Sweden). Not a large region or a whole country. Required unless latitude and longitude are given."
+    brand:
+      type: string
+      minLength: 2
+      maxLength: 80
+      description: "A chain or brand, spelled as it spells itself, such as Starbucks. Lists the places the source files under that brand, and those without a brand whose whole name it is. With business_type both must match."
+    latitude:
+      type: number
+      minimum: -90
+      maximum: 90
+      description: "Centre of the search in decimal degrees, instead of location. Results then come nearest first."
+    longitude:
+      type: number
+      minimum: -180
+      maximum: 180
+      description: "Centre of the search in decimal degrees."
+    radius_m:
+      type: number
+      minimum: 100
+      maximum: 20000
+      description: "How far from latitude and longitude to search, in metres. Default: 3000. Not used with location."
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 50
+      description: "Businesses per page. Default: 50. The price is the same for any number."
+    page:
+      type: integer
+      minimum: 1
+      maximum: 1000
+      description: "Which page to return. Each page is a call of its own. Default: 1."
+output_schema:
+  type: object
+  example:
+    businesses:
+      - name: Kviberg Park Hotel & Conference
+        category: hotel
+        address: { freeform: Krutvägen 2, locality: Göteborg, postcode: "415 27", region: null, country: SE }
+        latitude: 57.738319
+        longitude: 12.034348
+        distance_m: null
+        phone: "+46313951100"
+        website: "https://www.kvibergparkhotell.se/"
+        email: reception@kvibergparkhotell.se
+        social_links: ["https://www.facebook.com/822923697790596"]
+        brand: null
+        confidence: 1
+        temporarily_closed: false
+        sources:
+          - { dataset: meta, license: CDLA-Permissive-2.0 }
+          - { dataset: Overture, license: CDLA-Permissive-2.0 }
+        source_date: "2026-12-07"
+        overture_id: 90bb9ab6-72f6-4172-9585-b7572ffaa33d
+    returned: 1
+    total_matches: 484
+    page: 1
+    pages: 484
+    next_page: 2
+    search:
+      business_type: hotels
+      categories: [hotel]
+      brand: null
+      area:
+        kind: place
+        name: Gothenburg
+        region: Västra Götaland County
+        country: Sweden
+        box: { south: 57.5371, north: 57.8607, west: 11.5874, east: 12.2054 }
+        only_the_middle: false
+    filled_on_this_page: { phone: 1, website: 1, email: 1, social_links: 1 }
+    emails_left_out: 0
+    withheld_unknown_license: 0
+    notes:
+      - The search covers a rectangle around Gothenburg, so it can include places just outside it.
+      - The data is renewed once a month. If overture_release is not the same on every page, start again from page 1, or businesses can be missed or repeated.
+      - "This is open place data, not a complete register: some businesses are missing, and some listed may have moved or closed. An empty field means the source has nothing there."
+    overture_release: 2026-12-16.0
+    attribution:
+      - Data from Meta. Available under CDLA Permissive 2.0.
+      - Data from Overture. Available under CDLA Permissive 2.0.
+      - "Search area: Powered by Geoapify (https://www.geoapify.com/); © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)"
+    licenses:
+      - { id: CDLA-Permissive-2.0, text_url: "https://cdla.dev/permissive-2-0/" }
+  properties:
+    businesses:
+      type: array
+      description: "Nearest first for a search around coordinates. For a named place, those with the most ways to get in touch come first."
+      items:
+        type: object
+        properties:
+          name: { type: string }
+          category: { type: [string, "null"], description: "The kind of business, as the source files it." }
+          address: { type: object, description: "freeform (street), locality, postcode, region and country code. Any part can be null." }
+          latitude: { type: number }
+          longitude: { type: number }
+          distance_m: { type: [number, "null"], description: "From the coordinates given; null for a named place." }
+          phone: { type: [string, "null"] }
+          website: { type: [string, "null"] }
+          email: { type: [string, "null"], description: "A general mailbox, such as info@ or booking@, or the business's own name. A business named after its owner can have that name in it." }
+          social_links: { type: array, description: "The business's own pages, most often on Facebook." }
+          brand: { type: [string, "null"], description: "The chain it belongs to, when the source says so." }
+          confidence: { type: [number, "null"], description: "How sure the source is that the place exists, 0 to 1." }
+          temporarily_closed: { type: boolean }
+          sources: { type: array, description: "Every dataset behind the row, with its licence." }
+          source_date: { type: [string, "null"], description: "The day the source last changed the row." }
+          overture_id: { type: string }
+    returned: { type: integer, description: "Businesses on this page." }
+    total_matches: { type: integer, description: "All businesses that match, on every page." }
+    page: { type: integer }
+    pages: { type: integer, description: "At most 1000." }
+    next_page: { type: [integer, "null"], description: "null on the last page." }
+    search: { type: object, description: "What was searched: the categories your words were matched to, and the area." }
+    filled_on_this_page: { type: object, description: "How many businesses on this page have a phone, website, email and social links." }
+    emails_left_out: { type: integer, description: "Businesses on this page whose email was left out because it could belong to a person." }
+    withheld_unknown_license: { type: integer, description: "Matches left out because a source's licence is not one we may pass on." }
+    notes: { type: array }
+    overture_release: { type: string, description: "The monthly data release used." }
+    attribution: { type: array, description: "Credit lines to keep with the data if you publish it." }
+    licenses: { type: array }
+data_source: Overture Maps Foundation places theme (GeoParquet release on AWS Open Data); Geoapify finds the town
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: reference-data
+maintenance_class: free-stable-api
+gdpr_art_22_classification: data_lookup
+# The founder confirmed this label in DEC-20270102-E. These are business
+# listings, but many businesses are one person, and a firm can carry its
+# owner's name, home address or own phone number. Emails that could be a
+# person's are left out (lib/local-business/business-email.ts); what is left
+# can still reach one person.
+processes_personal_data: true
+personal_data_categories:
+  - name
+  - address
+  - phone
+  - email
+geography: global
+data_access:
+  lane: allowed_with_checks
+  acquisition_method: licensed_bulk
+  upstream_vendor: overture-maps
+  checks: recorded
+  checks_note: "The businesses come from Overture Maps' open places data on its public bucket, under CDLA-Permissive-2.0, Apache-2.0 and CC0-1.0, which permit commercial use and sharing; terms read 2027-01-01. Rows under any other licence are left out. Town names are resolved by Geoapify under its written per-call permission of 2026-12-22. Both are recorded in apps/api/src/lib/vendor-terms.data.json. No website is visited, and a refusal by either source ends the call, unbilled."
+test_fixtures:
+  known_answer:
+    # Coordinates only: no Geoapify credit. The centre of Gothenburg.
+    - input: { business_type: dentist, latitude: 57.7072, longitude: 11.967, radius_m: 5000, limit: 10 }
+      expected_fields:
+        - { field: total_matches, operator: gt, reliability: guaranteed, value: 50 }
+        - { field: returned, operator: equals, reliability: guaranteed, value: 10 }
+        - { field: search.categories.0, operator: equals, reliability: guaranteed, value: dental_clinic }
+        - { field: businesses.0.address.country, operator: equals, reliability: guaranteed, value: SE }
+        - { field: filled_on_this_page.phone, operator: gt, reliability: guaranteed, value: 4 }
+        - { field: overture_release, operator: not_null, reliability: guaranteed }
+        - { field: attribution, operator: not_null, reliability: guaranteed }
+        - { field: licenses, operator: not_null, reliability: guaranteed }
+    # A named town and a chain.
+    - input: { brand: McDonald's, location: "Gothenburg, Sweden", limit: 5 }
+      expected_fields:
+        - { field: total_matches, operator: gt, reliability: guaranteed, value: 5 }
+        - { field: search.area.country, operator: equals, reliability: guaranteed, value: Sweden }
+        - { field: businesses.0.name, operator: contains, reliability: guaranteed, value: McDonald }
+  health_check_input:
+    business_type: dentist
+    location: Gothenburg, Sweden
+output_field_reliability:
+  businesses: guaranteed
+  returned: guaranteed
+  total_matches: guaranteed
+  page: guaranteed
+  pages: guaranteed
+  next_page: common
+  search: guaranteed
+  filled_on_this_page: guaranteed
+  emails_left_out: guaranteed
+  withheld_unknown_license: guaranteed
+  notes: guaranteed
+  overture_release: guaranteed
+  attribution: guaranteed
+  licenses: guaranteed
+limitations:
+  - title: Not every business has every detail
+    text: >-
+      In 127,850 dentists, plumbers, restaurants, hotels, hair salons and gyms in eight cities (release 2026-12-16.0), 86% had a
+      phone number, 50% a website, 66% a social link and 9% an email we return. It varies by country and trade. filled_on_this_page gives the counts for your page.
+    category: coverage
+    severity: warning
+    workaround: To look for an email on a business's own site, pass its website to domain-contact-extract.
+  - title: Emails that could be a person's are left out
+    text: >-
+      An email is returned only when it is a general mailbox, such as info@ or booking@, or spells the business's own name
+      with its trade, such as harbourhotel@. Anything else may be a person's, so it is left out and counted in
+      emails_left_out. That was 70% of them. A business named after its owner can still have the owner's name in its address.
+    category: coverage
+    severity: info
+  - title: A monthly snapshot, not a live list
+    text: >-
+      Results come from the latest monthly Overture Maps release, named in overture_release. New businesses can be missing, and
+      some listed may have moved or closed. source_date says when the source last changed the entry.
+    category: freshness
+    severity: warning
+    workaround: Check the website or call before you rely on an address.
+  - title: Not a complete register
+    text: >-
+      The data joins Meta, Microsoft, Foursquare and other open sources. Coverage differs by country, and a business that
+      publishes nothing online may not be there. No result does not mean there are none.
+    category: coverage
+    severity: info
+  - title: No reviews, ratings or opening hours
+    text: The data has none, and none are taken from Google or other map services.
+    category: scope
+    severity: info
+  - title: Large cities are searched in part
+    text: >-
+      One call covers at most 40 by 40 km. For a larger city only the middle is searched, and the answer says so. A
+      country, state or county more than 100 km wide is refused.
+    category: scope
+    severity: info
+    workaround: Use latitude, longitude and radius_m for the outer parts.
+  - title: Kinds of business in English
+    text: >-
+      Your words are matched to about 2,100 fixed kinds, named in English; search.categories shows which. Businesses filed
+      under the wrong kind by the source are missed or included by mistake. Words that do not name one kind are refused with
+      the closest ones, and not charged.
+    category: accuracy
+    severity: info
+    workaround: Try a neighbouring kind, or search by brand.
+  - title: Brands as the source spells them
+    text: >-
+      A chain can be filed under more than one spelling, such as its name in the local script, and a branch without a brand
+      whose name says more than the chain's is not found.
+    category: accuracy
+    severity: info
+    workaround: Search again with the other spelling.
+  - title: One search at a time
+    text: >-
+      A town takes about 2 to 6 seconds and a very large city 10 to 20. Searches run one after another, and one per caller,
+      so send the next page when the last one has answered. A call that cannot be started in time is refused as busy, and
+      one with a timeout_seconds under 20 is refused at once. Neither is charged.
+    category: performance
+    severity: info
+  - title: Licence and credit duties pass to you
+    text: >-
+      If you publish the data, keep the lines in attribution and the licence texts in licenses with it. The rules on
+      unsolicited marketing and on personal data apply to how you use the contact details.
+    category: legal
+    severity: info

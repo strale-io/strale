@@ -22,6 +22,7 @@
  * Guard test: `capability-input.guard.test.ts` fails the build if a new
  * executor reintroduces the raw `as T[]) ?? []` cast on a user input.
  */
+import { inputRefusal } from "./capability-refusal.js";
 
 /** Thrown for a caller-supplied value of the wrong shape. */
 export class InputShapeError extends Error {}
@@ -117,4 +118,16 @@ export function readBoundedInt(
   }
 
   return Math.min(Math.max(Math.trunc(n), min), max);
+}
+
+/**
+ * Read a whole number that must lie between two bounds, and refuse anything
+ * else, uncharged. Unlike readBoundedInt it never changes what was asked for:
+ * a caller who asks for 500 is told the limit, not charged for 20.
+ */
+export function readWholeNumber(raw: unknown, field: string, { min, max, fallback, fix }: { min: number; max: number; fallback: number; fix: string }): number {
+  if (raw === undefined || raw === null || raw === "") return fallback;
+  const n = Number(raw);
+  if (Number.isInteger(n) && n >= min && n <= max) return n;
+  throw inputRefusal(`'${field}' must be a whole number from ${min} to ${max}.`, field, fix);
 }

@@ -28,6 +28,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | ares | ARES | active | 2026-09-10 | unknown | unknown |
 | ariregister | Ariregister | active | 2026-09-10 | unknown | unknown |
 | arxiv | arXiv | active | 2026-09-10 | unknown | unknown |
+| ashby | Ashby (job boards) | evaluating | 2027-01-01 | unknown | unknown |
 | assemblyai | AssemblyAI | rejected | 2026-10-29 | unknown | prohibited (verified 2026-10-29) |
 | australian-business-register | Australian Business Register | active | 2026-09-10 | unknown | unknown |
 | aviationstack | Aviationstack | held | 2026-09-10 | unknown | prohibited (verified 2026-09-10) |
@@ -73,6 +74,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | google-document-ai | Google Cloud Document AI | evaluating | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
 | goplus | GoPlus | held | 2026-09-10 | unknown | prohibited (verified 2026-09-10) |
 | govlink | GovLink | rejected | 2026-09-11 | unknown | unknown |
+| greenhouse | Greenhouse (job boards) | evaluating | 2027-01-01 | unknown | unknown |
 | groq | Groq | evaluating | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
 | hmrc-uk | HMRC (UK) | active | 2026-09-10 | unknown | unknown |
 | hn-algolia | Hacker News (Algolia) | held | 2027-01-02 | unknown | prohibited (verified 2027-01-01) |
@@ -84,6 +86,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | kadaster | Kadaster (Dutch BAG) | active | 2026-09-10 | unknown | unknown |
 | krs | KRS | active | 2026-09-10 | unknown | unknown |
 | majestic-million | Majestic Million | evaluating | 2027-01-01 | unknown | permitted (verified 2027-01-01) |
+| mastodon-social | Mastodon (mastodon.social) | evaluating | 2027-01-01 | unknown | unknown |
 | met-norway | MET Norway | active | 2026-12-23 | unknown | conditional (verified 2026-12-23) |
 | middesk | Middesk | rejected | 2026-09-11 | unknown | unknown |
 | mistral | Mistral AI | evaluating | 2026-10-29 | unknown | permitted (verified 2026-10-29) |
@@ -106,13 +109,14 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | opensanctions | OpenSanctions | retired | 2026-09-10 | unknown | unknown |
 | opensanctions-self-host | OpenSanctions self-host | held | 2026-09-11 | DEC-20260429-A | unknown |
 | osm-nominatim | OpenStreetMap Nominatim (public OSMF instance) | retired | 2026-12-22 | unknown | prohibited (verified 2026-12-21) |
-| overture-maps | Overture Maps Foundation (places theme) | active | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
+| overture-maps | Overture Maps Foundation (places theme) | active | 2027-01-01 | unknown | conditional (verified 2026-10-29) |
 | persona | Persona | rejected | 2026-09-11 | unknown | unknown |
 | planning-data-gov-uk | planning.data.gov.uk (Ministry of Housing, Communities and Local Government) | evaluating | 2026-12-23 | unknown | conditional (verified 2026-12-23) |
 | prh | PRH | active | 2026-09-10 | unknown | unknown |
 | publicnode | PublicNode Ethereum RPC | retired | 2026-09-10 | unknown | prohibited (verified 2026-09-10) |
 | pypi | PyPI | active | 2026-10-27 | unknown | conditional (verified 2026-10-27) |
 | railway | Railway | active | 2026-09-10 | unknown | unknown |
+| recruitee | Recruitee (Tellent, careers sites) | evaluating | 2027-01-01 | unknown | unknown |
 | registercheck | registercheck.de (Openlaw GmbH) | evaluating | 2026-10-29 | unknown | unknown |
 | registru-centras | Registru centras | active | 2026-09-10 | unknown | unknown |
 | rekt-database | Rekt Database | active | 2026-09-10 | unknown | unknown |
@@ -138,6 +142,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | uznemumu-registrs | Uzņēmumu reģistrs | active | 2026-09-10 | unknown | unknown |
 | vies | VIES | active | 2026-09-10 | unknown | unknown |
 | voyage-ai | Voyage AI | retired | 2026-10-26 | unknown | unknown |
+| wikimedia | Wikimedia Foundation APIs | evaluating | 2027-01-01 | unknown | permitted (verified 2027-01-01) |
 | yapily | Yapily | rejected | 2026-09-11 | unknown | unknown |
 | zefix | Zefix | active | 2026-09-10 | unknown | unknown |
 

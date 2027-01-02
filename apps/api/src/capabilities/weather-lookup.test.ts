@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isUserInputError } from "../lib/circuit-breaker.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { getDirectExecutor } from "./index.js";
-import { clearPlaceCacheForTest, hitMatchesQualifiers } from "./weather-lookup.js";
+import "./weather-lookup.js";
+import { clearPlaceCacheForTest, hitMatchesQualifiers } from "./lib/place-resolver.js";
 import { clearMetForecastCacheForTest } from "./lib/met-norway.js";
 
 const exec = getDirectExecutor("weather-lookup")!;

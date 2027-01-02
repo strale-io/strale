@@ -1,0 +1,220 @@
+slug: free-image-search
+name: "Free Image Search"
+description: "Find pictures you may reuse, also commercially, on Wikimedia Commons: link, size, licence, author and a credit line ready to paste."
+search_tags:
+  - free image search
+  - royalty free images
+  - Creative Commons image search
+  - public domain pictures
+  - Wikimedia Commons search
+  - images for commercial use
+  - image attribution text
+category: data-extraction
+# No key and no charge. All requests stand in one line under Wikimedia's limit (lib/wikimedia.ts).
+cost_class: free_unlimited
+quota_window: none
+price_cents: 2
+external_cost_cents: 0
+is_free_tier: false
+avg_latency_ms: 1500
+input_schema:
+  type: object
+  required: [query]
+  properties:
+    query:
+      type: string
+      maxLength: 150
+      example: lighthouse at sunset
+      description: "Words for what the picture shows, such as lighthouse at sunset. English finds most."
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 30
+      default: 10
+      description: "How many pictures to return, 1 to 30. Default 10."
+    min_width:
+      type: integer
+      minimum: 0
+      maximum: 20000
+      default: 0
+      description: "Smallest width in pixels, such as 1600. Default: any width."
+output_schema:
+  type: object
+  example:
+    images:
+      - title: Sunset at Dorum with Obereversand lighthouse
+        file_url: https://upload.wikimedia.org/wikipedia/commons/d/d3/Sunset_at_Dorum_with_Obereversand_lighthouse.jpg
+        file_page_url: https://commons.wikimedia.org/wiki/File:Sunset_at_Dorum_with_Obereversand_lighthouse.jpg
+        preview_url: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Sunset_at_Dorum_with_Obereversand_lighthouse.jpg/500px-Sunset_at_Dorum_with_Obereversand_lighthouse.jpg
+        width: 1968
+        height: 2984
+        bytes: 1269863
+        file_type: image/jpeg
+        licence: CC BY-SA 3.0
+        licence_url: https://creativecommons.org/licenses/by-sa/3.0/
+        credit_required: true
+        author: Steffen Flor
+        credit_text: "\"Sunset at Dorum with Obereversand lighthouse\" by Steffen Flor, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Sunset_at_Dorum_with_Obereversand_lighthouse.jpg)"
+        conditions: Give the credit, link the licence and say if you changed the picture. Share a changed picture under the same licence.
+        other_restrictions: []
+      - title: Cape May Lighthouse September 2020 002
+        file_url: https://upload.wikimedia.org/wikipedia/commons/a/a3/Cape_May_Lighthouse_September_2020_002.jpg
+        file_page_url: https://commons.wikimedia.org/wiki/File:Cape_May_Lighthouse_September_2020_002.jpg
+        preview_url: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Cape_May_Lighthouse_September_2020_002.jpg/500px-Cape_May_Lighthouse_September_2020_002.jpg
+        width: 5700
+        height: 3800
+        bytes: 5217122
+        file_type: image/jpeg
+        licence: CC BY-SA 4.0
+        licence_url: https://creativecommons.org/licenses/by-sa/4.0/
+        credit_required: true
+        author: King of Hearts
+        credit_text: "\"Cape May Lighthouse September 2020 002\" by King of Hearts, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Cape_May_Lighthouse_September_2020_002.jpg)"
+        conditions: Give the credit, link the licence and say if you changed the picture. Share a changed picture under the same licence.
+        other_restrictions: []
+      - title: "2017-04 Circumpolar trails sunset at La Hague lighthouse"
+        file_url: https://upload.wikimedia.org/wikipedia/commons/6/6d/2017-04_Circumpolar_trails_sunset_at_La_Hague_lighthouse.jpg
+        file_page_url: https://commons.wikimedia.org/wiki/File:2017-04_Circumpolar_trails_sunset_at_La_Hague_lighthouse.jpg
+        preview_url: https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/2017-04_Circumpolar_trails_sunset_at_La_Hague_lighthouse.jpg/500px-2017-04_Circumpolar_trails_sunset_at_La_Hague_lighthouse.jpg
+        width: 5944
+        height: 3344
+        bytes: 10120207
+        file_type: image/jpeg
+        licence: CC BY-SA 4.0
+        licence_url: https://creativecommons.org/licenses/by-sa/4.0/
+        credit_required: true
+        author: Antoine Lamielle
+        credit_text: "\"2017-04 Circumpolar trails sunset at La Hague lighthouse\" by Antoine Lamielle, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:2017-04_Circumpolar_trails_sunset_at_La_Hague_lighthouse.jpg)"
+        conditions: Give the credit, link the licence and say if you changed the picture. Share a changed picture under the same licence.
+        other_restrictions: []
+    returned: 3
+    usable_found: 50
+    looked_at: 50
+    left_out_licence: 0
+    left_out_no_credit_name: 0
+    note: The licence covers copyright only, as the uploader stated it on Wikimedia Commons. People shown, trademarks and artworks can have rights of their own. Open the file page before you publish.
+    source: Wikimedia Commons. Each picture has its own licence and author, named with it. Wikimedia does not endorse this service.
+  properties:
+    images:
+      type: array
+      description: "The pictures, best match first. Empty when nothing usable was found."
+      items:
+        type: object
+        properties:
+          title: { type: string }
+          file_url: { type: string, description: "The full-size file at Wikimedia. Download it and host your own copy." }
+          file_page_url: { type: string, description: "The picture's page on Commons, with its full licence details." }
+          preview_url: { type: [string, "null"], description: "A smaller copy at Wikimedia." }
+          width: { type: [integer, "null"], description: "In pixels." }
+          height: { type: [integer, "null"], description: "In pixels." }
+          bytes: { type: [integer, "null"] }
+          file_type: { type: [string, "null"], description: "Such as image/jpeg." }
+          licence: { type: string, description: "CC0 1.0, Public domain, or CC BY or CC BY-SA with its version." }
+          licence_url: { type: [string, "null"], description: "Can be null for public domain." }
+          credit_required: { type: boolean }
+          author: { type: [string, "null"] }
+          credit_text: { type: string, description: "Credit line ready to paste. If you changed the picture, add that." }
+          conditions: { type: string, description: "What the licence asks of you, in plain words." }
+          other_restrictions: { type: array, items: { type: string }, description: "Commons' own warnings, such as personality or trademarked." }
+    returned: { type: integer }
+    usable_found: { type: integer, description: "Usable pictures among those looked at." }
+    looked_at: { type: integer, description: "Matches looked at, at most 50." }
+    left_out_licence: { type: integer, description: "Left out because the licence is unclear, restricts commercial use or is not on the list." }
+    left_out_no_credit_name: { type: integer, description: "Left out because a credit is needed and no usable credit is given." }
+    note: { type: string, description: "What the licence does not cover." }
+    source: { type: string }
+data_source: "Wikimedia Commons API"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+# Wider than the author's name, which the licences want in the credit: titles often name the people shown, and the
+# links lead to photos of identifiable people, also when a person's name is searched for. The list of categories has
+# no value for pictures, so only "name" is given. The founder confirmed that in DEC-20270102-E.
+processes_personal_data: true
+personal_data_categories: [name]
+geography: global
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    input:
+      query: lighthouse at sunset
+      limit: 3
+    expected_fields:
+      - { field: images, operator: type, value: array, reliability: guaranteed }
+      - { field: images.0.licence, operator: not_null, reliability: common }
+      - { field: images.0.credit_text, operator: contains, value: via Wikimedia Commons, reliability: common }
+      - { field: images.0.file_url, operator: contains, value: "https://upload.wikimedia.org/", reliability: common }
+      - { field: returned, operator: equals, value: 3, reliability: common }
+      - { field: looked_at, operator: not_null, reliability: guaranteed }
+      - { field: source, operator: not_null, reliability: guaranteed }
+  health_check_input:
+    query: lighthouse
+    limit: 1
+output_field_reliability:
+  images: guaranteed
+  returned: guaranteed
+  usable_found: guaranteed
+  looked_at: guaranteed
+  left_out_licence: guaranteed
+  left_out_no_credit_name: guaranteed
+  note: guaranteed
+  source: guaranteed
+limitations:
+  - title: The licence is what the uploader stated
+    text: >-
+      Commons' volunteers check uploads, but nobody guarantees a licence, and neither does this tool. A picture can turn
+      out to be wrongly marked.
+    category: accuracy
+    severity: warning
+    workaround: Open file_page_url and read the licence section before you publish.
+  - title: Copyright only
+    text: >-
+      People shown, logos, trademarks, buildings and artworks can have rights of their own, above all in advertising.
+      other_restrictions passes on the warnings Commons has, and a picture without one can still have such rights.
+    category: coverage
+    severity: warning
+  - title: Pictures can show real people
+    text: >-
+      Titles can name the people shown, and the links can lead to photos of them. That is personal data, and using it is
+      your responsibility. A free licence is not the consent of the person shown.
+    category: legal
+    severity: warning
+  - title: Public domain depends on the country
+    text: >-
+      A picture can be in the public domain in one country and protected in another. The file page says why it is marked
+      so.
+    category: accuracy
+    severity: warning
+  - title: The first 50 matches only
+    text: >-
+      One search looks at the 50 best matches and returns the usable ones, at most 30. Pictures with another licence, an
+      unclear one or no name for the credit are left out and counted.
+    category: coverage
+    severity: info
+    workaround: Search with more exact words.
+  - title: Results are not screened
+    text: >-
+      Commons is an educational archive and also holds medical, violent and nude pictures. Nothing is filtered by what it
+      shows.
+    category: coverage
+    severity: warning
+  - title: Links only
+    text: >-
+      The tool returns addresses and facts, never the picture itself. Wikimedia advises against showing pictures straight
+      from its servers.
+    category: coverage
+    severity: info
+    workaround: Download the file and host your own copy.
+  - title: The search can be busy
+    text: >-
+      Commons sometimes refuses a search when it has too many. The call then fails, uncharged, and can be
+      repeated after a few seconds. An answer can be up to an hour old.
+    category: availability
+    severity: info
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
+  upstream_vendor: Wikimedia Commons (Wikimedia Foundation)

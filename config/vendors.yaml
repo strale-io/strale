@@ -2345,6 +2345,10 @@ vendors:
         date: 2026-10-29
         decision: unknown
         reason: "Resale permitted: the places theme contains no OpenStreetMap data and each row is CDLA-Permissive-2.0, Apache-2.0 or CC0-1.0, none share-alike. Read anonymously from the public AWS Open Data bucket (no account). Serves places-search."
+      - state: active
+        date: 2027-01-01
+        decision: unknown
+        reason: "Terms read again, resale still permitted. Also the source of local-business-search, which is not onboarded yet; measurements in docs/research/2027-01-01-local-business-search-measurements.md."
     reevaluation_triggers:
       - kind: licensing
         condition: A release adds a places source under a licence other than CDLA-Permissive-2.0, Apache-2.0 or CC0-1.0 (places-search withholds such rows and counts them), or the places theme starts carrying OpenStreetMap-derived data.
@@ -2997,6 +3001,36 @@ vendors:
         note: "FIGI identifiers may be redistributed to customers. Names, tickers and other fields in the reply are not covered and are never returned."
     authorization:
       status: unknown
+  - id: wikimedia
+    name: "Wikimedia Foundation APIs"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Free page view and Wikipedia APIs for topic-interest, and the Commons API for free-image-search, no key. Neither tool is onboarded; this becomes active once one is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "One request at a time, at most 200 a minute for a named client, and Retry-After is followed."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: permitted
+        note: "Page view data is CC0. Of Wikipedia only article titles and addresses are returned. This does not cover Wikimedia Commons, which has its own terms record: links, licence and credit line may be sold, never the picture itself (DEC-20270102-E)."
+    authorization:
+      status: unknown
   - id: contracts-finder
     name: "Contracts Finder (UK government)"
     aliases: []
@@ -3025,6 +3059,72 @@ vendors:
         evidence: apps/api/src/lib/vendor-terms.data.json
         outcome: conditional
         note: "Commercial reuse is permitted with the credit line. Descriptions, which can hold contact details, are never returned."
+    authorization:
+      status: unknown
+  - id: greenhouse
+    name: "Greenhouse (job boards)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Hosts companies' public job boards, one of three that company-open-jobs reads through the address it documents for published jobs. No key, no account, no charge. The founder approved its sale in DEC-20270102-E (DQ-57); the tool is not onboarded yet."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: unknown
+        note: "Read 2027-01-01 (apps/api/src/lib/vendor-terms.data.json). The documentation speaks to the company whose jobs they are and the terms bind Greenhouse's customers. Nothing is said to others who read the public address."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: unknown
+        note: "Nothing found that allows or forbids passing the published jobs on. The founder accepted that in DEC-20270102-E (DQ-57)."
+    authorization:
+      status: unknown
+  - id: ashby
+    name: "Ashby (job boards)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Hosts companies' public job boards, one of three that company-open-jobs reads through the address it documents for published jobs. No key, no account, no charge. The founder approved its sale in DEC-20270102-E (DQ-57); the tool is not onboarded yet."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: unknown
+        note: "Read 2027-01-01 (apps/api/src/lib/vendor-terms.data.json). The documentation speaks to the company whose jobs they are and the terms bind Ashby's customers. Nothing is said to others who read the public address."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: unknown
+        note: "Nothing found that allows or forbids passing the published jobs on. The founder accepted that in DEC-20270102-E (DQ-57)."
+    authorization:
+      status: unknown
+  - id: recruitee
+    name: "Recruitee (Tellent, careers sites)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Hosts companies' public job boards, one of three that company-open-jobs reads through the address it documents for published jobs. No key, no account, no charge. The founder approved its sale in DEC-20270102-E (DQ-57); the tool is not onboarded yet."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: unknown
+        note: "Read 2027-01-01 (apps/api/src/lib/vendor-terms.data.json). The documentation speaks to the company whose jobs they are and the terms bind Recruitee's customers. They also say a careers site is meant to provide the public with a list of job opportunities."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: unknown
+        note: "Nothing found that allows or forbids passing the published jobs on. The founder accepted that in DEC-20270102-E (DQ-57)."
     authorization:
       status: unknown
   - id: chrome-ux-report
@@ -3085,5 +3185,30 @@ vendors:
         evidence: apps/api/src/lib/vendor-terms.data.json
         outcome: permitted
         note: "Allowed with credit, a link to the licence and a note of what was changed."
+    authorization:
+      status: unknown
+  - id: mastodon-social
+    name: "Mastodon (mastodon.social)"
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2027-01-01
+        decision: unknown
+        reason: "Free public hashtag timeline for public-posts-search, read without an account, for posts written on that server only. The tool is not onboarded; this becomes active once it is."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2027-01-01
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Automated reading is allowed; no use for training language models. Passing posts on in a paid API is not addressed; the founder accepted that in DEC-20270102-F (DQ-61)."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: unknown
     authorization:
       status: unknown
