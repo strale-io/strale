@@ -100,7 +100,7 @@ export interface ManifestExtras {
   example_input: Record<string, unknown> | null;
   gdpr_art_22_classification?: string;
   /** The example answer in the manifest was written by hand, with invented values. Pages that show it say so. */
-  example_is_invented: boolean;
+  example_is_invented?: boolean;
 }
 
 export type DataMode = "live" | "manifests";
