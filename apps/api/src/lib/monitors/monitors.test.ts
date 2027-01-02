@@ -57,9 +57,10 @@ describe("what a /v1/do answer means for a run", () => {
     expect(d.billedCents).toBe(0);
   });
 
-  it("leaves a call still running elsewhere for recovery", () => {
-    expect(dispositionFor(res(409, { error_code: "request_in_progress" })).state).toBeNull();
-  });
+  it.each([[409, "request_in_progress"], [500, "internal_error"], [500, "transaction_finalization_failed"]])(
+    "HTTP %i %s does not say what the call cost, so recovery reads it", (status, code) => {
+      expect(dispositionFor(res(status, { error_code: code })).state).toBeNull();
+    });
 });
 
 describe("change detection", () => {

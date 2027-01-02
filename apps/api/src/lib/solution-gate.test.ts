@@ -138,17 +138,17 @@ describe("the catalogue's use of gates", () => {
 });
 
 describe("the refund path, structurally", () => {
-  // No route-level harness exists (CLAUDE.md test-harness exemption), so this
-  // pins the property that actually broke: the late "transaction could not be
-  // finalized" refund guards on `allFailed`, and a GATED run has
-  // allFailed === false because the gate step succeeded. Guarding on
-  // `allFailed` there refunds a gated caller twice.
+  // The price goes back or is kept in the transaction that ends the run. Which
+  // one hangs on `refundRequired`: a GATED run has allFailed === false because
+  // the gate step succeeded, so `allFailed` there would charge a gated caller.
+  // With a real database: routes/bundle-gate-failure.billing.integration.test.ts.
   const src = readFileSync(
     new URL("../routes/solution-execute.ts", import.meta.url), "utf8");
 
-  it("guards the late refund on refundRequired, not allFailed", () => {
-    expect(src).toContain("if (!refundRequired) {");
-    expect(src).not.toMatch(/if \(!allFailed\) \{\s*\n\s*await refundWallet/);
+  it("gives the price back on refundRequired, not allFailed, and takes it only otherwise", () => {
+    expect(src).toMatch(/if \(refundRequired\) \{\s*await release\(tx,[^;]*;\s*\} else \{\s*const captured = await reservations\.capture\(tx,/);
+    expect(src.match(/reservations\.capture\(/g)).toHaveLength(1);
+    expect(src).not.toMatch(/if \(!?allFailed\) \{\s*await (release|reservations)/);
   });
 });
 

@@ -224,7 +224,10 @@ export function dispositionFor(r: DispatchResult): RunDisposition {
     case "key_hourly_cap_exceeded":
     case "rate_limited":
     case "capability_unavailable": return { ...base, state: "skipped", outcome: code };
-    case "request_in_progress": return { ...base, state: null, outcome: code };
+    case "request_in_progress":
+    // The answer does not say what the call cost; recovery reads it from the ledger.
+    case "transaction_finalization_failed":
+    case "internal_error": return { ...base, state: null, outcome: code };
     case "execution_failed":
     case "timeout_exceeded": return { ...base, state: "failed", outcome: code };
     default: return { ...base, state: "failed", outcome: code.slice(0, 48) };

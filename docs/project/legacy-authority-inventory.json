@@ -76,7 +76,6 @@
         "apps/api/src/lib/platform-refusal-breaker.test.ts",
         "apps/api/src/lib/schema-validator.ts",
         "apps/api/src/lib/serper-links.test.ts",
-        "apps/api/src/lib/solution-gate.test.ts",
         "apps/api/src/lib/solution-pricing.ts",
         "apps/api/src/lib/startup-migration-0153.test.ts",
         "apps/api/src/lib/startup-migration-0168.test.ts",

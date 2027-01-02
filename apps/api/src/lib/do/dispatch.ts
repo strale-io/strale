@@ -3,7 +3,7 @@ import { type Context } from "hono";
 import { getDb } from "../../db/index.js";
 import { LOW_BALANCE_CEILING_CENTS, daysLeftAtRecentRate, shouldSendLowBalance } from "../low-balance.js";
 import { transactions, users, wallets } from "../../db/schema.js";
-import { freeCalls, freeCallsBeforeStart, type FreeCallsBeforeStart, reclaimInterruptedFreeCalls, reserveAccountFreeCall, returnAccountFreeCalls } from "../account-free-calls.js";
+import { freeCalls, freeCallsBeforeStart, type FreeCallsBeforeStart, reclaimInterruptedFreeCalls, reserveAccountFreeCall, readAccountFreeCalls, returnAccountFreeCalls } from "../account-free-calls.js";
 import { keyCapError } from "../api-keys.js";
 import { getShareableUrl } from "../audit-token.js";
 import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
@@ -45,7 +45,7 @@ import type { AppEnv } from "../../types.js";
 import { getUnlockedSlugs, recordUnlock } from "../progressive-unlock.js";
 import { buildFailureAudit, buildFullAudit, getTransparencyMarker } from "./audit.js";
 import { callThatTookKey, callWithKey, replaySyncRequest, spendCapWouldExceed } from "./idempotency.js";
-import { CallAlreadyClosedError, recordedEnd, stillOpen } from "./late-call.js";
+import { CallAlreadyClosedError, confirmedEnd, outcomeUnknown, recordedEnd, stillOpen } from "./late-call.js";
 import type { CapabilityInfo } from "./types.js";
 import { buildUpgradeBlock, getUpgradePrices } from "./upgrade.js";
 import { accountCapError, limitRefusal } from "../account-spend-limit.js";
@@ -491,7 +491,8 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
       }
 
       try {
-        const recorded = await db
+        const completedAt = new Date();
+        const recorded = await confirmedEnd(db, txnRecord.id, completedAt, () => db
           .update(transactions)
           .set({
             status: "completed",
@@ -499,15 +500,15 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
             provenance: capResult.provenance,
             auditTrail: audit,
             latencyMs,
-            completedAt: new Date(),
+            completedAt,
             ...(claimId ? { complianceHashState: "pending" } : {}),
             ...(x402SettlementId
               ? { paymentMethod: "x402", x402SettlementId, isFreeTier: false, priceCents: capability.priceCents }
               : {}),
           })
           .where(stillOpen(txnRecord.id))
-          .returning({ id: transactions.id });
-        if (!recorded.length && !(x402SettlementId && await recordedForSettlement(txnRecord.id, x402SettlementId))) {
+          .returning({ id: transactions.id }));
+        if (recorded?.length === 0 && !(x402SettlementId && await recordedForSettlement(txnRecord.id, x402SettlementId))) {
           throw new CallAlreadyClosedError(txnRecord.id);
         }
         await settleReceiptFor(txnRecord.id);
@@ -595,14 +596,15 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
       );
 
       if (!claimId || (releaseClaim && executionStarted)) {
-        await db
+        const completedAt = new Date();
+        await confirmedEnd(db, txnRecord.id, completedAt, () => db
           .update(transactions)
           .set({
             ...(claimId ? { x402PaymentHash: null, complianceHashState: "pending" } : {}),
-            status: "failed", output: null, error: errorMessage, latencyMs, completedAt: new Date(),
+            status: "failed", output: null, error: errorMessage, latencyMs, completedAt,
             auditTrail: failAudit, provenance: failProvenance,
           })
-          .where(stillOpen(txnRecord.id));
+          .where(stillOpen(txnRecord.id)));
         await settleReceiptFor(txnRecord.id);
       }
 
@@ -750,7 +752,8 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
       requestContext: c.get("requestContext"),
     });
 
-    const recorded = await db
+    const completedAt = new Date();
+    const recorded = await confirmedEnd(db, txnRecord.id, completedAt, () => db
       .update(transactions)
       .set({
         status: "completed",
@@ -758,11 +761,11 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
         provenance: capResult.provenance,
         auditTrail: audit,
         latencyMs,
-        completedAt: new Date(),
+        completedAt,
       })
       .where(stillOpen(txnRecord.id))
-      .returning({ id: transactions.id });
-    if (!recorded.length) throw new CallAlreadyClosedError(txnRecord.id);
+      .returning({ id: transactions.id }));
+    if (recorded?.length === 0) throw new CallAlreadyClosedError(txnRecord.id);
     await settleReceiptFor(txnRecord.id);
 
     // Record circuit breaker + quality (fire-and-forget)
@@ -824,21 +827,28 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
 
     // The slot goes back with the update that ends the call, and only if this
     // is that update (see reclaimInterruptedFreeCalls for the other one).
-    const ending = await db.transaction(async (tx) => {
-      const ended = await tx
-        .update(transactions)
-        .set({
-          status: "failed",
-          error: errorMessage,
-          latencyMs,
-          completedAt: new Date(),
-          auditTrail: failAudit,
-          provenance: failProvenance,
-        })
-        .where(stillOpen(txnRecord.id))
-        .returning({ id: transactions.id });
-      return ended.length > 0 && { used: slot ? await returnAccountFreeCalls(tx, user.id, slot.month) : 0 };
-    });
+    const completedAt = new Date();
+    let ending: { used: number } | false;
+    try {
+      ending = await confirmedEnd(db, txnRecord.id, completedAt, () => db.transaction(async (tx) => {
+        const ended = await tx
+          .update(transactions)
+          .set({
+            status: "failed",
+            error: errorMessage,
+            latencyMs,
+            completedAt,
+            auditTrail: failAudit,
+            provenance: failProvenance,
+          })
+          .where(stillOpen(txnRecord.id))
+          .returning({ id: transactions.id });
+        return ended.length > 0 && { used: slot ? await returnAccountFreeCalls(tx, user.id, slot.month) : 0 };
+      })) ?? { used: slot ? (await readAccountFreeCalls(db, user.id, slot.month)).used : 0 };
+    } catch (endErr) {
+      logError("call-not-ended", endErr, { transaction_id: txnRecord.id });
+      return c.json(outcomeUnknown(txnRecord.id), 500);
+    }
     if (!ending) return c.json(await recordedEnd(db, txnRecord.id, capability.slug), 500);
     await settleReceiptFor(txnRecord.id);
 
@@ -1078,7 +1088,8 @@ export async function executeSync({ c, db, user, capability, executor, execution
           requestContext: c.get("requestContext"),
         });
 
-        const newBalance = await db.transaction(async (tx) => {
+        const completedAt = new Date();
+        const newBalance = await confirmedEnd(db, txnRecord.id, completedAt, () => db.transaction(async (tx) => {
           await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
           await walletService.lockWalletForUser(tx, user.id);
           const recorded = await tx
@@ -1089,7 +1100,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
               output: outputForPersistence(capability.slug, capResult.output),
               provenance: capResult.provenance,
               latencyMs,
-              completedAt: new Date(),
+              completedAt,
               auditTrail: audit,
             })
             .where(stillOpen(txnRecord.id))
@@ -1099,7 +1110,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
           const captured = await reservations.capture(tx, { reservationId });
           if (!captured) throw new reservations.ReservationNotOpenError(reservationId, "capture");
           return (await walletService.readBalance(tx, user.id))!;
-        });
+        })) ?? (await walletService.readBalance(db, user.id))!;
 
         result = {
           ok: true as const,
@@ -1129,24 +1140,32 @@ export async function executeSync({ c, db, user, capability, executor, execution
         );
 
         if (err instanceof ExecutionTimeoutError) noteUnknownCost("sync_execution_timed_out");
-        const { balanceAfter, ended } = await db.transaction(async (tx) => {
-          await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
-          const ended = await tx
-            .update(transactions)
-            .set({
-              status: "failed",
-              complianceHashState: "pending",
-              error: errorMessage,
-              latencyMs,
-              completedAt: new Date(),
-              auditTrail: failAudit,
-              provenance: failProvenance,
-            })
-            .where(stillOpen(txnRecord.id))
-            .returning({ id: transactions.id });
-          await reservations.release(tx, { reservationId, reason: err instanceof ExecutionTimeoutError ? "sync timeout" : "sync execution failed" });
-          return { ended: ended.length > 0, balanceAfter: (await walletService.readBalance(tx, user.id)) ?? 0 };
-        });
+        const completedAt = new Date();
+        let failure: { ended: boolean; balanceAfter: number };
+        try {
+          failure = await confirmedEnd(db, txnRecord.id, completedAt, () => db.transaction(async (tx) => {
+            await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
+            const ended = await tx
+              .update(transactions)
+              .set({
+                status: "failed",
+                complianceHashState: "pending",
+                error: errorMessage,
+                latencyMs,
+                completedAt,
+                auditTrail: failAudit,
+                provenance: failProvenance,
+              })
+              .where(stillOpen(txnRecord.id))
+              .returning({ id: transactions.id });
+            await reservations.release(tx, { reservationId, reason: err instanceof ExecutionTimeoutError ? "sync timeout" : "sync execution failed" });
+            return { ended: ended.length > 0, balanceAfter: (await walletService.readBalance(tx, user.id)) ?? 0 };
+          })) ?? { ended: true, balanceAfter: (await walletService.readBalance(db, user.id)) ?? 0 };
+        } catch (endErr) {
+          logError("call-not-ended", endErr, { transaction_id: txnRecord.id });
+          return c.json(outcomeUnknown(txnRecord.id), 500);
+        }
+        const { balanceAfter, ended } = failure;
         if (!ended) return c.json(await recordedEnd(db, txnRecord.id, capability.slug), 500);
 
         result = {
@@ -1679,7 +1698,8 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
     // status write. Separately, a crash between them would leave a completed
     // execution with an open reservation, which the reconciler would then
     // refund — handing back money for work the customer received.
-    paymentTaken = await db.transaction(async (tx) => {
+    const completedAt = new Date();
+    await confirmedEnd(db, transactionId, completedAt, () => db.transaction(async (tx) => {
       const recorded = await tx
         .update(transactions)
         .set({
@@ -1688,7 +1708,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
           provenance,
           auditTrail: audit,
           latencyMs,
-          completedAt: new Date(),
+          completedAt,
           // CCO P0 #6: flip from 'deferred' to 'pending' atomically with the
           // hashed-field writes. After this UPDATE commits, the retry worker
           // will pick the row up on its next tick (≥10s later) and hash it
@@ -1726,8 +1746,8 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
         reason: "execution succeeded",
       });
       if (!captured) throw new reservations.ReservationNotOpenError(reservationId, "capture");
-      return true;
-    });
+    }));
+    paymentTaken = true;
 
     await settleReceiptFor(transactionId);
     if (hasCallback) await jobCallbacks.deliverNow(db, transactionId);
@@ -1755,7 +1775,8 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
           : String(err);
 
     // Failure: refund wallet + update transaction in a single tx
-    await db.transaction(async (tx) => {
+    const completedAt = new Date();
+    const ended = await confirmedEnd(db, transactionId, completedAt, () => db.transaction(async (tx) => {
       // WP3: release the reservation rather than refunding directly. The
       // release claims the row with a conditional UPDATE and only credits if
       // it won, so this cannot double-refund against a reconciler that got
@@ -1784,13 +1805,13 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
         capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error",
       );
 
-      await tx
+      const closed = await tx
         .update(transactions)
         .set({
           status: "failed",
           error: errorMessage,
           latencyMs,
-          completedAt: new Date(),
+          completedAt,
           auditTrail: failAudit,
           provenance: failProvenance,
           // CCO P0 #6: flip from 'deferred' to 'pending' atomically with
@@ -1803,11 +1824,15 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
         // the success commit would otherwise leave the customer charged
         // (capture won) while the row reads "failed" — they would poll,
         // see failure, and reasonably conclude they were not billed.
-        .where(stillOpen(transactionId));
-    });
+        .where(stillOpen(transactionId))
+        .returning({ id: transactions.id });
+      return closed.length > 0;
+    })) ?? true;
 
     await settleReceiptFor(transactionId);
     if (hasCallback) await jobCallbacks.deliverNow(db, transactionId);
+
+    if (!ended) return; // it ended before this, so nothing here says that the tool failed
 
     // CCO P0 #6: row was 'deferred' until the UPDATE above flipped it
     // to 'pending'. Retry worker picks it up on its next tick.

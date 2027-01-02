@@ -148,7 +148,7 @@ export type Settlement =
   /** Nothing was charged and nothing is known yet: put it back. */
   | { kind: "again"; waitSeconds: number; wait: WaitReason | null }
   | { kind: "stop"; reason: StopReason }
-  /** The call is still open elsewhere: look again once it has ended. */
+  /** The call is still open elsewhere, or nobody knows how it ended: read its transaction later. */
   | { kind: "leave" };
 
 /** Why a call failed: the tool's own reason in one line, and that it cost nothing. */
@@ -170,7 +170,10 @@ export function settlementFor(r: DispatchResult, tool: ListTool, values: readonl
   }
   if (r.httpStatus === 202) return { kind: "leave" };
   switch (o.errorCode) {
-    case "request_in_progress": return { kind: "leave" };
+    case "request_in_progress":
+    // The answer does not say what the call cost; its transaction does.
+    case "transaction_finalization_failed":
+    case "internal_error": return { kind: "leave" };
     case "rate_limited": return { kind: "again", waitSeconds: 2, wait: null };
     case "capability_unavailable": return { kind: "again", waitSeconds: 60, wait: "tool_busy" };
     case "spend_cap_exceeded":

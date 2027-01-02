@@ -209,6 +209,11 @@ describe("the words for an answer", () => {
     expect(failed("Invalid URL format")).toMatchObject({ kind: "failed", error: "Invalid URL format. Not charged." });
   });
 
+  it.each(["request_in_progress", "internal_error", "transaction_finalization_failed"])(
+    "does not say \"Not charged\" after %s: what the call cost is read from its transaction", (code) => {
+      expect(settlementFor({ httpStatus: 500, body: { error_code: code, message: "x" } }, website, ["a.se"])).toEqual({ kind: "leave" });
+    });
+
   it("has a cell for every column", () => {
     for (const t of [email, iban, website]) expect(cellsOf(t, {})).toHaveLength(t.columns.length);
   });

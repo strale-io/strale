@@ -22,7 +22,7 @@ import { refusalDetails } from "../lib/capability-refusal.js";
 import { runAsCaller } from "../lib/caller-scope.js";
 import { clearCostDeadline } from "../lib/call-cost.js";
 import { setCreditsHeaders } from "../lib/do/dispatch.js";
-import { CallAlreadyClosedError, stillOpen } from "../lib/do/late-call.js";
+import { CallAlreadyClosedError, confirmedEnd, outcomeUnknown, recordedEnd, stillOpen } from "../lib/do/late-call.js";
 
 import { Hono, type Context } from "hono";
 import { deployCommitOrNull } from "../lib/receipt/deploy-identity.js";
@@ -234,7 +234,6 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     const startTime = Date.now();
     let transactionId: string;
     let balanceAfter: number;
-    let walletId: string;
     let walletBalanceBefore: number;
     /** WP3: the open reservation this run must capture or release. */
     let reservationId: string;
@@ -366,7 +365,6 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
           ok: true as const,
           transactionId: txnRecord.id,
           balanceAfter: reservation.balanceAfter,
-          walletId: wallet.id,
           walletBalanceBefore: reservation.balanceAfter + sol.priceCents,
           reservationId: reservation.id,
         };
@@ -435,7 +433,6 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
 
       transactionId = txResult.transactionId;
       balanceAfter = txResult.balanceAfter;
-      walletId = txResult.walletId;
       walletBalanceBefore = txResult.walletBalanceBefore;
       reservationId = txResult.reservationId;
     } catch (err) {
@@ -459,6 +456,46 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
       );
     }
 
+    // Conditional, so a run that the reconciler has refunded is not refunded again.
+    const release = async (tx: walletService.WalletTx, reason: string) => {
+      const released = await reservations.release(tx, { reservationId, reason: `${sol.slug} (${reason})` });
+      if (!released) {
+        logWarn("solutions-release-missed", "reservation was already terminal at release time",
+          { solution_slug: sol.slug, reservation_id: reservationId });
+      }
+    };
+    /**
+     * End this run as failed and give its price back, in one transaction.
+     * Returns null when that is on record: only then may an answer say that
+     * nothing was charged. Otherwise the answer to give.
+     */
+    const endAsFailed = async (reason: string, error: string, latencyMs: number) => {
+      const completedAt = new Date();
+      try {
+        const ended = await confirmedEnd(db, transactionId, completedAt, () => db.transaction(async (tx) => {
+          const rows = await tx.update(transactions)
+            .set({
+              status: "failed",
+              error: sanitizeFailureReason(error),
+              latencyMs,
+              completedAt,
+              auditTrail: buildInlineAudit(slug, [], 0, 0, latencyMs, true, c),
+              // CCO P0 #6: flip 'deferred' → 'pending' atomically with the
+              // final write so the retry worker hashes the final state.
+              complianceHashState: "pending",
+            })
+            .where(stillOpen(transactionId))
+            .returning({ id: transactions.id });
+          if (rows.length) await release(tx, reason);
+          return rows.length > 0;
+        })) ?? true;
+        return ended ? null : c.json(await recordedEnd(db, transactionId, slug), 500);
+      } catch (err) {
+        logError("solutions-tx-not-ended", err, { transaction_id: transactionId, solution_slug: slug });
+        return c.json(outcomeUnknown(transactionId), 500);
+      }
+    };
+
     // ── 5. Execute solution steps ─────────────────────────────────────
     let execResult;
     try {
@@ -473,40 +510,16 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         "solutions-execute-error",
       );
 
-      // F-B-022: Update transaction to failed. AWAIT so the row reaches a
-      // terminal state before we respond — a fire-and-forget UPDATE on a DB
-      // blip would wedge the row at status='executing'. Refund runs
-      // regardless; the caller is already receiving a failure response.
-      try {
-        await db.update(transactions)
-          .set({
-            status: "failed",
-            error: sanitizeFailureReason(errorMessage),
-            latencyMs,
-            completedAt: new Date(),
-            auditTrail: buildInlineAudit(slug, [], 0, 0, latencyMs, true, c),
-            // CCO P0 #6: flip 'deferred' → 'pending' atomically with the
-            // final write so the retry worker hashes the final state.
-            complianceHashState: "pending",
-          })
-          .where(stillOpen(transactionId));
-        // executeSolution THREW. Steps may well have run before it did, and
-        // we have no result map to tell which - so the honest answer is
-        // `stepsUnknown`, which marks every declared step `unresolved`.
-        // Passing an empty ranStepSlugs would mark them all `skipped`, and
-        // `skipped` is a positive claim that a step never executed.
-        await settleExecutionReceipt(db, {
-          transactionId, rail: "v1_do", solutionSlug: slug, stepsUnknown: true,
-        });
-      } catch (e) {
-        c.get("log").error(
-          { label: "solutions-tx-update-failed", transaction_id: transactionId, solution_slug: slug, err: e instanceof Error ? { message: e.message } : e },
-          "solutions-tx-update-failed",
-        );
-      }
-
-      // Refund
-      await refundWallet(db, walletId, sol.priceCents, sol.slug, "execution error", reservationId);
+      const notEnded = await endAsFailed("execution error", errorMessage, latencyMs);
+      if (notEnded) return notEnded;
+      // executeSolution THREW. Steps may well have run before it did, and
+      // we have no result map to tell which - so the honest answer is
+      // `stepsUnknown`, which marks every declared step `unresolved`.
+      // Passing an empty ranStepSlugs would mark them all `skipped`, and
+      // `skipped` is a positive claim that a step never executed.
+      await settleExecutionReceipt(db, {
+        transactionId, rail: "v1_do", solutionSlug: slug, stepsUnknown: true,
+      });
 
       return c.json(
         apiError("execution_failed", "Solution execution failed. You were not charged.", {
@@ -523,34 +536,13 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     if (!execResult) {
       const latencyMs = Date.now() - startTime;
 
-      // F-B-022: await the UPDATE so the row isn't wedged at 'executing'
-      // if the DB briefly flakes. Refund runs regardless.
-      try {
-        await db.update(transactions)
-          .set({
-            status: "failed",
-            error: "Solution has no steps configured",
-            latencyMs,
-            completedAt: new Date(),
-            auditTrail: buildInlineAudit(slug, [], 0, 0, latencyMs, true, c),
-            // CCO P0 #6: flip 'deferred' → 'pending' atomically with the
-            // final write so the retry worker hashes the final state.
-            complianceHashState: "pending",
-          })
-          .where(stillOpen(transactionId));
-        // A solution with no declared steps has no recipe to bind. settle
-        // records `unresolvable_manifest` rather than hashing an empty list.
-        await settleExecutionReceipt(db, {
-          transactionId, rail: "v1_do", solutionSlug: slug, ranStepSlugs: [],
-        });
-      } catch (e) {
-        c.get("log").error(
-          { label: "solutions-tx-update-failed", transaction_id: transactionId, solution_slug: slug, err: e instanceof Error ? { message: e.message } : e },
-          "solutions-tx-update-failed",
-        );
-      }
-
-      await refundWallet(db, walletId, sol.priceCents, sol.slug, "no steps configured", reservationId);
+      const notEnded = await endAsFailed("no steps configured", "Solution has no steps configured", latencyMs);
+      if (notEnded) return notEnded;
+      // A solution with no declared steps has no recipe to bind. settle
+      // records `unresolvable_manifest` rather than hashing an empty list.
+      await settleExecutionReceipt(db, {
+        transactionId, rail: "v1_do", solutionSlug: slug, ranStepSlugs: [],
+      });
 
       return c.json(
         apiError("execution_failed", "Solution has no steps configured. You were not charged.", {
@@ -590,16 +582,6 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     // it answered — so status is not simply `transactionStatusFor(outcome)`.
     const txStatus = allFailed ? "failed" : "completed";
     const chargedPrice = refundRequired ? 0 : sol.priceCents;
-
-    if (refundRequired) {
-      await refundWallet(
-        db, walletId, sol.priceCents, sol.slug,
-        gated
-          ? `gate tripped: ${gated.capabilitySlug}.${gated.field}`
-          : allFailed ? "all steps failed" : outcome.error_message ?? "not billable",
-        reservationId,
-      );
-    }
 
     const finalBalance = refundRequired ? walletBalanceBefore : balanceAfter;
 
@@ -663,20 +645,19 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     auditTrail.answer = toStorableJson(answer).value;
 
     // ── 7. Update transaction row (phase 2 of two-phase write) ────────
-    // F-B-022: AWAIT the phase-2 UPDATE. If it fails, the wallet was debited
-    // in phase-1 (unless allFailed, in which case we already refunded at
-    // line ~270). A wedged 'executing' row with a debited wallet is the
-    // worst outcome — customer paid, no record. Refund on the non-allFailed
-    // path and return 500 so the caller can retry.
+    // The status and the money settle in one transaction: a finished run keeps
+    // or returns its price with its record, or neither. If that fails, the run
+    // is ended as failed and the price goes back.
     try {
-      await db.transaction(async (tx) => {
+      const completedAt = new Date();
+      await confirmedEnd(db, transactionId, completedAt, () => db.transaction(async (tx) => {
         const recorded = await tx.update(transactions)
           .set({
             status: txStatus,
             output: outputForPersistence(slug, execResult.steps),
             provenance: execResult.provenance,
             latencyMs,
-            completedAt: new Date(),
+            completedAt,
             priceCents: chargedPrice,
             auditTrail,
             // CCO P0 #6: flip 'deferred' → 'pending' atomically with the
@@ -689,19 +670,21 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         if (!recorded.length) throw new CallAlreadyClosedError(transactionId);
 
         // WP3: settle the reservation in the SAME transaction as the terminal
-        // status write. A refunded run has already released it above, so this
-        // only captures the runs that kept the money. Separately, a crash
-        // between the two writes would leave a finished run holding an open
-        // reservation for the reconciler to refund — paying back work the
-        // customer received.
-        if (!refundRequired) {
+        // status write. A crash between the two would leave a finished run
+        // holding an open reservation for the reconciler to refund — paying
+        // back work the customer received.
+        if (refundRequired) {
+          await release(tx, gated
+            ? `gate tripped: ${gated.capabilitySlug}.${gated.field}`
+            : allFailed ? "all steps failed" : outcome.error_message ?? "not billable");
+        } else {
           const captured = await reservations.capture(tx, {
             reservationId,
             reason: `solution ${txStatus}`,
           });
           if (!captured) throw new reservations.ReservationNotOpenError(reservationId, "capture");
         }
-      });
+      }));
     } catch (e) {
       c.get("log").error(
         {
@@ -715,20 +698,8 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         "solutions-tx-update-failed",
       );
 
-      // Anything on the refundRequired path already refunded above. Guarding
-      // on `allFailed` alone was correct until gates existed: a gated run has
-      // allFailed === false (the gate step succeeded), so it would have been
-      // refunded here a SECOND time. Caught by auditing the whole route rather
-      // than only the block being edited.
-      if (!refundRequired) {
-        await refundWallet(db, walletId, sol.priceCents, sol.slug, "phase2 update failed", reservationId);
-      }
-      // With its hold gone the reconciler no longer sees this run, so it has to
-      // be ended here or it would read "executing" for ever.
-      await db.update(transactions)
-        .set({ status: "failed", error: "The result could not be recorded.", latencyMs, completedAt: new Date(), complianceHashState: "pending" })
-        .where(stillOpen(transactionId))
-        .catch((err) => logError("solutions-tx-not-ended", err, { transaction_id: transactionId }));
+      const notEnded = await endAsFailed("phase2 update failed", "The result could not be recorded.", latencyMs);
+      if (notEnded) return notEnded;
 
       return c.json(
         apiError("transaction_finalization_failed", "Solution executed but the transaction record could not be finalized. You were not charged.", {
@@ -941,55 +912,6 @@ async function quoteBundle(
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-/**
- * Return a solution charge.
- *
- * WP2: this used to write an ABSOLUTE balance — the value read before the
- * solution executed — outside any transaction and without a row lock. Execution
- * takes seconds to minutes, so any debit or top-up that landed in that window
- * was silently overwritten, and the ledger row it wrote recorded a delta that
- * did not match the balance change. It now goes through the wallet service,
- * which applies an in-database delta and writes the paired ledger row in one
- * transaction, so `originalBalance` is no longer needed or wanted.
- *
- * The swallow is kept deliberately: the customer has already been told they
- * were not charged, and throwing here would turn a refund failure into a
- * confusing execution error. It is still wrong for a failed refund to be
- * invisible — WP3's reconciler is what makes it recoverable rather than merely
- * logged.
- */
-async function refundWallet(
-  db: ReturnType<typeof getDb>,
-  walletId: string,
-  priceCents: number,
-  solutionSlug: string,
-  reason: string,
-  reservationId: string,
-): Promise<void> {
-  try {
-    await db.transaction(async (tx) => {
-      // WP3: release the reservation rather than crediting directly. The
-      // release claims the row with a conditional UPDATE and only credits if
-      // it won, so this cannot double-refund against a reconciler that got
-      // there first — which is what makes the reconciler safe to run while
-      // solutions are executing.
-      const released = await reservations.release(tx, {
-        reservationId,
-        reason: `${solutionSlug} (${reason})`,
-      });
-      if (!released) {
-        logWarn(
-          "solutions-release-missed",
-          "reservation was already terminal at release time",
-          { solution_slug: solutionSlug, reservation_id: reservationId },
-        );
-      }
-    });
-  } catch (err) {
-    logError("solutions-refund-failed", err, { solution_slug: solutionSlug, wallet_id: walletId });
-  }
-}
 
 function buildInlineAudit(
   solutionSlug: string,

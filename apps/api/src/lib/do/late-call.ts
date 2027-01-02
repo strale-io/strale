@@ -7,13 +7,19 @@
  *
  * So every UPDATE that ends a call is limited to `stillOpen`, and one that finds
  * no row tells the caller what the record says.
+ *
+ * An error from that UPDATE does not say that nothing was written. The database
+ * may have committed it and the connection may have broken before we heard so.
+ * So every write that ends a call goes through `confirmedEnd`, which reads the
+ * record before anyone is told what the call cost.
  */
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { getDb } from "../../db/index.js";
 import { transactions } from "../../db/schema.js";
 import { apiError, type ApiError } from "../errors.js";
-import { logWarn } from "../log.js";
+import { logError, logWarn } from "../log.js";
 import { answerIsNotKept } from "../not-kept-outputs.js";
+import { ReservationNotOpenError } from "../wallet-reservations.js";
 
 export const stillOpen = (transactionId: string) =>
   and(eq(transactions.id, transactionId), inArray(transactions.status, ["executing", "deferred"]));
@@ -29,14 +35,63 @@ export class CallAlreadyClosedError extends Error {
   }
 }
 
+type Db = ReturnType<typeof getDb>;
+
+/**
+ * Run the write that ends a call, and when it throws, look whether it was
+ * recorded all the same. Returns null when it was: everything in that
+ * transaction happened, only its result is lost. Throws the error when it was
+ * not, or when the record cannot be read.
+ *
+ * `completedAt` must be the value the write gives the row: it tells this write
+ * from another one that ended the call. FOR UPDATE waits for a commit that is
+ * still under way.
+ */
+export async function confirmedEnd<T>(db: Db, transactionId: string, completedAt: Date, write: () => Promise<T>): Promise<T | null> {
+  try {
+    return await write();
+  } catch (err) {
+    if (err instanceof CallAlreadyClosedError || err instanceof ReservationNotOpenError) throw err; // ours, from before the commit
+    const row = await db.transaction(async (tx) => {
+      await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
+      return (await tx.select({ completedAt: transactions.completedAt }).from(transactions)
+        .where(eq(transactions.id, transactionId)).for("update"))[0];
+    }).catch((readErr: unknown) => {
+      logError("call-end-not-confirmed", readErr, { transaction_id: transactionId });
+      return undefined;
+    });
+    if (row?.completedAt?.getTime() !== completedAt.getTime()) throw err;
+    logWarn("call-end-recorded-despite-error", "the end of the call was recorded although its write reported an error", {
+      transaction_id: transactionId, error: err instanceof Error ? err.name : typeof err,
+    });
+    return null;
+  }
+}
+
+/**
+ * For a call whose end could be neither written nor read. `internal_error` is
+ * the code after which our clients keep the Idempotency-Key and say that the
+ * call may have been charged (packages/mcp-server/src/charge-safety.ts).
+ */
+export function outcomeUnknown(transactionId: string): ApiError {
+  const fix = `Check GET /v1/transactions/${transactionId} before you send the call again. A call that failed is not charged, and one that still says "executing" is closed after about 15 minutes and not charged either.`;
+  return apiError("internal_error", "We could not confirm how this call ended, so we do not know yet whether you were charged.",
+    { transaction_id: transactionId, retryable: false, fix, next_step: fix });
+}
+
 /** The answer for a call whose end was already on record when it came to write one. */
-export async function recordedEnd(db: Pick<ReturnType<typeof getDb>, "select">, transactionId: string, slug: string): Promise<ApiError> {
+export async function recordedEnd(db: Pick<Db, "select">, transactionId: string, slug: string): Promise<ApiError> {
   const [row] = await db.select({ status: transactions.status, priceCents: transactions.priceCents, isFreeTier: transactions.isFreeTier })
-    .from(transactions).where(eq(transactions.id, transactionId)).limit(1);
+    .from(transactions).where(eq(transactions.id, transactionId)).limit(1)
+    .catch((err: unknown) => {
+      logError("call-end-not-read", err, { transaction_id: transactionId });
+      return [];
+    });
+  if (!row) return outcomeUnknown(transactionId);
   // next_step is always given: the default for this code is to retry, which would buy a finished call again.
   const ended = (message: string, details: { retryable: boolean; fix: string; next_step?: string }) =>
     apiError("transaction_finalization_failed", message, { transaction_id: transactionId, next_step: details.fix, ...details });
-  if (row?.status !== "completed") {
+  if (row.status !== "completed") {
     return ended(`${CLOSED} You were not charged.`, { retryable: true, fix: "Send the call again with a new Idempotency-Key." });
   }
   if (answerIsNotKept(slug)) {

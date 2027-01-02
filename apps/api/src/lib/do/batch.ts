@@ -65,7 +65,7 @@ import { spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
 import { PAGE_SPEED_MIN_TIMEOUT_SECONDS, PAGE_SPEED_RUNS_PER_CALLER } from "./timeout.js";
 import { envelopeKeysIn } from "./envelope-keys.js";
-import { CallAlreadyClosedError, stillOpen } from "./late-call.js";
+import { CallAlreadyClosedError, confirmedEnd, stillOpen } from "./late-call.js";
 import { assertNoFilesOffAsyncPath } from "../jobs/files.js";
 
 /** Most inputs one batch may carry. */
@@ -405,7 +405,8 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
       provenance: capResult.provenance, requestContext: ctx.c.get("requestContext"),
     });
 
-    await db.transaction(async (tx) => {
+    const completedAt = new Date();
+    await confirmedEnd(db, transactionId, completedAt, () => db.transaction(async (tx) => {
       await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
       await walletService.lockWalletForUser(tx, user.id);
       const recorded = await tx.update(transactions).set({
@@ -414,32 +415,35 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
         output: outputForPersistence(capability.slug, capResult.output),
         provenance: capResult.provenance,
         latencyMs,
-        completedAt: new Date(),
+        completedAt,
         auditTrail: audit,
       }).where(stillOpen(transactionId)).returning({ id: transactions.id });
       if (!recorded.length) throw new CallAlreadyClosedError(transactionId);
       const captured = await reservations.capture(tx, { reservationId });
       if (!captured) throw new reservations.ReservationNotOpenError(reservationId, "capture");
-    });
+    }));
     completed = { latencyMs, output: capResult.output, provenance: capResult.provenance };
   } catch (err) {
     const latencyMs = Date.now() - startTime;
     const errorMessage = err instanceof Error ? err.message : String(err);
     const timedOut = err instanceof ExecutionTimeoutError;
     if (timedOut) noteUnknownCost("sync_execution_timed_out");
-    await db.transaction(async (tx) => {
+    const completedAt = new Date();
+    await confirmedEnd(db, transactionId, completedAt, () => db.transaction(async (tx) => {
       await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
-      await tx.update(transactions).set({
+      const ended = await tx.update(transactions).set({
         status: "failed",
         complianceHashState: "pending",
         error: errorMessage,
         latencyMs,
-        completedAt: new Date(),
+        completedAt,
         auditTrail: buildFailureAudit({ transactionId, startTime, capability, executionInput: input, errorMessage, executionMode: "sync" }),
         provenance: buildFailureProvenance(capability.dataSource, capability.capabilityType, capability.transparencyTag, "execution_error"),
-      }).where(stillOpen(transactionId));
+      }).where(stillOpen(transactionId)).returning({ id: transactions.id });
+      // It ended before this, perhaps paid for: runBatch reads how.
+      if (!ended.length && !(err instanceof CallAlreadyClosedError)) throw new CallAlreadyClosedError(transactionId);
       await reservations.release(tx, { reservationId, reason: timedOut ? "batch item timeout" : "batch item execution failed" });
-    });
+    }));
 
     await settleItemReceipt(transactionId);
     if (!timedOut && recordFailedCall(capability.slug, err, { inputSchema: capability.inputSchema, inputs: input })) {
@@ -472,8 +476,9 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
 /**
  * Run every item with at most BATCH_CONCURRENCY (or the tool's own limit) in flight and return results
  * in input order. One item's failure — including a database error settling it
- * — never stops the others; such an item's hold stays open for the reconciler,
- * and the caller is told the item's outcome is unknown rather than charged.
+ * — never stops the others. What such an item cost is read from its hold once
+ * the others are done; an open hold is left for the reconciler. Throws when the
+ * holds cannot be read, because then nobody knows what the batch cost.
  */
 export async function runBatch(params: Omit<RunContext, "batchDeadline" | "limits"> & {
   inputs: Record<string, unknown>[];
@@ -485,6 +490,7 @@ export async function runBatch(params: Omit<RunContext, "batchDeadline" | "limit
   const limits = batchLimits(params.capability.slug, params.itemTimeoutMs);
   const ctx: RunContext = { ...params, limits, batchDeadline: Date.now() + (params.timeBudgetMs ?? BATCH_TIME_BUDGET_MS) };
   const results: BatchItemResult[] = new Array(params.inputs.length);
+  const unsettled: number[] = [];
   let next = 0;
   const worker = async () => {
     for (;;) {
@@ -496,19 +502,34 @@ export async function runBatch(params: Omit<RunContext, "batchDeadline" | "limit
         results[i] = await withCallCost(() => runItem(ctx, i, params.inputs[i], params.reservationIds[i]), EUR_USD_RATE);
       } catch (err) {
         logError("batch-item-settle-failed", err, { batch_id: params.batchId, index: i, reservation_id: params.reservationIds[i] });
-        results[i] = {
-          index: i, status: "failed", transaction_id: null, price_cents: 0, latency_ms: null, output: null, provenance: null,
-          error: {
-            error_code: "transaction_finalization_failed",
-            message: "This item's outcome could not be recorded. Any charge for it is released automatically within 15 minutes; check the batch again with the same Idempotency-Key.",
-            retryable: true,
-          },
-        };
+        unsettled.push(i);
       }
     }
   };
   await Promise.all(Array.from({ length: Math.min(limits.concurrency, params.inputs.length) }, worker));
+  if (unsettled.length > 0) {
+    const recorded = await params.db.transaction(async (tx) => {
+      await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
+      // Waits for a settlement that is still being committed.
+      await tx.select({ id: walletReservations.id }).from(walletReservations)
+        .where(inArray(walletReservations.id, unsettled.map((i) => params.reservationIds[i]))).for("update");
+      return recordedResults(tx, params.reservationIds, params.capability.priceCents);
+    });
+    for (const i of unsettled) results[i] = recorded[i] ?? stillHeld(i);
+  }
   return results;
+}
+
+/** An item whose hold is still open: nothing was taken, and the reconciler lets the hold go. */
+function stillHeld(index: number): BatchItemResult {
+  return {
+    index, status: "failed", transaction_id: null, price_cents: 0, latency_ms: null, output: null, provenance: null,
+    error: {
+      error_code: "transaction_finalization_failed",
+      message: "This item's outcome could not be recorded. Any charge for it is released automatically within 15 minutes; check the batch again with the same Idempotency-Key.",
+      retryable: true,
+    },
+  };
 }
 
 // ─── Respond ─────────────────────────────────────────────────────────────────
@@ -535,12 +556,16 @@ export function summarise(results: BatchItemResult[]) {
  * a crash left it for the reconciler to finish.
  */
 export async function loadBatchResults(db: ReturnType<typeof getDb>, order: BatchOrderRow): Promise<BatchItemResult[] | null> {
-  const ids = order.itemReservationIds;
+  const results = await recordedResults(db, order.itemReservationIds, order.unitPriceCents);
+  return results.every((r) => r !== null) ? results : null;
+}
+
+/** What is on record for each hold, in the order of `ids`. Null for one that is still open. */
+async function recordedResults(db: Pick<ReturnType<typeof getDb>, "select">, ids: string[], unitPriceCents: number): Promise<Array<BatchItemResult | null>> {
   const holds = await db.select({
     id: walletReservations.id, state: walletReservations.state, transactionId: walletReservations.transactionId,
     terminalReason: walletReservations.terminalReason,
   }).from(walletReservations).where(inArray(walletReservations.id, ids));
-  if (holds.some((h) => h.state === "reserved" || h.state === "executing")) return null;
   const byId = new Map(holds.map((h) => [h.id, h]));
   const txIds = holds.map((h) => h.transactionId).filter((id): id is string => id !== null);
   const rows = txIds.length === 0 ? [] : await db.select({
@@ -552,12 +577,13 @@ export async function loadBatchResults(db: ReturnType<typeof getDb>, order: Batc
   // Decided from the hold, which is what moved (or did not move) money. A
   // captured hold was charged even if its transaction row has since been
   // deleted; only a released hold that never got a row was never run.
-  return ids.map((reservationId, index): BatchItemResult => {
+  return ids.map((reservationId, index): BatchItemResult | null => {
     const hold = byId.get(reservationId);
+    if (hold?.state === "reserved" || hold?.state === "executing") return null;
     const row = hold?.transactionId ? txById.get(hold.transactionId) : undefined;
     if (hold?.state === "captured") {
       return {
-        index, status: "completed", transaction_id: hold.transactionId, price_cents: order.unitPriceCents,
+        index, status: "completed", transaction_id: hold.transactionId, price_cents: unitPriceCents,
         latency_ms: row?.latencyMs ?? null, output: row?.output ?? null, provenance: row?.provenance ?? null,
       };
     }
