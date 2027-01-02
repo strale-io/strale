@@ -178,7 +178,7 @@ const NARROWED_AFTER_0124 = new Map([
   // 2026-12-24: whois-lookup asks RDAP first and returns no registrant details from it.
   // 2027-01-02: and both domain tools name the five endings they no longer cover (DEC-20270102-H).
   ["whois-lookup", "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record. Not for .uk, .us, .no, .fr, .br or .biz domains."],
-  ["domain-age-check", "Find when a domain was registered: creation date, age in days, registrar and expiry. A newly registered domain is a common fraud signal. Not for .uk, .us, .no, .fr, .br or .biz domains."],
+  ["domain-age-check", "Find when a domain was registered: creation date, age in days, registrar and expiry. Very new ones can signal fraud. Not for .uk, .us, .no, .fr, .br or .biz."],
   // 2027-01-01: url-to-text can give the main content, as text or Markdown.
   ["url-to-text", "Read a web page or PDF as text, or a page's main content as clean text or Markdown. Fast: no browser, so text added by JavaScript is not seen."],
   // 2027-01-01: google-search filters by site and time, and says how many results it gives.
