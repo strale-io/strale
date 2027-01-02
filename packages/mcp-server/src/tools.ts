@@ -33,6 +33,7 @@ import {
   stillRunning,
 } from "./charge-safety.js";
 import { callId, type LostAnswers } from "./lost-answers.js";
+import { refuseNearMisses } from "./near-miss.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -576,6 +577,14 @@ export function toolError(text: string): ToolResult {
 }
 
 /**
+ * A failed call as JSON, with the API's own names for the code and the text.
+ * `error` holds the same text: it was the only name for it before.
+ */
+function jsonError(errorCode: string, message: string, rest: Record<string, unknown> = {}): ToolResult {
+  return toolError(JSON.stringify({ error_code: errorCode, message, error: message, ...rest }));
+}
+
+/**
  * Up to `limit` slugs from `candidates` closest to `input`: a bounded edit
  * distance first (email-validator → email-validate), then shared words for
  * reordered names (company-data-sweden → swedish-company-data). Pure.
@@ -646,12 +655,13 @@ async function postCharged(
   try {
     key = idempotencyKeyFor(call.idempotencyKey);
   } catch (err) {
-    return { failure: toolError(JSON.stringify({ error: (err as Error).message })) };
+    return { failure: jsonError("invalid_request", (err as Error).message) };
   }
   const unclear = (what: string): { failure: ToolResult } => ({
-    failure: toolError(JSON.stringify(
-      chargeable ? { error: mayHaveBeenCharged(what, again, call.slug), idempotency_key: key } : { error: notCharged(what) },
-    )),
+    // As in the API, internal_error does not say whether the call ran.
+    failure: chargeable
+      ? jsonError("internal_error", mayHaveBeenCharged(what, again, call.slug), { idempotency_key: key })
+      : jsonError("internal_error", notCharged(what)),
   });
   try {
     const answer = await stralePost<Record<string, unknown>>(
@@ -663,17 +673,14 @@ async function postCharged(
     const keepsKey = call.idempotencyKey != null || isAlreadyRunning(code);
     const retry = keepsKey && typeof code === "string" ? errorOnRetry(code, answer.data.details, again, call.slug) : null;
     if (retry?.replaces) {
-      return { failure: toolError(JSON.stringify({ error_code: code, error: retry.note, idempotency_key: key })) };
+      return { failure: jsonError(code as string, retry.note, { idempotency_key: key }) };
     }
     return { ...answer, key, ...(retry ? { retryNote: `\n${retry.note} idempotency_key: ${key}` } : {}) };
   } catch (err) {
     if (!neverSent(err)) return unclear(lostAnswer(err));
     const repeated = chargeable && call.idempotencyKey != null;
     return {
-      failure: toolError(JSON.stringify({
-        error: nothingWasSent(err, repeated, again),
-        ...(repeated ? { idempotency_key: key } : {}),
-      })),
+      failure: jsonError("connection_failed", nothingWasSent(err, repeated, again), repeated ? { idempotency_key: key } : {}),
     };
   }
 }
@@ -683,7 +690,7 @@ function withCleanKey(opts: StraleClientOptions): { opts: StraleClientOptions } 
   try {
     return { opts: { ...opts, apiKey: cleanApiKey(opts.apiKey) } };
   } catch (err) {
-    return { refused: toolError(JSON.stringify({ error: (err as Error).message })) };
+    return { refused: jsonError("unauthorized", (err as Error).message) };
   }
 }
 
@@ -710,7 +717,7 @@ export async function executeCapability(
   inputs: Record<string, unknown>,
   options: StraleClientOptions,
   capabilities?: Capability[],
-  context?: { tool?: string; nextSteps?: string[]; isSolution?: boolean; idempotencyKey?: string; maxPriceCents?: number; listedPriceCents?: number | null },
+  context?: { tool?: string; nextSteps?: string[]; isSolution?: boolean; idempotencyKey?: string; maxPriceCents?: number; listedPriceCents?: number | null; dryRun?: boolean },
 ): Promise<ToolResult> {
   const checked = withCleanKey(options);
   if ("refused" in checked) return checked.refused;
@@ -723,16 +730,13 @@ export async function executeCapability(
   const x402Path = context?.isSolution ? `/x402/v2/solutions/${slug}` : `/x402/v2/${slug}`;
 
   if (opts.connector && isConnectorExcluded(slug, cap?.category)) {
-    return toolError(JSON.stringify({
-      error: `'${slug}' is not available in this connector.`,
-      details: { fix: CONNECTOR_UNAVAILABLE_FIX },
-    }));
+    return jsonError("not_found", `'${slug}' is not available in this connector.`, { details: { fix: CONNECTOR_UNAVAILABLE_FIX } });
   }
 
   if (!opts.apiKey) {
     if (!isFreeTier && opts.connector) {
       emitFunnelEvent(opts, { type: "auth_rejected", tool, slug });
-      return toolError(JSON.stringify({ error: "Paid tools need a connected Strale account.", details: { fix: CONNECT_ACCOUNT_FIX } }));
+      return jsonError("unauthorized", "Paid tools need a connected Strale account.", { details: { fix: CONNECT_ACCOUNT_FIX } });
     }
     if (!isFreeTier) {
       emitFunnelEvent(opts, { type: "auth_rejected", tool, slug });
@@ -742,6 +746,8 @@ export async function executeCapability(
           {
             type: "text",
             text: JSON.stringify({
+              error_code: "unauthorized",
+              message: "Authentication required for paid capabilities.",
               error: "Authentication required for paid capabilities.",
               details: { fix: `Pay per call at ${publicOrigin(opts)}${x402Path} or reconnect with a valid API key in the Authorization: Bearer <api_key> header.` },
               // Ordering is deliberate. This message is read by an autonomous
@@ -772,20 +778,24 @@ export async function executeCapability(
   // A bundle runs at its own route, which answers with its status and steps.
   // POST /v1/do runs one too, but only for an API key with an Idempotency-Key.
   const isSolution = context?.isSolution === true;
-  const call = { tool, slug, idempotencyKey: context?.idempotencyKey };
+  const dryRun = context?.dryRun === true;
+  // A dry run records nothing, so it has no earlier call to repeat: with that
+  // call's key it would be refused, or answered with that call's result.
+  const call = { tool, slug, idempotencyKey: dryRun ? undefined : context?.idempotencyKey, dryRun };
   const limit = priceLimit(opts, {
     callerMax: context?.maxPriceCents,
     isFreeTool: isFreeTier && !isSolution,
     listedPriceCents: context?.listedPriceCents ?? cap?.price_cents,
   });
   if (limit.from === "server" && !isReadableLimit(limit.cents)) {
-    return toolError(JSON.stringify({
-      error: "The price limit set on this server, STRALE_MAX_PRICE_CENTS, is not a whole number of cents above 0. Nothing was charged.",
+    return jsonError("invalid_request", "The price limit set on this server, STRALE_MAX_PRICE_CENTS, is not a whole number of cents above 0. Nothing was charged.", {
       details: { fix: "Whoever runs the server can correct or remove it. Until then, ask your user before you run a paid tool, and send the price your user agreed to as max_price_cents." },
-    }));
+    });
   }
   const maxPriceCents = limit.cents;
-  const answer = isSolution
+  // The bundle route has no dry run and would run and charge the bundle.
+  // POST /v1/do quotes both.
+  const answer = isSolution && !dryRun
     ? await postCharged(
         `/v1/solutions/${encodeURIComponent(slug)}/execute`,
         { inputs, max_price_cents: maxPriceCents },
@@ -798,6 +808,7 @@ export async function executeCapability(
           capability_slug: slug,
           inputs,
           max_price_cents: maxPriceCents,
+          ...(dryRun ? { dry_run: true } : {}),
         },
         opts,
         call,
@@ -810,6 +821,7 @@ export async function executeCapability(
   // solution and charges nothing. Run it at the bundle route instead.
   if (
     !isSolution &&
+    !dryRun &&
     status === 400 &&
     (data as any)?.details?.solution_slug === slug
   ) {
@@ -846,13 +858,16 @@ export async function executeCapability(
   if (status === 429 && !opts.apiKey && (data as any).error_code === "rate_limited") {
     const details = (data as any).details;
     const retryAfter = details?.retry_after_seconds ?? (data as any).retry_after_seconds;
+    const message = typeof (data as any).message === "string" ? (data as any).message : "Free-tier rate limit reached.";
     return {
       isError: true,
       content: [
         {
           type: "text",
           text: JSON.stringify({
-            error: typeof (data as any).message === "string" ? (data as any).message : "Free-tier rate limit reached.",
+            error_code: "rate_limited",
+            message,
+            error: message,
             fix: opts.connector
               ? `The free allowance is shared by everyone calling from the same network address. ${CONNECT_ACCOUNT_FIX} ${accountLimitText(opts, "Free tools then count against your account's own monthly allowance, and each call after it costs the tool's price.", "Free tools then have no monthly limit.")}`
               : typeof details?.fix === "string" && mentionsSignupUrl(details.fix)
@@ -899,8 +914,11 @@ export async function executeCapability(
     return toolError(errorText + (retryNote ?? ""));
   }
 
+  // The quote itself: what would run, its price and whether the wallet covers it.
+  if (data.dry_run === true) return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+
   // A repeated key returns the recorded answer, also when that was a failure.
-  if (isFailedReplay(data)) return toolError(JSON.stringify({ error: FAILED_BEFORE }));
+  if (isFailedReplay(data)) return jsonError("execution_failed", FAILED_BEFORE);
 
   // ── Success ──
   // Support both new nested (result/meta) and legacy flat response shapes
@@ -975,12 +993,11 @@ export async function executeBatch(
   const { opts } = checked;
   if (!opts.apiKey) {
     emitFunnelEvent(opts, { type: "auth_rejected", tool, slug: args.slug });
-    return toolError(JSON.stringify({
-      error: "A batch needs an API key with a funded wallet.",
+    return jsonError("unauthorized", "A batch needs an API key with a funded wallet.", {
       details: {
         fix: "Reconnect with Authorization: Bearer sk_live_YOUR_KEY. If a human can complete a web form, https://strale.io/signup issues a key.",
       },
-    }));
+    });
   }
 
   const answer = await postCharged(
@@ -1308,7 +1325,7 @@ export function registerStraleTools(
       description: opts.connector
         ? `Runs one Strale tool by its slug with the given inputs. Returns the tool's output, latency, price charged and data source. Some tools are free within a monthly allowance, ${accountLimitText(opts, "with or without an account; when a connected account has used its allowance, each further call costs the tool's price and needs max_price_cents.", "and without a monthly limit with a connected account.")} Charges go to the connected Strale account's wallet. ${priceFirst(opts)}`
         : `Executes a Strale capability by slug and returns the result. Use this when you need to perform any verification, validation, lookup, or data extraction from the capability registry. Inputs follow the capability's own schema, which strale_search lists; the API is documented at https://strale.io/docs. Call strale_search first to find the right slug and required input fields. Returns a result object with the capability output, latency, price charged, and data provenance. Several capabilities are free without an API key (monthly per-IP allowance; see GET /v1/platform/facts, static.free_tier_monthly_limit) — strale_search reports which. ${accountLimitText(opts, "With an API key they are free within the same allowance per account; each call after that costs the listed price and needs max_price_cents.", "With an API key they have no monthly limit.")} Paid capabilities debit from the wallet — check strale_balance first for high-value calls. ${priceFirst(opts)}`,
-      inputSchema: z.object({
+      inputSchema: refuseNearMisses(z.object({
         slug: z
           .string()
           .describe(
@@ -1331,12 +1348,13 @@ export function registerStraleTools(
               (opts.accountLimitOff || opts.maxPriceSetByUser ? "" : " A free tool has no default: once the account's free calls this month are used up, it runs only when you set this to its price or more."),
           ),
         idempotency_key: IDEMPOTENCY_KEY_INPUT,
-      }),
+        dry_run: z.boolean().optional().describe("Set true to get the price without running or charging anything."),
+      }), "max_price_cents"),
     },
-    async ({ slug, inputs, max_price_cents, idempotency_key }, extra) => {
+    async ({ slug, inputs, max_price_cents, idempotency_key, dry_run }, extra) => {
       await reloadIfEmpty();
       if (excludedSolutionSlugs.has(slug)) {
-        return toolError(JSON.stringify({ error: `'${slug}' is not available in this connector.`, details: { fix: CONNECTOR_UNAVAILABLE_FIX } }));
+        return jsonError("not_found", `'${slug}' is not available in this connector.`, { details: { fix: CONNECTOR_UNAVAILABLE_FIX } });
       }
       const solution = allSolutions.find((s) => s.slug === slug);
       const isSolution = solution !== undefined;
@@ -1348,18 +1366,16 @@ export function registerStraleTools(
       // tools, and the key may run one it omits (or one added since it loaded).
       if (!opts.apiKey && allCapabilities.length > 0 && !isSolution && !allCapabilities.some((c) => c.slug === slug)) {
         const didYouMean = closestSlugs(slug, [...capabilities.map((c) => c.slug), ...solutions.map((s) => s.slug)]);
-        return toolError(JSON.stringify({
-          error_code: "not_found",
-          error: `No tool or bundle with slug '${slug}' exists.`,
+        return jsonError("not_found", `No tool or bundle with slug '${slug}' exists.`, {
           did_you_mean: didYouMean,
           details: {
             fix: opts.connector
               ? "Use one of the slugs above, or search the catalogue for the right slug."
               : "Use one of the slugs in did_you_mean, or call strale_search to find the right slug.",
           },
-        }));
+        });
       }
-      const call = { tool: "strale_execute", slug, inputs, idempotencyKey: idempotency_key };
+      const call = { tool: "strale_execute", slug, inputs, idempotencyKey: idempotency_key, dryRun: dry_run };
       return runOrCollect(opts, call, extra, () => executeCapability(
         slug,
         inputs as Record<string, unknown>,
@@ -1369,6 +1385,7 @@ export function registerStraleTools(
           isSolution,
           idempotencyKey: idempotency_key,
           maxPriceCents: max_price_cents,
+          dryRun: dry_run,
           ...(solution ? { listedPriceCents: solution.price_cents } : {}),
         },
       ));
@@ -1384,7 +1401,7 @@ export function registerStraleTools(
         title: "Run one Strale tool over many inputs",
         annotations: ann("Run one Strale tool over many inputs", { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }),
         description: `Runs one paid Strale capability over up to ${BATCH_MAX_ITEMS} inputs in a single request, for example 50 VAT numbers or 30 company registry lookups. Every input is validated before anything runs, and one invalid input refuses the whole batch at no charge. The quote is the capability's price times the number of inputs; it must not exceed max_total_price_cents and the wallet must cover it. Items run five at a time; each completed item is charged its price, a failed item is not, and items not started within the 90-second budget come back as not_run, uncharged, to resend. Results come back in input order. Free and asynchronous capabilities cannot be batched; use strale_execute for those. Requires an API key with a funded wallet. Set dry_run to get the quote without running anything.`,
-        inputSchema: z.object({
+        inputSchema: refuseNearMisses(z.object({
           slug: z.string().describe("Capability slug from strale_search results, e.g. 'vat-validate' or 'uk-company-data'."),
           inputs: z
             .array(z.record(z.unknown()))
@@ -1402,7 +1419,7 @@ export function registerStraleTools(
             .optional()
             .describe("Optional. Resending the same batch with the same key returns what was recorded, without charging again."),
           dry_run: z.boolean().optional().describe("Validate and quote without reserving or charging anything."),
-        }),
+        }), "max_total_price_cents"),
       },
       async ({ slug, inputs, max_total_price_cents, idempotency_key, dry_run }, extra) => {
         const call = { tool: "strale_execute_batch", slug, inputs, idempotencyKey: idempotency_key, dryRun: dry_run };
