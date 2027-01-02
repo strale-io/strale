@@ -39,6 +39,8 @@ import { doTimeoutSeconds, X402_VERIFY_TIMEOUT_MS } from "../lib/do/timeout.js";
 import { replaySyncRequest } from "../lib/do/idempotency.js";
 import { runBundle } from "./solution-execute.js";
 import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
+import { noToolNamed, readRunBody } from "../lib/do/request-body.js";
+import { isUnfilledAuthorization, NO_KEY_READ } from "../lib/bearer-placeholder.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
 import { accountCapError, limitRefusal } from "../lib/account-spend-limit.js";
 
@@ -86,7 +88,8 @@ async function anonymousPaidRefusal(
       name: cap.name,
       priceCents: cap.priceCents,
     });
-    return c.json(resp.body, 402);
+    // Only added to: x402 clients read the rest of this body.
+    return c.json(isUnfilledAuthorization(c.req.header("Authorization")) ? { ...resp.body, api_key_note: NO_KEY_READ } : resp.body, 402);
   }
   const freeSlugs = await getFreeTierSlugs(db);
   return c.json(
@@ -254,13 +257,9 @@ doRoute.post(
   c.set("requestContext", requestContext);
 
   // ── 1. Parse and validate request ──────────────────────────────────────
-  const body = await c.req.json().catch(() => null);
-  if (!body) {
-    return c.json(
-      apiError("invalid_request", "Request body is required.", { fix: "Send a JSON object in the request body with Content-Type: application/json." }),
-      400,
-    );
-  }
+  const read = readRunBody(await c.req.text().catch(() => ""));
+  if ("refusal" in read) return c.json(read.refusal, 400);
+  const { body } = read;
 
   const task: string | undefined = body.task;
   const capabilitySlug: string | undefined = body.capability_slug;
@@ -304,13 +303,7 @@ doRoute.post(
   }
 
   if (!task && !capabilitySlug) {
-    return c.json(
-      apiError(
-        "invalid_request",
-        "Either 'task' or 'capability_slug' is required.", { fix: "Send either 'task' describing the work or 'capability_slug' from GET /v1/capabilities." },
-      ),
-      400,
-    );
+    return c.json(noToolNamed(body), 400);
   }
 
   // max_price_cents: required for authenticated users, optional for free-tier
@@ -570,7 +563,7 @@ doRoute.post(
             solution_slug: capabilitySlug,
           }), 400);
       }
-      return runBundle(c, capabilitySlug, { dryRun, requireFresh, maxLatencyMs });
+      return runBundle(c, capabilitySlug, { requireFresh, maxLatencyMs });
     }
 
     // Log the failed request for demand analysis (DEC-20260225-P-c5d6)

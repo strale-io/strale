@@ -43,6 +43,7 @@ import { rateLimitByKey } from "../lib/rate-limit.js";
 import { apiError } from "../lib/errors.js";
 import { keyCapError } from "../lib/api-keys.js";
 import { spendCapWouldExceed } from "./do.js";
+import { readRunBody } from "../lib/do/request-body.js";
 import { validateDispatchInput } from "../lib/input-validation.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
 import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
@@ -73,7 +74,6 @@ solutionExecuteRoute.post(
 
 /** What POST /v1/do adds when it hands a named bundle over. */
 export interface BundleViaDo {
-  dryRun: boolean;
   requireFresh: boolean;
   maxLatencyMs: number | undefined;
 }
@@ -96,10 +96,9 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     );
 
     // ── 1. Parse request body ─────────────────────────────────────────
-    const body = await c.req.json().catch(() => null);
-    if (!body || typeof body !== "object") {
-      return c.json(apiError("invalid_request", "Request body is required.", { fix: "Send a JSON object in the request body with Content-Type: application/json." }), 400);
-    }
+    const read = readRunBody(await c.req.text().catch(() => ""));
+    if ("refusal" in read) return c.json(read.refusal, 400);
+    const { body } = read;
 
     const inputs = body.inputs;
     if (nestsTooDeep(inputs)) return c.json(apiError("invalid_request", NESTS_TOO_DEEP.message, { fix: NESTS_TOO_DEEP.fix }), 400);
@@ -222,8 +221,9 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
       );
     }
 
-    // ── 3b. Quote only (POST /v1/do with dry_run) ─────────────────────
-    if (viaDo?.dryRun) return quoteBundle(c, db, user, sol);
+    // ── 3b. Quote only ────────────────────────────────────────────────
+    // `dry_run` was ignored on the solutions route: the bundle ran and charged.
+    if (body.dry_run === true) return quoteBundle(c, db, user, sol);
 
     // A bundle runs until its steps are done, on either route. POST /v1/do has
     // already set its single-tool deadline, which would cut the later steps off.

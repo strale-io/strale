@@ -1163,6 +1163,56 @@ describe("POST /v1/do — anonymous, task-based, paid capability", () => {
 // tool or quote an x402 price. Each case below compares the placeholder request
 // with the same request carrying no Authorization header.
 
+// ─── A body that does not mean what its caller wrote ───────────────────────
+
+describe("POST /v1/do — a body that cannot be run as sent", () => {
+  const call = { capability_slug: "test-capability", inputs: { value: "x" }, max_price_cents: 100 };
+  async function send(body: unknown, keyed = true) {
+    const user = buildUserRow();
+    if (keyed) mocks.outerSelectQueue.push([user]);
+    const executor = vi.fn();
+    mockGetExecutor.mockReturnValue(executor);
+    mockMatchCapability.mockResolvedValue({ capability: CAPABILITY_FIXTURE });
+    const res = await makeApp().request("/v1/do", {
+      method: "POST",
+      headers: keyed ? authHeaders() : { "content-type": "application/json", "x-forwarded-for": "203.0.113.9" },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    });
+    const answer = await res.json() as any;
+    expect([res.status, answer.error_code]).toEqual([400, "invalid_request"]);
+    expect(executor).not.toHaveBeenCalled();
+    expect(mockMatchCapability).not.toHaveBeenCalled();
+    expect(mocks.dbTransactionCalls).toBe(0);
+    return answer;
+  }
+
+  it.each([["text", JSON.stringify(call.inputs)], ["a list", [call.inputs]], ["a number", 7]])("inputs sent as %s", async (kind, inputs) => {
+    for (const keyed of [true, false]) {
+      const answer = await send({ ...call, inputs }, keyed);
+      expect(answer.message).toContain(`'inputs' must be a JSON object, not ${kind}.`);
+      expect(answer.details.example).toEqual({ inputs: { iban: "DE89370400440532013000" } });
+    }
+  });
+
+  it.each([["dry_run", "true"], ["dry_run", 1], ["task", ["x"]], ["capability_slug", 5]])("%s sent as %j", async (field, value) => {
+    expect((await send({ ...call, [field]: value })).message).toMatch(new RegExp(`^'${field}' must be `));
+  });
+
+  it.each([["dryRun", true, "dry_run"], ["dry-run", "yes", "dry_run"], ["maxPriceCents", 5, "max_price_cents"], ["max_price", 5, "max_price_cents"]])(
+    "%s is refused with the right name, although the rest of the call is complete", async (field, value, right) => {
+      expect((await send({ ...call, [field]: value })).message).toContain(`'${field}' is not a field here. Use '${right}'.`);
+    });
+
+  it.each([["slug"], ["capability"]])("%s names capability_slug", async (field) => {
+    expect((await send({ [field]: "test-capability", inputs: call.inputs, max_price_cents: 100 })).message).toBe(`You sent '${field}'. Use 'capability_slug'.`);
+  });
+
+  it("broken JSON is called that, and an empty body still says that one is required", async () => {
+    expect((await send('{"capability_slug": "secret-text",}')).message).toMatch(/^The request body is not valid JSON\./);
+    expect((await send("")).message).toBe("Request body is required.");
+  });
+});
+
 const PLACEHOLDER_HEADERS = ["Bearer ${STRALE_API_KEY}", "Bearer <your-key>", "Bearer YOUR_API_KEY"];
 
 describe("POST /v1/do — placeholder Authorization reads as no key", () => {
@@ -1207,7 +1257,9 @@ describe("POST /v1/do — placeholder Authorization reads as no key", () => {
     const none = await run(undefined);
     const placeholder = await run(header);
     expect(none.status).toBe(402);
-    expect(placeholder).toEqual(none);
+    // The quote itself is untouched; one field says why there is a quote at all.
+    expect(placeholder).toEqual({ ...none, body: { ...none.body, api_key_note: expect.stringContaining("no API key was read") } });
+    expect(none.body).not.toHaveProperty("api_key_note");
     expect(mocks.dbTransactionCalls).toBe(0);
   });
 

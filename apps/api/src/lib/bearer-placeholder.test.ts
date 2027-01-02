@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./log.js", () => ({ log: { info: vi.fn() } }));
 
-const { isPlaceholderBearer, placeholderBearerCount, readBearer } = await import("./bearer-placeholder.js");
+const { isPlaceholderBearer, isUnfilledAuthorization, placeholderBearerCount, readBearer } = await import("./bearer-placeholder.js");
 const { log } = await import("./log.js");
 
 describe("isPlaceholderBearer", () => {
@@ -53,6 +53,16 @@ describe("isPlaceholderBearer", () => {
     "$1abc",
   ])("does not read %j as a placeholder", (token) => {
     expect(isPlaceholderBearer(token)).toBe(false);
+  });
+});
+
+describe("isUnfilledAuthorization", () => {
+  it.each(["", "Bearer", "Bearer ", "bearer", "Bearer ${STRALE_API_KEY}", "$STRALE_API_KEY"])("is true for %j", (header) => {
+    expect(isUnfilledAuthorization(header)).toBe(true);
+  });
+  // A real key in the wrong form is not called empty.
+  it.each([undefined, null, "Bearer sk_live_abc", "bearer sk_live_abc", "sk_live_abc", "Basic dXNlcjpwdw=="])("is false for %j", (header) => {
+    expect(isUnfilledAuthorization(header)).toBe(false);
   });
 });
 
