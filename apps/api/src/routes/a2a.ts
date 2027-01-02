@@ -15,6 +15,7 @@ import { recoveryDetails } from "../lib/errors.js";
 
 import { Hono } from "hono";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
+import { storedBundleOutput } from "../lib/settings-error-text.js";
 import { X402_PAYABLE_LIFECYCLE_STATES } from "../lib/x402-eligibility.js";
 import { recordDiscoveryHit } from "../lib/attribution.js";
 import { eq, and, isNull } from "drizzle-orm";
@@ -945,14 +946,16 @@ async function handleTasksGet(
       },
     };
 
-    if (state === "completed" && txn.output) {
+    // An older bundle run can hold a step error that names one of our settings.
+    const output = txn.solutionSlug != null ? storedBundleOutput(txn.output) : txn.output;
+    if (state === "completed" && output) {
       result.status.message = {
         role: "agent",
         parts: [
           {
             type: "data",
             mimeType: "application/json",
-            data: txn.output,
+            data: output,
           },
         ],
       };
@@ -963,7 +966,7 @@ async function handleTasksGet(
             {
               type: "data",
               mimeType: "application/json",
-              data: txn.output,
+              data: output,
             },
           ],
         },

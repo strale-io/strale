@@ -26,6 +26,7 @@ import {
   BudgetExhaustedError,
 } from "../capabilities/guarded-executor.js";
 import { sanitizeFailureReason } from "./sanitize.js";
+import { namesOurSetting, quoteCallerNames, withoutSettingNames } from "./settings-error-text.js";
 import { AnswerTooDeepError, sliceStorable } from "./storable-json.js";
 import { stepFailure, type StepFailure } from "./solution-step-failure.js";
 import {
@@ -739,7 +740,7 @@ export async function executeSolution(
           err instanceof CapabilityNotClassifiedError ||
           err instanceof BudgetExhaustedError
         ) {
-          stepErrors.push(`${step.capabilitySlug}: ${err.message}`);
+          stepErrors.push(`${step.capabilitySlug}: ${withoutSettingNames(err.message)}`);
           stepFailures.push(stepFailure(step.capabilitySlug, err, { final: true }));
           // Same audit-visibility rule as the executor-unavailable branch.
           stepResults[step.capabilitySlug] = {
@@ -865,7 +866,7 @@ export async function executeSolution(
         stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
         provenanceOf.set(output, result.provenance);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
+        const msg = quoteCallerNames(err instanceof Error ? err.message : String(err), inputs);
         await recordPaidInvocation({
           capabilitySlug: step.capabilitySlug,
           rail: "solution_step",
@@ -875,7 +876,10 @@ export async function executeSolution(
           outcome:
             phase === "executor" ? outcomeFromError(err) : outcomeFromPlatformFault(err),
         });
-        stepErrors.push(`${step.capabilitySlug}: ${sliceStorable(msg, 200)}`);
+        // Everything kept of a step holds the customer's text, so this line is
+        // the only record of which setting it was.
+        if (namesOurSetting(msg)) logWarn("solution-step-setting", sliceStorable(msg, 300), { capability_slug: step.capabilitySlug });
+        stepErrors.push(`${step.capabilitySlug}: ${sliceStorable(withoutSettingNames(msg), 200)}`);
         // The step answered and the bundle cannot deliver it: Strale's gap, not
         // the source's, so the bundle is not charged.
         if (err instanceof FileOutputError || err instanceof AnswerTooDeepError) {
@@ -891,7 +895,7 @@ export async function executeSolution(
           stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
           return;
         }
-        stepFailures.push(stepFailure(step.capabilitySlug, err));
+        stepFailures.push(stepFailure(step.capabilitySlug, err, { input: inputs }));
         stepResults[step.capabilitySlug] = { error: sanitizeFailureReason(msg) };
         // F-B-016: on error, still mark the slot with an error marker so
         // downstream $steps[N] references see "completed with error" (the

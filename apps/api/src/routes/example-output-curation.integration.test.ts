@@ -20,6 +20,8 @@ import postgres from "postgres";
 import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
+import { registerDataAccess, type AcquisitionMethod } from "../lib/data-access.js";
+import { registerPersonalDataLabel } from "../lib/example-output-policy.js";
 import { capabilities, testSuites, testResults } from "../db/schema.js";
 
 
@@ -74,9 +76,12 @@ describeMaybe("GET /capabilities/:slug/example-output — row-level curation", (
   async function seedCapability(opts: {
     slug: string;
     art22?: string;
+    method?: AcquisitionMethod;
   }): Promise<string> {
     const id = randomUUID();
     capIds.push(id);
+    registerDataAccess(opts.slug, { lane: "not_applicable", acquisition_method: opts.method ?? "computed" });
+    registerPersonalDataLabel(opts.slug, false);
     await db.insert(capabilities).values({
       id,
       slug: opts.slug,
@@ -134,6 +139,15 @@ describeMaybe("GET /capabilities/:slug/example-output — row-level curation", (
     const res = await route.request(`/capabilities/${slug}/example-output`);
     return { status: res.status, body: await res.text() };
   }
+
+  it("does not serve a passing fixture of a tool that fetches", async () => {
+    const slug = `wp1-ex-fetch-${randomUUID().slice(0, 8)}`;
+    await seedCapability({ slug, method: "vendor_api" });
+    await seedResult({ slug, testType: "known_answer", output: { value: CURATED_VALUE } });
+    const { status, body } = await fetchExample(slug);
+    expect(status).toBe(404);
+    expect(body).not.toContain(CURATED_VALUE);
+  });
 
   it("serves a curated known_answer fixture", async () => {
     const slug = `wp1-ex-ok-${randomUUID().slice(0, 8)}`;

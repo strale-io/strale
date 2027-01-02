@@ -25,6 +25,8 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { registerDataAccess } from "../lib/data-access.js";
+import { registerPersonalDataLabel } from "../lib/example-output-policy.js";
 
 const executed: unknown[] = [];
 
@@ -49,7 +51,14 @@ function sqlTextOf(query: any): string {
     .join(" ");
 }
 
+/** Give a made-up tool the manifest facts that open its example, so the query itself is what a test sees. */
+function openExample(slug: string) {
+  registerDataAccess(slug, { lane: "not_applicable", acquisition_method: "computed" });
+  registerPersonalDataLabel(slug, false);
+}
+
 async function callExampleOutput(slug: string) {
+  if (slug.startsWith("curation-probe-")) openExample(slug);
   const { internalTestsRoute } = await import("./internal-tests.js");
   return internalTestsRoute.request(`/capabilities/${slug}/example-output`);
 }
@@ -107,5 +116,16 @@ describe("GET /capabilities/:slug/example-output curation", () => {
     const res = await callExampleOutput("search-and-read");
     expect(res.status).toBe(404);
     expect(executed).toEqual([]);
+  });
+
+  it("is closed for a tool nobody has described yet, with the same answer as a tool without an example", async () => {
+    const closed = await callExampleOutput("new-tool-without-facts");
+    expect(closed.status).toBe(404);
+    expect(executed).toEqual([]);
+    const empty = await callExampleOutput("curation-probe-empty");
+    expect(executed).toHaveLength(1);
+    const text = async (res: Response) => (await res.text()).replace(/new-tool-without-facts|curation-probe-empty/g, "X");
+    expect(empty.status).toBe(404);
+    expect(await text(closed)).toBe(await text(empty));
   });
 });

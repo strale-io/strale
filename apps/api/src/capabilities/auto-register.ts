@@ -30,6 +30,7 @@ import { log, logError } from "../lib/log.js";
 import { getExecutor } from "./index.js";
 import { registerFamilyTool, type FamilyManifestFields } from "../families/registry.js";
 import { parseDataAccess, registerDataAccess } from "../lib/data-access.js";
+import { registerPersonalDataLabel } from "../lib/example-output-policy.js";
 
 const DEACTIVATED = new Map<string, string>([
   ["amazon-price", "Amazon CAPTCHA blocks datacenter IPs"],
@@ -482,7 +483,7 @@ function readManifests(manifestsDir: string): Array<{ slug: string; manifest: Fa
     const filenameSlug = file.replace(/\.(yaml|yml)$/, "");
     try {
       const raw = readFileSync(resolve(manifestsDir, file), "utf8");
-      const parsed = yaml.load(raw) as ({ slug?: string; data_access?: unknown } & FamilyManifestFields) | null;
+      const parsed = yaml.load(raw) as ({ slug?: string; data_access?: unknown; processes_personal_data?: unknown } & FamilyManifestFields) | null;
       const slug = parsed?.slug;
       if (typeof slug !== "string" || slug.length === 0) {
         logError("auto-register-manifest-no-slug", new Error("manifest missing top-level slug field"), { file });
@@ -498,6 +499,7 @@ function readManifests(manifestsDir: string): Array<{ slug: string; manifest: Fa
         continue;
       }
       found.push({ slug, manifest: parsed ?? {} });
+      registerPersonalDataLabel(slug, parsed?.processes_personal_data);
       // DEC-20261023-A: the manifest's data_access block is the default the
       // executor wrapper stamps onto provenance (lib/data-access.ts). An
       // invalid block is logged and skipped; it never blocks registration.

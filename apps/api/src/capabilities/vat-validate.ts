@@ -16,6 +16,8 @@
  */
 
 import { inputRefusal } from "../lib/capability-refusal.js";
+import { sanitizeFailureReason } from "../lib/sanitize.js";
+import { SOURCE_NOT_AVAILABLE, withoutSettingNames } from "../lib/settings-error-text.js";
 
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { brregProvider } from "./lib/vat-providers/brreg.js";
@@ -228,7 +230,7 @@ registerCapability("vat-validate", async (input: CapabilityInput) => {
           cached_at: new Date(cached.cachedAt).toISOString(),
           cache_age_hours: ageHours,
           stale: true,
-          stale_reason: err instanceof Error ? err.message : String(err),
+          stale_reason: sanitizeFailureReason(withoutSettingNames(err instanceof Error ? err.message : String(err), SOURCE_NOT_AVAILABLE)),
         },
         provenance: {
           source: `${cached.providerSource} (stale cache, upstream unavailable)`,

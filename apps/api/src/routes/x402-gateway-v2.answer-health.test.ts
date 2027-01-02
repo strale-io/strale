@@ -18,6 +18,7 @@ const state = vi.hoisted(() => ({
   verify: vi.fn(),
   settle: vi.fn(),
   logError: vi.fn(),
+  logWarn: vi.fn(),
   events: [] as string[],
   /** Set to make every health recorder fail: rejected promise, or a throw. */
   recorderFault: null as null | "reject" | "throw",
@@ -57,6 +58,7 @@ vi.mock("../lib/do/timeout.js", async (importOriginal) => ({
 vi.mock("../lib/log.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/log.js")>()),
   logError: state.logError,
+  logWarn: state.logWarn,
 }));
 
 /** Count the call, then fail it on demand or run the real recorder. */
@@ -437,11 +439,35 @@ describe("an open breaker refuses an x402 call before the payment is verified", 
   });
 });
 
+describe("a tool that lacks one of our settings", () => {
+  const RAW = "SERPER_API_KEY is required. Sign up at https://serper.dev (free tier: 2,500 queries/month).";
+  const logged = () => state.logWarn.mock.calls.filter(([label]) => label === "x402-tool-setting");
+
+  it("tells the buyer it is not their input and not charged, logs the real reason, and counts as our failure", async () => {
+    fails(new Error(RAW));
+    const res = await call();
+    const body = await res.json() as Record<string, unknown>;
+    expect(body).toMatchObject({
+      error: "This tool isn't available right now. This isn't caused by your input, and you were not charged.",
+      error_code: "execution_failed", charged: false, details: { retryable: true },
+    });
+    expect(JSON.stringify(body)).not.toMatch(/SERPER|serper/);
+    expect(state.settle).not.toHaveBeenCalled();
+    await settled();
+    expect(logged()).toEqual([["x402-tool-setting", RAW, { slug }]]);
+    expect(JSON.stringify(await calls())).not.toMatch(/SERPER|serper/);
+    expect(await facts()).toMatchObject([{ success: false, failure_class: "provider_rejected", counts: true }]);
+  });
+
+  it("logs nothing of the kind for another failure", async () => {
+    fails(new Error("Upstream returned HTTP 503"));
+    await call();
+    expect(logged()).toEqual([]);
+  });
+});
+
 describe("bundles: POST /x402/solutions/:slug", () => {
-  // The wallet bundle rail (routes/solution-execute.ts) runs the same
-  // executeSolution and records neither signal; each step writes a
-  // per-tool invocation fact instead, which the quality floor reads.
-  it("a step writes its invocation fact, and no breaker signal or answer check", async () => {
+  async function sellBundle() {
     const solution = `bundle-${slug}`;
     await pg.query(
       `WITH s AS (INSERT INTO solutions (slug, name, description, category, price_cents, component_sum_cents, value_tier, maintenance_level, geography, input_schema, is_active, x402_enabled)
@@ -449,12 +475,32 @@ describe("bundles: POST /x402/solutions/:slug", () => {
        INSERT INTO solution_steps (solution_id, capability_slug, step_order, input_map) SELECT id, $3, 1, $4 FROM s`,
       [solution, JSON.stringify({ type: "object", properties: { value: { type: "string" } }, required: ["value"] }),
         slug, JSON.stringify({ value: "$input.value" })]);
-    const res = await x402GatewayV2.request(`/v2/solutions/${solution}`, {
+    return x402GatewayV2.request(`/v2/solutions/${solution}`, {
       method: "POST", headers: { "content-type": "application/json", "X-Payment": `payment-${solution}` }, body: JSON.stringify({ value: "test" }),
     });
+  }
+
+  // The wallet bundle rail (routes/solution-execute.ts) runs the same
+  // executeSolution and records neither signal; each step writes a
+  // per-tool invocation fact instead, which the quality floor reads.
+  it("a step writes its invocation fact, and no breaker signal or answer check", async () => {
+    const res = await sellBundle();
     expect(res.status).toBe(200);
     await settled();
     expect(await rows("SELECT rail FROM capability_invocations WHERE capability_slug = $1")).toEqual([{ rail: "solution_step" }]);
     expect(state.recorded).toEqual({ success: 0, failure: 0, answer: 0 });
+  });
+
+  it("a step that lacks one of our settings: a plain sentence in the answer and the record, the reason in the log", async () => {
+    const raw = "COMPANIES_HOUSE_API_KEY is required. Register for free at https://developer.company-information.service.gov.uk/";
+    fails(new Error(raw));
+    const text = await (await sellBundle()).text();
+    expect(text).toContain("This tool isn't available right now. This isn't caused by your input.");
+    expect(text).not.toContain("COMPANIES_HOUSE");
+    await settled();
+    expect(state.logWarn.mock.calls).toContainEqual(["solution-step-setting", raw, { capability_slug: slug }]);
+    const stored = (await pg.query("SELECT output, error, audit_trail FROM transactions WHERE solution_slug = $1", [`bundle-${slug}`])).rows;
+    expect(stored).toHaveLength(1);
+    expect(JSON.stringify(stored)).not.toContain("COMPANIES_HOUSE");
   });
 });
