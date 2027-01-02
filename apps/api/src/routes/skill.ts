@@ -64,7 +64,7 @@ If a call returns an asynchronous response, poll
 
 ## Discovery
 
-- \`GET https://api.strale.io/v1/capabilities\`: browse tools, inputs, output fields and prices.
+- \`GET https://api.strale.io/v1/capabilities\`: browse tools, inputs, output fields and prices. The full list is large. Add \`?fields=compact\` for names, descriptions and prices only, and \`q\`, \`category\` or \`limit\` for fewer tools.
 - \`GET https://api.strale.io/v1/capabilities/{slug}\`: inspect a tool before calling it.
 - \`POST https://api.strale.io/v1/suggest\` with \`{ "query": "<the job to do>" }\`: find tools for a task.
 - \`GET https://api.strale.io/v1/solutions\`: browse bundled checks.

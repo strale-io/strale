@@ -261,7 +261,7 @@ export const openApiSpec = {
             type: "string" as const,
             nullable: true,
             enum: ["free_unlimited", "free_quota", "paid_with_free_tier", "paid_prepaid", "paid_subscription"],
-            description: "Per-capability cost classification (Phase A0b, DEC-20260512-A). NULL means the capability has not yet been classified.",
+            description: "What the tool's data source costs Strale, not what the tool costs you. A tool with `free_unlimited` can have a price: see `price_cents` and `is_free_tier` for that. Null when not classified.",
           },
           last_customer_call_at: {
             type: "string" as const,
@@ -449,8 +449,15 @@ export const openApiSpec = {
       get: {
         tags: ["capabilities"],
         summary: "List all capabilities",
-        description: "Returns the full catalog of active capabilities with their pricing and input schemas. No authentication required.",
+        description: "Returns the full catalog of active capabilities with their pricing and input schemas. No authentication required. The full list is large: use `fields=compact`, `category`, `q` or `limit` for less. Other parameters are ignored.",
+        parameters: [
+          { name: "category", in: "query" as const, required: false, schema: { type: "string" as const }, example: "validation", description: "Only the tools in this category. An unknown category is refused with the list of categories." },
+          { name: "q", in: "query" as const, required: false, schema: { type: "string" as const }, example: "iban", description: "Only the tools that match these words, best match first. The first 200 characters are used." },
+          { name: "limit", in: "query" as const, required: false, schema: { type: "integer" as const, minimum: 1 }, example: 20, description: "The most tools to return. `total` says how many match. There is no paging or offset: raise `limit` to get more." },
+          { name: "fields", in: "query" as const, required: false, schema: { type: "string" as const, enum: ["compact"] }, description: "`compact` returns only `slug`, `name`, `description`, `price_cents` and `is_free_tier`. GET /v1/capabilities/{slug} gives a tool's inputs." },
+        ],
         responses: {
+          "400": errorResponse("invalid_request", "A `limit` that is not a whole number above 0, a `fields` other than `compact`, or a category with no tools. `details.categories` then lists the categories."),
           "200": {
             description: "Capability catalog",
             content: {
@@ -459,6 +466,7 @@ export const openApiSpec = {
                   type: "object" as const,
                   properties: {
                     capabilities: { type: "array" as const, items: { $ref: "#/components/schemas/Capability" } },
+                    total: { type: "integer" as const, description: "How many tools match. Only with `category`, `q`, `limit` or `fields`." },
                   },
                 },
               },

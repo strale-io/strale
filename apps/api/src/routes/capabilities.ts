@@ -11,6 +11,7 @@ import { internalAccountEmailExclusionSql } from "../lib/internal-accounts.js";
 import { logError } from "../lib/log.js";
 import { platformResale } from "../lib/platform-resale.js";
 import { withDeadline } from "../lib/with-deadline.js";
+import { createKeywordIndex } from "../lib/search/keyword.js";
 import type { AppEnv } from "../types.js";
 
 // Capabilities are public — no auth required (lets developers browse before signing up)
@@ -69,6 +70,25 @@ async function capabilityList(): Promise<CapabilityList> {
   }
   return keptList.list;
 }
+
+// The word index over a kept list, made on the first search of that list and
+// dropped with it.
+const searchIndexes = new WeakMap<CapabilityList, (q: string) => CapabilityList>();
+
+/** The tools that match `q`, best first: the search behind GET /v1/suggest/typeahead. */
+function searchList(list: CapabilityList, q: string): CapabilityList {
+  let search = searchIndexes.get(list);
+  if (!search) {
+    const index = createKeywordIndex(list.map((tool) => ({ ...tool, type: "capability" as const, tool })));
+    search = (query) => index.search(query).map((hit) => hit.item.tool);
+    searchIndexes.set(list, search);
+  }
+  return search(q);
+}
+
+/** What an agent needs to choose a tool. Its inputs are at GET /v1/capabilities/{slug}. */
+const compactTool = ({ slug, name, description, price_cents, is_free_tier }: CapabilityList[number]) =>
+  ({ slug, name, description, price_cents, is_free_tier });
 
 // What the public catalogue shows: the list, one tool's page, and the names
 // offered for a slug that names nothing all use this one condition.
@@ -211,7 +231,40 @@ async function queryLastCustomerCalls(): Promise<LastCalls> {
 
 // GET /v1/capabilities — List available capabilities
 capabilitiesRoute.get("/", async (c) => {
-  return c.json({ capabilities: await capabilityList() });
+  const list = await capabilityList();
+  // An empty value is the same as none, and any other parameter is ignored:
+  // callers add tracking ones such as `src`.
+  const category = c.req.query("category")?.trim().toLowerCase();
+  const q = c.req.query("q")?.trim();
+  const limit = c.req.query("limit")?.trim();
+  const fields = c.req.query("fields")?.trim();
+  if (!category && !q && !limit && !fields) return c.json({ capabilities: list });
+
+  if (limit && !/^[1-9]\d{0,8}$/.test(limit)) {
+    return c.json(apiError("invalid_request", "'limit' must be a whole number above 0.", {
+      fix: "Send 'limit' as the most tools you want back, for example limit=20, or leave it out.",
+    }), 400);
+  }
+  if (fields && fields !== "compact") {
+    return c.json(apiError("invalid_request", "'fields' can only be 'compact'.", {
+      fix: "Send fields=compact for the slug, name, description, price and free flag of each tool, or leave it out for everything.",
+    }), 400);
+  }
+  if (category && !list.some((tool) => tool.category === category)) {
+    return c.json(apiError("invalid_request", `No tools are in the category '${shownInput(category, MAX_SLUG_CHARS)}'.`, {
+      fix: "Use one of the names in 'categories', or search by word with 'q'.",
+      categories: [...new Set(list.map((tool) => tool.category))].sort(),
+    }), 400);
+  }
+
+  const found = q ? searchList(list, q) : list;
+  const matching = category ? found.filter((tool) => tool.category === category) : found;
+  const shown = limit ? matching.slice(0, Number(limit)) : matching;
+  return c.json({
+    capabilities: fields ? shown.map(compactTool) : shown,
+    // How many match, so that a list cut by `limit` does not look complete.
+    total: matching.length,
+  });
 });
 
 // GET /v1/capabilities/health — Circuit breaker health status (auth required)
