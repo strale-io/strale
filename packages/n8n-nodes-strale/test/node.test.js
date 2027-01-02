@@ -68,12 +68,14 @@ function context(itemParameters, responder, { continueOnFail = false, apiKey = A
 }
 
 const ok = (slug) => ({ statusCode: 200, body: fixtures[slug] });
-// What the API answers to a repeated key: the flat record of the earlier run.
+// What the API answers to a repeated key: the record of the earlier run,
+// in `result` and again at the top level.
 // A test in apps/api keeps this file true.
 const replayed = require('../../../apps/api/src/lib/do/__fixtures__/replayed-call.json');
 const collected = (slug) => {
 	const { output, provenance } = fixtures[slug].result;
-	return { statusCode: 200, body: { ...replayed.completed, capability_used: slug, output, provenance } };
+	const own = { capability_used: slug, output, provenance };
+	return { statusCode: 200, body: { ...replayed.completed, ...own, result: { ...replayed.completed.result, ...own } } };
 };
 const failedReplay = { statusCode: 200, body: replayed.failed };
 const bySlug = (options) =>

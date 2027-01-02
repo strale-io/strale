@@ -885,7 +885,8 @@ function answerAsDo(c: Context<AppEnv>, { result, meta }: BundleResponse) {
 }
 
 /**
- * The recorded answer, in the flat shape POST /v1/do gives every replay. As in
+ * The recorded answer, in the shape POST /v1/do gives every replay: the fields
+ * under `result`, as in the first answer, and again at the top level. As in
  * `answerAsDo`, everything the solutions route says is under `output`: also why
  * a run was stopped or failed, and that it was not charged.
  */
@@ -898,7 +899,7 @@ async function replayAsDo(
 ) {
   const { transaction_id, latency_ms, price_cents, ...output } = result;
   const snap = await walletService.readWalletSnapshot(db, userId);
-  return c.json({
+  const again = {
     transaction_id,
     status: prior.status,
     capability_used: output.solution_slug,
@@ -908,8 +909,8 @@ async function replayAsDo(
     wallet_balance_cents: snap?.balanceCents ?? 0,
     output,
     provenance: bundleProvenance(output.solution_slug, prior.completedAt),
-    meta,
-  });
+  };
+  return c.json({ result: again, ...again, meta });
 }
 
 /** What the run would cost and whether the account can pay for it. Writes nothing. */

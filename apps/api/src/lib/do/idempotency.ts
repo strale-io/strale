@@ -145,7 +145,7 @@ export async function replaySyncRequest(c: Context<AppEnv>, db: any, existing: a
       // gets it on retry. Pre-fix, replays returned no meta.audit at all
       // and customers parsing audit data hit undefined. idempotency_replay:
       // true distinguishes replays from original calls in customer logs.
-      return c.json({
+      const result = {
         transaction_id: existing.id,
         status: existing.status,
         capability_used: capabilitySlug ?? null,
@@ -154,6 +154,13 @@ export async function replaySyncRequest(c: Context<AppEnv>, db: any, existing: a
         wallet_balance_cents: wallet?.balanceCents ?? 0,
         output: existing.output,
         provenance: existing.provenance,
+      };
+      // `result` is where the first answer has these fields. They are also at
+      // the top level, where a replay had them alone until 2027-01-02: clients
+      // that read them there must keep working.
+      return c.json({
+        result,
+        ...result,
         meta: {
           idempotency_replay: true,
           // A STORED audit body, so it can predate the sanitising write below

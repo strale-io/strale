@@ -159,7 +159,7 @@ test("the key of a failed call says that it was not charged", async (t) => {
   const { code, error } = await run([...RUN, "--idempotency-key", "k-1"]);
   assert.equal(code, EXIT.API_ERROR);
   assert.equal(error.message, "The call with this idempotency_key failed and was not charged. To run it again, leave out '--idempotency-key'.");
-  assert.deepEqual(error.details.result, replayed.failed);
+  assert.deepEqual(error.details.result, replayed.failed.result);
 });
 
 test("a recorded failure is an error, also when the caller gave no key", async (t) => {
