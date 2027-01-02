@@ -548,9 +548,36 @@ function buildBazaarDiscovery(
   const httpMethod = method.toUpperCase();
   const isBodyMethod = ["POST", "PUT", "PATCH"].includes(httpMethod);
   const example = metadata?.inputExample ?? (isBodyMethod && !(inputSchema?.required as unknown[] | undefined)?.length && !exampleFailure(inputSchema ?? {}, {}) ? {} : undefined);
+  // v1 outputSchema: match the shape of working indexed entries in the live
+  // CDP catalog (e.g. Heurist, Questflow) — field-descriptor maps keyed by
+  // `bodyFields`/`queryParams`, not the SDK's `body: { field: "example" }`
+  // form. The v1 extractor accepts both, but observed entries that actually
+  // survive CDP's indexing pipeline on Base mainnet all use the descriptor
+  // shape. Cheap hedge while #1982 (CDP drops v2 extensions on mainnet) is
+  // unresolved upstream.
+  const fieldDescriptors = toBazaarFields(discoverySchema(inputSchema));
+  const v1Input: Record<string, unknown> = {
+    type: "http",
+    method: httpMethod,
+    discoverable: true,
+  };
+  if (isBodyMethod) {
+    v1Input.bodyType = "json";
+    v1Input.bodyFields = fieldDescriptors;
+  } else {
+    v1Input.queryParams = fieldDescriptors;
+  }
+  const v1Output = outputSchema ? toBazaarFields(discoverySchema(outputSchema)) : undefined;
+  const v1OutputSchema: Record<string, unknown> = {
+    input: v1Input,
+    ...(v1Output ? { output: v1Output } : {}),
+  };
+
   // Bazaar requires both info and schema; POST info requires body. Do not
   // advertise an incomplete extension when no safe required-body example exists.
-  if (isBodyMethod && example === undefined) return { v2Extensions: {}, v1OutputSchema: {} };
+  // The field lists above name fields and hold no example, so they still go out:
+  // without them the challenge said nothing about what to send or what comes back.
+  if (isBodyMethod && example === undefined) return { v2Extensions: {}, v1OutputSchema };
   const outputExample = metadata?.outputExample;
   // Primary sources (read 2026-10-27):
   // https://github.com/x402-foundation/x402/blob/main/specs/extensions/bazaar.md
@@ -584,31 +611,6 @@ function buildBazaarDiscovery(
     type: "object", properties: { type: { const: "json" }, example: discoverySchema(outputSchema ?? {}) }, required: ["type"],
   };
   const enrichedExtension = { ...extension, info: enrichedInfo };
-
-  // v1 outputSchema: match the shape of working indexed entries in the live
-  // CDP catalog (e.g. Heurist, Questflow) — field-descriptor maps keyed by
-  // `bodyFields`/`queryParams`, not the SDK's `body: { field: "example" }`
-  // form. The v1 extractor accepts both, but observed entries that actually
-  // survive CDP's indexing pipeline on Base mainnet all use the descriptor
-  // shape. Cheap hedge while #1982 (CDP drops v2 extensions on mainnet) is
-  // unresolved upstream.
-  const fieldDescriptors = toBazaarFields(discoverySchema(inputSchema));
-  const v1Input: Record<string, unknown> = {
-    type: "http",
-    method: httpMethod,
-    discoverable: true,
-  };
-  if (isBodyMethod) {
-    v1Input.bodyType = "json";
-    v1Input.bodyFields = fieldDescriptors;
-  } else {
-    v1Input.queryParams = fieldDescriptors;
-  }
-  const v1Output = outputSchema ? toBazaarFields(discoverySchema(outputSchema)) : undefined;
-  const v1OutputSchema: Record<string, unknown> = {
-    input: v1Input,
-    ...(v1Output ? { output: v1Output } : {}),
-  };
 
   return {
     v2Extensions: { bazaar: enrichedExtension },
@@ -667,7 +669,7 @@ export function encodeBudgetedPaymentRequiredHeader(body: Record<string, any>, s
   }
   if (!fits()) {
     // These are discovery-only legacy mirrors, never payment fields.
-    for (const requirement of [...accepts, ...repeated]) requirement.outputSchema = {};
+    for (const copies of [repeated, accepts]) if (!fits()) for (const requirement of copies) requirement.outputSchema = {};
   }
   if (!fits()) {
     if (!oversizedDiscoverySlugs.has(slug)) {
