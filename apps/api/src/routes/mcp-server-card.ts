@@ -12,7 +12,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { capabilities } from "../db/schema.js";
 import { accountAllowanceText, accountFreeCallLimitOn } from "../lib/account-free-calls.js";
-import { LIMIT_START_SENTENCE } from "../lib/free-calls-start.js";
+import { limitStartNotice } from "../lib/free-calls-start.js";
 import { computePlatformFacts } from "../lib/platform-facts.js";
 import { scopedMcpServers } from "../lib/scoped-mcp-servers.js";
 
@@ -51,6 +51,7 @@ async function buildCard(): Promise<object> {
   const countryCount = facts.countries.company_data_active_iso.length;
   const freeLimit = facts.static.free_tier_monthly_limit;
 
+  const startNotice = limitStartNotice(new Date());
   const card = {
     name: "strale",
     version: readPackageVersion(),
@@ -101,7 +102,8 @@ async function buildCard(): Promise<object> {
       free_tier: {
         slugs: facts.capability_counts.free_tier_slugs,
         monthly_limit_per_ip: freeLimit,
-        ...(accountFreeCallLimitOn() ? { monthly_limit_per_account: freeLimit, account_limit_note: LIMIT_START_SENTENCE } : {}),
+        ...(accountFreeCallLimitOn() ? { monthly_limit_per_account: freeLimit } : {}),
+        ...(accountFreeCallLimitOn() && startNotice ? { account_limit_note: startNotice } : {}),
         facts_url: FACTS_URL,
       },
       trust_model:

@@ -128,7 +128,7 @@ export interface StraleClientOptions {
   /**
    * When that limit starts, as the sentence the texts end with. The hosted
    * server gives it, and "" once every account's start is past. Left out
-   * (the npm package): ACCOUNT_LIMIT_START, which stays true after the start.
+   * (the npm package): ACCOUNT_LIMIT_START until ACCOUNT_LIMIT_START_ENDS.
    */
   accountLimitStart?: string;
   clientIp?: string;
@@ -496,16 +496,17 @@ function overLimitText(slug: string, limit: PriceLimit, priceCents: unknown): st
   }
 }
 
-/** A copy of LIMIT_START_SENTENCE in apps/api/src/lib/free-calls-start.ts, whose docs test compares them. */
+/** Copies of LIMIT_START_SENTENCE and EARLIER_ACCOUNTS_LIMITED_FROM in apps/api/src/lib/free-calls-start.ts, whose docs test compares them. */
 export const ACCOUNT_LIMIT_START =
   "The monthly limit for accounts starts on 1 January 2027 (UTC). Until then calls to free tools with an API key are not counted or charged.";
+export const ACCOUNT_LIMIT_START_ENDS = "2027-01-01T00:00:00.000Z";
 
 type AccountLimitOptions = Pick<StraleClientOptions, "accountLimitOff" | "accountLimitStart" | "connector">;
 
 /** A text on an account's monthly allowance and when it starts, or `whenOff` while that limit is switched off. */
 export function accountLimitText(opts: AccountLimitOptions, whenOn: string, whenOff: string): string {
   if (opts.accountLimitOff) return whenOff;
-  const start = opts.accountLimitStart ?? ACCOUNT_LIMIT_START;
+  const start = opts.accountLimitStart ?? (Date.now() < Date.parse(ACCOUNT_LIMIT_START_ENDS) ? ACCOUNT_LIMIT_START : "");
   if (!start) return whenOn;
   return `${whenOn} ${opts.connector ? start.replace("with an API key", "with a connected account") : start}`;
 }

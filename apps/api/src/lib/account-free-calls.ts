@@ -31,7 +31,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { Context } from "hono";
 import { apiError } from "./errors.js";
-import { LIMIT_START_SENTENCE, limitStartNote, limitStartsAt } from "./free-calls-start.js";
+import { limitStartNote, limitStartNotice, limitStartsAt } from "./free-calls-start.js";
 import { freeTierMonth, reserveCounter } from "./free-tier-allowance.js";
 import { STATIC_FACTS } from "./platform-facts.js";
 import { logWarn } from "./log.js";
@@ -62,10 +62,10 @@ export function accountFreeCallLimitOn(): boolean {
   return !["off", "false", "0"].includes((process.env.STRALE_ACCOUNT_FREE_CALL_LIMIT ?? "").trim().toLowerCase());
 }
 
-/** A description's text on the account allowance, followed by when it starts. With the switch off there is no limit to state. */
+/** A description's text on the account allowance, followed by when it starts while that is still ahead. With the switch off there is no limit to state. */
 export function accountAllowanceText(whenOn: string): string {
   return accountFreeCallLimitOn()
-    ? `${whenOn} ${LIMIT_START_SENTENCE}`
+    ? [whenOn, limitStartNotice(new Date())].filter(Boolean).join(" ")
     : "With an API key, free tools are free without a monthly limit.";
 }
 
