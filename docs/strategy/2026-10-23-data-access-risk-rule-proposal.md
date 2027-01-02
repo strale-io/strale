@@ -64,7 +64,7 @@ There are three lanes.
 7. **Media as content.** Copyrighted media (images, articles, video) resold as
    content rather than as facts about it. *Replaced 2 January 2027 by DEC-20270102-Q:*
    copyrighted media that Strale collects and resells as content. Allowed:
-   transcribing, translating or summarising a file or feed the customer supplies and
+   transcribing, translating or summarising a file the customer supplies and
    confirms they may use; and facts, links and embed details about media. Openly
    licensed media may be returned with its licence, author and source link. Never
    download from a platform that forbids it.

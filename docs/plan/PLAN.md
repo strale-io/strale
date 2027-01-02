@@ -55,7 +55,7 @@ Ids continue from the earlier plan. Rows that finished since 23 December are in 
 | P-042 | soon-after | M2 | fleet | The driver: every hour it reads the plan, starts the next work, restarts what has stalled and finishes merges after review. An alarm goes off if it goes quiet | one week without work standing still | open |
 | P-050 | soon-after | M2 | fleet | The scout: every day it reads what sells on other marketplaces and what our own customers searched for without finding, checks the source's terms, and builds the next tools | new tools go on sale each week without the founder asking for them | open |
 | P-051 | soon-after | M2 | fleet | The fixer: every day it reads failed calls, wrong answers and alarms, finds the cause and ships the fix after review | each new fault has a fix or a reason within a day | open |
-| P-043 | soon-after | M3 | fleet | New platforms after a 72-hour notice: Gemini CLI, Vercel's AI SDK registry, x402.org, gold-402 and Dify | each submitted; the notice is in DECISION-QUEUE.md | open |
+| P-043 | soon-after | M3 | fleet | New platforms, listed right away and told the same day (DEC-20270102-N): Gemini CLI, Vercel's AI SDK registry, x402.org, gold-402 and Dify | each submitted, and Petter told the same day | open |
 | P-044 | soon-after | M3 | fleet | Lists of 50 in one call | live on both payment routes | open |
 | P-045 | soon-after | M3 | fleet | Rewards for people who bring buyers, inside the founder's limits | the founder has read the offer; live | open |
 | P-046 | soon-after | M3 | fleet | New bundles from tools we already have | three on sale with a real answer each | open |

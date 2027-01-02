@@ -390,7 +390,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "bc1d948548246b9d9f1c6cc832d537ed58400e4179273a404e88375186b8477d",
+      "sha256": "2a71fc23807d26e839789db3fea6d1456327f82b0914dffd010619f039eb06fe",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/skills/onboard-capability/SKILL.md",

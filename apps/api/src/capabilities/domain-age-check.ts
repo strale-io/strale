@@ -236,9 +236,9 @@ registerCapability("domain-age-check", async (input: CapabilityInput) => {
   try {
     rdapBase = await getRdapBase(tld);
   } catch (error) {
-    // The registry does not allow our use: no route to it may be tried.
-    if (error instanceof CapabilityRefusalError) throw error;
     // degraded-ok: the failure is kept in rdapFailure; WHOIS answers in its place, or the call throws carrying it.
+    // A registry that does not allow our use is thrown at once: no route to it may be tried.
+    if (error instanceof CapabilityRefusalError) throw error;
     rdapFailure = `RDAP bootstrap data.iana.org failed: ${transportFailure(error)}`;
   }
 

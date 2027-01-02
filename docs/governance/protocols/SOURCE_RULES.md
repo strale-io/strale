@@ -57,7 +57,7 @@ and tell Petter.
   order stops it. If a vendor is sued, review it within 14 days and have a replacement or a switch-off
   ready (DEC-20270102-Q). Record the vendor and method in every answer. This does not open the
   platforms below.
-- **Media** (DEC-20270102-Q): we may transcribe, translate or summarise a file or feed the customer
+- **Media** (DEC-20270102-Q): we may transcribe, translate or summarise a file the customer
   supplies and confirms they may use, and give facts, links and embed details about media. Openly
   licensed media may be returned with its licence, author and source link. We never download from a
   platform that forbids it.
