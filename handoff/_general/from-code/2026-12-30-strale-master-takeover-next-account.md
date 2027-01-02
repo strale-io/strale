@@ -2,7 +2,28 @@ Intent: cold-start note for the next Strale master, written 30 December 2026 abo
 
 All times are Stockholm time. Nothing here is a secret or customer data. Statements in quotation marks are Petter's own words.
 
-## Update 2 January 01:35 (newest): new account, new master
+## Update 2 January 02:45 (newest): every open pull request checked against this note
+
+The founder asked whether all earlier work is picked up. All open pull requests and branches were compared with this
+note. These were missing from it, so add them to the work:
+
+- **Needs the founder's yes:** 1506 local business search (personal-data label), 1511 topic interest (personal-data
+  label), 1512 free image search (DQ-59), 1507 search titles for the screening pages, 1502 one word for where a sign-up
+  came from (DQ-58). 1501 (DQ-57) was already listed. One question at a time; finish the running launches first.
+- **No question needed, needs main merged in and a review:** 1509 the n8n page, 1510 n8n node 1.1.0 (merging publishes
+  nothing).
+- **Finished, without a pull request:** `claude/translate-emoji-count` (81bd0df3). A translate call full of emoji can cost
+  us more than its price. 1520, which it builds on, is live; only the last commit is missing on main.
+- **From Christmas week, never listed:** 1343 (a company check is not charged without a company record), 1360 on top of
+  it, 1364 on top of that. Check first how much main has solved since then.
+- **From another thread, on top of 1371:** 1394, 1395, 1396 and 1397 (answer a name search only for the exact name).
+  Each says it needs one more read. They wait for 1371.
+- **Checked on the live site:** the Markdown pages, the redirects and the API's 404 hint work; the shipping cost tool is
+  off sale; the four personal-data labels are live (1477); the price of 0.60 euros is live. `Accept: text/markdown` still
+  gives HTML. The fourth fix, the homepage questions (1473), is not live.
+- **Not ours:** 1552 to 1561 belong to a running project thread. 1155, 730 and the `google/*` branches stay alone.
+
+## Update 2 January 01:35: new account, new master
 
 - **The switch has happened.** The lease names a new Strale master on the account `1fg`. This note now lives on
   `claude/brave-rubin-0n1qry`; 1472 is the old account's copy.
