@@ -84,7 +84,7 @@ Three local tools. In `session.tools()` their names start with `LOCAL_`, for exa
 A paid tool runs only when its price was approved before the call, in one of two ways:
 
 - **By the agent, per call:** it sends the price it accepts as `max_price_cents`, in euro cents.
-- **By you, beforehand:** `strale_tools(composio, max_price_cents=50)` approves every call up to that price. No call can cost more, whatever the agent sends.
+- **By you, beforehand:** `strale_tools(composio, max_price_cents=50)` approves every call up to that price, at most 2000 (€20.00). No call can cost more, whatever the agent sends.
 
 Without either, `STRALE_EXECUTE` runs free tools only. For a paid tool it answers with the price, and nothing is charged. Free tools are free within your account's monthly free calls; after that they cost their listed price and need the same approval.
 

@@ -230,10 +230,20 @@ def test_the_limit_sent_without_an_approved_price_is_the_mcp_servers_free_only_l
     assert found and int(found[1]) == sent
 
 
-@pytest.mark.parametrize("limit", [0, -5, 2.5, "20", True])
-def test_a_limit_that_is_not_whole_cents_is_refused_when_the_tools_are_made(composio, limit):
+@pytest.mark.parametrize("limit", [0, -5, 2.5, "20", True, 2001])
+def test_a_limit_the_api_would_not_take_is_refused_when_the_tools_are_made(composio, limit):
     with pytest.raises(ValueError, match="whole number of euro cents"):
         strale_tools(composio, api_key="sk_fixture", max_price_cents=limit)
+
+
+def test_the_highest_limit_taken_is_the_apis_own(composio):
+    source = Path(__file__).resolve().parents[3] / "apps/api/src/routes/do.ts"
+    if not source.is_file():
+        pytest.skip("API source not in this checkout")
+    highest = int(re.search(r"MAX_PRICE_CAP_CENTS = (\d+);", source.read_text(encoding="utf-8"))[1])
+    strale_tools(composio, api_key="sk_fixture", max_price_cents=highest)
+    with pytest.raises(ValueError, match=f"from 1 to {highest}"):
+        strale_tools(composio, api_key="sk_fixture", max_price_cents=highest + 1)
 
 
 @pytest.mark.parametrize(

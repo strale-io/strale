@@ -27,6 +27,8 @@ _RAN_AND_NOT_CHARGED = ("execution_failed", "timeout_exceeded", "transaction_fin
 # Strale runs a free tool and refuses a paid one uncharged, naming its price. The
 # same as FREE_ONLY_MAX_PRICE_CENTS in packages/mcp-server/src/tools.ts.
 _NO_PRICE_APPROVED = 1
+# The highest limit POST /v1/do accepts (MAX_PRICE_CAP_CENTS in apps/api/src/routes/do.ts).
+_MAX_PRICE_CAP_CENTS = 2000
 _HEADER_SAFE = re.compile(r"[\x20-\x7e]+")
 # Raised before any of the request leaves this machine. Not InvalidURL: a bad
 # redirect in the answer raises it too.
@@ -257,8 +259,10 @@ class StraleToolkit:
                 "The Strale API key contains a line break or another character that cannot be sent. Copy it again."
             )
         self.base_url = base_url.rstrip("/")
-        if max_price_cents is not None and (type(max_price_cents) is not int or max_price_cents < 1):
-            raise ValueError("max_price_cents must be a whole number of euro cents, 1 or more.")
+        if max_price_cents is not None and (
+            type(max_price_cents) is not int or not 1 <= max_price_cents <= _MAX_PRICE_CAP_CENTS
+        ):
+            raise ValueError(f"max_price_cents must be a whole number of euro cents, from 1 to {_MAX_PRICE_CAP_CENTS}.")
         self.max_price_cents = max_price_cents
 
     def _headers(self) -> dict[str, str]:
