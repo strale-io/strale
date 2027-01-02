@@ -152,13 +152,23 @@ describe.each(["uk-company-data", "uk-companies-house-officers"])("%s", (slug) =
     expect(result.message).toMatch(/^'company_number' must be (a UK company number, and ".+" is not one\. Only UK company numbers work here|a UK company number alone, and ".+" holds more than that\.$|one number, and ".+" and ".+" could each be a UK company number\.$)/);
   });
 
-  it.each([{ country_code: "DK" }, { country: "Denmark" }, { jurisdiction: "dk" }])("refuses eight digits sent with %j", async (country) => {
+  it.each<Record<string, unknown>>([
+    { country_code: "DK" }, { country: "Denmark" }, { jurisdiction: "dk" },
+    { country: "Czech Republic" }, { country: "The Netherlands" }, { country: "Holland" }, { country: "Deutschland" }, { country: "Republic of Ireland" },
+    { country_code: "GB", country: "Holland" }, { country: ["EE"] }, { country: "New South Wales" },
+  ])("refuses eight digits sent with %j", async (country) => {
     const result = await ask(slug, { company_number: "99999993", ...country });
     expect(result.asked).toEqual([]);
     expect(result.message).toContain("Only UK company numbers work here.");
   });
 
-  it.each([{ country_code: "GB" }, { country: "United Kingdom" }, { jurisdiction: "england-wales" }, { country: "" }])("reads eight digits sent with %j", async (country) => {
+  it.each<Record<string, unknown>>([
+    { country_code: "GB" }, { country: "United Kingdom" }, { country: "" }, { country: null },
+    { country: "U.K." }, { country: "The United Kingdom" }, { country: "Great Britain" }, { country: "England" }, { country: "Wales" },
+    { country: "scotland" }, { country: "Northern Ireland" }, { country: "England & Wales" }, { country_code: "GB-SCT" },
+    // As the register itself writes them.
+    { jurisdiction: "england-wales" }, { jurisdiction: "northern-ireland" }, { jurisdiction: "united-kingdom" },
+  ])("reads eight digits sent with %j", async (country) => {
     const result = await ask(slug, { company_number: "09999999", ...country });
     expect(result.asked[0]).toContain("/company/09999999");
   });

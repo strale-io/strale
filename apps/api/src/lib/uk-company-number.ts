@@ -155,30 +155,28 @@ export function readUkCompanyNumber(value: string): NumberReading {
   return choose(candidates) ?? (notOurs ? { kind: "not_ours", ...notOurs } : { kind: "none" });
 }
 
+/** Written as `plainCountry` gives them. */
 const UK_NAMES = new Set([
   "GB", "GBR", "UK", "EN", "ENG", "UNITED KINGDOM", "GREAT BRITAIN", "BRITAIN", "ENGLAND", "WALES", "SCOTLAND", "NORTHERN IRELAND",
-  "ENGLAND-WALES", "ENGLAND AND WALES",
+  "ENGLAND WALES", "ENGLAND AND WALES", "UNITED KINGDOM OF GREAT BRITAIN AND NORTHERN IRELAND",
 ]);
 
-/** The country sent with the number, when it names another country than the UK. */
+/** "U.K." is UK, "england-wales" ENGLAND WALES and "The United Kingdom" UNITED KINGDOM. */
+const plainCountry = (text: string) =>
+  text.toUpperCase().replace(/\./g, "").replace(/&/g, " AND ").replace(/[\s_-]+/g, " ").trim().replace(/^THE /, "");
+
+/**
+ * The country sent with the number, unless it is a name of the UK. A name we do
+ * not know ("Holland", "Deutschland") is another country too: taken for the UK,
+ * its number would return an unrelated British company.
+ */
 function otherCountry(input: Record<string, unknown>): string | null {
   for (const field of ["country_code", "country", "jurisdiction"]) {
-    const raw = input[field];
-    if (typeof raw !== "string" || !raw.trim()) continue;
-    const name = raw.trim().toUpperCase();
-    if (UK_NAMES.has(name) || /^GB-/.test(name)) continue;
-    if (/^[A-Z]{2,3}(?:-[A-Z0-9]{1,3})?$/.test(name) || countryNames().has(name)) return raw.trim();
+    const sent = String(input[field] ?? "").trim();
+    const name = plainCountry(sent);
+    if (sent && !UK_NAMES.has(name) && !/^GB [A-Z]{3}$/.test(name)) return sent;
   }
   return null;
-}
-
-let namesCache: Set<string> | null = null;
-function countryNames(): Set<string> {
-  if (namesCache) return namesCache;
-  const display = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" });
-  const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
-  namesCache = new Set(letters.flatMap((a) => letters.map((b) => display.of(a + b)?.toUpperCase() ?? "")).filter(Boolean));
-  return namesCache;
 }
 
 const FIX =
@@ -209,7 +207,7 @@ export function ukCompanyNumberFrom(raw: string, input: Record<string, unknown>)
   if (country) {
     throw inputRefusal(
       `'company_number' must be a UK company number, but it was sent with the country "${quoteFound(country)}". Only UK company numbers work here.`,
-      "company_number", FIX,
+      "company_number", `${FIX} If the number is from the UK register, send the country as "GB" or leave it out.`,
     );
   }
   return reading.value;
