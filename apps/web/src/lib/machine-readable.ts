@@ -47,7 +47,8 @@ export const narrowMcpUrl = (id: string) => `${API}${API_PATHS.mcp}/${id}?src=we
  * One-click links that add the hosted server to an editor. The editor shows the server and asks before it
  * adds it. None of them carries a key, so they start on the free tools. Formats, read 2027-01-02:
  * - VS Code: code.visualstudio.com/api/extension-guides/ai/mcp, `vscode:mcp/install?` and the URL-encoded JSON.
- * - Cursor: cursor.com/docs/mcp/install-links, `config` is the Base64 of the server's own JSON.
+ * - Cursor: docs.grok.com/build/agents-window/mcp/install-links (Cursor's docs moved there),
+ *   `config` is the Base64 of the server's own JSON.
  * - Replit: docs.replit.com/build/connect-via-mcp, `mcp` is the Base64 of a name and an address.
  */
 export function mcpInstallLinks(): { client: "VS Code" | "Cursor" | "Replit"; href: string }[] {

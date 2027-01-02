@@ -125,9 +125,11 @@ export function firstCallWithKeySnippets(opts: { slug: string; inputs: Record<st
 
 /**
  * The config file entry for a hosted MCP server, for Claude Code (.mcp.json) and Cursor
- * (.cursor/mcp.json). Claude Code skips an entry whose type is "streamableHttp" and one with no type
- * (code.claude.com/docs/en/mcp). Cline is the other way round: it needs "streamableHttp"
- * (docs.cline.bot/mcp). Claude Desktop takes a hosted server only as a connector in its settings.
+ * (.cursor/mcp.json). Claude Code skips an entry with a url and no type (code.claude.com/docs/en/mcp),
+ * and one whose type is "streamableHttp" (run in 2.1.358). Cursor reads the url and the headers
+ * (docs.grok.com/build/agents-window/mcp, where cursor.com/docs/mcp leads now). Cline needs
+ * "streamableHttp" (docs.cline.bot/mcp/mcp-overview). Claude Desktop takes a hosted server only as a
+ * connector in its settings.
  */
 export function hostedMcpConfig(name: string, url: string, key?: string): string {
   return JSON.stringify({ mcpServers: { [name]: { type: "http", url, ...(key ? { headers: { Authorization: `Bearer ${key}` } } : {}) } } }, null, 2);
