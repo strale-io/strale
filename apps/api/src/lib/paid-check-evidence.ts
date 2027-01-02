@@ -31,7 +31,7 @@ export type PaidCheckEvidence =
 const rowsOf = <T>(res: unknown): T[] => (Array.isArray(res) ? (res as T[]) : []);
 
 /** The manifest this version was deployed with, or null. The same path in src/ and dist/; the Dockerfile copies manifests/. */
-function deployedManifest(slug: string): Manifest | null {
+export function deployedManifest(slug: string): Manifest | null {
   try {
     return yaml.load(readFileSync(new URL(`../../../../manifests/${slug}.yaml`, import.meta.url), "utf8")) as Manifest;
   } catch {

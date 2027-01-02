@@ -399,6 +399,11 @@ describe("the evidence query", () => {
   // alone is not enough — the floor also emits dry_run rows with the same
   // shape, and ad-hoc/manual writes with the same shape exist in prod (the
   // real screenshot-url reinstatement event had no `mode` key at all).
+  it("reads a takedown by the same-day rule as a listing change, in enforce mode only", () => {
+    expect(isListingStateEvent("capability_promotion", "taken_off_failed_tests", "enforce")).toBe(true);
+    expect(isListingStateEvent("capability_promotion", "taken_off_failed_tests", "dry_run")).toBe(false);
+  });
+
   describe("LISTING_EVENT_MATCH_SQL requires enforce mode (Codex blocker #2)", () => {
     it("the quality_floor branch requires details->>'mode' = 'enforce'", () => {
       expect(LISTING_EVENT_MATCH_SQL).toContain(
@@ -408,7 +413,7 @@ describe("the evidence query", () => {
 
     it("the capability_promotion branch also requires enforce mode", () => {
       expect(LISTING_EVENT_MATCH_SQL).toContain(
-        "e.event_type = 'capability_promotion' AND e.action_taken LIKE 'promoted%' AND e.details->>'mode' = 'enforce'",
+        "e.event_type = 'capability_promotion' AND (e.action_taken LIKE 'promoted%' OR e.action_taken = 'taken_off_failed_tests') AND e.details->>'mode' = 'enforce'",
       );
     });
 

@@ -194,6 +194,8 @@ import { runMigration0219_startupToolCounts } from "../startup-migrations/blocks
 import { runMigration0222_checkLists } from "../startup-migrations/blocks/0222-check-lists.js";
 import { runMigration0225_clearNotKeptAnswers } from "../startup-migrations/blocks/0225-clear-not-kept-answers.js";
 import { runMigration0226_usBankCheckTextNumber } from "../startup-migrations/blocks/0226-us-bank-check-text-number.js";
+import { runMigration0227_sourceCopies } from "../startup-migrations/blocks/0227-source-copies.js";
+import { runMigration0228_retireWeekLongListings } from "../startup-migrations/blocks/0228-retire-week-long-listings.js";
 import { runMigration0230_pauseHackerNewsSearch } from "../startup-migrations/blocks/0230-pause-hacker-news-search.js";
 import { runMigration0231_narrowWhoisEndingsCopy } from "../startup-migrations/blocks/0231-narrow-whois-endings-copy.js";
 import { runMigration0232_relistBrazilianCompanyData } from "../startup-migrations/blocks/0232-relist-brazilian-company-data.js";
@@ -348,6 +350,8 @@ export * from "../startup-migrations/blocks/0219-startup-tool-counts.js";
 export * from "../startup-migrations/blocks/0222-check-lists.js";
 export * from "../startup-migrations/blocks/0225-clear-not-kept-answers.js";
 export * from "../startup-migrations/blocks/0226-us-bank-check-text-number.js";
+export * from "../startup-migrations/blocks/0227-source-copies.js";
+export * from "../startup-migrations/blocks/0228-retire-week-long-listings.js";
 export * from "../startup-migrations/blocks/0230-pause-hacker-news-search.js";
 export * from "../startup-migrations/blocks/0231-narrow-whois-endings-copy.js";
 export * from "../startup-migrations/blocks/0232-relist-brazilian-company-data.js";
@@ -505,6 +509,8 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0222_checkLists,
   runMigration0225_clearNotKeptAnswers,
   runMigration0226_usBankCheckTextNumber,
+  runMigration0227_sourceCopies,
+  runMigration0228_retireWeekLongListings,
   runMigration0230_pauseHackerNewsSearch,
   runMigration0231_narrowWhoisEndingsCopy,
   runMigration0232_relistBrazilianCompanyData,

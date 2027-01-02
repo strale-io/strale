@@ -1629,6 +1629,8 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0222_checkLists",
       "runMigration0225_clearNotKeptAnswers",
       "runMigration0226_usBankCheckTextNumber",
+      "runMigration0227_sourceCopies",
+      "runMigration0228_retireWeekLongListings",
       "runMigration0230_pauseHackerNewsSearch",
       "runMigration0231_narrowWhoisEndingsCopy",
       "runMigration0232_relistBrazilianCompanyData",

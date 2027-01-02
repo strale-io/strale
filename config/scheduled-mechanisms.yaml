@@ -37,6 +37,18 @@
 # credential to read it (config/env-manifest.yaml).
 schema_version: 1
 mechanisms:
+  - id: web-catalogue-refresh
+    workflow: .github/workflows/web-catalogue-refresh.yml
+    trigger: schedule
+    step:
+      match: id
+      value: compare
+    runs: scripts/web-catalogue-check.mjs
+    secrets: {}
+    purpose: >
+      Compares the tools on sale with the tool pages on strale.io. A later
+      step rebuilds the site when they differ (DEC-20270102-B).
+
   - id: weekly-listings
     workflow: .github/workflows/weekly-listings.yml
     trigger: schedule

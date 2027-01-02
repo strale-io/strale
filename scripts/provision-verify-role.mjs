@@ -175,6 +175,7 @@ const EXCLUDED = [
   ["mail_check_messages", "keyed hashes of mail ids; withheld by default because nothing needs it from the verify role."],
   ["mail_check_spend", "operating spend counter with no customer data; withheld by default because nothing needs it from the verify role."],
   ["mail_check_signin", "the encrypted mailbox sign-in. A credential."],
+  ["source_copies", "compressed copies of public registers with no customer data; withheld by default because nothing needs it from the verify role."],
   ["startup_tool_counts", "operating counter with no customer data; withheld by default because nothing needs it from the verify role."],
   ["wallet_reservations", "api_key_id and user_id attribute work to a customer key, exactly as batch_orders does, plus a free-text terminal_reason."],
   ["batch_orders", "api_key_id, so it attributes work to a customer key."],
