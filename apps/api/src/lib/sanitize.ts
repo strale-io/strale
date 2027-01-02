@@ -390,7 +390,9 @@ export function sanitizeFailureReason(raw: string | null, call?: CallerCall): st
 
   // Strip stack traces first: they can contain both hostnames and the network
   // tokens the branches test for, and none of it should influence either.
-  let msg = withoutStackFrames(raw)
+  // A failed query of ours reads "Failed query: <SQL> params: <values>",
+  // also after a prefix such as "Execution error: ", which is kept.
+  let msg = withoutStackFrames(raw.replace(/Failed query: [\s\S]*/, "Our database did not answer"))
     .replace(TARGET_NOT_ANSWERING, (_, code: string) => TARGET_NOT_ANSWERING_WORDS[code]!);
 
   if (NETWORK_ERROR_PATTERN.test(msg)) {

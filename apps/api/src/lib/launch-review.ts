@@ -41,7 +41,11 @@ export async function reviewForLaunch(db: Database, slug: string): Promise<Launc
   if (!manifest) return wait("its manifest cannot be read");
   if (!getKnownAnswerFixtures(manifest).some((f) => f.expected_fields?.length)) return wait("its manifest has no known answer");
   if (!matchReviewedAnswers(manifest, suites.filter((s) => s.testType === "known_answer"))) {
-    return wait("its stored known answers are not the reviewed ones: run onboarding in backfill mode with discover off and fix on");
+    return wait(`its stored known answers are not the reviewed ones: ${
+      getKnownAnswerFixtures(manifest).length > 1
+        ? "backfill leaves a tool with several known answers alone, so correct its rows in a startup block (docs/operations/run-onboarding.md)"
+        : "run onboarding in backfill mode with discover off and fix on"
+    }`);
   }
 
   const [row] = await db

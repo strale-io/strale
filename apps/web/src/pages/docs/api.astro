@@ -148,7 +148,7 @@ const toc = [
 
   <section id="bundles" aria-labelledby="bundles-title">
     <h2 id="bundles-title" class="t-section">Run a bundled check</h2>
-    <p class="t-body">A bundled check runs several tools as one call at one price. It has its own endpoint, <code>POST {API_BASE}/v1/solutions/{"{slug}"}/execute</code>, and needs a key. The body takes <code>inputs</code> and an optional <code>max_price_cents</code>.</p>
+    <p class="t-body">A bundled check runs several tools as one call at one price. It has its own endpoint, <code>POST {API_BASE}/v1/solutions/{"{slug}"}/execute</code>, and needs a key. The body takes <code>inputs</code> and an optional <code>max_price_cents</code>. Add <code>"dry_run": true</code> to get the price and see whether your balance covers it: nothing runs and nothing is charged.</p>
     {bundle && bundleCall ? (
       <CodeBlock id="api-bundle" title={`${bundle.name}, ${formatEur(bundle.price_cents)} per check`} panels={[bundleCall]} />
     ) : (
