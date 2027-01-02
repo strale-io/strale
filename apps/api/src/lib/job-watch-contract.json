@@ -1,6 +1,7 @@
 {
   "quality-floor": 86400,
   "capability-promotion": 86400,
+  "same-day-launch": 900,
   "db-retention": 86400,
   "activation-drip": 21600,
   "invariant-checker": 7200,

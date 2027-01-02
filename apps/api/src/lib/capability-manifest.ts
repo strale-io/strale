@@ -27,6 +27,7 @@ import {
   decideFieldAuthority,
   AuthorityViolationError,
   FIELD_CATEGORIES,
+  withRuntimeExample,
 } from "./capability-field-authority.js";
 import { log } from "./log.js";
 
@@ -198,7 +199,8 @@ function applyAuthorityEnforcement(
     switch (decision.action) {
       case "keep":
       case "keep-hybrid-dbnull":
-        // pass through
+        // pass through; a sample answer the test runner stored stays on the row
+        if (snakeKey === "output_schema") row[camelKey] = withRuntimeExample(row[camelKey], existingRow?.[camelKey]);
         break;
       case "strip-db":
         log.debug({

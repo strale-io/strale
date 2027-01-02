@@ -100,7 +100,8 @@ export function recoverValuesFromTask(
   fieldNames: string[],
 ): Record<string, string> {
   const recovered: Record<string, string> = {};
-  if (!task) return recovered;
+  // `/v1/do` lets any value through here when the call names its tool.
+  if (!task || typeof task !== "string") return recovered;
   const scanText = task.slice(0, MAX_SCAN_CHARS);
   for (const field of fieldNames) {
     const recognize = RECOGNIZERS[field.toLowerCase()];
