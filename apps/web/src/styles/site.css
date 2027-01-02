@@ -1,4 +1,4 @@
-/* strale.dev component styles. Derived from the Open Flow specimen (design/brand-kit/open-flow/specimen/specimen.css),
+/* strale.io component styles. Derived from the Open Flow specimen (design/brand-kit/open-flow/specimen/specimen.css),
    with specimen-only chrome removed. Every value is a token from tokens.generated.css; npm run design:check
    rejects hex, px/rem/ms literals, raw font stacks, unknown tokens and non-token breakpoints here.
    Component-local custom properties use the --_ prefix. Media queries are mobile first, token breakpoints only. */

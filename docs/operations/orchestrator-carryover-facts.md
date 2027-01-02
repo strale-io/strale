@@ -584,7 +584,7 @@ session has none of it: the full list with what a cloud session can get from Bit
 one hard blocker for production verification is the read-only DB credential in Bitwarden; `strale_verify` is the intended narrower credential).
 
 **Legal entity: Moonlighter AB, Swedish org number 5593957979** (confirmed 2026-08-13 on the JustizOnline IWG application). Use for vendor applications and registry credential
-requests; official correspondence from `petter@strale.io`. **Mail domain is `strale.io`, never `strale.dev`** (the website is `strale.dev`); past output wrote
+requests; official correspondence from `petter@strale.io`. **Mail domain is `strale.io`, never `strale.dev`** (the website is `strale.io` too, since November 2026); past output wrote
 `hello@stripe.io` and `petter@strale.dev` by mistake; default demo email `hello@strale.io`.
 
 **Memory backup.** The PC-local memory folder and `C:\Users\pette\.claude\CLAUDE.md` are backed up only to the private repo `strale-io/strale-context-archive`, folder

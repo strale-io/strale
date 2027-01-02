@@ -113,7 +113,8 @@ tracks:
       DEC-20260422-A preflight; the two non-public hidden actions were removed.
       Waiting on Petter to register and push the app from his Zapier account,
       run one live Zap per action and submit for review, following
-      handoff/_general/from-code/2026-10-29-zapier-general-business-actions.md.
+      handoff/_general/from-code/2026-10-29-zapier-general-business-actions.md,
+      with https://strale.io as the homepage (that note still says strale.dev).
       After publishing, report installs and weekly repeat callers with the
       queries in that handoff against the D5 thresholds.
     resume_file: docs/research/2026-10-27-distribution-strategy.md
@@ -137,8 +138,9 @@ tracks:
       smoke test from a clean install passed for both, with no errors logged
       and carried on from:
       archive/receipts/2026-11-12-check-strale-ai-sdk-and-strale-cli-0-1-0-production-smoke.json.
-      Next: open the vercel/ai Tools Registry PR under the DEC-20260422-A
-      preflight and set day 30 and day 60 review dates from 2026-11-12.
+      Next: open the vercel/ai Tools Registry PR, whose exact text and
+      preflight are in
+      docs/release/directory-submissions/vercel-ai-tools-registry.md, and set day 30 and day 60 review dates from 2026-11-12.
       Baseline 2026-10-29 is zero calls with the strale-ai-sdk header."
     resume_file: docs/research/2026-10-27-distribution-strategy.md
     exit:

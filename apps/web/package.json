@@ -2,7 +2,7 @@
   "name": "@strale/web",
   "private": true,
   "type": "module",
-  "description": "strale.dev redesign (DEC-20260902-A). Static site generated from the live Strale API at build time.",
+  "description": "The strale.io website (DEC-20260902-A). Static site generated from the live Strale API at build time.",
   "scripts": {
     "prebuild": "node scripts/prepare-assets.mjs",
     "predev": "node scripts/prepare-assets.mjs",

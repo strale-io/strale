@@ -92,6 +92,10 @@ Ship: engineering session (served from code).
 
 ## F. `strale.dev/llms.txt` (strale-frontend `public/llms.txt`)
 
+> **Done, nothing to ship.** The site moved to strale.io, and
+> https://strale.io/llms.txt is built from the live catalogue (checked
+> 2027-01-02). The rest of this section is the record.
+
 The API's own `https://api.strale.io/llms.txt` is current. The website copy is
 not, and it is the one a model reads when someone shares strale.dev. Lines to
 change:

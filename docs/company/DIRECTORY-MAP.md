@@ -66,6 +66,10 @@ draft in `coinbase-bazaar-email.md` is marked DO NOT SEND with the reasoning.
 
 ## The gap that matters more than any missing directory
 
+> **Fixed since.** `docs/x402-listing.md` was rewritten: it no longer opens
+> with compliance or states a count (checked 2027-01-02). Listings that still
+> show the old text are in `docs/operations/distribution-registry.yaml`.
+
 Our listing copy sells the wrong product. `docs/x402-listing.md` — the text we
 submit everywhere — opens with:
 

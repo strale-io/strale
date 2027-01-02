@@ -140,7 +140,9 @@ disposable addresses for review.
 
 No Zapier account, registration, push or public submission was made. Follow
 [the 0.2.0 handoff](../../handoff/_general/from-code/2026-10-29-zapier-general-business-actions.md)
-for the push, live-test, submission and measurement steps, and
+for the push, live-test, submission and measurement steps. Register the app
+with `https://strale.io` as its homepage; that handoff still gives the old
+address. See also
 [the 0.1.0 handoff](../../handoff/_general/from-code/2026-10-27-zapier-integration.md)
 for the original release checks.
 See [Zapier CLI docs](https://docs.zapier.com/integrations/build-cli/overview)
