@@ -69,7 +69,7 @@ const jsonLd = [
         <p class="t-lead">{lead}</p>
         <div class="row">
           <a class="btn btn-primary" href={tool.free ? "#try-tool" : toolSignupHref(slug)}>{tool.free ? "Try it without a key" : "Get an API key"}</a>
-          <a class="btn btn-secondary" href="#call-title">{tool.free ? "See the API call" : "Already have a key? Copy the call"}</a>
+          <a class="btn btn-secondary" href="#call-title">{tool.free ? "See the API call" : "Already have a key? See the call"}</a>
         </div>
         {!tool.free && <p class="small muted">{formatEur(tool.price_cents)} per successful call with an API key. After signup, continue with {tool.name}. Review your balance before making a paid call.</p>}
         <div class="row">
@@ -106,7 +106,7 @@ const jsonLd = [
               <p class="t-compact muted">Runs the real tool from your browser, with no key. Free calls are limited to {FREE_TIER_MONTHLY_LIMIT} a month across all free tools.</p>
               <div class="field">
                 <label class="field-label" for="try-inputs">Inputs (JSON)</label>
-                <textarea class="textarea code-input" id="try-inputs" name="inputs" spellcheck="false" aria-describedby="try-help">{json(inputs)}</textarea>
+                <textarea class="textarea code-input" id="try-inputs" name="inputs" spellcheck="false" autocorrect="off" autocapitalize="off" aria-describedby="try-help">{json(inputs)}</textarea>
                 <p class="field-help" id="try-help">Edit the values, then run.</p>
               </div>
               <div class="row"><button class="btn btn-primary" type="submit">Run {tool.name}</button></div>
@@ -173,7 +173,7 @@ const jsonLd = [
             </>
           )}
           {tool.x402 && !tool.free && <p class="t-compact">Over x402: <span class="num">{formatUsd(tool.x402.price_usd)}</span> USDC per request, no account.</p>}
-          <a class="btn btn-primary" href="#call-title">Copy the call</a>
+          <a class="btn btn-primary" href="#call-title">See the call</a>
         </section>
         <section class="card stack-tight" aria-labelledby="source-title">
           <h2 id="source-title" class="label">Source and method</h2>
@@ -203,7 +203,7 @@ const jsonLd = [
           {related.length > 0 && (
             <div class="stack">
               <h2 class="t-subhead">Related tools</h2>
-              <ul class="plain-list stack-tight">{related.map((r) => <li><a class="link" href={`/tools/${r.slug}`}>{r.name}</a> <span class="muted num">{r.free ? "Free" : formatEur(r.price_cents)}</span></li>)}</ul>
+              <ul class="plain-list stack-tight related-list">{related.map((r) => <li><a class="link" href={`/tools/${r.slug}`}>{r.name}</a> <span class="muted num">{r.free ? "Free" : formatEur(r.price_cents)}</span></li>)}</ul>
             </div>
           )}
           {guides.length > 0 && (
@@ -229,6 +229,9 @@ const jsonLd = [
   @media (min-width: 1024px) { .tool-layout { grid-template-columns: minmax(0, 8fr) minmax(0, 3fr); } .tool-side { position: sticky; top: calc(var(--nav-h) + var(--space-24)); align-self: start; } }
   .example-grid { align-items: start; }
   .code-input { font-family: var(--type-code-family); font-size: var(--type-ui-size); min-height: calc(var(--space-128) + var(--space-32)); }
+  /* iOS zooms into a field with text under 16px. */
+  @media (max-width: 767.98px) { .code-input { font-size: var(--type-body-size); } }
+  .related-list a { display: inline-block; padding-block: var(--space-4); }
   .try-output { margin: 0; padding: var(--space-16); background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-card); overflow-x: auto; max-height: calc(var(--space-160) * 3); }
   .tool-side .card { box-shadow: none; }
   .tag-link { text-decoration: none; }

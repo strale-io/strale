@@ -85,7 +85,8 @@ main :where(.stack, .stack-tight, .stack-loose) > h2 + * { margin-top: var(--sta
 .brand { color: var(--text); }
 /* Wordmark sizes (Petter, 2026-11-04): 16px in the nav, the footer about 60% of that. */
 .wordmark { display: block; width: auto; height: var(--space-16); fill: currentColor; }
-.footer-brand .brand { display: inline-flex; }
+/* Its own width and a tappable height: as a grid item it stretched across the column, 10px tall. */
+.footer-brand .brand { display: inline-flex; justify-self: start; align-items: center; min-height: var(--target-min); }
 .footer-brand .wordmark { height: calc(var(--space-20) / 2); }
 
 /* ---------- navigation ---------- */
@@ -183,6 +184,8 @@ main :where(.stack, .stack-tight, .stack-loose) > h2 + * { margin-top: var(--sta
   transition: border-color var(--duration-fast) var(--ease-standard);
 }
 .textarea { min-height: calc(var(--control-h) * 2.5); resize: vertical; }
+/* iOS zooms into a field with text under 16px. */
+@media (max-width: 767.98px) { .input, .select, .textarea { font-size: var(--type-body-size); } }
 .input::placeholder, .textarea::placeholder { color: var(--text-muted); }
 .input:hover, .select:hover, .textarea:hover { border-color: var(--text-muted); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: 0; border-color: var(--focus); }

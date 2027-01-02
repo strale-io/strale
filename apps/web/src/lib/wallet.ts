@@ -179,6 +179,7 @@ export function registerErrorMessage(status: number, support: string, reason?: u
 
 export interface RegisterResponse {
   api_key?: string;
+  email?: string;
   wallet_balance_cents?: number;
   /** Older response shape; the API sends wallet_balance_cents now. */
   balance?: string;
