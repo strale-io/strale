@@ -23,6 +23,7 @@
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { refuseNearMisses } from "./near-miss.js";
 import {
   accountLimitText,
   buildInputSchema,
@@ -160,12 +161,12 @@ export function registerEntryPointTools(
         description,
         // A tool also takes the key of an earlier call, for a retry. A free one
         // too: it may have a price by the time it is called.
-        inputSchema: buildInputSchema(cap).extend({
+        inputSchema: refuseNearMisses(buildInputSchema(cap).extend({
           idempotency_key: IDEMPOTENCY_KEY_INPUT,
           ...(!cap.is_free_tier
             ? { max_price_cents: z.number().optional().describe(maxPriceInputText(entryOpts)) }
             : entryOpts.accountLimitOff ? {} : { max_price_cents: FREE_TOOL_MAX_PRICE_INPUT }),
-        }),
+        }), cap.is_free_tier && entryOpts.accountLimitOff ? undefined : "max_price_cents"),
       },
       async (args, extra) => {
         const { idempotency_key: idempotencyKey, max_price_cents: maxPriceCents, ...inputs } = args as Record<string, unknown>;

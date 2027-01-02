@@ -32,7 +32,7 @@ const prompt = `Use Strale to run ${tool.slug} on ${JSON.stringify(inputs)}.`;
 
 const metaTools = [
   ["strale_search", "Finds tools by keyword or category. Returns slug, price and input fields.", "No"],
-  ["strale_execute", "Runs a tool by slug with its inputs. Takes an optional max_price_cents, the most the call may cost. For a paid tool, send the price the search showed, so a price raised since then is refused.", "Free tools: no. Paid tools: yes"],
+  ["strale_execute", "Runs a tool by slug with its inputs. Takes an optional max_price_cents, the most the call may cost. For a paid tool, send the price the search showed, so a price raised since then is refused. " + `On the hosted server, set dry_run to true to get the price without running or charging anything. The installed package, up to version ${MCP_LAST_VERSION_WITH_MAX_PRICE}, ignores dry_run and runs the tool.`, "Free tools: no. Paid tools: yes"],
   ["strale_execute_batch", "Runs one paid tool over up to 100 inputs in one call, with one quote. Failed and unstarted items are not charged. Not in the Claude connector yet.", "Yes"],
   ["strale_getting_started", "Lists the free tools with example inputs, and the ways to pay.", "No"],
   ["strale_trust_profile", "Returns a tool’s trust badge, whether it has been tested, when it was last tested and its pass rate.", "No"],

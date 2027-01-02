@@ -209,7 +209,8 @@ test('a call that never left says nothing was charged',async()=>{
   const opts={baseUrl:`http://127.0.0.1:${port}`,apiKey:KEY,maxPriceCents:200};
   for(const res of [await execute(opts),await batch(opts)]){
     assert.equal(res.isError,true);
-    assert.deepEqual(read(res),{error:'Could not reach Strale (ECONNREFUSED). Nothing was sent, so nothing was charged.'});
+    const error='Could not reach Strale (ECONNREFUSED). Nothing was sent, so nothing was charged.';
+    assert.deepEqual(read(res),{error_code:'connection_failed',message:error,error});
   }
   const retry=read(await batch(opts,{idempotency_key:'k-1'}));
   assert.match(retry.error,/Nothing was sent this time\. An earlier call with this idempotency_key may still have been charged\./);
@@ -224,7 +225,8 @@ test('a call that cannot cost anything never warns of a charge',async t=>{
   const dryRun=await batch(opts,{dry_run:true});
   for(const res of [noAccount,dryRun]){
     assert.equal(res.isError,true);
-    assert.deepEqual(read(res),{error:'HTTP 502 came back without a result from Strale. Nothing was charged. Try again.'});
+    const error='HTTP 502 came back without a result from Strale. Nothing was charged. Try again.';
+    assert.deepEqual(read(res),{error_code:'internal_error',message:error,error});
   }
 });
 
