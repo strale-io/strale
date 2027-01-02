@@ -1207,7 +1207,7 @@ Petter answered two rounds of questions in session, 11:09 and 11:14 Stockholm ti
 *How you'd reverse it:* say which one; a tool or page is paused the same day.
 
 **Sources whose terms say nothing: official registers that name people, and four older cases** · `decided` · owner Petter · 2027-01-02
-Data from an official register that names people follows the same 72-hour notice as other silent sources, and **DQ-51**, **DQ-52**, **DQ-54** and **DQ-56** are answered (DEC-20270102-D).
+Data from an official register that names people follows the same rule as other silent sources (72 hours' notice then; since DEC-20270102-N agents go ahead and tell Petter the same day), and **DQ-51**, **DQ-52**, **DQ-54** and **DQ-56** are answered (DEC-20270102-D).
 *What was asked:* "Should the silent-terms rule also cover official registers that name people, and the four older cases?" The message before it said a yes "also keeps the UK charity, spam-list and domain lookups on sale, and puts the Brazilian company lookup back on".
 *The answer:* "Yes, cover them" (Petter in session, 2 January 2027, 10:59 Stockholm time).
 *What it means, one by one:*

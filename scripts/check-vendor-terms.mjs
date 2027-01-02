@@ -123,7 +123,7 @@ export function checkRepository(root, now = new Date()) {
     const revisions = git('log', '--first-parent', '-m', '--format=%H', base, '--', REGISTER).trim().split('\n').filter(Boolean);
     const registers = revisions.filter(revision => git('ls-tree', '--name-only', revision, '--', REGISTER).trim()).map(revision => load(at(revision)));
     const decisions = at(base)('docs/decisions/ACTIVE.md');
-    for (const r of silent) errors.push(...silentProblems(r, { registers, register: working, decisions }).map(why => `${r.vendor}: ${why}`));
+    for (const r of silent) errors.push(...silentProblems(r, { registers, register: working, decisions, today: now.toISOString().slice(0, 10) }).map(why => `${r.vendor}: ${why}`));
   }
   for (const r of silent.filter(row => row.capabilities?.length)) {
     const problems = silentUseProblems(r, { read: disk, register: working, today: now.toISOString().slice(0, 10) });

@@ -47,6 +47,7 @@ const REFUSED = {
   "no word on when Petter was told": [{ record: { told_petter_on: undefined } }, /told_petter_on/],
   "something else than a day": [{ record: { told_petter_on: "in chat" } }, /told_petter_on/],
   "a day that does not exist": [{ record: { told_petter_on: "2026-02-30" } }, /told_petter_on/],
+  "a day before telling was enough": [{ record: { told_petter_on: "2027-01-01" } }, /not before 2027-01-02/],
   "a day still to come": [{ record: { told_petter_on: "2027-01-11" } }, /told_petter_on/],
   "a source about people": [{ record: { about_people: true }, tool: PEOPLE_TOOL }, /needs Petter's yes/],
   "a source about people that is no official register": [{ record: { ...PEOPLE, official_register: false }, tool: PEOPLE_TOOL }, /official_register: true/],
@@ -141,6 +142,15 @@ test("a source that is new, or silent on main already, may be silent", () => {
   // Another source on the same site, allowed and kept as it is.
   const neighbour = { ...OLD, vendor: "Other", resale: "permitted", basis: "published_terms", capabilities: [] };
   assert.deepEqual(becomes([neighbour, RECORD], [neighbour]), []);
+});
+
+test("a host added to a silent row is told to Petter on its own", () => {
+  const wider = told => [{ ...RECORD, hosts: [HOST, "api.other-two.net"], told_petter_on: told }];
+  const main = [{ ...RECORD, told_petter_on: "2027-01-03" }];
+  assert.match(becomes(wider("2027-01-03"), main).join(), /api\.other-two\.net is new on this row/);
+  assert.deepEqual(becomes(wider("2027-01-09"), main), []);
+  // Told about both on the same day.
+  assert.deepEqual(becomes(wider("2027-01-10"), [{ ...RECORD, told_petter_on: "2027-01-10" }]), []);
 });
 
 for (const resale of ["prohibited", "unverified", "permitted"]) {

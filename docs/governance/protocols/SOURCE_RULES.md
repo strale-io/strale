@@ -32,6 +32,9 @@ under an open licence may be fetched whole.
 **A complaint from a data or site owner:** the same day, pause the tool, even if it earns money,
 and tell Petter.
 
+**Petter objects to a source we told them about:** the same day, pause its tools and change `resale`
+in its record. A line in the decision queue alone stops nothing.
+
 ## Still Petter's, whatever the terms say
 
 - New sanctions, PEP, ownership and adverse-media services, and other builds under DEC-20260428-B.

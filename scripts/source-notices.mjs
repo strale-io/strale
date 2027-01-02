@@ -13,6 +13,9 @@
  */
 import { parse as parseYaml } from "yaml";
 
+/** Petter decided that day that telling is enough (DEC-20270102-N). Nobody was told this way before it. */
+const FIRST_DAY = "2027-01-02";
+
 export const QUEUE = "docs/company/DECISION-QUEUE.md";
 
 /** A day that exists, as YYYY-MM-DD. */
@@ -57,12 +60,18 @@ const forbids = record => !["permitted", "silent"].includes(record.resale);
  * or is silent there already, may: the rest were read or asked about before, and stay as they are until
  * Petter decides. That decision is an entry in docs/decisions/ACTIVE.md on main with the words
  * "silent source: <host>, <host>", and decision_ref names it.
+ * A row that gains a host is a new source to Petter: the day told must be later than the row's on main, or today.
  * `registers` is every version of the register on main, newest first; `decisions` is ACTIVE.md on main.
  */
-export function silentProblems(record, { registers, register, decisions }) {
+export function silentProblems(record, { registers, register, decisions, today }) {
   const hosts = record.hosts ?? [];
   const name = vendor => vendor?.trim().toLowerCase();
-  if (registers[0]?.some(old => old.resale === "silent" && name(old.vendor) === name(record.vendor) && hosts.every(host => old.hosts.includes(host)))) return [];
+  const before = registers[0]?.find(old => old.resale === "silent" && name(old.vendor) === name(record.vendor));
+  const added = hosts.filter(host => !before?.hosts.includes(host));
+  if (before && !added.length) return [];
+  if (before?.told_petter_on && record.told_petter_on <= before.told_petter_on && record.told_petter_on !== today) {
+    return [`${added.join(", ")} is new on this row, and told_petter_on is from before. Tell Petter about it and write that day`];
+  }
   const sameHost = old => old.hosts.some(a => hosts.some(b => sameSource(a, b)));
   const was = registers.flat().find(old => old.resale !== "silent" && (name(old.vendor) === name(record.vendor) || (forbids(old) && sameHost(old))))
     // A site can hold several sources. Another record's yes matters only when this one takes its place.
@@ -84,7 +93,7 @@ export function silentUseProblems(record, { read, register, today }) {
   const problems = [];
   const hosts = record.hosts ?? [];
   if (record.resale !== "silent") return [`resale is "${record.resale}", and only terms that say nothing are asked about here`];
-  if (!isoDay(record.told_petter_on) || record.told_petter_on > today) problems.push('told_petter_on must be the day Petter was told that this source is used, as "YYYY-MM-DD" in UTC, and not a day to come');
+  if (!isoDay(record.told_petter_on) || record.told_petter_on > today || record.told_petter_on < FIRST_DAY) problems.push(`told_petter_on must be the day Petter was told that this source is used, as "YYYY-MM-DD" in UTC, not a day to come and not before ${FIRST_DAY}`);
   const aboutPeople = record.about_people === true && record.official_register === true;
   if (record.public_source !== true || (record.about_people !== false && !aboutPeople)) problems.push("only a source recorded as public_source: true and about_people: false may be used, or an official register that names people, recorded as about_people: true and official_register: true. Other data about people needs Petter's yes");
   if (!hosts.length) problems.push("the record names no host");
