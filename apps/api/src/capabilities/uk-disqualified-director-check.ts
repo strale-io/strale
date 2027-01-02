@@ -118,6 +118,9 @@ registerCapability("uk-disqualified-director-check", async (input: CapabilityInp
         name: data.name ?? ([data.title, data.forename, data.other_forenames, data.surname].filter(Boolean).join(" ") || null),
         date_of_birth: data.date_of_birth ?? null,
         nationality: data.nationality ?? null,
+        // On a company record only. A name alone does not say which company it is.
+        company_number: data.company_number ?? null,
+        country_of_registration: data.country_of_registration ?? null,
         disqualification_count: disqualifications.length,
         disqualifications: disqualifications.map((d: any) => ({
           case_identifier: d.case_identifier ?? null,

@@ -17,8 +17,12 @@ const BASE = "https://api.company-information.service.gov.uk";
 const COMPANY = "/disqualified-officers/corporate/CompanyId1";
 const PERSON = "/disqualified-officers/natural/PersonId1";
 
+// Field names as in Companies House's corporateDisqualification resource:
+// https://developer-specs.company-information.service.gov.uk/companies-house-public-data-api/resources/corporatedisqualification
 const companyRecord = {
   name: "EXAMPLE HOLDINGS LIMITED",
+  company_number: "00000001",
+  country_of_registration: "SCOTLAND",
   disqualifications: [{ case_identifier: "CASE-1", disqualified_from: "2020-01-01" }],
 };
 const personRecord = {
@@ -86,6 +90,16 @@ describe("uk-disqualified-director-check — companies and people", () => {
     expect(search.candidates[0].officer_id).toBe("PersonId1");
     expect(detail).toMatchObject({ found: true, officer_id: "PersonId1", name: "Sample Person" });
     expect(asked).toEqual([PERSON]);
+  });
+
+  it("says which company a company record is about, and null for a person", async () => {
+    expect(await run({ officer_id: COMPANY })).toMatchObject({ company_number: "00000001", country_of_registration: "SCOTLAND" });
+    expect(await run({ officer_id: PERSON })).toMatchObject({ company_number: null, country_of_registration: null });
+  });
+
+  it("gives null when the register has no number or country for a company", async () => {
+    register[COMPANY] = { body: { name: "EXAMPLE HOLDINGS LIMITED", disqualifications: [] } };
+    expect(await run({ officer_id: COMPANY })).toMatchObject({ found: true, company_number: null, country_of_registration: null });
   });
 
   it("tries the company address when a bare id is not at the person address", async () => {

@@ -56,6 +56,11 @@ output_schema:
       type: boolean
     name:
       type: string
+    # Set when the record is about a company; null for a person
+    company_number:
+      type: [string, "null"]
+    country_of_registration:
+      type: [string, "null"]
 data_source: UK Companies House (Disqualified Officers register)
 data_source_type: api
 transparency_tag: algorithmic
@@ -105,6 +110,8 @@ output_field_reliability:
   officer_id: common
   found: common
   name: common
+  company_number: rare
+  country_of_registration: rare
   disqualification_count: rare
   disqualifications: rare
 limitations:
