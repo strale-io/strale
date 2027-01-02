@@ -245,7 +245,8 @@ as the `strale` service — only the start command and schedule differ.
 ## strale-mail-check (daily mail check)
 
 Reads the mailbox once a day, saves reply drafts and mails a summary. What it does, the founder's
-steps and the error codes: `docs/operations/daily-mail-check.md`. Not created yet.
+steps and the error codes: `docs/operations/daily-mail-check.md`. The service exists since 1 January 2027
+and is switched off (`MAIL_CHECK_ENABLED=false`).
 
 ### Service setup (one-time)
 

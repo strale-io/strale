@@ -1,7 +1,7 @@
 ---
-// Privacy Policy (SITE-STRUCTURE.md page 17). The text is strale-frontend's
-// src/pages/Privacy.tsx, word for word: it is a legal notice of Moonlighter AB, so any change
-// to it is Petter's. As before, the two retention periods are read, not typed:
+// Privacy Policy (SITE-STRUCTURE.md page 17). It is a legal notice of
+// Moonlighter AB, so any change to it is Petter's (latest: DEC-20270102-C).
+// The two retention periods are read, not typed:
 //   audit-record retention        facts.static.retention_days_default
 //   longest configurable period   facts.static.retention_days_max_configurable
 import Base from "../layouts/Base.astro";
@@ -9,7 +9,7 @@ import LegalDoc from "../components/LegalDoc.astro";
 import { getSiteData } from "../lib/site-data";
 import { formatPeriod } from "../lib/audit-record";
 
-const LAST_UPDATED = "31 December 2026";
+const LAST_UPDATED = "2 January 2027";
 const CONTACT_EMAIL = "compliance@strale.io";
 
 const facts = (await getSiteData()).facts.static;
@@ -47,7 +47,7 @@ const maxPeriod = formatPeriod(maxDays);
 
     <section id="data">
       <h2>2. Data we process</h2>
-      <p>We process three categories of personal data:</p>
+      <p>We process four categories of personal data:</p>
       <ul>
         <li>
           <strong>Account &amp; billing:</strong> name, email, organisation,
@@ -70,6 +70,12 @@ const maxPeriod = formatPeriod(maxDays);
           checks). We process this data only to execute the requested
           capability. We do not use it to train models and do not sell it.
         </li>
+        <li>
+          <strong>Mail you send us:</strong> your name, email address and what
+          you write. An AI service (Anthropic) may read it to sort our mail and
+          suggest a reply. A person reads every suggestion before anything is
+          sent.
+        </li>
       </ul>
     </section>
 
@@ -84,7 +90,7 @@ const maxPeriod = formatPeriod(maxDays);
         <li>
           <strong>Legitimate interests (Art. 6(1)(f) GDPR):</strong> security,
           fraud and abuse prevention, rate-limiting, audit-trail integrity,
-          and aggregate product improvement.
+          answering mail sent to us, and aggregate product improvement.
         </li>
         <li>
           <strong>Legal obligation (Art. 6(1)(c) GDPR):</strong> accounting,
@@ -109,9 +115,9 @@ const maxPeriod = formatPeriod(maxDays);
       <p>
         We share personal data only with categories of recipients necessary
         to operate the Service: cloud hosting and database providers, payment
-        processors, AI inference providers (for AI-assisted capabilities),
-        and the upstream data sources required to fulfil a capability call
-        (e.g. national company registries, sanctions data providers).
+        processors, AI inference providers (for AI-assisted capabilities and
+        for mail sent to us), email providers, and the upstream data sources
+        required to fulfil a capability call (e.g. national company registries, sanctions data providers).
       </p>
       <p>
         Each recipient is bound by an appropriate contract (data processing
@@ -156,7 +162,7 @@ const maxPeriod = formatPeriod(maxDays);
               <td>Anthropic</td>
               <td>LLM inference for AI-assisted capabilities</td>
               <td>US</td>
-              <td>Capability input + output for ai_generated / mixed transparency-tagged calls only</td>
+              <td>Capability input + output for ai_generated / mixed transparency-tagged calls only; mail sent to us</td>
             </tr>
             <tr>
               <td>Browserless.io</td>
@@ -186,7 +192,13 @@ const maxPeriod = formatPeriod(maxDays);
               <td>Resend</td>
               <td>Transactional email (signup, alerts)</td>
               <td>US, EU regional</td>
-              <td>Account email address only</td>
+              <td>Account email address; for mail sent to us, the sender, the subject and a short summary of each mail</td>
+            </tr>
+            <tr>
+              <td>Microsoft</td>
+              <td>Host of our mailbox</td>
+              <td>EU or US</td>
+              <td>Mail sent to us and our replies</td>
             </tr>
             <tr>
               <td>Better Stack</td>
@@ -196,9 +208,9 @@ const maxPeriod = formatPeriod(maxDays);
             </tr>
             <tr>
               <td>Anthropic Claude (Claude Code)</td>
-              <td>Internal development tooling — not customer-facing</td>
+              <td>Internal tooling for development, support and our mail</td>
               <td>US</td>
-              <td>No customer data</td>
+              <td>Mail sent to us, and account, usage and call details when we look into a problem or review how the Service is used</td>
             </tr>
           </tbody>
         </table>
@@ -213,10 +225,8 @@ const maxPeriod = formatPeriod(maxDays);
         processors documented in the call's audit body.
       </p>
       <p class="small">
-        We notify customers via the contact email on file at least 30 days
-        before adding or changing a sub-processor that processes personal
-        data, except where the change is required for security or
-        regulatory compliance and a shorter notice is necessary.
+        We email you at least 14 days before a new company on this list starts
+        handling personal data from your calls. Other changes are posted here.
       </p>
     </section>
 
@@ -279,6 +289,11 @@ const maxPeriod = formatPeriod(maxDays);
         </li>
         <li>
           <strong>Server &amp; security logs:</strong> 90 days.
+        </li>
+        <li>
+          <strong>Mail you send us:</strong> stays in our mailbox until we
+          delete it. Our daily mail check stores no text, address or subject in
+          our database, only a coded fingerprint of each mail for 90 days.
         </li>
         <li>
           <strong>Marketing data:</strong> until consent is withdrawn or 24
@@ -396,9 +411,10 @@ const maxPeriod = formatPeriod(maxDays);
     <section id="changes">
       <h2>9. Changes</h2>
       <p>
-        We may update this policy. Material changes will be communicated by
-        email at least 30 days before they take effect. The version date at
-        the top of this page reflects the current effective date.
+        We may update this policy. Changes take effect when we post them here.
+        If a change is a big one, such as using your personal data for something
+        new, we email you at least 30 days before. The version date at the top
+        of this page reflects the current effective date.
       </p>
     </section>
   </LegalDoc>

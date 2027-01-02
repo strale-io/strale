@@ -54,6 +54,12 @@ const TELL_AT_ONCE = /^(?:settings_incomplete|sign_in_(?:mail_not_sent|can_send_
 export async function runMailCheck(deps: RunDeps): Promise<Outcome> {
   const { store, settings } = deps;
   const today = stockholm(deps.now());
+  // First, so that the 90 days on the Privacy page hold when the check is off or keeps failing.
+  try {
+    await store.cleanUp();
+  } catch (err) {
+    log.error({ label: "mail-check-clean-up-failed", code: errorCode(err) }, "mail-check-clean-up-failed");
+  }
   if (settings.state === "off") {
     await store.noteOff(today.day);
     return "off";
@@ -196,7 +202,6 @@ async function check(deps: RunDeps, config: MailCheckConfig, run: number): Promi
   const count = (outcome: Listed["outcome"]) => listed.filter((m) => m.outcome === outcome).length;
   const counts = { drafts: count("draft"), decisions: count("decision"), skipped: done.length - count("draft") - count("decision") };
   await store.finish(run, { readThrough, ...counts, summarySent: summary !== null });
-  await store.cleanUp();
   log.info({ label: "mail-check-done", ...counts, more, limit_reached: limitReached }, "mail-check-done");
 
   type Result = Pick<Listed, "outcome" | "line"> & Partial<Pick<Listed, "recommendation" | "cut">>;
