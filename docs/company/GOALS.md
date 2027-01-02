@@ -1227,7 +1227,8 @@ present in `/x402/catalog`. This paragraph previously read "has not happened,
 it is the first action of the next session"; it was, and the note went stale.
 Nothing is owed here.
 
-New experiments enter here with a kill criterion or they don't run.
+New experiments enter here with a kill criterion or they don't run. It ends further work on a bet,
+never a tool that works (DEC-20270102-L).
 
 ## Standing constraints
 

@@ -196,6 +196,9 @@ import { runMigration0225_clearNotKeptAnswers } from "../startup-migrations/bloc
 import { runMigration0226_usBankCheckTextNumber } from "../startup-migrations/blocks/0226-us-bank-check-text-number.js";
 import { runMigration0227_sourceCopies } from "../startup-migrations/blocks/0227-source-copies.js";
 import { runMigration0228_retireWeekLongListings } from "../startup-migrations/blocks/0228-retire-week-long-listings.js";
+import { runMigration0230_pauseHackerNewsSearch } from "../startup-migrations/blocks/0230-pause-hacker-news-search.js";
+import { runMigration0231_narrowWhoisEndingsCopy } from "../startup-migrations/blocks/0231-narrow-whois-endings-copy.js";
+import { runMigration0232_relistBrazilianCompanyData } from "../startup-migrations/blocks/0232-relist-brazilian-company-data.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -349,6 +352,9 @@ export * from "../startup-migrations/blocks/0225-clear-not-kept-answers.js";
 export * from "../startup-migrations/blocks/0226-us-bank-check-text-number.js";
 export * from "../startup-migrations/blocks/0227-source-copies.js";
 export * from "../startup-migrations/blocks/0228-retire-week-long-listings.js";
+export * from "../startup-migrations/blocks/0230-pause-hacker-news-search.js";
+export * from "../startup-migrations/blocks/0231-narrow-whois-endings-copy.js";
+export * from "../startup-migrations/blocks/0232-relist-brazilian-company-data.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -505,6 +511,9 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0226_usBankCheckTextNumber,
   runMigration0227_sourceCopies,
   runMigration0228_retireWeekLongListings,
+  runMigration0230_pauseHackerNewsSearch,
+  runMigration0231_narrowWhoisEndingsCopy,
+  runMigration0232_relistBrazilianCompanyData,
 ];
 
 /**

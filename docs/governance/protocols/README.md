@@ -26,6 +26,7 @@ reviewed pull request. A rule tied to a decision changes only with that decision
 - [`SCORING_INTEGRITY_RETIRED.md`](SCORING_INTEGRITY_RETIRED.md): Scoring Integrity (retired with the SQS engine — DEC-20260503-B)
 - [`SESSION_CONTRACT.md`](SESSION_CONTRACT.md): Session contract, both tools, every session
 - [`SHARED_CHECKOUT_RULE.md`](SHARED_CHECKOUT_RULE.md): Shared-Checkout Rule (concurrency safety)
+- [`SOURCE_RULES.md`](SOURCE_RULES.md): Source rules: what we may sell, and from whom (DEC-20261023-A, DEC-20270101-A, DEC-20270101-D)
 - [`TEST_INFRASTRUCTURE_COST_PRINCIPLES.md`](TEST_INFRASTRUCTURE_COST_PRINCIPLES.md): Test Infrastructure Cost Principles (always enforce)
 - [`WIRE_SHAPE_TRUST_ENDPOINTS.md`](WIRE_SHAPE_TRUST_ENDPOINTS.md): Wire-shape rule for /v1/public/ops/trust/* endpoints
 - [`WORKTREE_NODE_MODULES_HAZARD.md`](WORKTREE_NODE_MODULES_HAZARD.md): Worktree node_modules Hazard

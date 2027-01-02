@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "2b3a12d88c98c3de88eb3707aa891f3f311740d0536f4eb94ecbecb512d3ba26",
+      "sha256": "ee2f911e3a52e980104cbef82efdffb9b432a11f4ec2ef72025558213bdc8092",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -23,6 +23,7 @@
         "apps/api/src/startup-migrations/blocks/0194-reprice-officer-pep-screen.ts",
         "docs/FOUNDER_PROFILE.md",
         "docs/README.md",
+        "docs/company/HOW-WE-WORK.md",
         "docs/lanes/codex/ops-read-money-checks-brief.md",
         "docs/operations/operator-actions.yaml",
         "docs/operations/orchestrator-carryover-facts.md",
@@ -229,7 +230,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "36d34a49b13da9d3d863c9efdc19d668fb6423b47ba5ecbc8d4ddb233936e52c",
+      "sha256": "d68f5c892e1c8d71ed26da13837f366a48c1865a030efea11136b40919c3d589",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -258,7 +259,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "ce9d9ad5aa1eae44b758c08df6474884758af33e4c2319c19d24f71003f2c667",
+      "sha256": "a8e5a61fd15a3c05f05bbd326a336322f27ead27636d1253615cbb6503f59fcc",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -363,6 +364,7 @@
         "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
         "scripts/check-docs-index.test.mjs",
+        "scripts/check-new-tools.test.mjs",
         "scripts/check-vendor-terms.mjs",
         "scripts/check-vendor-terms.test.mjs",
         "scripts/ci/docs-only-scanner-gate.test.mjs",
@@ -388,7 +390,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "9507c67b115b3c18d29fe75db83e8a7f2a14ba010e0f4f15a785f8d4db6759fd",
+      "sha256": "2a71fc23807d26e839789db3fea6d1456327f82b0914dffd010619f039eb06fe",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/skills/onboard-capability/SKILL.md",
@@ -426,6 +428,7 @@
         "design/tokens/candidates/open-flow.json",
         "docs/README.md",
         "docs/company/DECISION-QUEUE.md",
+        "docs/company/HOW-WE-WORK.md",
         "docs/company/OUTBOX.yaml",
         "docs/company/drafts/distribution/06-third-party-fixes/README.md",
         "docs/design/2026-10-29-x402-batch-payment.md",

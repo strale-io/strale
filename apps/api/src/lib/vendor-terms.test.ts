@@ -13,7 +13,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { checkRecords } from "../../../../scripts/check-vendor-terms.mjs";
-import { PROHIBITED_UPSTREAM_HOSTS, VENDOR_TERMS_RECORDS, prohibitedHostsIn } from "./vendor-terms.js";
+import { acceptanceProblems } from "../../../../scripts/source-acceptances.mjs";
+import { PROHIBITED_UPSTREAM_HOSTS, VENDOR_TERMS_RECORDS, prohibitedHostsIn, recordPermitsResale, sourceTermsFor } from "./vendor-terms.js";
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 import { getEthRpcEndpoints } from "./eth-rpc-endpoints.js";
 import { PROVIDERS } from "./dependency-manifest.js";
@@ -441,15 +442,29 @@ describe("recorded vendor terms (DEC-20261023-A: resale terms verified and recor
     });
   }
 
-  it("an unverified vendor still in use names a decision-queue entry that is OPEN and your_call", () => {
-    const queue = readFileSync(resolve(SRC, "../../../docs/company/DECISION-QUEUE.md"), "utf8");
+  it("an unverified vendor still in use is an OPEN question for Petter, or one Petter has accepted by name", () => {
+    const root = resolve(SRC, "../../..");
+    const queue = readFileSync(resolve(root, "docs/company/DECISION-QUEUE.md"), "utf8");
     const open = queue.slice(queue.indexOf("## OPEN"), queue.indexOf("## DECIDED"));
     for (const r of VENDOR_TERMS_RECORDS.filter((x) => x.resale === "unverified" && x.capabilities.length > 0)) {
       const dq = r.decision_ref.match(/DQ-\d+/)?.[0];
       expect(dq, `${r.vendor} has no DQ reference`).toBeDefined();
       const line = open.split("\n").find((l) => l.startsWith(`**${dq}**`));
-      expect(line, `${dq} is not in the OPEN section`).toBeDefined();
-      expect(line).toContain("`your_call`");
+      if (line) {
+        expect(line).toContain("`your_call`");
+        continue;
+      }
+      // Not open: the row must name the active decision in which Petter accepted selling it.
+      expect(acceptanceProblems(r, { read: (path: string) => readFileSync(resolve(root, path), "utf8") }), r.vendor).toEqual([]);
+      expect(recordPermitsResale(r), r.vendor).toBe(true);
+    }
+  });
+
+  it("the tools Petter accepted on 2 January 2027 count as sellable, and the ones he did not stay refused", () => {
+    for (const slug of ["charity-lookup-uk", "brazilian-company-data", "email-deliverability-check"]) expect(sourceTermsFor(slug, "allowed_with_checks"), slug).toBe("permitted");
+    // DQ-48 and DQ-53 are open.
+    for (const slug of ["customs-duty-lookup", "ens-resolve", "ens-reverse-lookup", "gas-price-check", "wallet-age-check", "wallet-balance-lookup", "wallet-transactions-lookup"]) {
+      expect(sourceTermsFor(slug, "allowed_with_checks"), slug).toBe("not_permitted");
     }
   });
 

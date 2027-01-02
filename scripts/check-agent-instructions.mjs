@@ -23,6 +23,7 @@ export const REQUIRED_PROTOCOLS = Object.freeze([
   ["DEC-20260504-A", "AUDIT_FOLLOWUP_TEST_COVERAGE.md"],
   ["DEC-20260504-B", "BULK_OPERATION_DEPLOY.md"],
   ["DEC-20260504-C", "DEPLOY_MECHANISM_VERIFICATION.md"],
+  ["DEC-20261023-A", "SOURCE_RULES.md"],
 ]);
 
 // Files in the folder that need no row in the reading map.

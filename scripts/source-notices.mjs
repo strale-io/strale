@@ -1,12 +1,14 @@
 /**
  * May a source whose terms say nothing be used after a notice? (DEC-20270101-A, number 2)
  *
- * Petter allows it for a public source that is not about people, once a notice has stood for 72
- * hours without an objection. The notice is one line under `## NOTICES` in the decision queue:
+ * Petter allows it for a public source that is not about people, and since DEC-20270102-D for data
+ * from an official register that names people, once a notice has stood for 72 hours without an
+ * objection. The notice is one line under `## NOTICES` in the decision queue:
  *
  *   **N-<number>** · `no objection` · source: <host>, <host> · public, not about people ·
  *     ends <YYYY-MM-DD HH:MM> Stockholm time · terms: <terms_url> says nothing about reuse
- *     (all on one line)
+ *     (all on one line; for an official register that names people, write "public, official register
+ *     that names people" where this says "public, not about people")
  *
  * The line has no free text, so an answer cannot hide in it, and it counts only while nothing else
  * in the file mentions its number. Anything this file cannot read, or cannot find, is a no. It never
@@ -22,10 +24,12 @@ import { parse as parseYaml } from "yaml";
 export const QUEUE = "docs/company/DECISION-QUEUE.md";
 export const NOTICE_HOURS = 72;
 export const NOTICE_FORMAT = "**N-<number>** · `no objection` · source: <host>, <host> · public, not about people · ends <YYYY-MM-DD HH:MM> Stockholm time · terms: <terms_url> says nothing about reuse";
+/** What the line says of a register whose record has about_people: true and official_register: true. */
+export const PEOPLE_REGISTER = "official register that names people";
 /** Under it stand only notices, one to a line. */
 export const LIST_START = "<!-- Notices below, one to a line and nothing else. -->";
 
-const LINE = /^\*\*(N-\d+)\*\* · `no objection` · source: ([a-z0-9.-]+(?:, [a-z0-9.-]+)*) · public, not about people · ends (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) Stockholm time · terms: (https:\/\/[^\s·]+) says nothing about reuse$/;
+const LINE = /^\*\*(N-\d+)\*\* · `no objection` · source: ([a-z0-9.-]+(?:, [a-z0-9.-]+)*) · public, (not about people|official register that names people) · ends (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) Stockholm time · terms: (https:\/\/[^\s·]+) says nothing about reuse$/;
 
 /** Every way to write the number: N-4, n 4, N4, notice 4, notice no. 4. */
 const mentions = (text, id) => {
@@ -64,7 +68,7 @@ export function stockholmTime(text) {
 }
 
 /** The text between a `## ` heading and the next one. Undefined unless the heading stands there exactly once. */
-function section(queue, heading) {
+export function section(queue, heading) {
   const lines = queue.split(/\r?\n/);
   const at = lines.indexOf(heading);
   if (at < 0 || lines.indexOf(heading, at + 1) >= 0) return undefined;
@@ -80,7 +84,7 @@ function standing(queue, id) {
   if (!line) return { why: `${id} is not a line under "${LIST_START}" in ## NOTICES of ${QUEUE}` };
   const stray = list.find(text => text.trim() && !/^\*\*N-\d+\*\* · /.test(text));
   if (stray) return { why: `the list under ## NOTICES holds something that is not a notice: "${stray.slice(0, 60)}"` };
-  if (!LINE.test(line)) return { why: `${id} is not exactly in the form ${NOTICE_FORMAT}` };
+  if (!LINE.test(line)) return { why: `${id} is not exactly in the form ${NOTICE_FORMAT} (or "${PEOPLE_REGISTER}" for "not about people")` };
   if (mentions(queue, id) !== 1) return { why: `${QUEUE} mentions ${id} in another place too, so somebody may have answered it` };
   return { line };
 }
@@ -135,7 +139,8 @@ export function noticeProblems(record, { read, onMain, register, now = new Date(
   const hosts = record.hosts ?? [];
   if (record.resale !== "silent") return [`resale is "${record.resale}", and a notice covers only terms that say nothing`];
   if (!/^N-\d+$/.test(record.notice ?? "")) return ["no notice: add the number of its line under ## NOTICES, as notice: \"N-<number>\""];
-  if (record.public_source !== true || record.about_people !== false) problems.push("a notice covers only a source recorded as public_source: true and about_people: false");
+  const aboutPeople = record.about_people === true && record.official_register === true;
+  if (record.public_source !== true || (record.about_people !== false && !aboutPeople)) problems.push("a notice covers only a source recorded as public_source: true and about_people: false, or an official register that names people, recorded as about_people: true and official_register: true");
   if (!hosts.length) problems.push("the record names no host");
   const other = register.find(r => r !== record && forbids(r) && r.hosts.some(a => hosts.some(b => sameSource(a, b))));
   if (other) problems.push(`the record "${other.vendor}" for the same host says resale is "${other.resale}"`);
@@ -144,16 +149,18 @@ export function noticeProblems(record, { read, onMain, register, now = new Date(
     let tool;
     try { tool = parseYaml(read(`manifests/${slug}.yaml`)); } catch { /* reported below */ }
     const output = tool?.gdpr_art_22_classification ?? "data_lookup";
-    if (tool?.processes_personal_data !== false || [tool.personal_data_categories ?? []].flat().length || output !== "data_lookup") {
-      problems.push(`manifests/${slug}.yaml does not say that the tool has no personal data and is a plain lookup`);
-    }
+    const people = tool?.processes_personal_data !== false || [tool.personal_data_categories ?? []].flat().length > 0;
+    if (!tool || output !== "data_lookup") problems.push(`manifests/${slug}.yaml does not say that the tool is a plain lookup`);
+    else if (people && !aboutPeople) problems.push(`manifests/${slug}.yaml does not say that the tool has no personal data`);
+    else if (aboutPeople && tool.processes_personal_data !== true) problems.push(`manifests/${slug}.yaml does not say that the tool returns personal data, and its register names people`);
   }
 
   let queue;
   try { queue = read(QUEUE); } catch { return [...problems, `${QUEUE} cannot be read`]; }
   const { line, why } = standing(queue, record.notice);
   if (!line) return [...problems, why];
-  const [, , named, ends, terms] = LINE.exec(line);
+  const [, , named, subject, ends, terms] = LINE.exec(line);
+  if ((subject === PEOPLE_REGISTER) !== aboutPeople) problems.push(`${record.notice} says "${subject}", and the record says ${aboutPeople ? "it is an official register that names people" : "otherwise"}`);
   const missing = hosts.filter(host => !named.split(", ").includes(host));
   if (missing.length) problems.push(`${record.notice} does not name ${missing.join(", ")}`);
   if (terms !== record.terms_url) problems.push(`${record.notice} points to ${terms}, and the record's terms_url is ${record.terms_url}`);

@@ -110,7 +110,8 @@ describe("manifest data_access blocks (DEC-20261023-A)", () => {
     // An allowlist, not a denylist: a vendor nobody has recorded cannot back a
     // "recorded" claim, whatever its manifest says.
     const permitted = new Set(
-      VENDOR_TERMS_RECORDS.filter(recordPermitsResale).flatMap((rec) => [...rec.capabilities]),
+      // Terms that leave resale open stay "pending", also when Petter accepted selling the tool (accepted_in).
+      VENDOR_TERMS_RECORDS.filter((rec) => rec.resale !== "unverified" && recordPermitsResale(rec)).flatMap((rec) => [...rec.capabilities]),
     );
     const problems: string[] = [];
     for (const m of manifests) {
