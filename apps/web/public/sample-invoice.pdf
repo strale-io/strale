@@ -1,0 +1,74 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 1585 >>
+stream
+BT /F2 22 Tf 56 770 Td (INVOICE) Tj ET
+BT /F1 9 Tf 56 750 Td (Sample document: the companies and amounts are invented.) Tj ET
+BT /F2 11 Tf 56 715 Td (Example Supplies \(invented\) AB) Tj ET
+BT /F1 10 Tf 56 700 Td (1 Example Street, 00000 Exampleton) Tj ET
+BT /F1 10 Tf 56 685 Td (VAT number: SE000000000000) Tj ET
+BT /F1 10 Tf 330 715 Td (Invoice number: EX-1001) Tj ET
+BT /F1 10 Tf 330 700 Td (Invoice date: 2026-11-02) Tj ET
+BT /F1 10 Tf 330 685 Td (Due date: 2026-12-02) Tj ET
+BT /F1 10 Tf 330 670 Td (Payment reference: EX-1001-7) Tj ET
+BT /F2 10 Tf 56 645 Td (Bill to) Tj ET
+BT /F1 10 Tf 56 630 Td (Example Buyer \(invented\) GmbH) Tj ET
+BT /F1 10 Tf 56 615 Td (VAT number: DE000000000) Tj ET
+BT /F2 10 Tf 56 575 Td (Description) Tj ET
+BT /F2 10 Tf 270 575 Td (Quantity) Tj ET
+BT /F2 10 Tf 340 575 Td (Unit price) Tj ET
+BT /F2 10 Tf 420 575 Td (VAT) Tj ET
+BT /F2 10 Tf 480 575 Td (Amount) Tj ET
+0.6 w 56 568 m 539 568 l S
+BT /F1 10 Tf 56 552 Td (Printer paper, box) Tj ET
+BT /F1 10 Tf 270 552 Td (4) Tj ET
+BT /F1 10 Tf 340 552 Td (25.00) Tj ET
+BT /F1 10 Tf 420 552 Td (25%) Tj ET
+BT /F1 10 Tf 480 552 Td (100.00) Tj ET
+BT /F1 10 Tf 56 536 Td (Desk lamp) Tj ET
+BT /F1 10 Tf 270 536 Td (2) Tj ET
+BT /F1 10 Tf 340 536 Td (50.00) Tj ET
+BT /F1 10 Tf 420 536 Td (25%) Tj ET
+BT /F1 10 Tf 480 536 Td (100.00) Tj ET
+0.6 w 56 526 m 539 526 l S
+BT /F1 10 Tf 340 508 Td (Subtotal) Tj ET
+BT /F1 10 Tf 470 508 Td (EUR 200.00) Tj ET
+BT /F1 10 Tf 340 492 Td (VAT 25%) Tj ET
+BT /F1 10 Tf 470 492 Td (EUR 50.00) Tj ET
+BT /F2 10 Tf 340 472 Td (Total) Tj ET
+BT /F2 10 Tf 470 472 Td (EUR 250.00) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Title (Sample invoice with invented companies) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000348 00000 n 
+0000000450 00000 n 
+0000002087 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+2156
+%%EOF

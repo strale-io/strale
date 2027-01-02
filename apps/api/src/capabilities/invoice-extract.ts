@@ -21,6 +21,8 @@ const amount = z.preprocess(
 );
 const text = z.string().nullable().optional();
 
+const lineItemSchema = z.object({ description: text, quantity: amount, unit_price: amount, amount, vat_rate: amount });
+
 const invoiceSchema = z
   .object({
     vendor_name: text,
@@ -34,11 +36,7 @@ const invoiceSchema = z
     vat_rate: amount,
     subtotal: amount,
     line_items: z
-      .array(
-        z
-          .object({ description: text, quantity: amount, unit_price: amount, amount, vat_rate: amount })
-          .passthrough(),
-      )
+      .array(lineItemSchema.passthrough())
       .max(500)
       .optional(),
     iban: text,
@@ -48,6 +46,16 @@ const invoiceSchema = z
     confidence: z.record(z.unknown()).optional(),
   })
   .passthrough();
+
+/**
+ * Only what was read from the invoice. `confidence` rates the reading and is
+ * filled in for a blank page too, and a key that is not in the schema is a
+ * remark of the model's own.
+ */
+const invoiceDataSchema = invoiceSchema
+  .omit({ confidence: true })
+  .extend({ line_items: z.array(lineItemSchema).optional() })
+  .strip();
 import {
   MAX_DECODED_DOCUMENT_BYTES,
   checkedBase64,
@@ -234,10 +242,8 @@ registerCapability("invoice-extract", async (input: CapabilityInput) => {
   }
   const parsed = validateLlmOutput(invoiceSchema, rawParsed, "invoice extraction result") as Record<string, unknown>;
 
-  // `confidence` rates the reading and is filled in for a blank page too, so it
-  // is no invoice data. Thrown, so a page with nothing on it is not charged.
-  const { confidence: _confidence, ...invoiceData } = parsed;
-  if (isEmptyExtraction(invoiceData)) {
+  // Thrown, so a page with nothing on it is not charged.
+  if (isEmptyExtraction(invoiceDataSchema.parse(parsed))) {
     throw new Error(
       `No invoice data could be extracted. The document may not be an invoice, or may be ` +
         `too low-resolution to read.`,

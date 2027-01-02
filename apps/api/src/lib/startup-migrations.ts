@@ -200,6 +200,7 @@ import { runMigration0230_pauseHackerNewsSearch } from "../startup-migrations/bl
 import { runMigration0231_narrowWhoisEndingsCopy } from "../startup-migrations/blocks/0231-narrow-whois-endings-copy.js";
 import { runMigration0232_relistBrazilianCompanyData } from "../startup-migrations/blocks/0232-relist-brazilian-company-data.js";
 import { runMigration0233_diligenceRegisterCountry } from "../startup-migrations/blocks/0233-diligence-register-country.js";
+import { runMigration0234_invoiceExtractTestInvoice } from "../startup-migrations/blocks/0234-invoice-extract-test-invoice.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -357,6 +358,7 @@ export * from "../startup-migrations/blocks/0230-pause-hacker-news-search.js";
 export * from "../startup-migrations/blocks/0231-narrow-whois-endings-copy.js";
 export * from "../startup-migrations/blocks/0232-relist-brazilian-company-data.js";
 export * from "../startup-migrations/blocks/0233-diligence-register-country.js";
+export * from "../startup-migrations/blocks/0234-invoice-extract-test-invoice.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -517,6 +519,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0231_narrowWhoisEndingsCopy,
   runMigration0232_relistBrazilianCompanyData,
   runMigration0233_diligenceRegisterCountry,
+  runMigration0234_invoiceExtractTestInvoice,
 ];
 
 /**

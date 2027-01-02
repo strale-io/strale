@@ -177,4 +177,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0231_narrowWhoisEndingsCopy: { policy: "once", reason: "bundle copy only, one phrase at a time, guarded on the old phrase; no new phrase contains the old one, so a re-run changes nothing" },
   runMigration0232_relistBrazilianCompanyData: { policy: "every_boot", reason: "returns normally with the tool left off when its manifest cannot be read, so the next boot must try again; the tool is relisted exactly once through its own ledger row, so a later quarantine or delisting is never undone" },
   runMigration0233_diligenceRegisterCountry: { policy: "once", reason: "one step's input map, guarded on the exact old map; a re-run changes nothing, and must not undo a map that was set back on purpose" },
+  runMigration0234_invoiceExtractTestInvoice: { policy: "once", reason: "one tool's stored test address, guarded on the exact old address, which no other block writes; a re-run changes nothing" },
 };

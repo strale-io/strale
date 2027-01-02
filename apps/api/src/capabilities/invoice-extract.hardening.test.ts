@@ -54,6 +54,19 @@ describe("invoice-extract hardening", () => {
     await expect(exec()({ base64: PNG })).rejects.toThrow(/No invoice data could be extracted/);
   });
 
+  it.each([
+    ["a remark", { note: "This is not an invoice.", document_type: "photo of a dog", is_invoice: false }],
+    ["a remark inside an empty line", { line_items: [{ description: null, amount: null, note: "No lines found." }] }],
+  ])("fails when all the model has to say is %s of its own", async (_label, extra) => {
+    reply(JSON.stringify({ ...NOTHING_READ, confidence: CONFIDENCE, ...extra }));
+    await expect(exec()({ base64: PNG })).rejects.toThrow(/No invoice data could be extracted/);
+  });
+
+  it("still returns a key of its own beside invoice data", async () => {
+    reply(JSON.stringify({ ...NOTHING_READ, line_items: [{ description: "Paper" }], note: "Second page missing." }));
+    expect((await exec()({ base64: PNG })).output).toMatchObject({ line_items: [{ description: "Paper" }], note: "Second page missing." });
+  });
+
   it("answers, confidence included, when a single field was read", async () => {
     reply(JSON.stringify({ ...NOTHING_READ, total_amount: 0, confidence: CONFIDENCE }));
     const { output } = await exec()({ base64: PNG });

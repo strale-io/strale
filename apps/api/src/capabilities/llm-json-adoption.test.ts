@@ -213,7 +213,7 @@ describe("executors refuse to bill for an empty extraction", () => {
 
   it("invoice-extract throws rather than returning an all-null invoice", async () => {
     messagesCreate.mockResolvedValue(
-      reply('{"vendor":null,"total":null,"currency":null,"line_items":[]}'),
+      reply('{"vendor_name":null,"total_amount":null,"currency":null,"line_items":[]}'),
     );
 
     await expect(
@@ -223,10 +223,10 @@ describe("executors refuse to bill for an empty extraction", () => {
 
   it("still returns a zero total, which is data rather than absence", async () => {
     messagesCreate.mockResolvedValue(
-      reply('{"vendor":null,"total":0,"currency":null}'),
+      reply('{"vendor_name":null,"total_amount":0,"currency":null}'),
     );
 
     const result = await getDirectExecutor("invoice-extract")!({ base64: PNG_B64 });
-    expect((result.output as Record<string, unknown>).total).toBe(0);
+    expect((result.output as Record<string, unknown>).total_amount).toBe(0);
   });
 });
