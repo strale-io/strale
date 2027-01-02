@@ -82,6 +82,17 @@ describe("decideFieldAuthority", () => {
     }
   });
 
+  it("a sample answer the test runner stored is not output_schema drift", () => {
+    const schema = { type: "object", properties: { zone: { type: "string" } } };
+    const stored = { ...schema, example: { zone: "Europe/Stockholm" } };
+    expect(decideFieldAuthority("output_schema", schema, { outputSchema: stored }).action).toBe("keep");
+    // A real difference, or an example the manifest declares itself, still counts.
+    expect(decideFieldAuthority("output_schema", schema, { outputSchema: { ...stored, type: "array" } }).action)
+      .toBe("violation-manifest");
+    expect(decideFieldAuthority("output_schema", { ...schema, example: { zone: "UTC" } }, { outputSchema: stored }).action)
+      .toBe("violation-manifest");
+  });
+
   it("manifest field with undefined manifest value → keep (nothing to compare)", () => {
     const d = decideFieldAuthority("name", undefined, { name: "Existing Name" });
     expect(d.action).toBe("keep");

@@ -46,8 +46,8 @@ vi.mock("postgres", () => ({
 const { runCapabilityPromotionOnce } = await import("./capability-promotion.js");
 const { transitionCapability } = await import("../lib/lifecycle.js");
 
-/** Any tool with a permitted source-terms record. */
-const SLUG = "us-medical-device-check";
+/** Any tool with a permitted source-terms record that DEC-20270102-B does not cover. */
+const SLUG = "japanese-company-data";
 
 beforeAll(async () => {
   vi.stubEnv("DATABASE_URL", "postgres://unused.invalid/test");
@@ -62,8 +62,8 @@ beforeEach(async () => {
   pg = await realSchemaDb();
   await pg.query(
     `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, price_cents, avg_latency_ms,
-                               maintenance_class, is_active, visible, lifecycle_state, x402_enabled)
-     VALUES ($1, 'n', 'd', 'compliance', '{}', '{}', 10, 1000, 'free-stable-api', true, false, 'validating', false)`,
+                               maintenance_class, is_active, visible, lifecycle_state, x402_enabled, created_at)
+     VALUES ($1, 'n', 'd', 'compliance', '{}', '{}', 10, 1000, 'free-stable-api', true, false, 'validating', false, '2026-09-01')`,
     [SLUG],
   );
   for (const type of ["known_answer", "schema_check", "negative", "edge_case", "dependency_health"]) {
@@ -101,6 +101,12 @@ describe("promotion job and the moves before a first listing", { timeout: 30_000
     expect(await lifecycleEvents()).toEqual(["validating → probation: All Gate 1 checks passed"]);
     expect(await runCapabilityPromotionOnce()).toMatchObject({ outcome: "ok", promoted: [SLUG], flagged: [], raced: [] });
     expect(await state()).toEqual({ visible: true, lifecycle_state: "active" });
+  });
+
+  it("leaves a new tool to the same-day rule, which also asks for a real call", async () => {
+    await pg.query(`UPDATE capabilities SET created_at = '2027-01-02' WHERE slug = $1`, [SLUG]);
+    expect(await runCapabilityPromotionOnce()).toMatchObject({ outcome: "ok", promoted: [], flagged: [] });
+    expect(await state()).toEqual({ visible: false, lifecycle_state: "validating" });
   });
 
   it("lists a tool that was sent back to draft and validated again", async () => {

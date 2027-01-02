@@ -62,6 +62,7 @@ describe("recoverValuesFromTask", () => {
   it("handles null/empty task", () => {
     expect(recoverValuesFromTask(null, ["iban"])).toEqual({});
     expect(recoverValuesFromTask("", ["iban"])).toEqual({});
+    expect(recoverValuesFromTask({ a: 1 } as never, ["iban"])).toEqual({});
   });
 
   it("never scans past the cap, so adversarial megabyte tasks stay cheap", () => {
