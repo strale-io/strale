@@ -18,27 +18,27 @@ input_schema:
 output_schema:
   type: object
   example:
-    doi: 10.1038/nature12373
+    doi: 10.5555/example
     registration_agency: Crossref
-    title: Nanometre-scale thermometry in a living cell
+    title: An invented paper that shows what the answer looks like
     type: journal-article
-    container_title: Nature
-    publisher: Springer Science and Business Media LLC
+    container_title: Example Journal
+    publisher: Example Publisher
     authors:
-      - G. Kucsko
-      - P. C. Maurer
-    published: "2013-07-31"
-    volume: "500"
-    issue: "7460"
-    pages: 54-58
+      - J. Example
+      - J. Sample
+    published: "2026-01-01"
+    volume: "1"
+    issue: "1"
+    pages: 1-10
     issn:
-      - 0028-0836
-    referenced_by_count: 1815
-    reference_count: 30
+      - 0000-0000
+    referenced_by_count: 10
+    reference_count: 20
     abstract: null
     language: en
-    license_url: http://www.springer.com/tdm
-    url: https://doi.org/10.1038/nature12373
+    license_url: https://example.com/licence
+    url: https://doi.org/10.5555/example
   properties:
     doi:
       type: string

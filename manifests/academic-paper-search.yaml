@@ -40,22 +40,23 @@ output_schema:
   type: object
   example:
     query: large language models
-    total_results: 4370190
+    total_results: 1
     returned: 1
     papers:
-      - openalex_id: https://openalex.org/W4323655724
-        doi: https://doi.org/10.1016/j.lindif.2023.102274
-        title: ChatGPT for good? On opportunities and challenges of large language models for education
-        publication_year: 2023
-        publication_date: "2023-03-09"
+      - openalex_id: https://openalex.org/W0
+        doi: https://doi.org/10.5555/example
+        title: An invented paper that shows what the answer looks like
+        publication_year: 2026
+        publication_date: "2026-01-01"
         type: article
-        cited_by_count: 6326
+        cited_by_count: 10
         authors:
-          - Enkelejda Kasneci
-        venue: Learning and Individual Differences
-        landing_page_url: https://doi.org/10.1016/j.lindif.2023.102274
+          - Jane Example
+          - John Example
+        venue: Example Journal
+        landing_page_url: https://doi.org/10.5555/example
         is_open_access: true
-        open_access_url: https://epub.ub.uni-muenchen.de/125071/1/ChatGPT_for_Good_v3.pdf
+        open_access_url: https://example.com/paper.pdf
         abstract: null
   properties:
     query:

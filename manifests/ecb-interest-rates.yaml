@@ -13,6 +13,13 @@ input_schema:
       description: Optional description (capability requires no specific input)
 output_schema:
   type: object
+  example:
+    main_refinancing_rate: 1
+    deposit_facility_rate: 0.5
+    marginal_lending_rate: 1.5
+    effective_date: "2026-01-01"
+    currency: EUR
+    source_url: https://fred.stlouisfed.org
   properties:
     main_refinancing_rate:
       type: number

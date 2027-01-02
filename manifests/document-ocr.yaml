@@ -48,6 +48,35 @@ input_schema:
     - required: [image_urls]
 output_schema:
   type: object
+  example:
+    pages:
+      - page_number: 1
+        status: ok
+        text: |-
+          EXAMPLE INVOICE
+
+          Invoice number 0001
+          Total 100.00 EUR
+        mean_confidence: 95.5
+        word_count: 8
+    total_pages: 1
+    first_page: 1
+    last_page: 1
+    pages_processed: 1
+    pages_failed: 0
+    next_first_page: null
+    complete: true
+    mean_confidence: 95.5
+    low_confidence_pages: []
+    word_count: 8
+    languages:
+      - eng
+      - swe
+    engine: tesseract 5.3.0
+    output_files:
+      - ocr-pages-1-1.txt
+    stopped_early_reason: null
+    searchable_pdf_omitted_reason: null
   properties:
     pages:
       type: array
@@ -65,12 +94,12 @@ output_schema:
     pages_failed:
       type: integer
     next_first_page:
-      type: integer
+      type: [integer, "null"]
       description: Where the next call should start, or null when the document is finished.
     complete:
       type: boolean
     stopped_early_reason:
-      type: string
+      type: [string, "null"]
       description: time_budget when the call stopped before its window to stay inside the job time limit; null otherwise.
     mean_confidence:
       type: number
@@ -88,7 +117,7 @@ output_schema:
       type: array
       description: Names of the files attached to the job; download them from the signed URLs in the poll response.
     searchable_pdf_omitted_reason:
-      type: string
+      type: [string, "null"]
       description: Set when pages are missing from the searchable PDF (file or time limits, or pages that could not be read), naming the first page left out.
 data_source: Tesseract OCR 5 (self-hosted, Apache-2.0)
 data_source_type: computed

@@ -18,46 +18,24 @@ input_schema:
 output_schema:
   type: object
   example:
-    domain: google.com
+    domain: example.com
     claimed: false
-    category: Search Engine Company
-    trustscore: 2.3
-    star_rating: 2.3
-    company_name: Google
-    review_count: 9605
+    category: Online shop
+    trustscore: 4.2
+    star_rating: 4
+    company_name: Example Company (invented)
+    review_count: 2
     response_rate: null
     recent_reviews:
-      - date: "2025-03-06"
-        text: >-
-          I DON'T want to download chrome for Google. I am perfectly satisfied with safari and I don't need google
-          chrome. I also pay google £11.99 per month for Google premium YouTube use
-        title: I DON'T want to download chrome for Google
+      - date: "2026-01-01"
+        text: The parcel came the day after I ordered.
+        title: Fast delivery
         rating: null
-      - date: "2026-02-20"
-        text: >-
-          Google does not let you submit negative reviews against certain businesses which is silly because the whole
-          point of a review is writing about your experience.
-        title: Google does not let you submit negative reviews
+      - date: "2025-12-01"
+        text: I waited a week for an answer to my question.
+        title: Slow answer
         rating: null
-      - date: "2026-02-11"
-        text: >-
-          Stole money from my Google account. Now lying about my gaming streak. I play everyday. So how have I lost a
-          day. Didn't give me my 75 day streak prize. Encourages modern day slavery.
-        title: Stole money from my Google account
-        rating: null
-      - date: "2026-02-09"
-        text: >-
-          This review is for the Google Chrome Operating System. I have a Samsung tablet that runs this platform with
-          issues.
-        title: Chrome Operating System issues
-        rating: null
-      - date: "2026-02-04"
-        text: >-
-          Google creates exceptional products but backs them with remarkably poor support. I subscribed to Google One
-          with AI Pro for my family, yet most features don't work.
-        title: Poor support for Google One
-        rating: null
-    trustpilot_url: https://www.trustpilot.com/review/google.com
+    trustpilot_url: https://www.trustpilot.com/review/example.com
     rating_distribution: null
   properties:
     trustscore:

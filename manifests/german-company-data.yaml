@@ -37,6 +37,38 @@ input_schema:
       description: Company name for fuzzy search via /v1/autocomplete/company.
 output_schema:
   type: object
+  example:
+    company_name: Example Company (invented) GmbH
+    company_id: DE-HRB-X0000-000000
+    registration_number: HRB 000000
+    register_type: HRB
+    court: Berlin (Charlottenburg)
+    country_code: DE
+    legal_form: gmbh
+    status: active
+    is_active: true
+    registration_status: active
+    legal_situation: null
+    legal_situation_code: null
+    legal_situation_description: no liquidation or insolvency proceedings in the register data
+    legal_situation_category: normal
+    registered_address:
+      street: Example Street 1
+      postal_code: "00000"
+      city: Exampleton
+      country: DE
+      co_address: null
+    business_description: Trade in example goods.
+    industry_codes: []
+    directors:
+      - name: Jane Example
+        role: DIRECTOR
+    capital:
+      amount: 25000
+      currency: EUR
+    lei: null
+    incorporated_at: "2020-01-01"
+    terminated_at: null
   properties:
     company_name:
       type:

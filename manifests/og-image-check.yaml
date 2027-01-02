@@ -21,15 +21,12 @@ output_schema:
   example:
     og:
       alt: null
-      title: Strale — Ship AI agents faster
+      title: Example page
       width: null
       height: null
-      image_url: >-
-        https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/40c97463-fb0c-4144-aa8c-9db65573a574/id-preview-5c2a5484--51ddd28d-009f-48ba-9c99-c76ee3e05d53.lovable.app-1772307174433.png
-      description: >-
-        Your agent calls strale.do() and gets company data, compliance checks, financial validation — structured JSON
-        with audit trails. 233+ capabilities, one API key.
-    url: https://strale.dev
+      image_url: https://example.com/image.png
+      description: An invented page that shows what the answer looks like.
+    url: https://example.com
     score: 67
     issues:
       - Missing og:image:width and og:image:height
@@ -38,8 +35,7 @@ output_schema:
     twitter_card:
       alt: null
       type: summary_large_image
-      image_url: >-
-        https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/40c97463-fb0c-4144-aa8c-9db65573a574/id-preview-5c2a5484--51ddd28d-009f-48ba-9c99-c76ee3e05d53.lovable.app-1772307174433.png
+      image_url: https://example.com/image.png
     image_size_kb: 252
     recommendations:
       - Add og:image:width (1200) and og:image:height (630) for faster rendering.

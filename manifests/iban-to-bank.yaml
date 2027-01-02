@@ -16,6 +16,15 @@ input_schema:
       description: IBAN number to look up
 output_schema:
   type: object
+  example:
+    valid_iban: true
+    iban: DE89370400440532013000
+    country_code: DE
+    country_name: Germany
+    bank_code: "37040044"
+    bank_name: Commerzbank
+    bic: COBADEFFXXX
+    branch: null
   properties:
     valid_iban:
       type: boolean
