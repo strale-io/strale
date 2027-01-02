@@ -29,7 +29,7 @@ input_schema:
 output_schema:
   type: object
   example:
-    query: "00000000"
+    query: Example Company (invented) Ltd
     company_number: "00000000"
     country_code: GB
     supported_country: true

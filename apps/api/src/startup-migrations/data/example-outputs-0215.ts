@@ -71,7 +71,7 @@ export const EXAMPLE_OUTPUTS_0215: Readonly<Record<string, Record<string, unknow
     joint_liability_risk: "LOW: Payer is reliable. Pay only to one of the published accounts to avoid §109 joint liability.",
   },
   "insolvency-check": {
-    query: "00000000",
+    query: "Example Company (invented) Ltd",
     company_number: "00000000",
     country_code: "GB",
     supported_country: true,

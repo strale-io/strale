@@ -29,7 +29,7 @@ interface Port { slug: string; label: string; x: number; y: number; glyph: Glyph
 // returns a company record (handoff/_general/from-code/2026-12-24-pause-swedish-bundles.md). Then replace the first
 // line of PORTS with this one, and remove `ukRecord`:
 //   { slug: "swedish-company-data", label: "Swedish companies", x: 0.07, y: 0.2, glyph: "company", ask: "Is {org_number} an active company?", input: { org_number: "556703-7485" }, fields: ["company_name", "status", "registered_date"], src: "Bolagsverket" },
-// The UK tool's published example is a small private company, so this shows the repository's recorded answer for Tesco PLC.
+// The UK tool's published example is an invented company, so this shows the repository's recorded answer for Tesco PLC.
 const PORTS: Port[] = [
   { slug: "uk-company-data", label: "UK companies", x: 0.07, y: 0.2, glyph: "company", ask: "Is {company_number} an active company?", input: { company_number: ukRecord.company_number }, fields: ["company_name", "status", "incorporation_date"], src: "Companies House", example: ukRecord },
   { slug: "vat-validate", label: "VAT check", x: 0.16, y: 0.5, glyph: "check", ask: "Check this VAT number before we invoice.", input: { vat_number: "SE556703748501" }, fields: ["valid", "company_name", "country_code"], src: "EU VIES" },

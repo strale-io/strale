@@ -235,7 +235,7 @@ export const EXAMPLE_CALLS: Record<string, ExampleCall> = {
   "iban-to-bank": { input: { iban: "DE89370400440532013000" } },
   "id-number-validate": { input: { id_number: "121212-1212", country_code: "SE" } },
   "insolvency-check": {
-    input: { company_number: "00000000", country_code: "GB" },
+    input: { company_name: `${COMPANY} Ltd`, company_number: "00000000", country_code: "GB" },
     web: {
       [`${COMPANIES_HOUSE}/insolvency`]: {
         cases: [{
