@@ -165,8 +165,6 @@ const NARROWED_AFTER_0124 = new Map([
   ["sec-edgar-filings", "List a US listed company's SEC filings by ticker, CIK or company name, filtered by form type and date, with accession numbers, document links and SIC code."],
   // 2026-12-24: date-parse no longer takes the current year for a date without one, so the example 'March 4th' went.
   ["date-parse", "Turn ambiguous dates such as '3/4/25', '4. mars 2025' or '2025-W14' into ISO 8601, and flag the ambiguous ones."],
-  // 2026-12-23: brazilian-company-data paused (block 0181). The prefix alone would pass 160 characters, so the register's name went.
-  ["brazilian-company-data", "Currently unavailable. Look up a Brazilian company by its 14-digit CNPJ. Returns name, trade name, status, address, activity codes and partners."],
   // 2026-12-23: us-company-data-cobalt relisted; the description now says an unclear name match is charged.
   ["us-company-data-cobalt", "Look up a US company in one state's Secretary of State records by ID or name. A no-match or ambiguous answer is a completed search and is charged."],
   // 2027-01-01: weather-lookup also gives an hourly forecast.
@@ -1633,6 +1631,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0226_usBankCheckTextNumber",
       "runMigration0230_pauseHackerNewsSearch",
       "runMigration0231_narrowWhoisEndingsCopy",
+      "runMigration0232_relistBrazilianCompanyData",
     ]);
   });
 });
@@ -2557,9 +2556,10 @@ describe("startup-migrations — block identity is unique, not just the function
     // officer-pep-screen inside an every_boot block), or block 0170's, the
     // same shape for us-company-data-cobalt, block 0177's, the same shape
     // for keyword-rank-batch, block 0178's once-only relist, or block
-    // 0182's exact key per holiday tool. Block 0212 has an exact listing key
+    // 0182's exact key per holiday tool, or block 0232's exact relist key for
+    // brazilian-company-data. Block 0212 has an exact listing key
     // per openFDA tool, under 0162's name.
-    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY|HOLIDAY_RELIST_LEDGER_KEY)\}/g)];
+    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY|HOLIDAY_RELIST_LEDGER_KEY|RELIST_LEDGER_KEY_0232)\}/g)];
     const anyLedgerRead = [...src.matchAll(/FROM startup_migration_ledger WHERE /g)];
     expect(lookups.length).toBe(anyLedgerRead.length);
     expect(lookups.length).toBeGreaterThanOrEqual(2);
@@ -2597,7 +2597,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(231);
+    expect(Math.max(...numbers)).toBe(232);
   });
 });
 

@@ -1,6 +1,6 @@
 {
   "as_of": "2027-01-02",
-  "list_digest": "035a91a5f98af727",
+  "list_digest": "a8a2bcb417fc343d",
   "tools": {
     "academic-paper-search": "checking",
     "accessibility-audit": "caller_source",
@@ -26,6 +26,7 @@
     "bitcoin-address-validate": "no_source",
     "blog-post-outline": "no_source",
     "brand-mention-search": "limited",
+    "brazilian-company-data": "checking",
     "breach-exposure-check": "open_terms",
     "broken-link-check": "caller_source",
     "bulgarian-company-data": "checking",
