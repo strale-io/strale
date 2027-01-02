@@ -65,6 +65,32 @@ describe("adverse media in the assessment without a model", () => {
     expect(out.flags).toEqual([expect.objectContaining({ source_check: "adverse-media-check", severity: level })]);
   });
 
+  it.each([
+    ["unacceptable", "critical", 90], ["extreme", "critical", 90], ["Severe", "critical", 90], ["very_high", "critical", 90],
+    ["High Risk", "high", 75], ["risk level: high", "high", 75], ["elevated", "high", 75], ["medium-high", "high", 75],
+    ["moderate", "medium", 50], ["Medium risk", "medium", 50],
+  ])("'%s' from any check is a %s finding", async (sent, level, score) => {
+    const out = await assess({ "eu-ai-act-classify": { risk_level: sent, system_type: "synthetic" } });
+    expect(out).toMatchObject({ risk_level: level, risk_score: score, passed_checks: ["vat validate", "sanctions check"] });
+    expect(out.flags).toEqual([expect.objectContaining({ source_check: "eu-ai-act-classify", severity: level })]);
+  });
+
+  // "unknown" is what the token and wallet checks answer when they could not tell.
+  it.each(["unknown", "amber", "not low", "highest", 4, true, { score: 9 }])("%j as a level is for a person to read, not a pass", async (sent) => {
+    const out = await assess({ "token-security-check": { risk_level: sent, token: "synthetic" } });
+    expect(out).toMatchObject({ risk_level: "medium", risk_score: 50, passed_checks: ["vat validate", "sanctions check"] });
+    expect(out.flags).toEqual([expect.objectContaining({
+      source_check: "token-security-check", severity: "medium", recommendation: expect.stringContaining("Have a person read"),
+    })]);
+    expect(out.summary).not.toContain("No risk indicators");
+  });
+
+  it.each(["none", "minimal", "limited", "low", "Low Risk", "very low", "", null])("%j from a check that is not about news stays a pass", async (sent) => {
+    const out = await assess({ "eu-ai-act-classify": { risk_level: sent, system_type: "synthetic" } });
+    expect(out).toMatchObject({ risk_level: "none", risk_score: 0, flags: [] });
+    expect(out.passed_checks).toContain("eu ai act classify");
+  });
+
   it("without news it is a pass", async () => {
     const out = await assess({ "adverse-media-check": { risk_level: "none", total_hits: 0 } });
     expect(out).toMatchObject({ risk_level: "none", risk_score: 0, flags: [] });

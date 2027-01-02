@@ -345,15 +345,31 @@ const LEVEL_SCORES = { low: 25, medium: 50, high: 75, critical: 90 } as const;
 type Level = keyof typeof LEVEL_SCORES;
 
 /**
- * The risk a check reports about what it looked at. "low" counts for adverse
+ * What a check can write as its level, without "risk" and "level". Our own tools
+ * write none, low, medium, high, critical and unknown, and eu-ai-act-classify
+ * minimal, limited, high and unacceptable. The rest is for results from other tools.
+ */
+const REPORTED_LEVELS = new Map<string, Level | "none">([
+  ["none", "none"], ["no", "none"],
+  ...["low", "very low", "minimal", "limited", "negligible"].map((word) => [word, "low"] as const),
+  ...["medium", "moderate", "low medium", "medium low"].map((word) => [word, "medium"] as const),
+  ...["high", "elevated", "serious", "medium high"].map((word) => [word, "high"] as const),
+  ...["critical", "very high", "extreme", "severe", "unacceptable", "prohibited"].map((word) => [word, "critical"] as const),
+]);
+
+/**
+ * The risk a check reports about what it looked at; "unclear" when it gives a
+ * level that is not in the list, "unknown" included. "low" counts for adverse
  * media only, where it means that news was found (adverse-media-check.ts
  * computeRiskLevel); for an IP address or a package it is an ordinary answer.
- * Callers send results from other tools too, so the letter case does not matter.
  */
-function reportedRisk(checkName: string, result: any): Level | null {
-  const level = typeof result?.risk_level === "string" ? result.risk_level.trim().toLowerCase() : null;
-  if (level === "medium" || level === "high" || level === "critical") return level;
-  return level === "low" && /(?:^|-)adverse-media(?:-|$)/.test(checkName) ? "low" : null;
+function reportedRisk(checkName: string, result: any): Level | "unclear" | null {
+  const sent = result?.risk_level ?? "";
+  if (sent === "") return null;
+  const words = typeof sent === "string" ? sent.toLowerCase().replace(/[^a-z]+/g, " ").replace(/\b(?:risk|level)\b/g, " ").replace(/ +/g, " ").trim() : "";
+  const level = REPORTED_LEVELS.get(words) ?? "unclear";
+  if (level === "none") return null;
+  return level === "low" && !/(?:^|-)adverse-media(?:-|$)/.test(checkName) ? null : level;
 }
 
 /** Algorithmic fallback when Sonnet is unavailable */
@@ -444,6 +460,14 @@ function algorithmicAssessment(
         severity: "high",
         finding: `${checkName.replace(/-/g, " ")} validation failed`,
         recommendation: "Verify the input data is correct and retry.",
+      });
+    } else if (risk === "unclear") {
+      found.push("medium");
+      flags.push({
+        source_check: checkName,
+        severity: "medium",
+        finding: `${checkName.replace(/-/g, " ")} gave a risk level that is unknown or not recognised, so it does not count as passed`,
+        recommendation: "Have a person read this check's result before relying on it.",
       });
     } else if (risk) {
       found.push(risk);
