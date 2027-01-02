@@ -1,7 +1,10 @@
-// Catalogue filtering: search words, one job group, free/x402 toggles and a country.
+// Catalogue filtering: search words, one job group, free/x402 toggles and a country. While words are
+// typed the matches are one flat list, best first (lib/catalogue-search.ts); nothing typed is sent.
 // Reads and writes the query string so a filtered view can be linked (/tools?job=web&free=1).
 // With no filter, each job group opens at its first few tools behind a "Show all" button; any
-// filter shows every match. Toggles hidden and attributes only.
+// filter shows every match. Moves cards and toggles hidden and attributes.
+import { createCatalogueSearch, type CatalogueItem } from "../lib/catalogue-search.ts";
+
 const root = document.querySelector<HTMLElement>("[data-catalogue]");
 if (root) {
   const form = root.querySelector<HTMLFormElement>("[data-catalogue-form]")!;
@@ -15,6 +18,25 @@ if (root) {
   const count = root.querySelector<HTMLElement>("[data-count]")!;
   const empty = root.querySelector<HTMLElement>("[data-empty]")!;
   const clear = root.querySelector<HTMLButtonElement>("[data-clear]")!;
+  const results = root.querySelector<HTMLElement>("[data-results]")!;
+  const resultList = results.querySelector<HTMLElement>("ul")!;
+  const bar = count.parentElement!;
+  // Where each card belongs when no search is active, in the page's own order.
+  const homes = rows.map((row) => ({ row, list: row.parentElement! }));
+  const items = rows.map((row) => {
+    const link = row.querySelector("a")!;
+    const slug = link.getAttribute("href")!.split("/").pop()!;
+    const name = row.querySelector(".card-tool-name")!.textContent!;
+    const { description = "", category = "", geography, tags, extraText = "" } = row.dataset;
+    const searchTags: string[] = JSON.parse(tags ?? "[]");
+    return {
+      row, type: "capability" as const, slug, name, description, category,
+      geography: geography ?? null, search_tags: searchTags,
+      text: [name, slug, description, category, ...searchTags, extraText].join(" ").toLowerCase(),
+    } satisfies CatalogueItem & { row: HTMLElement };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+  const search = createCatalogueSearch(items);
+  let listed = false;
   const opened = new Set<string>();
   let job = "";
 
@@ -27,19 +49,21 @@ if (root) {
   if (!jobs.some((c) => c.dataset.job === job)) job = "";
 
   function apply() {
-    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const filtering = words.length > 0 || !!job || free.checked || x402.checked || !!country.value;
-    let n = 0;
-    for (const r of rows) {
-      const ok =
-        (!job || r.dataset.job === job) &&
-        (!free.checked || r.dataset.free === "1") &&
-        (!x402.checked || r.dataset.x402 === "1") &&
-        (!country.value || r.dataset.country === country.value) &&
-        words.every((w) => (r.dataset.search ?? "").includes(w));
-      r.hidden = !ok;
-      if (ok) n++;
-    }
+    const typed = q.value.trim();
+    const filtering = !!typed || !!job || free.checked || x402.checked || !!country.value;
+    const passes = (r: HTMLElement) =>
+      (!job || r.dataset.job === job) &&
+      (!free.checked || r.dataset.free === "1") &&
+      (!x402.checked || r.dataset.x402 === "1") &&
+      (!country.value || r.dataset.country === country.value);
+    const found = typed ? search(typed, (i) => passes(i.row)).map((i) => i.row) : rows.filter(passes);
+    const shownRows = new Set(found);
+    for (const r of rows) r.hidden = !shownRows.has(r);
+    if (typed) for (const r of found) resultList.append(r);
+    else if (listed) for (const h of homes) h.list.append(h.row);
+    listed = !!typed;
+    results.hidden = !typed || found.length === 0;
+    const n = found.length;
     for (const g of groups) {
       const shown = g.querySelectorAll("[data-list] > li:not([hidden])").length;
       g.hidden = shown === 0;
@@ -62,7 +86,15 @@ if (root) {
     history.replaceState(null, "", qs ? `?${qs}${location.hash}` : `${location.pathname}${location.hash}`);
   }
 
-  jobs.forEach((c) => c.addEventListener("click", () => { job = c.dataset.job ?? ""; apply(); }));
+  // Below the two-column width the filters sit above the list, so a search or a job tap would change
+  // nothing on screen. The page's scroll-padding keeps the count clear of the sticky header.
+  function showResults() {
+    if (!matchMedia("(max-width: 1023.98px)").matches) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bar.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
+  }
+
+  jobs.forEach((c) => c.addEventListener("click", () => { job = c.dataset.job ?? ""; apply(); showResults(); }));
   groups.forEach((g) => g.querySelector("[data-more]")?.addEventListener("click", () => {
     opened.add(g.dataset.group!);
     apply();
@@ -75,13 +107,14 @@ if (root) {
     clearTimeout(timer);
     timer = setTimeout(apply, 250);
   });
-  form.addEventListener("submit", (e) => { e.preventDefault(); apply(); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(timer); apply(); showResults(); });
   clear.addEventListener("click", () => {
     q.value = ""; job = ""; free.checked = false; x402.checked = false; country.value = "";
     apply();
     q.focus();
   });
   apply();
+  // Arriving from a search link. Back and reload keep the place the reader was at.
+  const arrival = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (params.get("q") && arrival?.type === "navigate" && !location.hash) showResults();
 }
-
-export {};

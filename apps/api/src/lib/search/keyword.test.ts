@@ -259,3 +259,16 @@ describe("misspelt country names and trailing us", () => {
     expect(index.search("malt")[0]?.item.slug).toBe("malt-recipe");
   });
 });
+
+describe("a caller's own filters", () => {
+  it("apply before the relative cutoff", () => {
+    const index = createKeywordIndex([
+      item("email-validate", "Email Validate"),
+      item("lead-enrich", "Lead Enrichment", "Adds details to a lead, such as an email address when one is known among many other things"),
+    ]);
+    expect(index.search("email validate").map((h) => h.item.slug)).toEqual(["email-validate"]);
+    expect(
+      index.search("email validate", { include: (i) => i.slug !== "email-validate" }).map((h) => h.item.slug)
+    ).toEqual(["lead-enrich"]);
+  });
+});
