@@ -177,7 +177,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
   .activity-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding-block: var(--space-12); border-bottom: var(--border-width) solid var(--border); }
   .activity-row:last-child { border-bottom: 0; }
   .activity-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .activity-record { min-height: var(--space-24); padding: 0; border: 0; background: none; font-family: inherit; text-align: start; cursor: pointer; }
+  .activity-record { min-height: var(--space-24); padding: 0; border: 0; background: none; font-family: var(--type-body-family); text-align: start; cursor: pointer; }
   .activity-row.is-credit .icon { color: var(--success); rotate: 135deg; }
   .activity-row.is-debit .icon { color: var(--text-muted); rotate: -45deg; }
   .activity-row.is-credit .activity-amount { color: var(--success); }
