@@ -135,7 +135,7 @@ export function listPaths(errorResponse: (code: string, message: string) => obje
           "400": errorResponse("invalid_request", "Send {\"max_total_price_cents\": n}, the most you accept for the whole list in euro cents."),
           "409": {
             ...errorResponse("request_in_progress", "Another list of yours is running. Wait for it or stop it, then start this one."),
-            description: "Nothing was charged. Another list is running (request_in_progress), or the price has gone up or free calls are used up since the list was priced: upload the file again (budget_exceeded).",
+            description: "Nothing was charged. Another list is running (request_in_progress), or the price has gone up or fewer free calls are left than when the list was priced: upload the file again (budget_exceeded).",
           },
         },
       },
