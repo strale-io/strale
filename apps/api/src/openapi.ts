@@ -363,7 +363,7 @@ export const openApiSpec = {
               transaction_id: { type: "string" as const, format: "uuid" },
               status: { type: "string" as const, enum: ["completed", "executing", "failed"] },
               capability_used: { type: "string" as const },
-              price_cents: { type: "integer" as const },
+              price_cents: { type: "integer" as const, description: "The price of the call. Only a completed call is charged." },
               latency_ms: { type: "integer" as const },
               wallet_balance_cents: { type: "integer" as const, description: "Remaining wallet balance (authenticated only)." },
               solution_slug: { type: "string" as const, description: "Present when a bundled check ran; the same value as capability_used." },
