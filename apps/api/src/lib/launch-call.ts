@@ -27,6 +27,7 @@ import { shouldExecuteAsync } from "./execution-routing.js";
 import { computeIdempotencyFingerprint } from "./idempotency-fingerprint.js";
 import { validateDispatchInput } from "./input-validation.js";
 import { inputForFingerprint } from "./never-persist-inputs.js";
+import { readJsonWithLimit } from "./resource-limits.js";
 import { getSystemUserId } from "./test-runner.js";
 import { computeFreshnessGrade } from "./trust-grade.js";
 
@@ -109,7 +110,7 @@ export async function makeLaunchCall(slug: string): Promise<LaunchCallResult> {
       // A customer would have stopped waiting here, so a late answer is a failure.
       const response = await Promise.race([app.request("/", { method: "POST" }), late]);
       if (!response) return refused(`no answer within ${timeoutMs / 1000} seconds`);
-      const body = (await response.json().catch(() => null)) as
+      const body = (await readJsonWithLimit(response).catch(() => null)) as
         | { result?: { transaction_id?: string }; details?: { transaction_id?: string; error?: string }; message?: string }
         | null;
       const transactionId = body?.result?.transaction_id ?? body?.details?.transaction_id ?? null;

@@ -171,6 +171,8 @@ a solution waited for.
   as customer use. A failed one is tried again after an hour, at most four times a day.
 - **Off sale** when the same test fails twice in a row. One alert says which test. It
   comes back by itself on new evidence. A stop in our own test machinery does not count.
+- **How fast it is gone:** a call is refused at once. The public list and the x402
+  catalogue follow within a minute, search and the MCP server within ten.
 - **Not covered:** tools created before 2 January 2027 (except the 15 that were waiting
   then), tools taken off or held for any other reason, tools without scheduled tests
   (`paid_prepaid`) and manual-review maintenance classes. Those keep the older job or

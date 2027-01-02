@@ -68,6 +68,13 @@ const REVIEWED_NOT_DECIDING = new Set([
   // exactly what the floor exists to assess.
   "lib/quality-floor.ts",
   "jobs/capability-promotion.ts",
+  // The same kind of WRITE for new tools (DEC-20270102-B): from the hidden state
+  // onboarding leaves to 'active'. The rule names states only to pick which
+  // hidden rows it may look at; no request path reads it.
+  "lib/same-day-launch.ts",
+  // Picks which tests of a waiting new tool run sooner. It runs tests, and never
+  // says whether a tool may be served.
+  "jobs/test-scheduler.ts",
   "jobs/fix-lifecycle-anomalies.ts",
   // WP10: selects rows in 'hook_failed' to re-run the onboarding hook, and on
   // success moves them to 'draft'. A WRITE of a lifecycle transition, like the
