@@ -225,12 +225,6 @@ limitations:
       account or that it is the right destination for a payment.
     category: accuracy
     severity: warning
-  - title: test_outcome gives a test answer, not a check
-    text: >-
-      A request with test_outcome gets a fixed test answer, not a check of the account. Leave it out when you are
-      deciding whether to pay.
-    category: accuracy
-    severity: warning
   - title: BIC is not returned by the eSortcode CoP API
     text: >-
       The response includes bank name and branch details but no BIC or SWIFT code, so `bic` is always

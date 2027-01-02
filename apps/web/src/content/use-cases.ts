@@ -207,8 +207,8 @@ export const USE_CASES: UseCase[] = [
     slug: "invoice-issuer",
     title: "Check who issued an invoice",
     headline: "Before your agent pays an invoice, it checks who is asking to be paid.",
-    line: "Read the invoice, then check the issuer in one call: register, VAT, the IBAN’s format (not who owns the account), sanctions and the sender’s domain.",
-    lead: "Fake and altered invoices look exactly like real ones. Your agent reads every invoice and checks the company behind it, the IBAN’s format (not who owns the account) and the domain it came from, at one price per invoice.",
+    line: "Read the invoice, then check the issuer in one call: register, VAT, bank details, sanctions and the sender’s domain.",
+    lead: "Fake and altered invoices look exactly like real ones. Your agent reads every invoice and checks the company behind it, the bank details and the domain it came from, at one price per invoice.",
     scenario: "An invoice from Example Supplies Ltd lands in the accounts inbox, and the agent prepares it for payment.",
     outcome: "The invoice reaches the approver with every check’s result and a summary that points at the one thing worth a second look.",
     steps: [

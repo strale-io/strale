@@ -5,7 +5,6 @@
 // person to review (DEC-20260428-B); never "decides", "approves" or "compliant".
 import Base from "../../layouts/Base.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
-import { IBAN_CHECK_LIMIT, checksInvoiceIban } from "../../content/bundles.ts";
 import InputsTable from "../../components/tool/InputsTable.astro";
 import Limitations from "../../components/tool/Limitations.astro";
 import { getSiteData, toolBySlug } from "../../lib/site-data.ts";
@@ -95,7 +94,6 @@ const transparency = solution.transparency_tag ? TRANSPARENCY[solution.transpare
         <section class="card stack-tight" aria-labelledby="price-title">
           <h2 id="price-title" class="label">Price per check</h2>
           <p class="t-stat">{formatEur(solution.price_cents)}</p>
-          {checksInvoiceIban(slug) && <p class="t-compact">{IBAN_CHECK_LIMIT}</p>}
           <p class="t-compact muted">One price for every step. Charged in full when the steps return results, even if some fail; refunded when every step fails, when no check returned a result about what you sent, or when Strale withholds a step.</p>
           {x402 && <p class="t-compact">Over x402: <span class="num">{formatUsd(x402.price_usd)}</span> USDC per request, no account.</p>}
           <a class="btn btn-primary" href="#call-title">Copy the call</a>

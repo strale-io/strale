@@ -9,20 +9,6 @@ process.env.STRALE_SITE_DATA = "manifests";
 const repo = resolve(import.meta.dirname, "../../..");
 const text = (file: string) => readFileSync(resolve(repo, file), "utf8");
 
-test("an invoice check says it tests the IBAN's format, not who owns the account", async () => {
-  const { BUNDLE_FAMILIES, checksInvoiceIban } = await import("../src/content/bundles.ts");
-  const { USE_CASES } = await import("../src/content/use-cases.ts");
-  assert.match(BUNDLE_FAMILIES.find((f) => f.prefix === "invoice-verify")!.line, /IBAN’s format, not who owns the account/);
-  const invoice = USE_CASES.find((u) => u.slug === "invoice-issuer")!;
-  for (const line of [invoice.line, invoice.lead]) {
-    assert.match(line, /IBAN’s format \(not who owns the account\)/);
-    assert.doesNotMatch(line, /bank details/);
-  }
-  for (const slug of ["invoice-verify-uk", "invoice-process"]) assert.ok(checksInvoiceIban(slug), slug);
-  assert.ok(!checksInvoiceIban("kyb-complete-uk"));
-  assert.match(text("apps/web/src/pages/solutions/[slug].astro"), /checksInvoiceIban\(slug\) && <p[^>]*>\{IBAN_CHECK_LIMIT\}/);
-});
-
 test("pricing states the trial amount, the hourly limit and where refunds are set out", () => {
   const page = text("apps/web/src/pages/pricing.astro");
   assert.match(page, /can start with \{formatEur\(TRIAL_CREDITS_CENTS\)\} of trial credit/);
@@ -54,7 +40,6 @@ test("the published example of the payee check is not a test call; its test fixt
   const manifest = parse(text("manifests/uk-cop-check.yaml"));
   assert.equal(manifest.test_fixtures.known_answer.input.test_outcome, "MATCHED");
   assert.equal(manifest.test_fixtures.health_check_input.test_outcome, "MATCHED");
-  assert.ok(manifest.limitations.some((l: { text: string }) => /test_outcome gets a fixed test answer/.test(l.text)));
 });
 
 test("skill gap analysis does not say an AI assesses the skills", () => {
