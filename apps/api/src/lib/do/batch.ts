@@ -64,6 +64,7 @@ import {
 import { spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
 import { PAGE_SPEED_MIN_TIMEOUT_SECONDS, PAGE_SPEED_RUNS_PER_CALLER } from "./timeout.js";
+import { CALL_OPTION_KEYS } from "./call-options.js";
 import { envelopeKeysIn } from "./envelope-keys.js";
 import { CallAlreadyClosedError, confirmedEnd, stillOpen } from "./late-call.js";
 import { assertNoFilesOffAsyncPath } from "../jobs/files.js";
@@ -128,7 +129,7 @@ export function computeBatchFingerprint(slug: string, inputs: Record<string, unk
   return createHash("sha256").update(JSON.stringify(canonical)).digest("hex");
 }
 
-const DO_BODY_KEYS = new Set(["task", "capability_slug", "inputs", "max_price_cents", "max_total_price_cents", "dry_run"]);
+const DO_BODY_KEYS = new Set(["task", "capability_slug", "inputs", ...CALL_OPTION_KEYS]);
 
 /**
  * Validate one item's inputs with the same rules /v1/do applies to a single

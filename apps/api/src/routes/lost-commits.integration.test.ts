@@ -106,7 +106,9 @@ describeMaybe("a call whose last commit succeeds without us hearing it", () => {
   let payment = "";
   let before = 0;
   beforeEach(async () => {
-    // A key of its own per test: the routes limit reads per key and second, and these tests are quicker than that.
+    // The routes limit reads per second, and these tests are quicker than that. A new key is not enough:
+    // an account's first key shares the account's count.
+    (await import("../lib/rate-limit.js")).__resetRateLimitsForTests();
     apiKey = newKey();
     await db.update(users).set({ apiKeyHash: hashApiKey(apiKey), keyPrefix: getKeyPrefix(apiKey) }).where(eq(users.id, userId));
     payment = `lost-payment-${randomUUID()}`;
