@@ -83,6 +83,21 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   // 2027-01-02 (Petter: "Stop it and ask", DEC-20270102-G; hacker-news-search).
   // Recorded in VENDOR_TERMS_RECORDS below.
   ["hn.algolia.com", "Hacker News: Y Combinator's terms bar commercial use unless expressly authorized, and no authorization is on record"],
+  // 2027-01-02 (Petter: "Stop them and ask", DEC-20270102-H; whois-lookup and
+  // domain-age-check). Queried over port 43, or through the RDAP base IANA
+  // lists, so none appears as a URL in our code: lib/rdap/stopped-endings.ts
+  // refuses the endings. Recorded in VENDOR_TERMS_RECORDS below.
+  ["whois.nic.uk", "Nominet (.uk): its terms bar copying or transmission for commercial purposes without permission"],
+  ["rdap.nominet.uk", "Nominet (.uk): its terms bar copying or transmission for commercial purposes without permission"],
+  ["whois.norid.no", "Norid (.no): its terms forbid all commercial use of lookup data"],
+  ["rdap.norid.no", "Norid (.no): its terms forbid all commercial use of lookup data"],
+  ["whois.nic.fr", "Afnic (.fr): its terms forbid reproduction or use of the database without express permission"],
+  ["rdap.nic.fr", "Afnic (.fr): its terms forbid reproduction or use of the database without express permission"],
+  ["whois.registro.br", "Nic.br (.br): its terms forbid distribution, commercialization and reproduction"],
+  ["rdap.registro.br", "Nic.br (.br): its terms forbid distribution, commercialization and reproduction"],
+  ["whois.nic.biz", "GoDaddy Registry (.biz): its terms forbid copying, dissemination or other use without permission"],
+  ["rdap.nic.biz", "GoDaddy Registry (.biz): its terms forbid copying, dissemination or other use without permission"],
+  ["whois.verisign-grs.com", "Verisign (.com, .net): its WHOIS notice forbids repackaging or dissemination without written consent; its RDAP service has no such line"],
 ]);
 
 /** Every prohibited host named in `text` as a URL (scheme://host). */

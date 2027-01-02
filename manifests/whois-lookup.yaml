@@ -3,7 +3,7 @@
 
 slug: whois-lookup
 name: "WHOIS Lookup"
-description: "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record."
+description: "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record. Not for .uk, .no, .fr, .br or .biz domains."
 category: web-intelligence
 cost_class: free_unlimited
 quota_window: none
@@ -16,7 +16,7 @@ input_schema:
   properties:
     domain:
       type: string
-      description: Domain name (e.g. example.com)
+      description: Domain name (e.g. example.com). Domains under .uk, .no, .fr, .br or .biz are not covered.
 output_schema:
   type: object
   example:
@@ -106,14 +106,15 @@ limitations:
   - title: Only TLDs with a known registry server
     text: >-
       Only the domain's own registry is asked: its RDAP service for .com, .net, .org, .info, .ai, .dev,
-      .app, .in and .sg, and its WHOIS server for .io, .us, .biz, .ca, .br, .au, .jp, .hk and many
-      European country endings, including .se, .de, .uk and .eu. A domain under any other ending, such as
-      .co, is refused and not billed.
+      .app, .in and .sg, and its WHOIS server for .io, .us, .ca, .au, .jp, .hk and many European country
+      endings, including .se, .de and .eu. A domain under any other ending, such as .co, is refused and
+      not billed. That includes .uk, .no, .fr, .br and .biz, and names below them such as .co.uk and
+      .com.br: their registries' terms do not allow paid lookups.
     category: coverage
     severity: info
     workaround: >-
       For another ending, domain-age-check gives the creation date if the registry has an RDAP service.
-      Neither tool can look up .co; use its registry's own lookup page.
+      Neither tool can look up .co, .uk, .no, .fr, .br or .biz; use the registry's own lookup page.
   - title: Redacted registrations have limited owner information
     text: >-
       This is not a way to find a domain's owner. RDAP answers leave out all contact details, and in
@@ -129,7 +130,7 @@ data_access:
   upstream_vendor: the domain's own registry
   checks: pending
   checks_note: >-
-    Pending DQ-56: one query per call to the domain's own registry, over its official RDAP or WHOIS service. The six
-    RDAP registries' terms allow single lookups for lawful purposes and do not address passing the answer on in a paid
-    API; Google's (.dev, .app) can be read as barring it. The published terms of the .uk, .no, .fr, .br and .biz
-    registries bar commercial use or reproduction. Each has a row in lib/vendor-terms.data.json.
+    One query per call to the domain's own registry, over its official RDAP or WHOIS service. The six RDAP registries'
+    terms allow single lookups for lawful purposes and do not address passing the answer on in a paid API; Petter
+    accepted them (DEC-20270102-D, DQ-56). The .uk, .no, .fr, .br and .biz registries' terms bar commercial use or
+    reproduction, so they are not asked (DEC-20270102-H). Each has a row in lib/vendor-terms.data.json.

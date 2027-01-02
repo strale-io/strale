@@ -81,7 +81,7 @@ const FALLBACK_EXAMPLES: Record<string, Example[]> = {
   "url-to-markdown":  [{ slug: "web-extract", description: "Extract structured data from any web page" }, { slug: "meta-extract", description: "Extract Open Graph, title, and structured data" }, { slug: "screenshot-url", description: "Take a screenshot of any web page" }],
   "email-validate":   [{ slug: "domain-reputation", description: "Assess domain trust and reputation signals" }, { slug: "mx-lookup", description: "Mail server lookup for deliverability" }, { slug: "pep-check", description: "Screen against politically exposed persons lists" }],
   "iban-validate":    [{ slug: "vat-validate", description: "Validate EU VAT numbers via VIES" }, { slug: "swift-validate", description: "Validate SWIFT/BIC codes" }, { slug: "sanctions-check", description: "Screen against global sanctions lists" }],
-  "dns-lookup":       [{ slug: "whois-lookup", description: "WHOIS registration data for domains under common TLDs" }, { slug: "ssl-check", description: "SSL certificate validity and details" }, { slug: "domain-reputation", description: "Domain trust signals and reputation" }],
+  "dns-lookup":       [{ slug: "whois-lookup", description: "WHOIS registration data for domains under common TLDs (not .uk, .no, .fr, .br or .biz)" }, { slug: "ssl-check", description: "SSL certificate validity and details" }, { slug: "domain-reputation", description: "Domain trust signals and reputation" }],
   "json-repair":      [{ slug: "json-schema-validate", description: "Validate JSON against a schema" }, { slug: "xml-to-json", description: "Convert XML to structured JSON" }, { slug: "csv-to-json", description: "Parse CSV to JSON array" }],
 };
 

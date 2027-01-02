@@ -1,4 +1,4 @@
-import { inputRefusal } from "../lib/capability-refusal.js";
+import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { createConnection } from "node:net";
 import { MAX_WHOIS_RESPONSE_BYTES, ResourceLimitError, createCappedTextSink } from "../lib/resource-limits.js";
@@ -16,7 +16,7 @@ import { WHOIS_SERVERS } from "./lib/whois-servers.js";
 
 /** Endings whose WHOIS reply this parser reads a date from (or that publish none, see below). */
 const WHOIS_FALLBACK_TLDS = new Set([
-  "com", "net", "org", "io", "se", "no", "dk", "fi", "de", "fr", "nl", "uk", "eu", "ch", "at", "be", "ai",
+  "org", "io", "se", "dk", "fi", "de", "nl", "eu", "ch", "at", "be", "ai",
 ]);
 
 function transportFailure(error: unknown): string {
@@ -221,7 +221,7 @@ registerCapability("domain-age-check", async (input: CapabilityInput) => {
     throw inputRefusal(
       "'domain' must be a domain name such as example.com; an ending on its own, an IP address or other text has no registration date.",
       "domain",
-      "Send 'domain' as a registrable domain such as example.com or example.co.uk.",
+      "Send 'domain' as a registrable domain such as example.com or example.com.au.",
     );
   }
 
@@ -236,6 +236,8 @@ registerCapability("domain-age-check", async (input: CapabilityInput) => {
   try {
     rdapBase = await getRdapBase(tld);
   } catch (error) {
+    // The registry does not allow our use: no route to it may be tried.
+    if (error instanceof CapabilityRefusalError) throw error;
     // degraded-ok: the failure is kept in rdapFailure; WHOIS answers in its place, or the call throws carrying it.
     rdapFailure = `RDAP bootstrap data.iana.org failed: ${transportFailure(error)}`;
   }

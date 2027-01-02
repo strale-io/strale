@@ -63,6 +63,8 @@ const bootstrap = (services: Array<[string[], string[]]>) =>
 const rdap = (body: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/rdap+json" } });
 const COM_SERVICE: Array<[string[], string[]]> = [[["com"], ["https://rdap.registry.example/"]]];
+// .org has both an RDAP service and a WHOIS server to fall back to.
+const ORG_SERVICE: Array<[string[], string[]]> = [[["org"], ["https://rdap.registry.example/"]]];
 const XYZ_SERVICE: Array<[string[], string[]]> = [[["xyz"], ["https://rdap.registry.example/"]]];
 const responseWithCancellation = (status: number) => {
   const cancel = vi.fn();
@@ -84,7 +86,7 @@ describe("domain-age-check RDAP precedence and WHOIS fallback", () => {
   it("uses a registration event and registrar vCard from RDAP", async () => {
     vi.setSystemTime(new Date("2026-01-02T00:00:00Z"));
     state.fetch
-      .mockResolvedValueOnce(bootstrap(COM_SERVICE))
+      .mockResolvedValueOnce(bootstrap(ORG_SERVICE))
       .mockResolvedValueOnce(rdap({
         events: [
           { eventAction: "registration", eventDate: "2025-01-02T00:00:00Z" },
@@ -93,7 +95,7 @@ describe("domain-age-check RDAP precedence and WHOIS fallback", () => {
         entities: [{ roles: ["registrar"], handle: "HANDLE", vcardArray: ["vcard", [["fn", {}, "text", "RDAP Registrar"]]] }],
       }));
 
-    const result = await execute({ domain: "example.com" });
+    const result = await execute({ domain: "example.org" });
     expect(result.provenance).toMatchObject({ source: "rdap", upstream: "rdap.registry.example" });
     expect(result.output).toMatchObject({ age_days: 365, registrar: "RDAP Registrar", expiry_date: "2027-01-02" });
     expect(state.whoisConnections).toBe(0);
@@ -101,8 +103,8 @@ describe("domain-age-check RDAP precedence and WHOIS fallback", () => {
 
   it("treats RDAP 404 as a successful not-registered answer and cancels its body", async () => {
     const notFound = responseWithCancellation(404);
-    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(notFound.response);
-    const result = await execute({ domain: "available.com" });
+    state.fetch.mockResolvedValueOnce(bootstrap(ORG_SERVICE)).mockResolvedValueOnce(notFound.response);
+    const result = await execute({ domain: "available.org" });
     expect(result.provenance.source).toBe("rdap");
     expect(result.output).toMatchObject({ age_days: null, risk_indicator: "unknown" });
     expect(result.output.note).toContain("not registered");
@@ -114,31 +116,31 @@ describe("domain-age-check RDAP precedence and WHOIS fallback", () => {
     ["HTTP 503", () => rdap({}, 503)],
     ["timeout", () => Promise.reject(new DOMException("request timed out", "TimeoutError"))],
   ])("falls back to WHOIS after an RDAP %s", async (_label, answer) => {
-    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockImplementationOnce(answer);
-    const result = await execute({ domain: "example.com" });
-    expect(result.provenance).toMatchObject({ source: "whois", upstream: "whois.verisign-grs.com" });
+    state.fetch.mockResolvedValueOnce(bootstrap(ORG_SERVICE)).mockImplementationOnce(answer);
+    const result = await execute({ domain: "example.org" });
+    expect(result.provenance).toMatchObject({ source: "whois", upstream: "whois.publicinterestregistry.org" });
     expect(result.output.registrar).toBe("WHOIS Registrar");
   });
 
   it("cancels an unread RDAP error body before WHOIS fallback", async () => {
     const unavailable = responseWithCancellation(503);
-    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(unavailable.response);
-    const result = await execute({ domain: "example.com" });
+    state.fetch.mockResolvedValueOnce(bootstrap(ORG_SERVICE)).mockResolvedValueOnce(unavailable.response);
+    const result = await execute({ domain: "example.org" });
     expect(result.provenance.source).toBe("whois");
     expect(unavailable.cancel).toHaveBeenCalledOnce();
   });
 
   it("goes straight to WHOIS when the bootstrap has no TLD entry", async () => {
     state.fetch.mockResolvedValueOnce(bootstrap([]));
-    const result = await execute({ domain: "example.com" });
-    expect(result.provenance).toMatchObject({ source: "whois", upstream: "whois.verisign-grs.com" });
+    const result = await execute({ domain: "example.org" });
+    expect(result.provenance).toMatchObject({ source: "whois", upstream: "whois.publicinterestregistry.org" });
     expect(state.fetch).toHaveBeenCalledTimes(1);
   });
 
   it("still succeeds through WHOIS when the bootstrap fetch fails", async () => {
     state.fetch.mockRejectedValueOnce(new Error("request timed out"));
-    const result = await execute({ domain: "example.com" });
-    expect(result.provenance).toMatchObject({ source: "whois", upstream: "whois.verisign-grs.com" });
+    const result = await execute({ domain: "example.org" });
+    expect(result.provenance).toMatchObject({ source: "whois", upstream: "whois.publicinterestregistry.org" });
   });
 
   it("refuses, unbilled, a TLD with neither an RDAP service nor a WHOIS server", async () => {
@@ -176,22 +178,22 @@ describe("domain-age-check RDAP precedence and WHOIS fallback", () => {
   });
 
   it("names both public registry paths and the reset without sanitizer masking", async () => {
-    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(rdap({}, 503));
+    state.fetch.mockResolvedValueOnce(bootstrap(ORG_SERVICE)).mockResolvedValueOnce(rdap({}, 503));
     state.whoisMode = "reset";
-    const error = await execute({ domain: "example.com" }).catch((caught) => caught as Error);
+    const error = await execute({ domain: "example.org" }).catch((caught) => caught as Error);
     expect(error.message).toContain("RDAP registry rdap.registry.example failed: HTTP 503");
-    expect(error.message).toContain("WHOIS registry whois.verisign-grs.com failed: connection reset");
+    expect(error.message).toContain("WHOIS registry whois.publicinterestregistry.org failed: connection reset");
     expect(error.message).not.toMatch(/ECONN|ETIMEDOUT/);
     expect(sanitizeFailureReason(error.message)).not.toBe("Service temporarily unreachable");
   });
 
   it("caches the IANA bootstrap for 24 hours across calls", async () => {
     state.fetch
-      .mockResolvedValueOnce(bootstrap(COM_SERVICE))
+      .mockResolvedValueOnce(bootstrap(ORG_SERVICE))
       .mockResolvedValueOnce(rdap({}, 404))
       .mockResolvedValueOnce(rdap({}, 404));
-    await execute({ domain: "one.com" });
-    await execute({ domain: "two.com" });
+    await execute({ domain: "one.org" });
+    await execute({ domain: "two.org" });
     expect(state.fetch).toHaveBeenCalledTimes(3);
     expect(state.fetch.mock.calls.filter(([url]) => String(url).includes("dns.json"))).toHaveLength(1);
   });
@@ -202,17 +204,17 @@ describe("domain-age-check RDAP precedence and WHOIS fallback", () => {
     state.fetch.mockReturnValueOnce(pending)
       .mockResolvedValueOnce(rdap({}, 404))
       .mockResolvedValueOnce(rdap({}, 404));
-    const first = execute({ domain: "one.com" });
-    const second = execute({ domain: "two.com" });
+    const first = execute({ domain: "one.org" });
+    const second = execute({ domain: "two.org" });
     expect(state.fetch).toHaveBeenCalledTimes(1);
-    release(bootstrap(COM_SERVICE));
+    release(bootstrap(ORG_SERVICE));
     await Promise.all([first, second]);
     expect(state.fetch.mock.calls.filter(([url]) => String(url).includes("dns.json"))).toHaveLength(1);
   });
 
   it("names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window", async () => {
     state.fetch.mockRejectedValueOnce(new Error("request timed out"));
-    await execute({ domain: "one.com" });
+    await execute({ domain: "one.org" });
     await expect(execute({ domain: "example.xyz" })).rejects.toThrow(
       "RDAP bootstrap data.iana.org failed: timeout",
     );
@@ -222,32 +224,32 @@ describe("domain-age-check RDAP precedence and WHOIS fallback", () => {
   it("does not refetch a failed bootstrap just before 60 seconds", async () => {
     vi.useFakeTimers();
     state.fetch.mockRejectedValueOnce(new Error("request timed out"));
-    await execute({ domain: "one.com" });
+    await execute({ domain: "one.org" });
     await vi.advanceTimersByTimeAsync(59_900);
-    await execute({ domain: "two.com" });
+    await execute({ domain: "two.org" });
     expect(state.fetch).toHaveBeenCalledTimes(1);
   });
 
   it("retries a failed bootstrap after 60 seconds", async () => {
     vi.useFakeTimers();
     state.fetch.mockRejectedValueOnce(new Error("request timed out"));
-    await execute({ domain: "one.com" });
+    await execute({ domain: "one.org" });
     expect(state.fetch).toHaveBeenCalledTimes(1);
 
     await vi.advanceTimersByTimeAsync(60_000);
-    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(rdap({}, 404));
-    await execute({ domain: "two.com" });
+    state.fetch.mockResolvedValueOnce(bootstrap(ORG_SERVICE)).mockResolvedValueOnce(rdap({}, 404));
+    await execute({ domain: "two.org" });
     expect(state.fetch.mock.calls.filter(([url]) => String(url).includes("dns.json"))).toHaveLength(2);
   });
 
   it("refuses an oversized RDAP body cleanly", async () => {
     const oversized = JSON.stringify({ filler: "x".repeat(300 * 1024) });
-    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(new Response(oversized));
+    state.fetch.mockResolvedValueOnce(bootstrap(ORG_SERVICE)).mockResolvedValueOnce(new Response(oversized));
     state.whoisMode = "reset";
-    const error = await execute({ domain: "example.com" }).catch((caught) => caught as Error);
+    const error = await execute({ domain: "example.org" }).catch((caught) => caught as Error);
     expect(error.message).toContain("RDAP registry rdap.registry.example failed");
     expect(error.message).toContain("response too large");
-    expect(error.message).toContain("WHOIS registry whois.verisign-grs.com failed: connection reset");
+    expect(error.message).toContain("WHOIS registry whois.publicinterestregistry.org failed: connection reset");
   });
 });
 
@@ -290,13 +292,13 @@ describe("domain-age-check upstream failures (row 27)", () => {
   describe("a registry's 429 names a wait, and the WHOIS half fails", () => {
     const limited = (retryAfter: string) => new Response("{}", { status: 429, headers: { "retry-after": retryAfter } });
     const rdapLimited = (retryAfter: string) =>
-      state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(limited(retryAfter));
+      state.fetch.mockResolvedValueOnce(bootstrap(ORG_SERVICE)).mockResolvedValueOnce(limited(retryAfter));
 
     it.each([["reset"], ["text"]] as const)("longer than the rail's retry waits: WHOIS alone is asked again (%s)", async (mode) => {
       rdapLimited("120");
       state.whoisText = "";
       state.whoisNext = [mode];
-      const { output } = await execute({ domain: "example.com" });
+      const { output } = await execute({ domain: "example.org" });
       expect(output).toMatchObject({ created_date: "2000-01-02" });
       expect(state.whoisConnections).toBe(2);
       // The registry that asked for 120 seconds was not asked again.
@@ -308,7 +310,7 @@ describe("domain-age-check upstream failures (row 27)", () => {
       state.whoisMode = "reset";
       const error = await withCallCost(async () => {
         setCostDeadline(5_000);
-        return execute({ domain: "example.com" }).catch((caught) => caught);
+        return execute({ domain: "example.org" }).catch((caught) => caught);
       }, 1);
       expectUnbilledUpstream(error, true);
       expect(state.whoisConnections).toBe(1);
@@ -317,7 +319,7 @@ describe("domain-age-check upstream failures (row 27)", () => {
     it("asks WHOIS twice at most, and the rail still sees the registry's wait", async () => {
       rdapLimited("120");
       state.whoisMode = "reset";
-      const error = await execute({ domain: "example.com" }).catch((caught) => caught);
+      const error = await execute({ domain: "example.org" }).catch((caught) => caught);
       expectUnbilledUpstream(error, true);
       expect(state.whoisConnections).toBe(2);
       expect(retryAfterOf(error as Error)).toBe("120");
@@ -330,7 +332,7 @@ describe("domain-age-check upstream failures (row 27)", () => {
       rdapLimited(wait);
       state.whoisMode = mode;
       state.whoisText = text;
-      const error = await execute({ domain: "example.com" }).catch((caught) => caught);
+      const error = await execute({ domain: "example.org" }).catch((caught) => caught);
       expectUnbilledUpstream(error, true);
       expect(state.whoisConnections).toBe(1);
       expect(retryAfterOf(error as Error)).toBe(wait);
@@ -338,9 +340,9 @@ describe("domain-age-check upstream failures (row 27)", () => {
   });
 
   it("throws unbilled when RDAP fails and the WHOIS connection resets", async () => {
-    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(rdap({}, 503));
+    state.fetch.mockResolvedValueOnce(bootstrap(ORG_SERVICE)).mockResolvedValueOnce(rdap({}, 503));
     state.whoisMode = "reset";
-    const error = await execute({ domain: "example.com" }).catch((caught) => caught);
+    const error = await execute({ domain: "example.org" }).catch((caught) => caught);
     expectUnbilledUpstream(error, true);
   });
 
@@ -348,7 +350,7 @@ describe("domain-age-check upstream failures (row 27)", () => {
     state.fetch.mockResolvedValueOnce(bootstrap([]));
     state.whoisMode = "text";
     state.whoisText = "";
-    const error = await execute({ domain: "example.com" }).catch((caught) => caught);
+    const error = await execute({ domain: "example.org" }).catch((caught) => caught);
     expectUnbilledUpstream(error, true);
     expect((error as Error).message).toContain("empty reply");
   });
@@ -357,7 +359,7 @@ describe("domain-age-check upstream failures (row 27)", () => {
     state.fetch.mockResolvedValueOnce(bootstrap([]));
     state.whoisMode = "text";
     state.whoisText = "WHOIS LIMIT EXCEEDED - SEE WWW.REGISTRY.EXAMPLE/WHOIS FOR DETAILS\r\n";
-    const error = await execute({ domain: "example.com" }).catch((caught) => caught);
+    const error = await execute({ domain: "example.org" }).catch((caught) => caught);
     expectUnbilledUpstream(error, true);
     expect((error as Error).message).toContain("rate limited");
   });
@@ -365,8 +367,8 @@ describe("domain-age-check upstream failures (row 27)", () => {
   it("throws unbilled, not retryable, when the WHOIS reply carries no creation date", async () => {
     state.fetch.mockResolvedValueOnce(bootstrap([]));
     state.whoisMode = "text";
-    state.whoisText = "Domain Name: EXAMPLE.COM\r\nRegistrar: WHOIS Registrar\r\nName Server: NS1.EXAMPLE.COM\r\n";
-    const error = await execute({ domain: "example.com" }).catch((caught) => caught);
+    state.whoisText = "Domain Name: EXAMPLE.ORG\r\nRegistrar: WHOIS Registrar\r\nName Server: NS1.EXAMPLE.ORG\r\n";
+    const error = await execute({ domain: "example.org" }).catch((caught) => caught);
     expectUnbilledUpstream(error, false);
     expect((error as Error).message).toContain("the reply carried no creation date");
   });
@@ -374,14 +376,14 @@ describe("domain-age-check upstream failures (row 27)", () => {
   it("keeps the not-registered WHOIS answer exactly as before (real negative)", async () => {
     state.fetch.mockResolvedValueOnce(bootstrap([]));
     state.whoisMode = "text";
-    state.whoisText = 'No match for "AVAILABLE.COM".\r\n>>> Last update of whois database: 2026-11-11T00:00:00Z <<<\r\n';
-    const result = await execute({ domain: "available.com" });
+    state.whoisText = 'No match for "AVAILABLE.ORG".\r\n>>> Last update of whois database: 2026-11-11T00:00:00Z <<<\r\n';
+    const result = await execute({ domain: "available.org" });
     expect(result.output).toEqual({
-      domain: "available.com", age_days: null, age_years: null, created_date: null,
+      domain: "available.org", age_days: null, age_years: null, created_date: null,
       registrar: null, expiry_date: null, is_new: null, risk_indicator: "unknown",
       note: "Domain is not registered according to the registry WHOIS service",
     });
-    expect(result.provenance).toMatchObject({ source: "whois", upstream: "whois.verisign-grs.com" });
+    expect(result.provenance).toMatchObject({ source: "whois", upstream: "whois.publicinterestregistry.org" });
     expect(outcomeFromOutput("domain-age-check", result.output)).toMatchObject({ billable: true });
   });
 
@@ -490,10 +492,10 @@ describe("domain-age-check input forms (failed-calls review, 2026-12-21)", () =>
   });
 
   it("keeps a two-part ending", async () => {
-    state.fetch.mockResolvedValueOnce(bootstrap([[["uk"], ["https://rdap.registry.example/"]]]))
+    state.fetch.mockResolvedValueOnce(bootstrap([[["au"], ["https://rdap.registry.example/"]]]))
       .mockResolvedValueOnce(rdap({ events: [{ eventAction: "registration", eventDate: "2025-01-02T00:00:00Z" }] }));
-    await execute({ domain: "www.shop.example.co.uk" });
-    expect(String(state.fetch.mock.calls[1]?.[0])).toMatch(/\/domain\/example\.co\.uk$/);
+    await execute({ domain: "www.shop.example.com.au" });
+    expect(String(state.fetch.mock.calls[1]?.[0])).toMatch(/\/domain\/example\.com\.au$/);
   });
 
   it.each(["co.uk", "com", "192.0.2.1", "not a domain"])("%j is refused, uncharged, and asks nobody", async (typed) => {
@@ -507,6 +509,41 @@ describe("domain-age-check input forms (failed-calls review, 2026-12-21)", () =>
     state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(rdap({ events: [{ eventAction: "registration", eventDate: "2025-01-02T00:00:00Z" }] }));
     const result = await execute({ domain: "", url: "https://example.com/" });
     expect(result.provenance).toMatchObject({ source: "rdap" });
+  });
+});
+
+describe("domain-age-check asks only registries that allow it (DEC-20270102-H)", () => {
+  const expectNotCovered = (error: unknown, ending: string) => {
+    expect(isCapabilityRefusal(error)).toBe(true);
+    expect(isCapabilityRefusal((error as Error).message)).toBe(true);
+    expect((error as Error).message).toContain(`.${ending} is not covered`);
+    expect(outcomeFromError(error)).toMatchObject({ billable: false, counts_against_capability: false });
+    expect(state.whoisConnections).toBe(0);
+  };
+
+  it.each([
+    ["example.uk", "uk"], ["www.example.co.uk", "uk"], ["example.no", "no"], ["example.fr", "fr"],
+    ["https://example.com.br/", "br"], ["example.biz", "biz"], ["EXAMPLE.CO.UK.", "uk"],
+  ])("%s is refused, unbilled, and nobody is asked, IANA included", async (domain, ending) => {
+    expectNotCovered(await execute({ domain }).catch((e: unknown) => e), ending);
+    expect(state.fetch).not.toHaveBeenCalled();
+  });
+
+  it("another ending IANA sends to the same RDAP service is refused before that service is asked", async () => {
+    state.fetch.mockResolvedValueOnce(bootstrap([
+      [["uk"], ["https://rdap.stopped.example/uk/"]],
+      [["wales"], ["https://rdap.stopped.example/wales/"]],
+    ]));
+    expectNotCovered(await execute({ domain: "example.wales" }).catch((e: unknown) => e), "wales");
+    expect(state.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([["com"], ["net"]])(".%s is asked over RDAP only: while it is down the call fails, unbilled, without WHOIS", async (ending) => {
+    state.fetch.mockResolvedValueOnce(bootstrap([[[ending], ["https://rdap.registry.example/"]]])).mockResolvedValueOnce(rdap({}, 503));
+    const error = await execute({ domain: `example.${ending}` }).catch((e: unknown) => e);
+    expect((error as Error).name).toBe("UpstreamUnavailableError");
+    expect(outcomeFromError(error)).toMatchObject({ billable: false });
+    expect(state.whoisConnections).toBe(0);
   });
 });
 

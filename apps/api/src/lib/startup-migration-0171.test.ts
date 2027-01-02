@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
+import { ENDING_COPY_CHANGES_0231 } from "../startup-migrations/blocks/0231-narrow-whois-endings-copy.js";
 import { BLOCKS } from "./startup-migrations.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { SOLUTIONS, DELISTED_SOLUTIONS } from "../db/solution-catalogue.js";
@@ -62,6 +63,13 @@ describe("block 0171: repair broken bundles (Google round-2 audit)", () => {
         // Block 0193 moves one of these sums on, from exactly the value written here.
         const later = k === "componentSumCents" ? COMPONENT_SUMS_0193.find((b) => b.slug === r.slug) : undefined;
         if (later) expect(later.from, `${r.slug}.${k}`).toEqual(c.to);
+        // Block 0231 later names the endings whois-lookup does not cover, one phrase in the text written here.
+        const ending = k === "longDescription" ? ENDING_COPY_CHANGES_0231.find((b) => b.slug === r.slug) : undefined;
+        if (ending) {
+          expect(c.to, r.slug).toContain(ending.from);
+          expect(def[k], `${r.slug}.${k}`).toBe(String(c.to).replace(ending.from, ending.to));
+          continue;
+        }
         // Block 0216 then lowers a sum by what its steps' prices came down.
         const lowered = k === "componentSumCents" ? loweredBy0216(def.steps) : 0;
         expect(def[k] ?? null, `${r.slug}.${k}`).toEqual(lowered ? Number(later ? later.to : c.to) - lowered : later ? later.to : c.to);

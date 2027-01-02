@@ -1450,7 +1450,7 @@
     "how_read": "Read the RDAP terms page that each .com answer links to.",
     "findings": [
       "'you agree to use the data in Verisign's RDAP database only for lawful purposes', and not to '(1) allow, enable, or otherwise support the transmission of mass unsolicited, commercial advertising or solicitations'; or '(2) enable high volume, automated, electronic processes that send queries or data to the systems of Verisign or an ICANN-accredited registrar'.",
-      "Verisign's WHOIS notice on the same data is stricter: 'The compilation, repackaging, dissemination or other use of this Data is expressly prohibited without the prior written consent of VeriSign.' The RDAP terms have no such line, so whois-lookup never asks that WHOIS server: while RDAP is down, a .com or .net lookup fails, unbilled. domain-age-check still asks it when RDAP fails (DQ-56).",
+      "Verisign's WHOIS notice on the same data is stricter: 'The compilation, repackaging, dissemination or other use of this Data is expressly prohibited without the prior written consent of VeriSign.' The RDAP terms have no such line, so neither domain tool asks that WHOIS server: while RDAP is down, a .com or .net lookup fails, unbilled. domain-age-check asked it when RDAP failed until 2027-01-02.",
       "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
     "decision_ref": "DEC-20270102-D (accepted by Petter on 2027-01-02); docs/company/DECISION-QUEUE.md DQ-56"
@@ -1550,14 +1550,12 @@
     "decision_ref": "DEC-20270102-D (accepted by Petter on 2027-01-02); docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
-    "vendor": "Nominet (WHOIS: .uk)",
+    "vendor": "Nominet (WHOIS and RDAP: .uk)",
     "hosts": [
-      "whois.nic.uk"
+      "whois.nic.uk",
+      "rdap.nominet.uk"
     ],
-    "capabilities": [
-      "domain-age-check",
-      "whois-lookup"
-    ],
+    "capabilities": [],
     "resale": "prohibited",
     "basis": "published_terms",
     "terms_url": "https://nominet.uk/rdap-tos",
@@ -1565,19 +1563,18 @@
     "how_read": "Read the 'Terms of Service' notice inside a live .uk RDAP answer, which links to this page; the page itself answered HTTP 403. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
     "findings": [
       "'You are explicitly prohibited from extracting, copying and/or using or re-using in any form and by any means (electronically or not) all or part (quantitatively or qualitatively) of the contents of the RDAP database without prior and explicit permission from the Registry Operator. Any copying or transmission of data for commercial purposes violates this prohibition.'",
-      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-62; nothing was changed."
+      "Used until 2027-01-02: whois-lookup asked its WHOIS server, and domain-age-check its RDAP service or that server. Petter, asked about this registry and four others: 'Stop them and ask' (DEC-20270102-H). Both tools now refuse the ending, unbilled, before any registry is asked.",
+      "IANA lists the same RDAP service for some 75 other endings (.wales, .bot and .jobs among them), so domain-age-check refuses those too."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-62"
+    "decision_ref": "DEC-20270102-H; docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
-    "vendor": "Norid (WHOIS: .no)",
+    "vendor": "Norid (WHOIS and RDAP: .no)",
     "hosts": [
-      "whois.norid.no"
+      "whois.norid.no",
+      "rdap.norid.no"
     ],
-    "capabilities": [
-      "domain-age-check",
-      "whois-lookup"
-    ],
+    "capabilities": [],
     "resale": "prohibited",
     "basis": "published_terms",
     "terms_url": "https://www.norid.no/en/domeneoppslag/vilkar",
@@ -1585,19 +1582,17 @@
     "how_read": "Read the terms page of the domain lookup service in English; the Norwegian version takes precedence. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
     "findings": [
       "'Any and all commercial use of data from the lookup service, including targeted advertising, is forbidden.'",
-      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-62; nothing was changed."
+      "Used until 2027-01-02: whois-lookup asked its WHOIS server, and domain-age-check its RDAP service or that server. Petter, asked about this registry and four others: 'Stop them and ask' (DEC-20270102-H). Both tools now refuse the ending, unbilled, before any registry is asked."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-62"
+    "decision_ref": "DEC-20270102-H; docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
-    "vendor": "Afnic (WHOIS: .fr)",
+    "vendor": "Afnic (WHOIS and RDAP: .fr)",
     "hosts": [
-      "whois.nic.fr"
+      "whois.nic.fr",
+      "rdap.nic.fr"
     ],
-    "capabilities": [
-      "domain-age-check",
-      "whois-lookup"
-    ],
+    "capabilities": [],
     "resale": "prohibited",
     "basis": "published_terms",
     "terms_url": "https://www.afnic.fr/en/domain-names-and-support/everything-there-is-to-know-about-domain-names/find-a-domain-name-or-a-holder-using-whois/",
@@ -1605,19 +1600,17 @@
     "how_read": "Read the 'Afnic Whois Terms of Use' on Afnic's WHOIS page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
     "findings": [
       "'Complete or partial reproduction and/or use of the Afnic database without the express permission of Afnic is strictly forbidden.'",
-      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-62; nothing was changed."
+      "Used until 2027-01-02: whois-lookup asked its WHOIS server, and domain-age-check its RDAP service or that server. Petter, asked about this registry and four others: 'Stop them and ask' (DEC-20270102-H). Both tools now refuse the ending, unbilled, before any registry is asked."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-62"
+    "decision_ref": "DEC-20270102-H; docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
-    "vendor": "Nic.br (WHOIS: .br)",
+    "vendor": "Nic.br (WHOIS and RDAP: .br)",
     "hosts": [
-      "whois.registro.br"
+      "whois.registro.br",
+      "rdap.registro.br"
     ],
-    "capabilities": [
-      "domain-age-check",
-      "whois-lookup"
-    ],
+    "capabilities": [],
     "resale": "prohibited",
     "basis": "published_terms",
     "terms_url": "https://registro.br/upp",
@@ -1625,19 +1618,17 @@
     "how_read": "Read the 'Use and Privacy Policy' notice inside a live .br RDAP answer, which links to this page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
     "findings": [
       "'Distribution, commercialization, reproduction, and use for advertising or similar purposes are expressly prohibited.'",
-      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-62; nothing was changed."
+      "Used until 2027-01-02: whois-lookup asked its WHOIS server, and domain-age-check its RDAP service or that server. Petter, asked about this registry and four others: 'Stop them and ask' (DEC-20270102-H). Both tools now refuse the ending, unbilled, before any registry is asked."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-62"
+    "decision_ref": "DEC-20270102-H; docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
-    "vendor": "GoDaddy Registry (WHOIS: .biz)",
+    "vendor": "GoDaddy Registry (WHOIS and RDAP: .biz)",
     "hosts": [
-      "whois.nic.biz"
+      "whois.nic.biz",
+      "rdap.nic.biz"
     ],
-    "capabilities": [
-      "domain-age-check",
-      "whois-lookup"
-    ],
+    "capabilities": [],
     "resale": "prohibited",
     "basis": "published_terms",
     "terms_url": "https://www.registry.godaddy/rdap",
@@ -1645,10 +1636,27 @@
     "how_read": "Read the 'RDAP Terms of Service' notice inside a live .biz RDAP answer, which links to this page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
     "findings": [
       "'the copying, compilation, repackaging, dissemination or other use of the information provided by the Service is explicitly forbidden without prior and explicit permission by Registry Services LLC.'",
-      "GoDaddy Registry also runs .us, which IANA lists no RDAP service for; no terms for its WHOIS were found, and the same may apply.",
-      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-62; nothing was changed."
+      "GoDaddy Registry also runs .us, which whois-lookup still asks over WHOIS (whois.nic.us) and which IANA lists no RDAP service for; no terms for its WHOIS were found, and the same may apply.",
+      "Used until 2027-01-02: whois-lookup asked its WHOIS server, and domain-age-check its RDAP service or that server. Petter, asked about this registry and four others: 'Stop them and ask' (DEC-20270102-H). Both tools now refuse the ending, unbilled, before any registry is asked."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-62"
+    "decision_ref": "DEC-20270102-H; docs/company/DECISION-QUEUE.md DQ-62"
+  },
+  {
+    "vendor": "Verisign (WHOIS: .com, .net)",
+    "hosts": [
+      "whois.verisign-grs.com"
+    ],
+    "capabilities": [],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://www.verisign.com/domain-names/registration-data-access-protocol/terms-service/index.xhtml",
+    "accessed": "2026-12-24",
+    "how_read": "The notice comes with each answer from this server. Its wording is the one recorded on 2026-12-24; it was not read again on 2027-01-02, because port 43 is blocked from the checking session. The terms page here is the RDAP one, for comparison.",
+    "findings": [
+      "'The compilation, repackaging, dissemination or other use of this Data is expressly prohibited without the prior written consent of VeriSign.'",
+      "domain-age-check asked it until 2027-01-02, when RDAP did not answer for a .com or .net domain. That step is removed: the call now fails, unbilled. whois-lookup has not asked it since 2026-12-24."
+    ],
+    "decision_ref": "DEC-20270102-H; docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
     "vendor": "Contracts Finder (UK government)",

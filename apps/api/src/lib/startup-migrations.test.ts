@@ -178,7 +178,9 @@ const NARROWED_AFTER_0124 = new Map([
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
   // 2026-12-24: whois-lookup asks RDAP first and returns no registrant details from it.
-  ["whois-lookup", "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record."],
+  // 2027-01-02: and both domain tools name the five endings they no longer cover (DEC-20270102-H).
+  ["whois-lookup", "Look up a domain's WHOIS record: registrar, creation and expiry dates, name servers, status and the raw record. Not for .uk, .no, .fr, .br or .biz domains."],
+  ["domain-age-check", "Find when a domain was registered: creation date, age in days, registrar and expiry. A newly registered domain is a common fraud signal. Not for .uk, .no, .fr, .br or .biz domains."],
   // 2027-01-01: url-to-text can give the main content, as text or Markdown.
   ["url-to-text", "Read a web page or PDF as text, or a page's main content as clean text or Markdown. Fast: no browser, so text added by JavaScript is not seen."],
   // 2027-01-01: google-search filters by site and time, and says how many results it gives.
@@ -1630,6 +1632,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0225_clearNotKeptAnswers",
       "runMigration0226_usBankCheckTextNumber",
       "runMigration0230_pauseHackerNewsSearch",
+      "runMigration0231_narrowWhoisEndingsCopy",
     ]);
   });
 });
@@ -2594,7 +2597,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(230);
+    expect(Math.max(...numbers)).toBe(231);
   });
 });
 

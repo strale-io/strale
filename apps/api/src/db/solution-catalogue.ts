@@ -647,7 +647,7 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "Everything your agent needs to evaluate a domain: registration details, DNS setup, SSL health, and reputation score.",
     longDescription:
-      "Combines WHOIS registration data (for domains under common TLDs), DNS record analysis, SSL certificate validation, and domain reputation scoring into one report. Use when your agent is researching a company, vetting a vendor, qualifying a lead, or checking a link before following it.",
+      "Combines WHOIS registration data (for domains under common TLDs, not .uk, .no, .fr, .br or .biz), DNS record analysis, SSL certificate validation, and domain reputation scoring into one report. Use when your agent is researching a company, vetting a vendor, qualifying a lead, or checking a link before following it.",
     agentDescription:
       "look up this domain, who owns this website, is this domain trustworthy, domain background check, domain registration info, check website reputation",
     category: "security-risk",
@@ -1101,7 +1101,7 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "SEC data, sanctions screening, domain security — answers 'should we do business with this company?' in one call.",
     longDescription:
-      "Checks a company across 7 data sources in one call: SEC EDGAR, OFAC/EU/UN sanctions, WHOIS (for domains under common TLDs), DNS, SSL, domain reputation, and HTTP security headers. All steps run in parallel, quality-verified before delivery. Use before onboarding a vendor, signing a partnership, or approving a procurement request.",
+      "Checks a company across 7 data sources in one call: SEC EDGAR, OFAC/EU/UN sanctions, WHOIS (for domains under common TLDs, not .uk, .no, .fr, .br or .biz), DNS, SSL, domain reputation, and HTTP security headers. All steps run in parallel, quality-verified before delivery. Use before onboarding a vendor, signing a partnership, or approving a procurement request.",
     agentDescription:
       "assess vendor risk, should we do business with this company, vendor due diligence, vendor security check, is this vendor safe, company risk assessment, supplier evaluation, partnership due diligence",
     category: "security-risk",
@@ -1198,7 +1198,7 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "Everything your sales agent needs from one email address — validation, domain intel, reputation, registrar, and tech stack detection.",
     longDescription:
-      "Starting from just an email address: validates deliverability, checks DNS records, scores domain reputation, looks up WHOIS registration data (for domains under common TLDs), and detects the company's technology stack. Returns everything an outbound agent needs to qualify a prospect and personalize outreach. Use in CRM enrichment, SDR automation, or account research pipelines.",
+      "Starting from just an email address: validates deliverability, checks DNS records, scores domain reputation, looks up WHOIS registration data (for domains under common TLDs, not .uk, .no, .fr, .br or .biz), and detects the company's technology stack. Returns everything an outbound agent needs to qualify a prospect and personalize outreach. Use in CRM enrichment, SDR automation, or account research pipelines.",
     agentDescription:
       "enrich this lead, prospect research from email, lead qualification, what company is this email from, CRM enrichment, sales prospecting data, who is this prospect",
     category: "sales-outreach",
@@ -1423,7 +1423,7 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "Everything your SDR agent needs to decide whether to pursue a company: filing events, news sentiment, tech stack, email patterns, social presence, domain age, and hiring signals. One call, 8 steps.",
     longDescription:
-      "The complete company research package for AI SDR agents. Given a company name and domain, returns: recent filing events (SEC/Companies House), news sentiment from global media, technology stack detection, email pattern discovery, social media presence across 11 platforms, domain registration age and registrar (WHOIS, for domains under common TLDs), and hiring activity from job boards. Replaces the manual process of querying 8+ APIs separately.",
+      "The complete company research package for AI SDR agents. Given a company name and domain, returns: recent filing events (SEC/Companies House), news sentiment from global media, technology stack detection, email pattern discovery, social media presence across 11 platforms, domain registration age and registrar (WHOIS, for domains under common TLDs, not .uk, .no, .fr, .br or .biz), and hiring activity from job boards. Replaces the manual process of querying 8+ APIs separately.",
     agentDescription:
       "research this company for outreach, SDR company intelligence, should I pursue this company, company research for sales, prospect company analysis, pre-outreach research, is this company worth targeting",
     category: "sales-outreach",
@@ -1534,7 +1534,7 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "Given a domain, answer 'is this domain trustworthy?' — registration age, DNS, SSL, reputation score, and HTTP security headers.",
     longDescription:
-      "Checks five trust signals for a domain: WHOIS registration age and registrar (for domains under common TLDs), DNS configuration health, SSL certificate validity, a DNS-and-HTTPS hygiene score (no blocklist or threat-intelligence lookup), and HTTP security header grade. Use as one input to link safety checks and brand protection; for phishing screening, pair it with a dedicated blocklist, since a good result does not show a domain is safe.",
+      "Checks five trust signals for a domain: WHOIS registration age and registrar (for domains under common TLDs, not .uk, .no, .fr, .br or .biz), DNS configuration health, SSL certificate validity, a DNS-and-HTTPS hygiene score (no blocklist or threat-intelligence lookup), and HTTP security header grade. Use as one input to link safety checks and brand protection; for phishing screening, pair it with a dedicated blocklist, since a good result does not show a domain is safe.",
     agentDescription:
       "is this domain trustworthy, check domain trust, domain hygiene check, domain registration age and registrar, domain SSL and security headers, link safety input, should I trust this domain",
     category: "security-risk",
@@ -2042,7 +2042,7 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "Before your agent deposits funds into a DeFi protocol, verify the team isn't sanctioned, the domain is legitimate, and the SSL certificate is valid. The off-chain risk layer for on-chain DeFi.",
     longDescription:
-      "Validates the protocol's SSL certificate, assesses domain reputation, screens the protocol name against global sanctions lists, and looks up WHOIS records. Provides the off-chain trust signals that complement on-chain protocol analysis.",
+      "Validates the protocol's SSL certificate, assesses domain reputation, screens the protocol name against global sanctions lists, and looks up WHOIS records (not for .uk, .no, .fr, .br or .biz domains). Provides the off-chain trust signals that complement on-chain protocol analysis.",
     agentDescription:
       "defi risk check, protocol safety check, is this defi protocol safe, verify defi protocol, yield farming risk, defi due diligence, smart contract risk, protocol trust score",
     category: "compliance-verification",
@@ -2084,7 +2084,7 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "Know Your Business for crypto counterparties. Verify the legal entity exists, check sanctions lists, validate their web presence, and assess domain trust. The compliance layer agents need before transacting with a new counterparty.",
     longDescription:
-      "Screens the counterparty against global sanctions lists (OFAC, EU, UN), assesses domain reputation, validates SSL certificates, looks up WHOIS records, and checks email deliverability for the entity's domain. Covers the off-chain compliance requirements for crypto-native businesses.",
+      "Screens the counterparty against global sanctions lists (OFAC, EU, UN), assesses domain reputation, validates SSL certificates, looks up WHOIS records (not for .uk, .no, .fr, .br or .biz domains), and checks email deliverability for the entity's domain. Covers the off-chain compliance requirements for crypto-native businesses.",
     agentDescription:
       "crypto KYB, know your business crypto, verify crypto counterparty, OTC desk compliance, exchange counterparty check, institutional defi compliance, crypto entity verification",
     category: "compliance-verification",
@@ -2375,7 +2375,7 @@ export const SOLUTIONS: SolutionDef[] = [
     slug: "web3-dapp-trust",
     name: "Web3 dApp Trust Scan",
     marketingName: "Web3 dApp Trust Scan",
-    description: "Before connecting your wallet to a dApp, verify it's not a phishing clone. Combines GoPlus phishing detection with deep domain intelligence — reputation scoring, SSL verification, WHOIS data, and technology stack analysis.",
+    description: "Before connecting your wallet to a dApp, verify it's not a phishing clone. Combines GoPlus phishing detection with deep domain intelligence — reputation scoring, SSL verification, WHOIS data (not for .uk, .no, .fr, .br or .biz domains), and technology stack analysis.",
     agentDescription: "dapp trust check, is this dapp safe, phishing detection, wallet connect safety, dapp security scan, web3 phishing check, fake dapp detection",
     category: "web3",
     priceCents: 8,
