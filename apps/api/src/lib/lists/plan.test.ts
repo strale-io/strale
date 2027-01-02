@@ -5,7 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { decodeFile, neutraliseFormula, parseTable, writeTable } from "./csv.js";
 import { CHECK_A_LIST_LIVE, LIST_CHECKS, LIST_MAX_COLUMNS, LIST_MAX_FILE_BYTES, LIST_MAX_ROWS, LIST_MAX_VALUE_CHARS, listToolBySlug, listTools, type ListTool } from "./config.js";
-import { settlementFor } from "./runner.js";
+import { settlementFor, settlementFromLedger } from "./runner.js";
+import { SETTING_FAILURE_TEXT_NOT_CHARGED } from "../settings-error-text.js";
 import { answerIsNotKept } from "../not-kept-outputs.js";
 import { planList, renderList, type ItemAnswer, type ListPlan } from "./plan.js";
 
@@ -207,6 +208,13 @@ describe("the words for an answer", () => {
     const failed = (error: string) => settlementFor({ httpStatus: 500, body: { error_code: "execution_failed", message: "The capability failed to execute. You were not charged.", details: { error } } }, website, ["a.se"]);
     expect(failed("external service unavailable: website a.se: URL did not answer, the site refused the connection; retry later.")).toMatchObject({ kind: "failed", error: "The website did not answer. Not charged." });
     expect(failed("Invalid URL format")).toMatchObject({ kind: "failed", error: "Invalid URL format. Not charged." });
+  });
+  it("says so in whole sentences when one of our own settings was the cause, and never names it", () => {
+    const failed = (error: string) => settlementFor({ httpStatus: 500, body: { error_code: "execution_failed", message: "x", details: { error } } }, website, ["a.se"]);
+    const error = "This tool isn't available right now. This isn't caused by your input. Not charged.";
+    expect(failed(SETTING_FAILURE_TEXT_NOT_CHARGED)).toMatchObject({ kind: "failed", error });
+    // recoverStale reads the error the transaction holds, which is the raw one.
+    expect(settlementFromLedger({ status: "failed", output: null, error: "SERPER_API_KEY is required." }, website, ["a.se"])).toMatchObject({ kind: "failed", error });
   });
 
   it.each(["request_in_progress", "internal_error", "transaction_finalization_failed"])(
