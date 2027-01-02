@@ -167,7 +167,7 @@ if (root) {
     download.hidden = !l.file_url || l.checked + l.failed === 0;
     download.querySelector("[data-label]")!.textContent = l.status === "done" ? "Download" : "Download what is done";
     stop.hidden = l.status !== "running";
-    remove.hidden = quoted || l.status === "running";
+    remove.hidden = l.status === "running";
     another.hidden = l.status === "running";
     const until = $("[data-deleted-on]");
     until.hidden = quoted;
@@ -270,9 +270,15 @@ if (root) {
     setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
   }));
   remove.addEventListener("click", () => {
-    if (!confirm("Delete this file and its answers? This cannot be undone.")) return;
+    const l = list!;
+    if (!confirm(`Delete this file${l.status === "quoted" ? "" : " and its answers"}? This cannot be undone.`)) return;
     void during(remove, currentError, async () => {
-      await post(`/lists/${list!.id}/delete`);
+      await post(`/lists/${l.id}/delete`);
+      if (unstarted === l.id) {
+        unstarted = null;
+        fileInput.value = "";
+        startOver();
+      }
       show(null);
       await refreshAccount();
       $("[data-announce]").textContent = "Deleted.";

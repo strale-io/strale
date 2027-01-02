@@ -18,6 +18,11 @@ Intent: let someone with a spreadsheet, or an agent with one API call, check up 
   before, only an account that ran out of free calls had its own closed. Watch `free_calls_closed` in the `reservation-reconcile` log line.
 - **Deletion:** the file and answers go 7 days after upload, unstarted files after 24 hours (`lib/lists/purge.ts`), whatever the
   switch says and whatever the calls are doing. An upload's `Idempotency-Key` leaves a hash for 90 days, so a late repeat is refused.
+- **The hash of the input goes too:** `transactions.idempotency_fingerprint` is now in `customer-content.ts`, so a deleted list, the 90-day
+  and 3-year sweeps and account closure all clear it. The integrity hash does not cover it. Rows redacted before this keep theirs, and
+  `DELETE /v1/transactions/{id}` has its own column list and still leaves it.
+- **Hourly spend limits:** a list waits while the hour can make room. When one call costs more than the whole limit, it stops with
+  `account_hourly_limit_too_low` or `key_hourly_limit_too_low`, and can be continued once the limit is raised.
 - **DNS:** when the caller's domain does not answer but Strale's resolver does, the failure no longer counts towards closing the tool
   for everyone (`dnsFailure` in `capabilities/lib/bounded-dns.ts`). A null MX (RFC 7505) now reads as "accepts no email" in both email tools;
   `mx-lookup`, `domain-reputation`, `email-deliverability-check` and `email-auth-check` still count it as a mail server.

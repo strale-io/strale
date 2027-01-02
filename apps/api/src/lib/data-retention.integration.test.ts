@@ -52,6 +52,8 @@ describeMaybe("3-year transactions sweep against a real database", () => {
       paymentMethod: "wallet",
       clientIpHash: "abcd1234abcd1234",
       clientMeta: { ua: "test-agent" },
+      idempotencyKey: `order-${at.getTime()}`,
+      idempotencyFingerprint: "f".repeat(64),
       legalHold,
       createdAt: at,
       completedAt: at,
@@ -67,6 +69,7 @@ describeMaybe("3-year transactions sweep against a real database", () => {
         clientIpHash: transactions.clientIpHash,
         clientMeta: transactions.clientMeta,
         input: transactions.input,
+        idempotencyFingerprint: transactions.idempotencyFingerprint,
         deletedAt: transactions.deletedAt,
         redactedAt: transactions.redactedAt,
         deletionReason: transactions.deletionReason,
@@ -94,15 +97,17 @@ describeMaybe("3-year transactions sweep against a real database", () => {
 
     for (const id of [old, oldAlreadyContentRedacted]) {
       const row = await read(id);
-      expect(row).toMatchObject({ userId: null, clientIpHash: null, clientMeta: null, input: {}, deletionReason: "retention_purge", priceCents: 5 });
+      expect(row).toMatchObject({ userId: null, clientIpHash: null, clientMeta: null, input: {}, idempotencyFingerprint: null, deletionReason: "retention_purge", priceCents: 5 });
       expect(row.deletedAt).not.toBeNull();
       expect(row.redactedAt).not.toBeNull();
     }
 
-    expect(await read(held)).toMatchObject({ userId, clientIpHash: "abcd1234abcd1234", deletedAt: null, redactedAt: null });
+    expect(await read(held)).toMatchObject({ userId, clientIpHash: "abcd1234abcd1234", idempotencyFingerprint: "f".repeat(64), deletedAt: null, redactedAt: null });
 
     const y = await read(young);
     expect(y).toMatchObject({ userId, clientIpHash: "abcd1234abcd1234", deletedAt: null, deletionReason: "content_retention_purge" });
     expect(y.redactedAt).not.toBeNull();
+    // The 90-day sweep: an unsalted hash of a short input is that input to whoever guesses it.
+    expect(y).toMatchObject({ input: {}, idempotencyFingerprint: null });
   }, 120_000);
 });

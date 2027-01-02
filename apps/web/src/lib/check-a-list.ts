@@ -89,6 +89,8 @@ const STOPPED: Record<string, string> = {
   free_calls_used_up: "Your free calls for this month ran out while the list was running, so it stopped. Upload the rest as a new list to see the price.",
   key_revoked: "The API key that started this list no longer works. Upload the file again with your new key.",
   key_total_cap_reached: "The API key that started this list has reached its total spending limit.",
+  account_hourly_limit_too_low: "Your account's hourly spending limit is too low to pay for the next check. Raise the limit, then continue.",
+  key_hourly_limit_too_low: "The API key that started this list has an hourly spending limit that is too low to pay for the next check. Raise that limit, then continue.",
   tool_unavailable: "This check is not available right now. Try again later.",
   account_closed: "The account is closed.",
   took_too_long: "The list took more than a day, so it stopped. You can continue it.",

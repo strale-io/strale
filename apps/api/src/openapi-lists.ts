@@ -27,7 +27,7 @@ const listProperties = {
   check: nullable("string", { description: `One of: ${LIST_CHECKS.join(", ")}.` }),
   capability_slug: { type: "string", description: "The tool each check calls. Email lists use the cheaper of two." },
   status: { type: "string", enum: ["quoted", "running", "stopped", "done"], description: "quoted: priced and not started." },
-  stop_reason: nullable("string", { description: "Why it stopped, such as stopped_by_you, insufficient_balance, price_changed or free_calls_used_up." }),
+  stop_reason: nullable("string", { description: "Why it stopped, such as stopped_by_you, insufficient_balance, price_changed or free_calls_used_up. account_hourly_limit_too_low and key_hourly_limit_too_low: one call costs more than the whole hourly spend limit of the account or of the API key, so waiting does not help." }),
   waiting: nullable("object", {
     description: "Set while a running list is paused. It continues by itself.",
     properties: { reason: { type: "string" }, until: { type: "string", format: "date-time" } },
@@ -75,7 +75,6 @@ export function listPaths(errorResponse: (code: string, message: string) => obje
   const missing = { "404": errorResponse("not_found", "List not found.") };
   const refusals = {
     "402": errorResponse("insufficient_balance", "This list can cost up to €15.00 and your balance is €2.00. Nothing was charged."),
-    "409": errorResponse("request_in_progress", "Another list of yours is running. Wait for it or stop it, then start this one."),
     "503": errorResponse("capability_unavailable", "This check is not available right now. Nothing was charged."),
   };
   return {
@@ -92,7 +91,7 @@ export function listPaths(errorResponse: (code: string, message: string) => obje
           { name: "check", in: "query" as const, required: true, schema: { type: "string", enum: [...LIST_CHECKS] } },
           { name: "column", in: "query" as const, required: false, description: "Name of the column to check, or its number counted from 1. Found by itself when left out.", schema: { type: "string" } },
           { name: "max_total_price_cents", in: "query" as const, required: false, description: `${maximum} Starts the list.`, schema: { type: "integer", minimum: 0 } },
-          { name: "Idempotency-Key", in: "header" as const, required: false, description: `The same key with the same file returns the same list. Once that list is deleted, the key is refused for ${LIST_KEY_DAYS} days after the upload.`, schema: { type: "string", minLength: 1, maxLength: 255 } },
+          { name: "Idempotency-Key", in: "header" as const, required: false, description: `The same key with the same file, check, column and max_total_price_cents returns the same list. With anything else, or once that list is deleted, the key is refused (409 idempotency_key_reused) until ${LIST_KEY_DAYS} days after the upload.`, schema: { type: "string", minLength: 1, maxLength: 255 } },
         ],
         requestBody: { required: true, content: { "text/csv": { schema: { type: "string" }, example: "Name,Email\nStrale,hello@strale.io\n" } } },
         responses: {
@@ -100,6 +99,11 @@ export function listPaths(errorResponse: (code: string, message: string) => obje
           "200": ok("The list an earlier upload with this Idempotency-Key made", uploaded),
           "201": ok("List made, and started if a maximum was given", uploaded),
           "400": errorResponse("invalid_request", "The file is empty."),
+          "409": {
+            ...errorResponse("idempotency_key_reused", "This Idempotency-Key was already used for another list. Use a new key. Nothing was run or charged."),
+            description: `Nothing was run or charged. The Idempotency-Key was used for another upload (idempotency_key_reused), another list is running (request_in_progress), or the account has ${LIST_MAX_STORED_PER_ACCOUNT} lists stored, the most it can have: delete one and upload again (invalid_request).`,
+          },
+          "413": { ...errorResponse("invalid_request", "Request body is too large."), description: `The file is larger than ${LIST_MAX_FILE_BYTES} bytes.` },
         },
       },
       get: {
@@ -129,6 +133,10 @@ export function listPaths(errorResponse: (code: string, message: string) => obje
           ...errors, ...missing, ...refusals,
           "200": ok("The list", envelope(listSchema)),
           "400": errorResponse("invalid_request", "Send {\"max_total_price_cents\": n}, the most you accept for the whole list in euro cents."),
+          "409": {
+            ...errorResponse("request_in_progress", "Another list of yours is running. Wait for it or stop it, then start this one."),
+            description: "Nothing was charged. Another list is running (request_in_progress), or the price has gone up or free calls are used up since the list was priced: upload the file again (budget_exceeded).",
+          },
         },
       },
     },
@@ -143,6 +151,7 @@ export function listPaths(errorResponse: (code: string, message: string) => obje
     "/v1/lists/{id}/delete": {
       post: {
         tags: ["lists"], summary: "Delete a list, its file and its answers",
+        description: "Works in every status. Deleting a running list stops it: no new call starts, but calls already on their way finish and are charged if they succeed. To see what they cost, stop the list and wait for them before deleting it.",
         parameters: [idParameter], security,
         responses: { ...errors, ...missing, "200": ok("Deleted", { type: "object", required: ["id", "deleted"], properties: { id: { type: "string", format: "uuid" }, deleted: { type: "boolean" } } }) },
       },

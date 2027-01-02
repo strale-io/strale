@@ -133,3 +133,31 @@ test('too little balance: nothing starts, and topping up is one click away', asy
     assert.equal(await page.locator('[data-topup]').isVisible(), true);
   } finally { await browser.close(); }
 });
+
+test('a list that has not been started can be deleted, once, and the page is ready for another file', async () => {
+  let stored = [];
+  const { browser, page, calls } = await open((_method, path) => {
+    if (path.endsWith('/delete')) { stored = []; return { json: { id: 'a', deleted: true } }; }
+    stored = [list({ columns: ['Name', 'Email'] })];
+    return { json: { list: stored[0] } };
+  }, false, () => stored);
+  const asked = [];
+  page.on('dialog', (d) => { asked.push(d.message()); return asked.length === 1 ? d.dismiss() : d.accept(); });
+  try {
+    await see(page);
+    await page.locator('[data-history-rows]', { hasText: 'Not started' }).waitFor();
+    await page.locator('[data-delete]').click(); // "Cancel" deletes nothing
+    assert.equal(calls.some((c) => c.endsWith('/delete')), false);
+    await page.locator('[data-delete]').click();
+    await page.locator('[data-current]').waitFor({ state: 'hidden' });
+    await page.locator('[data-history]').waitFor({ state: 'hidden' });
+    assert.deepEqual(asked, Array(2).fill('Delete this file? This cannot be undone.'));
+    assert.equal(await page.locator('#list-file').inputValue(), '');
+    assert.equal(await page.locator('[data-column-field]').isVisible(), false);
+    // Pricing another file does not ask for the deleted one to be deleted again.
+    await page.setInputFiles('#list-file', file);
+    await see(page);
+    await page.locator('[data-quote]').waitFor();
+    assert.deepEqual(calls.filter((c) => c.endsWith('/delete')), ['POST /lists/a/delete']);
+  } finally { await browser.close(); }
+});

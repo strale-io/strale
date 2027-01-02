@@ -54,6 +54,8 @@ test("every state has its own words, and failures are said to be free", () => {
     { title: "Checking your list", body: "120 of 500 done. Charged so far: €3.60." });
   assert.equal(statusWords(list({ status: "running", waiting: { reason: "hourly_limit", until: "" } })).title, "Paused");
   assert.match(statusWords(list({ status: "stopped", stop_reason: "insufficient_balance" })).body, /^Your balance ran out\. Top up, then continue\./);
+  assert.match(statusWords(list({ status: "stopped", stop_reason: "account_hourly_limit_too_low" })).body, /^Your account's hourly spending limit is too low .+ Raise the limit, then continue\./);
+  assert.match(statusWords(list({ status: "stopped", stop_reason: "key_hourly_limit_too_low" })).body, /^The API key that started this list has an hourly spending limit that is too low /);
   assert.match(statusWords(list({ status: "stopped", stop_reason: "a_new_reason" })).body, /^This list stopped\./);
 });
 
@@ -66,6 +68,7 @@ test("an address that could not be checked is called free only where each answer
 
 test("a list continues only where continuing can work", () => {
   assert.equal(canContinue(list({ status: "stopped", stop_reason: "stopped_by_you" })), true);
+  assert.equal(canContinue(list({ status: "stopped", stop_reason: "account_hourly_limit_too_low" })), true);
   assert.equal(canContinue(list({ status: "stopped", stop_reason: "price_changed" })), false);
   assert.equal(canContinue(list({ status: "stopped", stop_reason: "free_calls_used_up" })), false);
   assert.equal(canContinue(list({ status: "stopped", stop_reason: "stopped_by_you", left: 0 })), false);

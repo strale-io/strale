@@ -209,6 +209,21 @@ describe("the words for an answer", () => {
     expect(failed("Invalid URL format")).toMatchObject({ kind: "failed", error: "Invalid URL format. Not charged." });
   });
 
+  it("cuts a long reason between characters, so that the database can store it", () => {
+    const s = settlementFor({ httpStatus: 500, body: { error_code: "execution_failed", details: { error: `${"x".repeat(299)}\u{1F600} and more` } } }, website, ["a.se"]);
+    expect(s).toMatchObject({ kind: "failed", error: `${"x".repeat(299)}. Not charged.` });
+  });
+
+  it.each([["spend_cap_exceeded", "account_hourly_limit_too_low"], ["key_hourly_cap_exceeded", "key_hourly_limit_too_low"]])(
+    "%s: waits while the hour can make room, and stops when one call costs more than the whole limit", (code, reason) => {
+      const over = (details: object) => settlementFor({ httpStatus: 429, body: { error_code: code, message: "x", details } }, website, ["a.se"]);
+      const wait = { kind: "again", waitSeconds: 300, wait: "hourly_limit" };
+      expect(over({ spent_cents: 9, requested_cents: 3, limit_cents: 10, retry_after_seconds: 60 })).toEqual(wait);
+      expect(over({ spent_cents: 9, requested_cents: 3, limit_cents: 10 })).toEqual(wait); // the wait could not be worked out
+      expect(over({ spent_cents: 0, requested_cents: 3, limit_cents: 3 })).toEqual(wait);
+      expect(over({ spent_cents: 0, requested_cents: 3, limit_cents: 2 })).toEqual({ kind: "stop", reason });
+    });
+
   it.each(["request_in_progress", "internal_error", "transaction_finalization_failed"])(
     "does not say \"Not charged\" after %s: what the call cost is read from its transaction", (code) => {
       expect(settlementFor({ httpStatus: 500, body: { error_code: code, message: "x" } }, website, ["a.se"])).toEqual({ kind: "leave" });
