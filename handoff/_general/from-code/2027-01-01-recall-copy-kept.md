@@ -18,7 +18,8 @@ is the likely cause, not a proven one. It hurts because every deploy empties the
    already tries a failed call once more a second later. A register with an unreadable record is still refused whole. One
    more than 50 recalls shorter than the saved copy is refused too, also after a deploy; since when it has been shorter is
    saved with the copy, so deploys do not restart that day. When the saved copy cannot be read in time, a shorter reading may answer, but it does
-   not replace the saved copy: that one is taken up as soon as the database answers.
+   not replace the saved copy: that one is taken up when the database answers within
+   20 seconds, and otherwise at the next reading, 12 hours later.
 
 **Why an outage lasted ten minutes.** After three failed calls in a row the platform rests a tool (`source_health`), for 5
 minutes at first. So one bad moment right after a deploy cost more than that moment. A saved copy keeps those calls from failing.
@@ -36,4 +37,6 @@ first scheduled test. The read-only check role cannot see this table, so run it 
 
 - Done: code, block 0227 / M166, tests, red-without-the-fix checks, preflight, customer run with a stand-in source, one of the
   two allowed live reads.
-- Left: independent review, merge, the two checks above.
+- Review: GO at 55653a11, rounds 2. Left open, small: a process that saw only short readings for 24 hours may still replace a
+  fuller copy that another process saved during that day; the next full reading repairs it.
+- Left: merge, the two checks above.
