@@ -14,6 +14,7 @@
  * the older job (lib/capability-promotion.ts), which this rule never overrides.
  */
 
+import { ANSWERED } from "./failure-classifier.js";
 import type { SourceTerms } from "./vendor-terms.js";
 
 export const SAME_DAY_RULE = "DEC-20270102-B";
@@ -120,7 +121,8 @@ const OUR_OWN = [
   /^No executor registered for /i,
 ];
 export function isOurOwnFailure(r: SuiteResult): boolean {
-  if (r.passed) return false;
+  // A wrong answer is the tool's, also when its class was read from a word in it.
+  if (r.passed || ANSWERED.test(r.failureReason ?? "")) return false;
   return r.failureClassification === "test_infrastructure" || OUR_OWN.some((p) => p.test(r.failureReason ?? ""));
 }
 

@@ -287,6 +287,21 @@ describe("same-day launch", { timeout: 60_000 }, () => {
     expect((await pg.query(`SELECT 1 FROM health_monitor_events WHERE event_type = 'launch_hold'`)).rows).toEqual([]);
   });
 
+  it("reads an 'unknown' status as no answer only when the answer says that its lookup failed", async () => {
+    const twice = async () => {
+      for (const slug of WAITING_WHEN_DECIDED) for (const m of [130, 70]) await tested(slug, m, false, "known_answer", "status: expected 'active', got 'unknown'");
+    };
+    for (const slug of WAITING_WHEN_DECIDED) { await add(slug); await green(slug); }
+    await run(); await later(300);
+    await twice();
+    await pg.query(`UPDATE test_results SET actual_output = '{"status":"unknown","tier_2_status":"upstream_unavailable"}' WHERE NOT passed`);
+    expect((await run()).takenOff).toEqual([]);
+    expect((await pg.query(`SELECT 1 FROM health_monitor_events WHERE event_type = 'launch_hold'`)).rows).toHaveLength(1);
+    await later(300);
+    await twice();
+    expect((await run()).takenOff).toHaveLength(15);
+  });
+
   it("takes off only the tools with two wrong answers while most get no answer", async () => {
     const [wrong, once, ...rest] = WAITING_WHEN_DECIDED;
     for (const slug of WAITING_WHEN_DECIDED) { await add(slug); await green(slug); }

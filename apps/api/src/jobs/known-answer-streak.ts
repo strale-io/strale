@@ -11,6 +11,7 @@
  */
 import { sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
+import { ANSWERED } from "../lib/failure-classifier.js";
 import { logHealthEvent } from "../lib/health-monitor.js";
 import { internalAccountEmailExclusionSql } from "../lib/internal-accounts.js";
 import { isEnvironmentalFailure } from "./invariant-checker.js";
@@ -30,8 +31,6 @@ export interface KnownAnswerRun {
   lookup_failed?: boolean | null;
 }
 
-/** "status: expected 'active', got 'timeout'": the tool answered, whatever the value reads like. */
-const ANSWERED = /^[\w.[\]-]+: expected [\s\S]*\bgot /;
 /** What a status falls back to when the lookup it depends on failed. */
 const STATUS_UNKNOWN = /^status: expected [\s\S]*, got 'unknown'$/;
 

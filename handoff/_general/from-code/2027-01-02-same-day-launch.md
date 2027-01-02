@@ -56,5 +56,7 @@ About 21 hidden tools are evaluated each day. The others must be listed in the P
 - Done: rule, job, cadence, retention, website workflow, tests (each rule removed in turn and a test went red), living texts.
 - First independent review: NO-GO at 9d1d89a2, seven findings. All seven are fixed in the commit after it.
 - Second independent review: NO-GO at 9ecdd47d, five findings. All five are fixed in the commit after it.
-- Left: a third independent review (tier 2), tell Petter about the brake, merge, then the checks under "After merge" in the pull request.
+- Third read: GO with nits at 6bfaea56. Its two remarks are answered in the commit after it: a wrong answer with a word
+  like "billing" in it was read as a fault of ours, so it did not count against the tool; and the failed lookup has a test.
+- Left: tell Petter about the brake, merge, then the checks under "After merge" in the pull request.
 - Next: `gh api repos/strale-io/strale/pulls?head=strale-io:claude/same-day-launch` to find the pull request.

@@ -5,6 +5,7 @@ import {
   passesInARow, REBUILT_ON, RECORD_COMPLETE_DAYS, TAKEN_OFF, type LaunchEvidence, type SuiteResult, type WaitingTool,
 } from "./same-day-launch.js";
 import { HEALTH_EVENT_RETENTION_DAYS } from "./data-retention.js";
+import { classifyFailure } from "./failure-classifier.js";
 
 const NOW = new Date("2027-01-10T12:00:00Z");
 const ago = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000);
@@ -148,6 +149,13 @@ describe("coming off sale", () => {
     expect(failedTwiceInARow([ours, ...rounds(false)], LONG_AGO)).toBe(false);
     expect(failedTwiceInARow([ours, ...rounds(false, false)], LONG_AGO)).toBe(true);
     expect(passesInARow([ours, ...rounds(true, true, true)], LONG_AGO)).toBe(3);
+  });
+  it("counts a wrong answer that reads like a fault of ours", () => {
+    const reason = "category: expected 'software', got 'billing'";
+    expect(classifyFailure(reason, true, true, "known_answer").verdict).toBe("test_infrastructure");
+    const wrong = rounds(false, false).map((r) => ({ ...r, failureReason: reason, failureClassification: "test_infrastructure" }));
+    expect(wrong.map(isOurOwnFailure)).toEqual([false, false]);
+    expect(failedTwiceInARow(wrong, LONG_AGO)).toBe(true);
   });
 });
 
