@@ -9,5 +9,7 @@ Intent: do the marketplace and directory work that needs nobody's account.
 - The x402 field lists are their own change, on `feat/x402-field-list`.
 - `cz-company-data`, `eurostat-data` and `linkedin-url-validate` now name strale.io, not strale.dev,
   in their User-Agent.
-- Five submission texts are in `docs/release/directory-submissions/`; nothing was sent. The AI SDK
-  registry pull request needs https://strale.io/docs/sdks#ai-sdk live first, then the 72-hour notice.
+- Five submission texts are in `docs/release/directory-submissions/`; nothing was sent. Three
+  hold an instruction for Petter's browser agent (DEC-20270102-N): gold-402 now, Gemini when this is on
+  `main`, and the AI SDK registry when https://strale.io/docs/sdks#ai-sdk is live. Tell Petter the same
+  day. Merge after the change that records DEC-20270102-N.
