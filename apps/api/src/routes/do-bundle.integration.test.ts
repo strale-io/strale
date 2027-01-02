@@ -126,10 +126,10 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
     post(`/v1/solutions/${bundle}/execute`, { inputs: { probe: "a" }, max_price_cents: 500, ...extra }, opts);
   const rows = () => db.select().from(transactions).where(eq(transactions.userId, userId));
   const balance = async () => (await db.select({ b: wallets.balanceCents }).from(wallets).where(eq(wallets.id, walletId)))[0]!.b;
-  async function expectUntouched() {
+  async function expectUntouched(cents = START) {
     expect(runs).toBe(0);
     expect(await rows()).toHaveLength(0);
-    expect(await balance()).toBe(START);
+    expect(await balance()).toBe(cents);
     expect(await db.select().from(walletReservations).where(eq(walletReservations.userId, userId))).toHaveLength(0);
   }
 
@@ -218,13 +218,44 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
     await expectUntouched();
   });
 
-  it.each([[{ require_fresh: true }, "require_fresh"], [{ max_latency_ms: 2000 }, "max_latency_ms"]])(
-    "refuses %j, which a bundle cannot honour, instead of running and charging", async (extra, name) => {
-      const { status, body } = await viaDo(extra);
-      expect(status).toBe(400);
-      expect(body.message).toContain(`'${name}' is not supported for a bundled check`);
+  it.each([[{ require_fresh: true }, "require_fresh"], [{ max_latency_ms: 2000 }, "max_latency_ms"], [{ max_total_price_cents: PRICE - 1 }, "max_total_price_cents"]])(
+    "refuses %j, which a bundle cannot honour, on both routes instead of running and charging", async (extra, name) => {
+      for (const call of [viaDo, viaSolutions]) {
+        const { status, body } = await call(extra);
+        expect(status).toBe(400);
+        expect(body.message).toContain(`'${name}' is not supported for a`);
+        expect(body.message).toContain("Nothing ran and you were not charged.");
+      }
       await expectUntouched();
     });
+
+  // "true" and 1 used to mean a run, and a charge.
+  const unclear = [
+    { dry_run: "true" }, { dry_run: "false" }, { dry_run: 1 }, { dry_run: {} }, { require_fresh: "true" }, { max_latency_ms: "2000" }, { max_latency_ms: 0 },
+  ];
+  it.each(unclear)("refuses %j on both routes and for a tool, and charges nothing", async (extra) => {
+    const answers = [await viaDo(extra), await viaSolutions(extra), await viaDo({ ...extra, capability_slug: second })];
+    for (const { status, body } of answers) {
+      expect([status, body.error_code, body.details?.charged]).toEqual([400, "invalid_request", false]);
+      expect(body.message).toMatch(new RegExp(`^'${Object.keys(extra)[0]}' must be .* Nothing ran and you were not charged\\.$`));
+    }
+    await expectUntouched();
+  });
+
+  it("runs when these options are sent as null or false, which ask for nothing", async () => {
+    const off = { dry_run: false, require_fresh: false, max_latency_ms: null, max_total_price_cents: null };
+    for (const call of [viaDo, viaSolutions]) expect((await call(off)).status).toBe(200);
+    expect((await viaSolutions({ dry_run: null })).status).toBe(200);
+    expect(await balance()).toBe(START - 3 * PRICE);
+  });
+
+  it.each([{ dry_run: true }, { max_price_cents: 1 }])("refuses %j inside 'inputs', where nothing reads it", async (option) => {
+    for (const call of [viaDo, viaSolutions]) {
+      const { status, body } = await call({ inputs: { probe: "a", ...option } });
+      expect([status, body.details?.confused_keys]).toEqual([400, Object.keys(option)]);
+    }
+    await expectUntouched();
+  });
 
   describe("spending limits", () => {
     it("the account's hourly cap refuses a bundle and counts one already bought", async () => {
@@ -421,9 +452,10 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
     expect(await balance()).toBe(START - 10);
   });
 
-  describe("dry_run", () => {
+  describe.each(["/v1/do", "solutions"])("dry_run on %s", (route) => {
+    const call = (extra: Body = {}, opts: { key?: string } = {}) => (route === "/v1/do" ? viaDo : viaSolutions)({ dry_run: true, ...extra }, opts);
     it("quotes the bundle and writes nothing", async () => {
-      const { status, body } = await viaDo({ dry_run: true }, { key: `k-${randomUUID()}` });
+      const { status, body } = await call();
       expect(status).toBe(200);
       expect(body).toEqual({
         dry_run: true, would_execute: bundle, price_cents: PRICE,
@@ -432,16 +464,36 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
       await expectUntouched();
     });
 
-    it("says what would stop the call: the ceiling, the cap, the wallet, the inputs", async () => {
-      expect((await viaDo({ dry_run: true, max_price_cents: PRICE - 1 })).status).toBe(402);
-      expect((await viaDo({ dry_run: true, inputs: {} })).status).toBe(400);
+    it("does not use up an Idempotency-Key, and quotes again under one that bought a run", async () => {
+      const key = `k-${randomUUID()}`;
+      expect((await call({}, { key })).body).toMatchObject({ dry_run: true, price_cents: PRICE });
+      await expectUntouched();
+      const bought = await call({ dry_run: false }, { key });
+      expect(bought.status).toBe(200);
+      expect(bought.body.result.price_cents).toBe(PRICE);
+      expect((await call({}, { key })).body).toMatchObject({ dry_run: true, wallet_balance_cents: START - PRICE });
+      expect(runs).toBe(1);
+      expect(await rows()).toHaveLength(1);
+      expect(await balance()).toBe(START - PRICE);
+    });
+
+    it("says what would stop the call: the ceiling, the inputs, the cap", async () => {
+      expect((await call({ max_price_cents: PRICE - 1 })).status).toBe(402);
+      expect((await call({ inputs: {} })).status).toBe(400);
       await db.update(users).set({ maxSpendPerHourCents: PRICE - 1 }).where(eq(users.id, userId));
-      expect((await viaDo({ dry_run: true })).body.error_code).toBe("spend_cap_exceeded");
-      await db.update(users).set({ maxSpendPerHourCents: START }).where(eq(users.id, userId));
+      const capped = await call();
+      expect([capped.status, capped.body.error_code]).toEqual([429, "spend_cap_exceeded"]);
+      await db.update(users).set({ maxSpendPerHourCents: PRICE }).where(eq(users.id, userId));
+      expect((await call()).body).toMatchObject({ dry_run: true, wallet_sufficient: true });
+      await expectUntouched();
+    });
+
+    it("quotes an account whose balance is too low, and says so", async () => {
       await db.update(wallets).set({ balanceCents: PRICE - 1 }).where(eq(wallets.id, walletId));
-      expect((await viaDo({ dry_run: true })).body.wallet_sufficient).toBe(false);
-      expect(runs).toBe(0);
-      expect(await rows()).toHaveLength(0);
+      const { status, body } = await call();
+      expect(status).toBe(200);
+      expect(body).toMatchObject({ dry_run: true, price_cents: PRICE, available_cents: PRICE - 1, wallet_sufficient: false });
+      await expectUntouched(PRICE - 1);
     });
   });
 

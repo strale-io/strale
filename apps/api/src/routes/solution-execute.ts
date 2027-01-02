@@ -21,6 +21,8 @@ import { persistCallCost } from "../lib/persist-call-cost.js";
 import { refusalDetails } from "../lib/capability-refusal.js";
 import { runAsCaller } from "../lib/caller-scope.js";
 import { clearCostDeadline } from "../lib/call-cost.js";
+import { CALL_OPTION_KEYS, readCallOptions } from "../lib/do/call-options.js";
+import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { setCreditsHeaders } from "../lib/do/dispatch.js";
 import { CallAlreadyClosedError, confirmedEnd, outcomeUnknown, recordedEnd, stillOpen } from "../lib/do/late-call.js";
 
@@ -72,22 +74,15 @@ solutionExecuteRoute.post(
   (c) => runBundle(c, c.req.param("slug")!),
 );
 
-/** What POST /v1/do adds when it hands a named bundle over. */
-export interface BundleViaDo {
-  dryRun: boolean;
-  requireFresh: boolean;
-  maxLatencyMs: number | undefined;
-}
-
 /**
- * Run one bundle for the signed-in account. The body is POST /v1/do's or the
- * solutions route's: both carry `inputs` and `max_price_cents`. `viaDo` changes
- * only the shape of the answer, plus the /v1/do options a bundle cannot honour.
+ * Run one bundle for the signed-in account, or quote it for `dry_run`. The body
+ * is POST /v1/do's or the solutions route's: both carry `inputs`,
+ * `max_price_cents` and `dry_run`. `viaDo` changes only the shape of the answer.
  *
  * The body keeps the indentation it had as an inline handler, so that the
  * branches open against it still merge.
  */
-export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: BundleViaDo) {
+export async function runBundle(c: Context<AppEnv>, slug: string, viaDo = false) {
     const user = c.get("user");
     const db = getDb();
 
@@ -153,16 +148,14 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
 
     // A ceiling on age or time is a condition of the purchase. A bundle has no
     // figure to hold against it, so say so instead of running and charging.
-    if (viaDo?.requireFresh || viaDo?.maxLatencyMs !== undefined) {
-      const option = viaDo.requireFresh ? "require_fresh" : "max_latency_ms";
-      return c.json(
-        apiError("invalid_request", `'${option}' is not supported for a bundled check. Nothing ran and you were not charged.`, {
-          fix: `Leave out '${option}' to run '${slug}'.`,
-          charged: false,
-        }),
-        400,
-      );
-    }
+    const read = readCallOptions(body, {
+      options: ["require_fresh", "max_latency_ms", "max_total_price_cents"],
+      what: "a bundled check",
+      fix: (option) => option === "max_total_price_cents"
+        ? "Set the most this check may cost with 'max_price_cents'."
+        : `Leave out '${option}' to run '${slug}'.`,
+    });
+    if (read.refusal) return c.json(read.refusal, 400);
 
     // ── 2. Look up solution ───────────────────────────────────────────
     const [sol] = await db
@@ -210,6 +203,16 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
         400,
       );
     }
+    // Inside 'inputs' nothing reads them, so a dry run there would be a run.
+    const misplaced = envelopeKeysIn(inputs as Record<string, unknown>, new Set(CALL_OPTION_KEYS), solSchema?.properties as Record<string, unknown> | undefined);
+    if (misplaced.length > 0) {
+      const names = misplaced.map((k) => `'${k}'`).join(", ");
+      return c.json(apiError("invalid_request", `Nothing reads ${names} inside 'inputs'. Nothing ran and you were not charged.`, {
+        fix: `Move ${names} out of 'inputs', to the top level of the request body.`,
+        confused_keys: misplaced,
+        charged: false,
+      }), 400);
+    }
 
     // ── 3. Price check (before wallet debit) ──────────────────────────
     if (maxPriceCents !== undefined && sol.priceCents > maxPriceCents) {
@@ -223,8 +226,8 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
       );
     }
 
-    // ── 3b. Quote only (POST /v1/do with dry_run) ─────────────────────
-    if (viaDo?.dryRun) return quoteBundle(c, db, user, sol);
+    // ── 3b. Quote only ────────────────────────────────────────────────
+    if (read.options.dryRun) return quoteBundle(c, db, user, sol);
 
     // A bundle runs until its steps are done, on either route. POST /v1/do has
     // already set its single-tool deadline, which would cut the later steps off.

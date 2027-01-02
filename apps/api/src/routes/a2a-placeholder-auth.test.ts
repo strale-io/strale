@@ -73,6 +73,20 @@ describe("/a2a with a placeholder Authorization header", () => {
     expect(maxima).toEqual([1, 1, 5]);
   });
 
+  it("message/send refuses an option it would not pass on, instead of running and charging", async () => {
+    const fetched = vi.fn();
+    globalThis.fetch = fetched as unknown as typeof fetch;
+    for (const option of [{ dry_run: true }, { dry_run: "true" }, { require_fresh: true }, { max_latency_ms: 2000 }, { max_total_price_cents: 5 }]) {
+      const res = await rpc({
+        method: "message/send",
+        params: { skillId: "vat-validate", message: { parts: [{ kind: "data", data: { vat_number: "x" } }] }, ...option },
+      }, "Bearer sk_live_real");
+      const { error } = await res.json();
+      expect(error).toMatchObject({ code: -32602, message: expect.stringContaining("Nothing ran and you were not charged."), data: { details: { charged: false } } });
+    }
+    expect(fetched).not.toHaveBeenCalled();
+  });
+
   it("tasks/get answers a placeholder exactly like a missing header", async () => {
     const body = { method: "tasks/get", params: { id: "00000000-0000-0000-0000-000000000000" } };
     const missing = await (await rpc(body)).json();
