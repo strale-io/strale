@@ -97,8 +97,19 @@ describe("missingInputReason", () => {
     expect(skips({ to: "EUR", from: "$input.source_currency" }, {})).toBe("All required inputs were not provided");
   });
 
+  const UK = { company_number: "$input.company_number", country_code: "$input.country_code" };
+  it.each<[string, Record<string, unknown>]>([
+    ["a country without the number", { country_code: "GB" }],
+    ["a country and null for the number", { country_code: "GB", company_number: null }],
+  ])("a step that is left with %s is skipped", (_label, inputs) => {
+    expect(skips(UK, inputs)).toBe("All required inputs were not provided");
+  });
+
   it.each<[string, Record<string, string>, Record<string, unknown>]>([
     ["everything it needs", CONVERT, { target_currency: "SEK" }],
+    ["a number without the country", UK, { company_number: "00000001" }],
+    ["one of two things to look up", { ...UK, name: "$input.company_name" }, { company_name: "Example Ltd", country_code: "GB" }],
+    ["a setting as its only input", { country_code: "$input.country_code" }, { country_code: "GB" }],
     ["no optional value from the caller", CONVERT, {}],
     ["fixed values only", { months: "12" }, {}],
     ["nothing mapped", {}, {}],

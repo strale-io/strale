@@ -32,6 +32,9 @@ input_schema:
       type: string
       maxLength: 1000
       description: Registered company name
+    country_code:
+      type: string
+      description: Country the company number comes from, as a two-letter code (optional). This tool reads UK company numbers only.
 output_schema:
   type: object
   example:

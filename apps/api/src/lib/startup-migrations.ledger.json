@@ -2106,6 +2106,16 @@
         "startup_migration_ledger.rows_affected"
       ],
       "sha256": "3fa82c8a59f454dfa1a4ba44d962adb161378bc60d3b0d7dc2e03917775811e2"
+    },
+    {
+      "id": "M172",
+      "function": "runMigration0233_diligenceRegisterCountry",
+      "title": "Diligence Register Country",
+      "added": "2027-01-02",
+      "columns_written": [
+        "solution_steps.input_map"
+      ],
+      "sha256": "c1e1f6657ed1aa4b053555fd660abdec45c1514b7b19dbb76bff133c418ea9e4"
     }
   ],
   "known_overlaps": [
@@ -3100,9 +3110,10 @@
         "M105",
         "M112",
         "M117",
-        "M128"
+        "M128",
+        "M172"
       ],
-      "note": "M105 (0162, 2026-12-21, audit item 3) inserts the officer-pep-screen step with its own input map in kyb-complete-no, -uk, -at, -es, -de, -fr and -gr. M112 (0171, 2026-12-21, Google round-2 bundle audit) rewrites the input map of existing steps only in website-health, dependency-risk-check, invoice-process, vendor-onboard, kyb-essentials/kyb-complete/invoice-verify for nl, it and pt and the invoice-validate step of the invoice-verify-* family, each matched on capability and exact old map, once (run policy once). M105 never rewrites an existing map and none of its seven bundles is in M110's step list, so they cannot fight. M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug. M128 (block 0188, 2026-12-23) writes only five bundles it names by slug: kyb-essentials-fr (one new step row, guarded on NOT EXISTS, and its copy) and the copy or example of verify-us-company, kyb-essentials-us, kyb-complete-us and invoice-verify-us. Every write is guarded on the exact old text it replaces, which no other block writes back, so it cannot fight another writer and a re-run writes nothing."
+      "note": "M105 (0162, 2026-12-21, audit item 3) inserts the officer-pep-screen step with its own input map in kyb-complete-no, -uk, -at, -es, -de, -fr and -gr. M112 (0171, 2026-12-21, Google round-2 bundle audit) rewrites the input map of existing steps only in website-health, dependency-risk-check, invoice-process, vendor-onboard, kyb-essentials/kyb-complete/invoice-verify for nl, it and pt and the invoice-validate step of the invoice-verify-* family, each matched on capability and exact old map, once (run policy once). M105 never rewrites an existing map and none of its seven bundles is in M110's step list, so they cannot fight. M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug. M128 (block 0188, 2026-12-23) writes only five bundles it names by slug: kyb-essentials-fr (one new step row, guarded on NOT EXISTS, and its copy) and the copy or example of verify-us-company, kyb-essentials-us, kyb-complete-us and invoice-verify-us. Every write is guarded on the exact old text it replaces, which no other block writes back, so it cannot fight another writer and a re-run writes nothing. M172 (block 0233, 2027-01-02) updates this column only on the uk-company-data step of enhanced-due-diligence, and only while it is exactly the old map, once; no other block writes the input map of a step of that bundle."
     },
     {
       "column": "capabilities.price_cents",

@@ -1649,7 +1649,8 @@ export const SOLUTIONS: SolutionDef[] = [
         stepOrder: 1,
         canParallel: false,
         parallelGroup: null,
-        inputMap: { company_number: "$input.company_number" },
+        // The UK tool refuses a plain-digit number that comes with another country.
+        inputMap: { company_number: "$input.company_number", country_code: "$input.country_code" },
       },
       {
         capabilitySlug: "beneficial-ownership-lookup",
