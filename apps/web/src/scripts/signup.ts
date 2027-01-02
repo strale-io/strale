@@ -85,6 +85,14 @@ if (root) {
       apiKey = data.api_key ?? "";
       if (apiKey) track("signup_completed");
       keyEl.textContent = apiKey;
+      // The address the account was made with, so a typo shows while the key is still on screen.
+      const account = root.querySelector<HTMLElement>("[data-signup-account]");
+      if (account && data.email) {
+        account.querySelector("[data-signup-email]")!.textContent = data.email;
+        account.hidden = false;
+      }
+      // The key cannot be shown again, so leaving asks first until it has been copied.
+      if (apiKey) addEventListener("beforeunload", warnBeforeLeaving);
       const balance = openingBalance(data);
       const grantWithheld = data.trial_credits?.granted === false;
       balanceEl.textContent = balance
@@ -107,11 +115,22 @@ if (root) {
     }
   });
 
+  const warnBeforeLeaving = (e: BeforeUnloadEvent) => {
+    e.preventDefault();
+    e.returnValue = ""; // Older browsers prompt only with this.
+  };
+  const keyCopied = () => removeEventListener("beforeunload", warnBeforeLeaving);
+  // Copied by hand: a selection that holds the key.
+  document.addEventListener("copy", () => {
+    if (apiKey && String(getSelection()).includes(apiKey)) keyCopied();
+  });
+
   copy.addEventListener("click", async () => {
     const text = copy.querySelector("span")!;
     const icon = copy.querySelector("use")!;
     try {
       await navigator.clipboard.writeText(apiKey);
+      keyCopied();
       text.textContent = "Copied";
       icon.setAttribute("href", "#i-check");
       copyStatus.textContent = "API key copied to clipboard";
