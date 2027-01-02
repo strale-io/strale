@@ -80,3 +80,19 @@ it("page-speed-test: a batch that fits runs, a longer one is refused before anyt
   expect(unitsMock).toHaveBeenCalledTimes(1);
   expect((await post("vat-validate", 100)).status).toBe(200);
 });
+
+it.each([["dry_run", "true", "dry_run"], ["dryRun", true, "dry_run"], ["max_price_cents", 5, "max_total_price_cents"], ["maxPriceCents", 5, "max_total_price_cents"], ["maxTotalPriceCents", 5, "max_total_price_cents"]])(
+  "%s: %j is refused before anything is held, and %s is named", async (field, value, right) => {
+    const answer = await post("vat-validate", 2, { [field]: value });
+    expect([answer.status, answer.body.error_code]).toEqual([400, "invalid_request"]);
+    expect(answer.body.message).toContain(`'${right}'`);
+    expect(unitsMock).not.toHaveBeenCalled();
+    expect(reserveMock).not.toHaveBeenCalled();
+    expect(runMock).not.toHaveBeenCalled();
+  });
+
+it("the same names inside an item are the tool's own inputs, and dry_run: false or null runs the batch", async () => {
+  expect((await post("vat-validate", 1, { inputs: [{ max_price: 5, dryRun: true }] })).status).toBe(200);
+  for (const dry_run of [false, null]) expect((await post("vat-validate", 1, { dry_run })).status).toBe(200);
+  expect(runMock).toHaveBeenCalledTimes(3);
+});

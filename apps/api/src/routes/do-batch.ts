@@ -37,6 +37,7 @@ import {
 import { DO_MAX_TIMEOUT_SECONDS, doTimeoutSeconds } from "../lib/do/timeout.js";
 import { setCreditsHeaders } from "../lib/do/dispatch.js";
 import type { CapabilityInfo } from "../lib/do/types.js";
+import { readRunBody } from "../lib/do/request-body.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
 
 export const doBatchRoute = new Hono<AppEnv>();
@@ -108,10 +109,9 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
   });
 
   // ── 1. Shape ───────────────────────────────────────────────────────────
-  const body = await c.req.json().catch(() => null);
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return c.json(apiError("invalid_request", "Request body is required.", { fix: "Send a JSON object with 'capability_slug', 'inputs' (an array) and 'max_total_price_cents'." }), 400);
-  }
+  const read = readRunBody(await c.req.text().catch(() => ""), { batch: true });
+  if ("refusal" in read) return c.json(read.refusal, 400);
+  const { body } = read;
   const slug: unknown = body.capability_slug;
   const inputs: unknown = body.inputs;
   const maxTotal: unknown = body.max_total_price_cents;

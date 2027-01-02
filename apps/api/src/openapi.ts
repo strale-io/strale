@@ -606,7 +606,7 @@ export const openApiSpec = {
                   },
                   max_total_price_cents: { type: "integer" as const, minimum: 1, maximum: 10000, description: "The most the whole batch may cost, in EUR cents." },
                   timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, description: "Time budget per item in seconds (default 30, unless a tool needs longer: the same defaults as on POST /v1/do); values are clamped to 5–60." },
-                  dry_run: { type: "boolean" as const, description: "Validate and quote without reserving or running anything." },
+                  dry_run: { type: "boolean" as const, description: "A value that is not true or false is refused with HTTP 400. If true, validate and quote without reserving or running anything." },
                 },
               },
             },
