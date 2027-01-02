@@ -250,6 +250,22 @@ describeMaybe("a call whose last commit succeeds without us hearing it", () => {
     expect(await failed.text()).toContain("the source refused");
   }, 60_000);
 
+  it.each(["for a moment", "until the call is over"])("a free call without an account whose record cannot be read %s is not called a failure of the tool", async (how) => {
+    whenToolEnds = () => line.loseNext(THE_END, { thenDown: true });
+    if (how === "for a moment") logged.hook = (label) => { if (label === "call-end-not-confirmed") line.heal(); };
+    const res = await send("/v1/do", { capability_slug: tools.free, inputs: {} }, {});
+    const told = await res.json() as any;
+    line.heal();
+    const [row] = await records();
+    expect(row).toMatchObject({ status: "completed", priceCents: 0 });
+    expect(res.status).toBe(500);
+    expect(told).toMatchObject({
+      error_code: "transaction_finalization_failed",
+      message: "The answer to this call could not be sent. You were not charged.",
+      details: { retryable: true, transaction_id: row!.id, fix: "Send the call again." },
+    });
+  }, 60_000);
+
   it.each(x402)("%s whose tool failed takes no payment", async (_way, _price, call) => {
     const res = await call(true);
     expect(line.lost() - before).toBe(1);
