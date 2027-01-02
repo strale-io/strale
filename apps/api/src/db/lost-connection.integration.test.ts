@@ -45,7 +45,6 @@ describeMaybe("a database connection that drops inside a transaction", () => {
     // A throw that no caller can catch also leaves the query unanswered, so it ends the test at once.
     let note!: (err: unknown) => void;
     const uncaught = new Promise<never>((_, fail) => { note = (err) => fail(new Error("the process would have stopped", { cause: err })); });
-    uncaught.catch(() => {});
     process.on("uncaughtException", note);
     const sql = postgres(proxied(), { max: 2, onnotice: () => {} });
     try {
