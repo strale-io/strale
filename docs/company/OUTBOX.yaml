@@ -61,7 +61,7 @@ threads:
     sent: 2026-10-27
     sent_by: petter (drafted by session)
     follow_up_by: 2026-11-20
-    status: awaiting_reply
+    status: closed
     replied: 2026-11-06 (sent by Petter); tech-stack fixes live, re-run of that category invited
     reply_2: >-
       2026-11-14 17:32 CET (Junk Email). Tech stack re-run found technologies on 19 of 20 sites and
@@ -87,6 +87,10 @@ threads:
       we added a credit for the first counterparty-check pass (registry lookups plus sanctions
       checks on 102 companies) and the tech-stack re-run; afterwards x402 or an account top-up.
       Watch the inbox (Junk included) for their run results.
+    reply_6: >-
+      2026-12-27 17:24 CET (Inbox), read 2026-12-28. They stopped the benchmark on 2026-12-12, so no
+      results will come. They offer a listing for companies on dedicated servers; Strale runs on
+      Railway, so it does not apply. No reply needed.
     reply: 2026-10-27 18:23 CET (inbox). They kept email and phone calls on the Cached lists (no syntax-and-domain category exists) and kept the scores, but added a "What it checks" column naming exactly what our calls test. Company enrichment and tech stack were rerun (company enrichment Data 33, Performance 14; tech stack Data 56, Performance 66). They asked whether the lists look right and invited us to a provider WhatsApp group. No reply needed to close the thread; the low company-enrichment score is a product follow-up in the 2026-10-28 operating record.
   - id: probe402-refusals
     to: 'probe402, founder; address in the petter@strale.io mailbox'
@@ -230,6 +234,9 @@ threads:
     follow_up_by: 2027-01-08
     status: awaiting_reply
     note: Written 2026-10-31 by the morning run. The server's outbound address is not stated; add it from Railway if RIK asks. Do not route around the block in the meantime (DEC-20261023-A).
+    acknowledged: >-
+      2026-12-28 07:54 CET, automatic receipt from info@rik.ee; they will answer when they can. The
+      import has worked since 2026-12-26, so nothing waits on the answer.
     updated: >-
       2026-11-17. Address checked: the open-data site (avaandmed.ariregister.rik.ee, "Help information
       on open data") names info@rik.ee. Since strale-io/strale#1089 (live 2026-11-17) the job sends
@@ -386,10 +393,46 @@ threads:
     sent: 2026-12-20
     sent_by: petter (drafted by session, sent from his Drafts)
     follow_up_by: 2027-01-08
-    status: awaiting_reply
+    status: closed
+    reply: >-
+      2026-12-25 15:28 CET (inbox). The 3% fee is right; weekly USD payouts through Stripe
+      from $25; separate provider terms appear when the seller connects a bank. Asks for an
+      example response with the source and timestamp.
     note: >-
       Answers o11's 2026-12-11 email. No usage or account data referenced (DEC-20260815-A); the
       seller-page facts come from o11.ai/sellers, read 2026-12-20.
+  - id: o11-provider-terms-and-example
+    to: 'o11 (founders), reply on "o11 (YC W26) partnership idea"; address in the petter@strale.io mailbox'
+    subject: "RE: o11 (YC W26) partnership idea - founder reaching out"
+    asked: >-
+      Sends the example response he asked for. Asks for the provider terms as a document before a bank
+      is connected, whether calls can be limited and counted per tool, and whether
+      each tool can have its own price.
+    unblocks: Petter's decision on a seller listing (o11's terms are his to accept)
+    sent: 2026-12-28
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-11
+    status: closed
+    reply: >-
+      2026-12-29 16:41 CET (inbox). Each tool can have its own price; call counts are under
+      Analytics; put any daily or monthly cap on Strale's own key; list only what we are cleared to
+      offer; the full result will be passed on. Says the terms are on the seller payouts page.
+    note: >-
+      Drafted 2026-12-26 in Petter's Outlook. The example is a free dns-lookup call on o11.ai; no
+      customer data.
+      Confirmed in Sent Items, 2026-12-28 11:34 CET.
+  - id: o11-provider-terms-text
+    to: 'o11 (founders), reply on "o11 (YC W26) partnership idea"; address in the petter@strale.io mailbox'
+    subject: "RE: o11 (YC W26) partnership idea - founder reaching out"
+    asked: >-
+      The provider terms as a PDF or pasted text; the payouts page linked on 2026-12-29 shows no terms
+      without a sign-in.
+    unblocks: Petter's decision on a seller listing (o11's terms are his to accept)
+    sent: null
+    sent_by: petter
+    follow_up_by: null
+    status: draft
+    note: Drafted in petter@strale.io's Outlook 2026-12-30; Petter sends (DEC-20261221-A).
   - id: flymy-partnership-follow-up
     to: 'FlyMy.AI, reply on "Partnering with Strale"; address in the petter@strale.io mailbox'
     subject: "RE: Partnering with Strale"
@@ -511,11 +554,14 @@ threads:
       they prefer; how they want to be credited. Their terms allow commercial products with credit
       (CC BY 4.0) and ask commercial users to make contact first.
     unblocks: Rebuilding stablecoin-flow-check on a permitted source
-    sent: null
-    sent_by: petter
-    follow_up_by: null
-    status: draft
-    note: Drafted in petter@strale.io's Outlook 2026-12-23; Petter sends (DEC-20261221-A).
+    sent: 2026-12-23
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-22
+    status: awaiting_reply
+    note: >-
+      Confirmed in Sent Items, 18:12 CET. They answered 2026-12-24 09:38 CET (the answer is in the
+      mailbox) and Petter replied the same day, 11:52 CET (confirmed in Sent Items). We launch nothing
+      on this source until they have written again.
   - id: alchemy-use-confirmation
     to: legal@alchemy.com
     subject: "Written confirmation of our use under Terms of Service 2.1 and 2.2(v)"
@@ -537,9 +583,71 @@ threads:
     unblocks: A settled supplier-terms record for the screening tools
     sent: 2026-12-23
     sent_by: petter (drafted by session)
-    follow_up_by: 2027-01-08
+    follow_up_by: null
+    status: closed
+    note: Confirmed in Sent Items, 13:37 CET. Answered the same day; the answer is in the mailbox. The open step is their data processing agreement, which is Petter's to sign.
+  - id: fishmesh-first-tools
+    to: 'Fishmesh (CEO), reply on "Fishmesh: offering selected Strale checks to our users"; address in the petter@strale.io mailbox'
+    subject: "RE: Fishmesh: offering selected Strale checks to our users"
+    asked: >-
+      Nothing to answer; tells them to go ahead with the cleared tools, to wait with two of them
+      (swedish-company-data and us-product-recall-search) until we write, and which of the remaining
+      tools are checked first.
+    unblocks: A reseller channel for the company-data tools
+    sent: 2026-12-24
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-15
     status: awaiting_reply
-    note: Confirmed in Sent Items, 13:37 CET.
+    note: >-
+      They accepted the conditions 2026-12-24 05:32 CET. Petter sent the reply the same day, 11:52 CET
+      (confirmed in Sent Items). Nothing is asked of them; the follow-up date is for what we owe them: a
+      yes or no on each of the five tools they asked for first, and a message when each of the two
+      tools they wait with is ready.
+  - id: openregister-standalone-and-reseller
+    to: "OpenRegister (co-founder), reply on \"API access and embedded KYB usage inquiry\"; address in the petter@strale.io mailbox"
+    subject: "RE: API access and embedded KYB usage inquiry"
+    asked: >-
+      Whether the agreement covers a company lookup sold per call as a tool of its own, and whether a
+      partner may offer the same lookup to its users at its own price with the credit kept, and on which plan.
+    unblocks: A settled supplier-terms record for german-company-data, and the reseller answer for it
+    sent: 2026-12-28
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-15
+    status: awaiting_reply
+    note: >-
+      Drafted in petter@strale.io's Outlook 2026-12-24; Petter sends (DEC-20261221-A).
+      Confirmed in Sent Items, 2026-12-28 11:34 CET.
+  - id: euipo-trademark-search-resale
+    to: "EUIPO API platform team; address in the petter@strale.io mailbox"
+    subject: "Trademark search API: may we charge for search results?"
+    asked: >-
+      Whether we may charge per search and return the results, owner names included; and if so, one
+      subscription for all customers, credit line, storage time, details left out for application
+      logins, and how search treats case, accents and the wildcard.
+    unblocks: Selling eu-trademark-search again (DQ-42)
+    sent: 2026-12-28
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-25
+    status: awaiting_reply
+    note: >-
+      Drafted in petter@strale.io's Outlook 2026-12-24; Petter sends (DEC-20261221-A). The address is the
+      only one the API pages name, and there it is for production documents; the letter asks to be passed on.
+      Confirmed in Sent Items, 2026-12-28 11:33 CET.
+  - id: richteg-company-data-offer
+    to: "Richteg (partnerships), reply on \"Romania, Bulgaria and Cyprus for Strale's company data\"; address in the petter@strale.io mailbox"
+    subject: "RE: Romania, Bulgaria and Cyprus for Strale's company data"
+    asked: >-
+      Nothing. Says no for now, and names what we would need first: the company behind the service and
+      written confirmation that the data may be passed on to our paying customers.
+    unblocks: Nothing; it answers an offer received 2026-12-29 07:03 CET
+    sent: 2026-12-29
+    sent_by: petter (drafted by session)
+    follow_up_by: null
+    status: closed
+    reply: >-
+      2026-12-29 11:51 CET (inbox). Names the company behind the service, will send the per-country
+      confirmation in writing if we come back to these countries, and will not write again until then.
+    note: Confirmed in Sent Items, 2026-12-29 10:56 CET.
   - id: edgaze-workflow-studio
     to: "Edgaze (founder); address in the petter@strale.io mailbox"
     subject: "RE: their partnership mail of 2027-01-01"
@@ -551,7 +659,7 @@ threads:
     unblocks: A partner channel where many buyers reach Strale through one account
     sent: 2027-01-01
     sent_by: petter
-    follow_up_by: null
+    follow_up_by: 2027-01-08
     status: awaiting_reply
     note: Arrived 2027-01-01 16:24 CET in Junk Email. Drafted in petter@strale.io's Outlook the same day, rewritten 18:36 CET; sent by Petter the same evening (DEC-20261221-A).
   - id: edgaze-exceptions-list
@@ -564,7 +672,7 @@ threads:
     unblocks: Keeps the promise in the first reply, where the list was called short
     sent: 2027-01-01
     sent_by: petter
-    follow_up_by: null
+    follow_up_by: 2027-01-08
     status: awaiting_reply
     note: Drafted 2027-01-01 21:00 CET in petter@strale.io's Outlook, in the same conversation. Petter confirmed about 23:50 CET that it was sent. Look for a reply in the inbox and the junk folder.
   - id: wholesale-enquiry-2026-12-30

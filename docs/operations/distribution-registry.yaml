@@ -1183,12 +1183,13 @@ surfaces:
     kind: package
     target: npm n8n-nodes-strale; n8n Creator Portal
     status: published
-    status_date: 2026-12-23
+    status_date: 2026-12-28
     evidence: https://www.npmjs.com/package/n8n-nodes-strale
     notes: >-
       npm serves 1.0.0 (2026-11-06), the same version as the repository.
-      Submitted to the n8n Creator Portal on 2026-12-20; "Manual review: Under
-      Review", up to four weeks. Previously: built, as of 2026-10-29.
+      Submitted to the n8n Creator Portal on 2026-12-20. Approved as a verified
+      node on 2026-12-28 and live on n8n Cloud on 2027-01-01 (n8n's mails of
+      those days). n8n said its own page on n8n.io takes 2-4 weeks.
     watch:
       read: npm
       address: https://registry.npmjs.org/n8n-nodes-strale
