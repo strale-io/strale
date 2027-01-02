@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkEurostatMetadata, EUROSTAT_ALLOWED_GEOS, EUROSTAT_ALLOWED_COUNTRIES, EUROSTAT_ALLOWED_AGGREGATES, EUROSTAT_WORLD_COUNTRIES, EUROSTAT_COUNTRY_LABELS, eurostatCategoryIsCountry, EUROSTAT_ALLOWED_DATASETS, EUROSTAT_REFUSED_DATASET_PREFIXES, EUROSTAT_LICENCE_NOTE, EurostatError, executeEurostat, flattenEurostat, type JsonStat, validateEurostatInput } from "./eurostat-data.js";
+import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 import { VENDOR_TERMS_RECORDS } from "../lib/vendor-terms.js";
 import { EUROSTAT_ALLOWED_REGIONS } from "./lib/eurostat-regions.js";
 
@@ -129,7 +130,7 @@ describe("Eurostat executor", () => {
     const fetch = mock(); const result = await executeEurostat(input);
     expect(result.output).toMatchObject({ dataset: "nama_10_gdp", source: "Eurostat", licence_note: EUROSTAT_LICENCE_NOTE, dataset_doi: "10.2908/NAMA_10_GDP", accessed_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), unit: "CP_MEUR", observation_count: 4, dropped_observation_count: 0, updated: "2026-10-22T21:00:00.000Z" });
     expect(result.output.source_url).toBe(fetch.mock.calls[0][0]);
-    expect(fetch.mock.calls[0][1]).toMatchObject({ headers: { "User-Agent": "Strale/1.0 (+https://strale.dev)" }, signal: expect.any(AbortSignal), redirect: "error" });
+    expect(fetch.mock.calls[0][1]).toMatchObject({ headers: { "User-Agent": STRALE_REGISTRY_USER_AGENT }, signal: expect.any(AbortSignal), redirect: "error" });
     expect(result.provenance).toMatchObject({ source: "Eurostat", acquisition_method: "direct_api" });
     expect(Number.isNaN(Date.parse(result.output.as_of))).toBe(false);
   });

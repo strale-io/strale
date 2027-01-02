@@ -3,6 +3,7 @@ import {
   checkEurostatMetadata, EUROSTAT_LICENCE_NOTE, EurostatError, flattenEurostat, record, refuse, sanitise, validateEurostatInput,
   type JsonStat, type Metadata,
 } from "./lib/eurostat.js";
+import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 
 export * from "./lib/eurostat.js";
 
@@ -10,7 +11,7 @@ export async function executeEurostat(input: CapabilityInput) {
   const url = validateEurostatInput(input);
   const dataset = input.dataset as string;
   try {
-    const response = await fetch(url.toString(), { headers: { Accept: "application/json", "User-Agent": "Strale/1.0 (+https://strale.dev)" }, signal: AbortSignal.timeout(20000), redirect: "error" });
+    const response = await fetch(url.toString(), { headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT }, signal: AbortSignal.timeout(20000), redirect: "error" });
     if (response.status === 404) refuse("not_found", `Unknown Eurostat dataset '${dataset}'. Check the Eurostat data browser.`, { dataset });
     let body: Metadata;
     try { body = await response.json() as Metadata; } catch (error) {
@@ -45,6 +46,7 @@ export async function executeEurostat(input: CapabilityInput) {
       provenance: { source: "Eurostat", fetched_at: asOf, upstream_vendor: "Eurostat", acquisition_method: "direct_api", source_url: url.toString() },
     };
   } catch (error) {
+    // degraded-ok: nothing is returned here; refuse() always throws, unbilled.
     if (error instanceof EurostatError) throw error;
     if (error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name)) refuse("timeout_exceeded", `Eurostat request for '${dataset}' timed out. Retry with narrower filters.`);
     refuse("upstream_unavailable", `Eurostat request for '${dataset}' failed. Retry later.`);

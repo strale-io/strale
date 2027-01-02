@@ -104,12 +104,6 @@
       "line": 176
     },
     {
-      "file": "apps/api/src/capabilities/cz-company-data.ts",
-      "fingerprint": "1489c6a6de8e6a1801397ce0bea60dc2ff30f5dde62b33180e31d8d13c43a17f",
-      "count": 1,
-      "line": 167
-    },
-    {
       "file": "apps/api/src/capabilities/docker-hub-info.ts",
       "fingerprint": "ccbf9f23dcb872ae7b33a8f355a72d9c6722dd13fa6b545b2ca43435f9e72aee",
       "count": 1,
@@ -174,12 +168,6 @@
       "fingerprint": "c491677e044d5d5096847645620d211128f08753d2abe349fccdca8cbcd85837",
       "count": 1,
       "line": 30
-    },
-    {
-      "file": "apps/api/src/capabilities/eurostat-data.ts",
-      "fingerprint": "10352a49f671d2b4eea906da74e4a17a33cdbce5e6bece4158e047768c9d4e54",
-      "count": 1,
-      "line": 667
     },
     {
       "file": "apps/api/src/capabilities/eurostat-data.ts",
@@ -396,12 +384,6 @@
       "fingerprint": "46db8452498c0145849255e24563c43c04b3b750b2914832d77abf3cad3bbc10",
       "count": 1,
       "line": 49
-    },
-    {
-      "file": "apps/api/src/capabilities/linkedin-url-validate.ts",
-      "fingerprint": "26c696a4b7f854b97868df8649c4c3dc39a5de38fbf5bc3948f4bd2f530fea4d",
-      "count": 1,
-      "line": 101
     },
     {
       "file": "apps/api/src/capabilities/linkedin-url-validate.ts",

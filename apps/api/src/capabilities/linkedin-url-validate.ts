@@ -86,8 +86,7 @@ async function checkAccessibility(
     const response = await safeFetch(url, {
       method: "HEAD",
       headers: {
-        "User-Agent":
-          "Mozilla/5.0 (compatible; StraleBot/1.0; +https://strale.dev)",
+        "User-Agent": STRALE_USER_AGENT,
         Accept: "text/html",
       },
       // safeFetch follows up to 3 hops with per-hop re-validation
@@ -99,7 +98,7 @@ async function checkAccessibility(
       statusCode: response.status,
     };
   } catch {
-    // Try GET as fallback (some servers don't support HEAD well)
+    // degraded-ok: asked again with GET (some servers don't support HEAD well); the GET's own handler answers for a second failure.
     try {
       const response = await safeFetch(url, {
         method: "GET",

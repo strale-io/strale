@@ -19,16 +19,6 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-// Three executors still carry a silent catch recorded in the upstream-catch
-// baseline (scripts/upstream-catch-baseline.json), and the guard fingerprints
-// the whole handler, so touching their User-Agent line would trip it. They are
-// moved to strale.io together with the catch fix; this list may only shrink.
-const PENDING_WITH_BASELINED_CATCH = [
-  "capabilities/cz-company-data.ts",
-  "capabilities/eurostat-data.ts",
-  "capabilities/linkedin-url-validate.ts",
-];
-
 describe("outbound user agents (DEC-20261105-A)", () => {
   it("name strale.io, and one constant serves site-access too", () => {
     expect(STRALE_SITE_URL).toBe("https://strale.io");
@@ -43,7 +33,6 @@ describe("outbound user agents (DEC-20261105-A)", () => {
   it("no executor or library file writes strale.dev into a User-Agent", () => {
     const offenders: string[] = [];
     for (const f of sourceFiles(join(__dirname, ".."))) {
-      if (PENDING_WITH_BASELINED_CATCH.some((p) => f.endsWith(p))) continue;
       const lines = readFileSync(f, "utf8").split("\n");
       lines.forEach((l, i) => {
         if (/strale\.dev/.test(l) && /(user-agent|user_agent|StraleBot|Strale\/1\.0)/i.test(l)) offenders.push(`${f}:${i + 1}`);

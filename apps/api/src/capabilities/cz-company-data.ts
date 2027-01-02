@@ -3,6 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatCZ } from "../lib/vat-derivation.js";
 import { normalizeIco, isValidIcoChecksum } from "../lib/cz-validation.js";
 import { discardBody } from "../lib/safe-fetch.js";
+import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 
 // ARES — Administrativní registr ekonomických subjektů (Czech Ministry of Finance)
 const ARES_API = "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty";
@@ -82,7 +83,7 @@ type AresSearchResponse = {
 async function resolveNameToIco(name: string): Promise<string> {
   const resp = await fetch(`${ARES_API}/vyhledat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json; charset=utf-8", Accept: "application/json", "User-Agent": "Strale/1.0 (+https://strale.dev)" },
+    headers: { "Content-Type": "application/json; charset=utf-8", Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
     body: JSON.stringify({ obchodniJmeno: name, start: 0, pocet: 1 }),
     signal: AbortSignal.timeout(10000),
   });
@@ -106,7 +107,7 @@ async function extractCompanyName(naturalLanguage: string): Promise<string> {
 
 async function fetchByIco(ico: string): Promise<AresResponse> {
   const resp = await fetch(`${ARES_API}/${ico}`, {
-    headers: { Accept: "application/json", "User-Agent": "Strale/1.0 (+https://strale.dev)" },
+    headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
     signal: AbortSignal.timeout(10000),
   });
   if (resp.status === 404) {
@@ -135,7 +136,7 @@ type VrFetch = { vr: AresVrResponse | null; error: string | null };
 async function fetchVrByIco(ico: string): Promise<VrFetch> {
   try {
     const resp = await fetch(`${ARES_VR_API}/${ico}`, {
-      headers: { Accept: "application/json", "User-Agent": "Strale/1.0 (+https://strale.dev)" },
+      headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
       signal: AbortSignal.timeout(10000),
     });
     if (resp.status === 404) {
@@ -148,6 +149,7 @@ async function fetchVrByIco(ico: string): Promise<VrFetch> {
     }
     return { vr: (await resp.json()) as AresVrResponse, error: null };
   } catch (err) {
+    // degraded-ok: the reason goes out as tier_2_status "upstream_unavailable" with legal_representatives null; fetchByIco, the record itself, still throws.
     const timedOut = err instanceof Error && err.name === "TimeoutError";
     return { vr: null, error: timedOut ? "timeout" : "network or response error" };
   }
