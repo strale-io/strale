@@ -30,7 +30,7 @@ a website we read one answer per call, never in bulk. A file the source publishe
 under an open licence may be fetched whole.
 
 **A complaint from a data or site owner:** the same day, pause the tool, even if it earns money,
-stop reading that host in every tool, and tell Petter.
+and tell Petter.
 
 ## Still Petter's, whatever the terms say
 

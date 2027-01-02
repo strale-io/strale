@@ -12,6 +12,7 @@ contradiction on 2026-08-15 and it is corrected below.
 **Read with [HOW-WE-WORK.md](HOW-WE-WORK.md)** (DEC-20270102-L, 2 January 2027). Petter's five rules guide how
 this charter is read: add and keep, more channels, agents that take the initiative, act and then tell, and a
 Strale that runs itself. Where this text leaves room for judgement, they decide.
+They never move an item out of Petter's list or queue.
 
 ## What this is
 
@@ -448,7 +449,7 @@ sold the thing it was selling.
 | CFO | budget envelope, model tiering, cost/PR and cost/€-revenue | weekly ledger |
 | Growth | funnel arrivals→conversion→repeat, discovery surfaces, distribution | weekly readout vs milestone |
 | Platform | breakers, quality floor, fixture hygiene | exceptions only |
-| Catalog | demand mining (`failed_requests`), onboarding pipeline, mix | weekly bets with kill criteria |
+| Catalog | demand mining (`failed_requests`), onboarding pipeline, mix | weekly bets with kill criteria (these end work on a bet, never a tool that works) |
 | Compliance | doctrine/PII/GDPR gate — **veto, not throughput** | blocks, with reasons |
 | Audit | re-measures every material claim before it drives action | per claim |
 | Friction watcher | reads agent transcripts/handoffs for repeated corrections, stalls, missing access | weekly notes |

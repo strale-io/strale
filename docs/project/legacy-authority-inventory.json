@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "e6780fd950ae6348ff4722d4e89f52175cd30049210ae8356ec86a0db54b4084",
+      "sha256": "d91ec35161d56356c584910e113240961372fbaa457485b7bd3ce0f8966b33c0",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -259,7 +259,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "b1cbbbee4d3298cc6bba58b7c7db4cfd341d1d121970352080c9ea5ccce7766b",
+      "sha256": "7a02b06975be1e01360db2c15a009666c2f470aff7369c75e193b7e92aace22e",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",

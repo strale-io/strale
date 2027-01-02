@@ -60,7 +60,7 @@ The incidents behind the rules, so a reviewer knows what to look for:
 
 **Does it hold back something ready?** (`docs/company/HOW-WE-WORK.md`.) A waiting period, extra approval, test
 week, removal for lack of sales or "later" that no rule asks for is a finding. "Nobody has approved this" is a
-finding only when the step is on the "Only Petter decides" list in `AGENTS.md`, or a rule you can name asks for it.
+finding only when the step is on the "Only Petter decides" list in `AGENTS.md`, a rule you can name asks for it, or it is still unclear whose decision it is.
 
 Each line names its rule. The full text is the file with that heading in
 `docs/governance/protocols/`.

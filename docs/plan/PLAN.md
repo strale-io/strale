@@ -10,15 +10,15 @@ Distribution: agents that pay per call over x402, wallet users through MCP and t
 
 Rules: only the master session edits this file, in a state PR. No revenue figures, no partner terms and no private research: the repository is public. An item is done with evidence, never by intention. Finished rows move to BACKLOG.md weekly.
 
-**The full list.** On 2 January the open work of the earlier sessions was collected and checked: 380 items, each with one place. That list holds private research, so it is kept outside this repository, on the private bus in the channel `strale-plans` (master plan 8304735915; its four inventories 8304736321, 8304736776, 8304737243 and 8304737705). Read it before choosing new work. This file carries its public part.
+**The full list.** On 2 January the open work of the earlier sessions was collected and checked: 380 items, each with one place. That list holds private research, so it is kept outside this repository, on the private bus in the channel `strale-plans`. Read it before choosing new work. This file carries its public part.
 
 **The direction (DEC-20270102-L, [how we work](../company/HOW-WE-WORK.md)).** A large library, sold in more and more places, is the strategy: nobody knows where demand will come from. What is finished goes on sale at once. Agents find new tools, new channels and faults on their own. Wrong answers and wrong charges are still fixed first.
 
 **The order.** Three tracks run side by side, and none waits for another: put finished work on sale, open more channels, and build the agents that keep both going (P-042, P-050, P-051).
 
-**The bar for new items.** Something enters this file ahead of the queue only if it charges wrongly, gives a wrong compliance answer, leaks data or takes the service down. Everything else goes to BACKLOG.md first.
+**The bar for new items.** Something enters this file ahead of the queue only if it charges wrongly, gives a wrong compliance answer, leaks data or takes the service down. Everything else goes to BACKLOG.md first. New tools, channels and fixes that the routines find need no row before they start.
 
-**What we keep.** A tool, page or offer that costs next to nothing to keep stays up, whether or not it has sold. Weak ones get a better text or another channel. A tool comes off sale only when its answers are wrong or it stops working, when its source forbids the use, or when it costs more than it brings in.
+**What we keep.** A tool, page or offer that costs next to nothing to keep stays up, whether or not it has sold. Weak ones get a better text or another channel. A tool comes off sale only when its answers are wrong or it stops working, when its source forbids the use, or when a call costs us more than its price and the price cannot be raised.
 
 ## Milestones
 
@@ -67,7 +67,7 @@ Ids continue from the earlier plan. Rows that finished since 23 December are in 
 | P-022 | soon-after | M2 | fleet | Refund at account closure: the closing answer says what the Terms promise (DEC-20270102-K) | a closed test account gets its balance, the last day to ask and the address | open |
 | P-026 | soon-after | M3 | fleet | Reference answers for sanctions and PEP screening | a dated test set with its result on file | open |
 | P-003 | soon-after | M3 | founder | Data agreement with the compliance-data supplier. Written permission covers us until it is signed | the founder has decided | open |
-| P-021 | nice-to-have | M3 | fleet | Monitors paid per run: one test week first | result and recommendation given to the founder | open |
+| P-021 | soon-after | M3 | fleet | Monitors paid per run: put on sale when the tests and the review pass | on sale, and one paid run seen from outside | open |
 
 ## Waiting on the founder
 

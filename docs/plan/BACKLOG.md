@@ -1,6 +1,6 @@
 # Backlog: everything not in the plan's current items
 
-Companion to [PLAN.md](PLAN.md). As of 2027-01-02. Nothing here is being worked on unless PLAN.md says so. The master moves a row up when it earns its place under the plan's bar, and moves finished plan rows down to the last section.
+Companion to [PLAN.md](PLAN.md). As of 2027-01-02. Nothing here is being worked on unless PLAN.md says so, or a routine picks it up (P-042, P-050, P-051). The master moves a row up when it earns its place under the plan's bar, and moves finished plan rows down to the last section.
 
 Sources read to build it: the founder's requests since 18 December, 86 handoffs, the open parts of the 105 pull requests merged since 19 December, every program register, the decision queue, the ideas list, the mail log, the recurring list and all open issues.
 
