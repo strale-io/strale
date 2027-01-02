@@ -7,9 +7,9 @@ const BATCH_EXAMPLE = { capability_slug: "vat-validate", inputs: [{ vat_number: 
 
 /** Compared without case and punctuation: dryRun, dry-run. The same names as in packages/mcp-server. */
 const DRY_RUN = /^(is)?dryrun$/;
-/** maxPriceCents, max_price, max-cost-eur, price_limit. */
+/** maxPriceCents, max_price_usd, max-cost-eur, max_price_per_call, price_limit; and max_cents, budget_cents. */
 const PRICE_LIMIT =
-  /^(max(imum)?(total)?(price|cost|spend)|(price|cost|spend(ing)?)(max|limit|cap))(in)?(eur|euros?)?(cents?)?$/;
+  /^((max(imum)?(total)?(price|cost|spend|budget|charge)|(price|cost|spend(ing)?|budget|charge)(max|limit|cap))(percall)?(in)?(eur|euros?|usd|dollars?)?(cents?)?(percall)?|(max(imum)?|budget)cents?)$/;
 /** Names sent for `capability_slug`. */
 const SLUG_NAMES = ["slug", "capability", "capabilitySlug", "capability-slug"];
 
@@ -73,6 +73,8 @@ export function readRunBody(text: string, { batch = false } = {}): { body: Recor
         name === "task" ? "Describe the work in one string." : "Send the slug of one tool from GET /v1/capabilities.");
     }
   }
+  // PHP writes an object without fields as an empty list.
+  if (!batch && Array.isArray(body.inputs) && body.inputs.length === 0) body.inputs = {};
   if (!batch && body.inputs != null && !isObject(body.inputs)) {
     return refuse(`'inputs' must be a JSON object, not ${kindOf(body.inputs)}.`,
       typeof body.inputs === "string" ? "Send 'inputs' as an object, not as text that holds JSON." : "Send 'inputs' as an object with the tool's input fields by name.",

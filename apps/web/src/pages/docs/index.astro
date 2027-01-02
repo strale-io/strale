@@ -93,7 +93,7 @@ const toc = [
           <tr><th scope="row"><code>inputs</code></th><td>object</td><td>The tool’s inputs. Each tool page lists them.</td></tr>
           <tr><th scope="row"><code>max_price_cents</code></th><td>integer</td><td>The most you will pay for this call, in euro cents, from 1 to {MAX_PRICE_CAP_CENTS} ({formatEur(MAX_PRICE_CAP_CENTS)}). Required with an API key. Optional without one, where only free tools run.</td></tr>
           <tr><th scope="row"><code>timeout_seconds</code></th><td>integer</td><td>How long to wait for the tool. Default {DEFAULT_TIMEOUT_SECONDS}, unless a tool needs longer (<code>page-speed-test</code> defaults to {PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS}; <code>translate</code> defaults to {TRANSLATE_DEFAULT_TIMEOUT_SECONDS}; <code>us-company-data-cobalt</code> defaults to {COBALT_DEFAULT_TIMEOUT_SECONDS} and refuses, unbilled, a budget under {COBALT_MIN_TIMEOUT_SECONDS}); maximum {MAX_TIMEOUT_SECONDS}. A value you send always wins over the default.</td></tr>
-          <tr><th scope="row"><code>dry_run</code></th><td>boolean</td><td>Returns the tool that would run and its price. Nothing runs and nothing is charged. For a paid tool it needs an API key.</td></tr>
+          <tr><th scope="row"><code>dry_run</code></th><td>boolean</td><td>Returns the tool that would run and its price. Nothing runs and nothing is charged.</td></tr>
         </tbody>
       </table>
     </div>
@@ -156,7 +156,7 @@ const toc = [
       <li><strong>Per call.</strong> <code>max_price_cents</code> is a ceiling on one call. A tool that costs more is refused with <code>budget_exceeded</code> before it runs.</li>
       <li><strong>Per hour.</strong> Each account has an hourly spend limit, {formatEur(HOURLY_SPEND_CAP_CENTS)} by default. Calls past it are refused with <code>spend_cap_exceeded</code>. To read or change it, use <code>GET</code> or <code>PATCH /v1/account/spend-limit</code> with the account's primary key. A change applies from the next call; a call already in progress finishes under the old limit.</li>
       <li><strong>Your balance.</strong> Calls are paid from a prepaid wallet. When it is empty, calls are refused with <code>insufficient_balance</code>.</li>
-      <li><strong>Preview a price.</strong> Add <code>"dry_run": true</code> to see which tool would run and what it costs. For a paid tool this needs an API key.</li>
+      <li><strong>Preview a price.</strong> Add <code>"dry_run": true</code> to see which tool would run and what it costs.</li>
     </ul>
   </section>
 
