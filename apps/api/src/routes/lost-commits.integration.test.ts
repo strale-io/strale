@@ -59,7 +59,8 @@ describeMaybe("a call whose last commit succeeds without us hearing it", () => {
   const solution = { id: randomUUID(), slug: `lost-solution-${tag}` };
   const userId = randomUUID();
   const walletId = randomUUID();
-  const apiKey = `sk_live_${randomUUID().replace(/-/g, "")}`;
+  const newKey = () => `sk_live_${randomUUID().replace(/-/g, "")}`;
+  let apiKey = newKey();
   let whenToolEnds = () => {};
   let runs = 0;
 
@@ -98,7 +99,10 @@ describeMaybe("a call whose last commit succeeds without us hearing it", () => {
 
   let payment = "";
   let before = 0;
-  beforeEach(() => {
+  beforeEach(async () => {
+    // A key of its own per test: the routes limit reads per key and second, and these tests are quicker than that.
+    apiKey = newKey();
+    await db.update(users).set({ apiKeyHash: hashApiKey(apiKey), keyPrefix: getKeyPrefix(apiKey) }).where(eq(users.id, userId));
     payment = `lost-payment-${randomUUID()}`;
     chain.settlementId = `lost-settlement-${randomUUID()}`;
     key = `lost-${randomUUID()}`;

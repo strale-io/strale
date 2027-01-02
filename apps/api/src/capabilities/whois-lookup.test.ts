@@ -267,12 +267,13 @@ describe("what is asked for", () => {
 
   it.each([
     ["example.uk", "uk"], ["www.example.co.uk", "uk"], ["example.no", "no"], ["example.fr", "fr"],
-    ["https://example.com.br/", "br"], ["example.biz", "biz"],
+    ["https://example.com.br/", "br"], ["example.biz", "biz"], ["example.us", "us"], ["example.re", "re"],
   ])("%s is under an ending we stopped (DEC-20270102-H): refused, uncharged, and nobody is asked", async (typed, ending) => {
     const error = await failure(run(typed));
     expect(isCapabilityRefusal(error)).toBe(true);
     expect(isCapabilityRefusal(error.message)).toBe(true);
     expect(error.message).toContain(`.${ending} is not covered`);
+    expect((error as { notCovered?: string }).notCovered).toBe(`WHOIS is not offered for .${ending} domains`);
     expect(safeFetch).not.toHaveBeenCalled();
     expect(netConnect).not.toHaveBeenCalled();
   });
@@ -284,7 +285,9 @@ describe("what is asked for", () => {
   });
 
   it.each(["example.cl", "example.co.il", "example.id", "example.co.za", "example.xyz"])("%s is refused, uncharged", async (domain) => {
-    expect(isCapabilityRefusal(await failure(run(domain)))).toBe(true);
+    const error = await failure(run(domain));
+    expect(isCapabilityRefusal(error)).toBe(true);
+    expect((error as { notCovered?: string }).notCovered).toBe(`WHOIS is not offered for .${domain.split(".").pop()} domains`);
   });
 });
 

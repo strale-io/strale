@@ -15,8 +15,8 @@ before launch.
 | What the source's terms say | What we do | Decision |
 |---|---|---|
 | They allow automated reading, commercial use and passing the answer on (in the site's terms, or in the licence or API terms that cover the data) | Sell it, if nothing under "Still Petter's" or "Never" applies | DEC-20261023-A, DEC-20261223-A, DEC-20270101-A (2) |
-| They say nothing, and the data is public and not about people | New source: 72-hour notice, in chat and in the queue file. Then sell, unless Petter objects or has an open question | DEC-20270101-A (2) |
-| They say nothing, and the data comes from an official register that names people | The same 72-hour notice, then sell | DEC-20270102-D |
+| They say nothing, and the data is public and not about people | Sell it, and tell Petter the same day | DEC-20270102-N |
+| They say nothing, and the data comes from an official register that names people | The same: sell it, and tell Petter the same day | DEC-20270102-D, DEC-20270102-N |
 | They say nothing, and the data is about people in any other way | Ask Petter | DEC-20270101-A (2, 3) |
 | They forbid any of it | Never, unless the source gives written permission. Sessions draft that request; Petter sends it | DEC-20261023-A, DEC-20270101-A (2) |
 | They can be read both ways; or they say nothing, and our register already has the source with another verdict | Quote the lines to Petter, with a recommendation | `AGENTS.md` rule 2 |
@@ -53,8 +53,14 @@ and tell Petter.
   names in another way needs Petter's yes (DEC-20270101-A (2)).
 - **Pages a search picked:** only `search-and-read` (DEC-20261230-A).
 - **Data bought from a vendor** (DEC-20261023-A): the vendor's terms permit resale, its method uses
-  no login or account, and it is not being sued over getting around blocks for that data. Record the
-  vendor and method in every answer. This does not open the platforms below.
+  no login or account, and no court has found against it for getting around blocks on that data and no
+  order stops it. If a vendor is sued, review it within 14 days and have a replacement or a switch-off
+  ready (DEC-20270102-Q). Record the vendor and method in every answer. This does not open the
+  platforms below.
+- **Media** (DEC-20270102-Q): we may transcribe, translate or summarise a file or feed the customer
+  supplies and confirms they may use, and give facts, links and embed details about media. Openly
+  licensed media may be returned with its licence, author and source link. We never download from a
+  platform that forbids it.
 
 - **Settled one by one** (DEC-20270102-D): findthatcharity.uk, SpamCop, OpenCNPJ and the domain
   registries whose terms don't mention resale may be used. Registries that forbid it (.uk, .no,
@@ -73,7 +79,7 @@ and tell Petter.
   API, which is Petter's decision, and search results bought from a search vendor. We never read
   Google's result pages ourselves.
 - Company databases such as allabolag and northdata, even one lookup at a time.
-- Resale against a vendor's terms. Media sold as content.
+- Resale against a vendor's terms. Others' copyrighted media collected by us and sold as content.
 
 ## When something new is decided
 
@@ -87,5 +93,5 @@ new session cannot read old chats):
    there before you research a source again.
 
 Full text: `docs/strategy/2026-10-23-data-access-risk-rule-proposal.md` and
-`docs/strategy/2027-01-01-standing-permissions.md`. How to write a notice:
-`docs/company/DECISION-QUEUE.md`, "NOTICES".
+`docs/strategy/2027-01-01-standing-permissions.md`. New sources taken into use are told to Petter in
+the same day's list of what went live.

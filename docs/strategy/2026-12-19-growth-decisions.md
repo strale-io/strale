@@ -42,7 +42,7 @@ All seven are approved, with one condition: **no calls or meetings.** Every cont
 1. Composio Instant Tools: yes. The application goes in through the partner form; the prepared answers are task 9 on the ChatGPT tasks page.
 2. strale-frontend.pages.dev: yes, as a 301 redirect to https://strale.io rather than a delete, so nothing is lost (ChatGPT task 2; not done yet).
 3. Data Legion: yes, by email only. Company data only, no person endpoints, ask about resale terms and data origin, decline the call. Petter sends it himself.
-4. Clay experiment D9: stopped.
+4. Clay experiment D9: stopped. *Reopened 2 January 2027 (DEC-20270102-R).*
 5. Stripe/Tempo MPP: not now.
 6. 402 Index: yes; Petter adds the claim token to Bitwarden himself (never through an AI tool).
 7. Activepieces and Pipedream fixes: yes. Prepared in `docs/company/drafts/distribution/06-third-party-fixes/`; Petter opens the PRs from his GitHub account (ChatGPT tasks 10 and 11).

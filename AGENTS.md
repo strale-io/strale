@@ -66,14 +66,14 @@ flagship (DEC-20261023-B).
 5. **Customer data.** No outreach based on transaction evidence. Usage data gives
    anonymous product insight only. Content is redacted after 90 days. Only Petter can
    widen this.
-6. **Data access** (DEC-20261023-A, DEC-20270101-A and -D, DEC-20270102-D). Full rule: `SOURCE_RULES.md`.
+6. **Data access** (DEC-20261023-A, DEC-20270102-N and -Q). Full rule: `SOURCE_RULES.md`.
    Terms allow automated use and resale: sell, unless on Petter's list or under Never. Silent,
-   and not about people or from an official register: 72-hour notice, then sell unless Petter
-   objects. Other people data, or unclear: ask. Forbidden: never.
+   and not about people or from an official register: sell, and tell Petter the same day.
+   Other people data, or unclear: ask. Forbidden: never.
    - **Never:** logins or fake accounts; getting around blocks; harvesting people data for
      resale (AML/KYB screening excepted); litigating platforms accessed by Strale;
      commercial aggregators such as allabolag and northdata, even per call; resale against
-     vendor terms; media as content. Blocked sites: `apps/api/src/lib/tos-blocklist.ts`.
+     vendor terms; others' media as content. Blocked sites: `apps/api/src/lib/tos-blocklist.ts`.
    - **Always:** official sources first, one answer per call from websites, an honest user agent,
      robots.txt honoured, stop at blocks, name the source.
 7. **Many sessions share this checkout.**

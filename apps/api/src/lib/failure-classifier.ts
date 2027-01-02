@@ -56,6 +56,13 @@ const INFRA_ENV_PATTERNS = [
   /is required for/i,                      // "SERPER_API_KEY is required for..."
 ];
 
+/**
+ * "status: expected 'active', got 'timeout'": the tool answered, whatever the
+ * value reads like. The patterns in this file read a message as text, so they
+ * can take an answer with "billing" in it for a fault of ours.
+ */
+export const ANSWERED = /^[\w.[\]-]+: expected [\s\S]*\bgot /;
+
 const INFRA_QUOTA_PATTERNS = [
   /quota.?exceeded/i,
   /billing/i,

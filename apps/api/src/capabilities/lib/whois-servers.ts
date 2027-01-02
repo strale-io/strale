@@ -14,7 +14,7 @@
  *  - com, net: Verisign's WHOIS notice bars "compilation, repackaging,
  *    dissemination or other use" without its written consent. Its RDAP terms
  *    have no such line, so only RDAP is asked, also while it is down.
- *  - uk, no, fr, br, biz: stopped by DEC-20270102-H, see
+ *  - uk, us, no, fr, br, biz: stopped (DEC-20270102-H and its rule), see
  *    lib/rdap/stopped-endings.ts.
  *  - co: the registry's terms forbid storing or reproducing the answer, and it
  *    has no RDAP service.
@@ -43,7 +43,6 @@ export const WHOIS_SERVERS: Readonly<Record<string, string>> = {
   lv: "whois.nic.lv",
   lt: "whois.domreg.lt",
   ee: "whois.tld.ee",
-  us: "whois.nic.us",
   ca: "whois.cira.ca",
   au: "whois.auda.org.au",
   in: "whois.nixiregistry.in",

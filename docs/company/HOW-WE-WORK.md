@@ -38,7 +38,7 @@ Petter's own message is kept on the private channel `strale-plans`. The rest of 
 - Being wrong is fine when it is found quickly and put right. A wrong charge, a leaked secret or an exposed personal detail is not in that group.
 
 **5. Aim high, and build Strale to run itself.**
-- Finished work goes on sale the day it is ready. Until the same-day launch (DEC-20270102-B) is live, new tools still need their green week.
+- Finished work goes on sale the day it is ready.
 - Work runs side by side. One slow item never holds up the others.
 - A job that a person, or one long conversation, must remember to do is turned into something that runs by itself.
 - Petter's time goes to what only Petter can do, collected and easy to answer.

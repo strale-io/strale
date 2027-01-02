@@ -98,6 +98,7 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   ["rdap.registro.br", "Nic.br (.br): its terms forbid distribution, commercialization and reproduction"],
   ["whois.nic.biz", "GoDaddy Registry (.biz): its terms forbid copying, dissemination or other use without permission"],
   ["rdap.nic.biz", "GoDaddy Registry (.biz): its terms forbid copying, dissemination or other use without permission"],
+  ["whois.nic.us", "GoDaddy Registry (.us): its policy forbids copying, repackaging or dissemination of its WHOIS data"],
   ["whois.verisign-grs.com", "Verisign (.com, .net): its WHOIS notice forbids repackaging or dissemination without written consent; its RDAP service has no such line"],
 ]);
 

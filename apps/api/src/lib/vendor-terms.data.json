@@ -1603,7 +1603,7 @@
     "decision_ref": "DEC-20270102-H; docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
-    "vendor": "Afnic (WHOIS and RDAP: .fr)",
+    "vendor": "Afnic (WHOIS and RDAP: .fr and the 16 other endings it runs)",
     "hosts": [
       "whois.nic.fr",
       "rdap.nic.fr"
@@ -1616,6 +1616,7 @@
     "how_read": "Read the 'Afnic Whois Terms of Use' on Afnic's WHOIS page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
     "findings": [
       "'Complete or partial reproduction and/or use of the Afnic database without the express permission of Afnic is strictly forbidden.'",
+      "Afnic runs 16 other endings, each with a lookup service of its own. IANA's root database pages (https://www.iana.org/domains/root/db/<ending>.html, read 2027-01-02) list it as the manager of .re, .pm, .tf, .wf and .yt, and as the technical contact of .paris, .bzh, .alsace, .corsica, .ovh, .museum, .leclerc, .sncf, .total, .bostik and .mma. Both tools refuse them too. Whether these terms name each of them was not checked.",
       "Used until 2027-01-02: whois-lookup asked its WHOIS server, and domain-age-check its RDAP service or that server. Petter, asked about this registry and four others: 'Stop them and ask' (DEC-20270102-H). Both tools now refuse the ending, unbilled, before any registry is asked."
     ],
     "decision_ref": "DEC-20270102-H; docs/company/DECISION-QUEUE.md DQ-62"
@@ -1639,10 +1640,11 @@
     "decision_ref": "DEC-20270102-H; docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
-    "vendor": "GoDaddy Registry (WHOIS and RDAP: .biz)",
+    "vendor": "GoDaddy Registry (WHOIS and RDAP: .biz; WHOIS: .us)",
     "hosts": [
       "whois.nic.biz",
-      "rdap.nic.biz"
+      "rdap.nic.biz",
+      "whois.nic.us"
     ],
     "capabilities": [],
     "resale": "prohibited",
@@ -1652,7 +1654,8 @@
     "how_read": "Read the 'RDAP Terms of Service' notice inside a live .biz RDAP answer, which links to this page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
     "findings": [
       "'the copying, compilation, repackaging, dissemination or other use of the information provided by the Service is explicitly forbidden without prior and explicit permission by Registry Services LLC.'",
-      "GoDaddy Registry also runs .us, which whois-lookup still asks over WHOIS (whois.nic.us) and which IANA lists no RDAP service for; no terms for its WHOIS were found, and the same may apply.",
+      ".us: IANA lists Registry Services, LLC (GoDaddy Registry) as its manager and lists no RDAP service. The usTLD privacy policy (https://www.about.us/policies/ustld-privacy-policy, effective 2023-03-14, read 2027-01-02) says: 'We also prohibit the copying, compilation, repackaging, or dissemination or usTLD WHOIS data.' whois-lookup asked its WHOIS server until 2027-01-02. It is not among the five endings of DEC-20270102-H; it stopped under DEC-20261023-A, which allows no resale against a source's terms.",
+      "Open: IANA's pages (read 2027-01-02) list GoDaddy Registry as the technical contact of some 170 more endings, such as .club, .tv, .vip and .nyc. whois-lookup never covered them; domain-age-check can still ask their RDAP services. Whether the notice quoted above is in their answers too has not been checked.",
       "Used until 2027-01-02: whois-lookup asked its WHOIS server, and domain-age-check its RDAP service or that server. Petter, asked about this registry and four others: 'Stop them and ask' (DEC-20270102-H). Both tools now refuse the ending, unbilled, before any registry is asked."
     ],
     "decision_ref": "DEC-20270102-H; docs/company/DECISION-QUEUE.md DQ-62"

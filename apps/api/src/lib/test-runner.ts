@@ -2082,7 +2082,7 @@ function categorizeError(msg: string): string {
 
 let _systemUserId: string | null = null;
 
-async function getSystemUserId(): Promise<string> {
+export async function getSystemUserId(): Promise<string> {
   if (_systemUserId) return _systemUserId;
 
   const db = getDb();

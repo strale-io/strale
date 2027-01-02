@@ -62,7 +62,12 @@ There are three lanes.
    tiers. The vendor-terms audits of 2026-09-06 and 2026-09-10 apply, as does
    `PROHIBITED_UPSTREAM_HOSTS` in `apps/api/src/lib/vendor-terms.ts`.
 7. **Media as content.** Copyrighted media (images, articles, video) resold as
-   content rather than as facts about it.
+   content rather than as facts about it. *Replaced 2 January 2027 by DEC-20270102-Q:*
+   copyrighted media that Strale collects and resells as content. Allowed:
+   transcribing, translating or summarising a file or feed the customer supplies and
+   confirms they may use; and facts, links and embed details about media. Openly
+   licensed media may be returned with its licence, author and source link. Never
+   download from a platform that forbids it.
 
 ### Allowed with checks
 
@@ -144,7 +149,10 @@ There are three lanes.
     - The vendor's terms permit resale, verified and recorded.
     - The data is not in the never lane apart from the SERP carve-out.
     - The vendor's documented method involves no login or account use.
-    - The vendor is not a defendant over circumvention for that data.
+    - The vendor is not a defendant over circumvention for that data. *Replaced
+      2 January 2027 by DEC-20270102-Q:* no court has found against the vendor for
+      circumvention on that data, and no order stops it. If a vendor is sued, review
+      within 14 days, and have a replacement or a switch-off ready.
     - Strale records the vendor and acquisition method for every answer.
   - *What this drops:* DEC-20260428-A Tier 2 also required the vendor to
     warrant lawful collection, to indemnify Strale against upstream contract
