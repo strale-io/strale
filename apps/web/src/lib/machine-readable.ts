@@ -43,6 +43,23 @@ export const NARROW_MCP_SERVERS: readonly NarrowMcpServer[] = [
 /** Tagged like the API's own lists (llms-txt, mcp-card), so discovery_hits can tell the site's traffic apart. */
 export const narrowMcpUrl = (id: string) => `${API}${API_PATHS.mcp}/${id}?src=website`;
 
+/**
+ * One-click links that add the hosted server to an editor. The editor shows the server and asks before it
+ * adds it. None of them carries a key, so they start on the free tools. Formats, read 2027-01-02:
+ * - VS Code: code.visualstudio.com/api/extension-guides/ai/mcp, `vscode:mcp/install?` and the URL-encoded JSON.
+ * - Cursor: cursor.com/docs/mcp/install-links, `config` is the Base64 of the server's own JSON.
+ * - Replit: docs.replit.com/build/connect-via-mcp, `mcp` is the Base64 of a name and an address.
+ */
+export function mcpInstallLinks(): { client: "VS Code" | "Cursor" | "Replit"; href: string }[] {
+  const url = (src: string) => `${API}${API_PATHS.mcp}?src=${src}`;
+  const base64 = (value: object) => encodeURIComponent(Buffer.from(JSON.stringify(value)).toString("base64"));
+  return [
+    { client: "VS Code", href: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "strale", type: "http", url: url("vscode") }))}` },
+    { client: "Cursor", href: `cursor://anysphere.cursor-deeplink/mcp/install?name=strale&config=${base64({ url: url("cursor") })}` },
+    { client: "Replit", href: `https://replit.com/integrations?mcp=${base64({ displayName: "Strale", baseUrl: url("replit") })}` },
+  ];
+}
+
 const base = (site: string) => site.replace(/\/$/, "");
 const api = (k: keyof typeof API_PATHS) => API + API_PATHS[k];
 

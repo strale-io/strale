@@ -36,6 +36,10 @@ There are two ways to connect: **Remote** (no installation needed) or **Local** 
 
 No installation required. Connect directly to the hosted MCP server.
 
+**One click:** [Add to VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522strale%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fapi.strale.io%252Fmcp%2522%257D) · [Add to Cursor](https://cursor.com/install-mcp?name=strale&config=eyJ1cmwiOiJodHRwczovL2FwaS5zdHJhbGUuaW8vbWNwP3NyYz1jdXJzb3IifQ%3D%3D) · [Add to Replit](https://replit.com/integrations?mcp=eyJkaXNwbGF5TmFtZSI6IlN0cmFsZSIsImJhc2VVcmwiOiJodHRwczovL2FwaS5zdHJhbGUuaW8vbWNwP3NyYz1yZXBsaXQifQ%3D%3D)
+
+Each link opens the app with the hosted server filled in, and the app asks before it adds it. No key is included, so you start on the free-tier tools.
+
 **Claude Desktop / Claude Code:**
 
 ```json

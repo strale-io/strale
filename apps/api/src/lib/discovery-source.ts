@@ -157,6 +157,6 @@ export const KNOWN_VENUES = Object.keys(VENUE_SIGNATURES);
  */
 export const PUBLISHED_SOURCE_TAGS = [
   "a2a-card", "awesome-remote", "bazaar-submission", "claude-connector", "cli", "coinbase-directory", "cursor",
-  "free-tier-limit", "gh-readme", "llms-txt", "mcp-card", "npm-ai-sdk", "npm-readme", "skill",
+  "free-tier-limit", "gh-readme", "llms-txt", "mcp-card", "npm-ai-sdk", "npm-readme", "replit", "skill", "vscode",
   "search-engine", "x", "linkedin", "reddit", "hacker-news", "youtube", "other-site",
 ] as const;

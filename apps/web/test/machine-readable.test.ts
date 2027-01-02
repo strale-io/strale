@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { API_PATHS, NARROW_MCP_SERVERS, allMachineReadableText, narrowMcpUrl, renderAgentCard, renderLlmsTxt, renderMcpCard } from "../src/lib/machine-readable.ts";
+import { API_PATHS, NARROW_MCP_SERVERS, allMachineReadableText, mcpInstallLinks, narrowMcpUrl, renderAgentCard, renderLlmsTxt, renderMcpCard } from "../src/lib/machine-readable.ts";
 import { L1, SENTENCE } from "../src/content/positioning.ts";
 
 const repo = resolve(import.meta.dirname, "../../..");
@@ -118,4 +118,46 @@ test("the narrow MCP servers are the API's own list, in its order, with its use-
   assert.match(mcp, /findEntryPoint\(/, "routes/mcp.ts no longer serves the entry points");
   const llms = renderLlmsTxt(SITE);
   for (const m of NARROW_MCP_SERVERS) assert.ok(llms.includes(`- [${m.title}](https://api.strale.io/mcp/${m.id}?src=website): ${m.useWhen}`), m.id);
+});
+
+/** What an app reads out of its install link: the server's name and address, and nothing else. */
+function installTarget(href: string): { name: unknown; url: unknown; rest: object } {
+  const fromBase64 = (v: string | null) => JSON.parse(Buffer.from(v ?? "", "base64").toString("utf8")) as Record<string, unknown>;
+  const u = new URL(href);
+  if (u.hostname === "vscode.dev") return installTarget(u.searchParams.get("url")!);
+  if (u.protocol === "vscode:") {
+    assert.equal(u.pathname, "mcp/install");
+    const { name, url, type, ...rest } = JSON.parse(decodeURIComponent(u.search.slice(1))) as Record<string, unknown>;
+    assert.equal(type, "http");
+    return { name, url, rest };
+  }
+  if (u.hostname === "replit.com") {
+    assert.equal(u.pathname, "/integrations");
+    const { displayName, baseUrl, ...rest } = fromBase64(u.searchParams.get("mcp"));
+    return { name: displayName, url: baseUrl, rest };
+  }
+  assert.ok(["cursor://anysphere.cursor-deeplink/mcp/install", "https://cursor.com/install-mcp"].includes(href.split("?")[0]), href);
+  const { url, ...rest } = fromBase64(u.searchParams.get("config"));
+  return { name: u.searchParams.get("name"), url, rest };
+}
+
+test("each install link adds the hosted server, without a key, and says which app it came from", () => {
+  assert.deepEqual(mcpInstallLinks().map((l) => [l.client, installTarget(l.href)]), [
+    ["VS Code", { name: "strale", url: "https://api.strale.io/mcp?src=vscode", rest: {} }],
+    ["Cursor", { name: "strale", url: "https://api.strale.io/mcp?src=cursor", rest: {} }],
+    ["Replit", { name: "Strale", url: "https://api.strale.io/mcp?src=replit", rest: {} }],
+  ]);
+  const printed = readFileSync(resolve(repo, "apps/api/src/lib/discovery-source.ts"), "utf8").split("PUBLISHED_SOURCE_TAGS = [")[1].split("]")[0];
+  for (const src of ["vscode", "cursor", "replit"]) assert.ok(printed.includes(`"${src}"`), `${src}: reports would print it as "other tag"`);
+});
+
+test("the package README's install links add the same server", () => {
+  const readme = readFileSync(resolve(repo, "packages/mcp-server/README.md"), "utf8");
+  const links = Object.fromEntries([...readme.matchAll(/\[Add to ([^\]]+)\]\(([^)]+)\)/g)].map((m) => [m[1], installTarget(m[2])]));
+  assert.deepEqual(links, {
+    // vscode.dev, the page that opens VS Code from a README, answers 403 when the address has a query (2027-01-02).
+    "VS Code": { name: "strale", url: "https://api.strale.io/mcp", rest: {} },
+    Cursor: { name: "strale", url: "https://api.strale.io/mcp?src=cursor", rest: {} },
+    Replit: { name: "Strale", url: "https://api.strale.io/mcp?src=replit", rest: {} },
+  });
 });

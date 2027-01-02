@@ -6,7 +6,7 @@ import DocsNav from "../../components/DocsNav.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
 import { getSiteData, toolBySlug, API_BASE } from "../../lib/site-data.ts";
 import { PACKAGES } from "../../lib/snippets.ts";
-import { NARROW_MCP_SERVERS, narrowMcpUrl } from "../../lib/machine-readable.ts";
+import { NARROW_MCP_SERVERS, mcpInstallLinks, narrowMcpUrl } from "../../lib/machine-readable.ts";
 import { formatEur, json } from "../../lib/format.ts";
 import { FREE_CALLS_START, FREE_TIER_MONTHLY_LIMIT } from "../../lib/code-facts.ts";
 import { narrowServerSlugs, firstCallTool, MCP_FORMER_MAX_PRICE_CENTS, MCP_LAST_VERSION_WITH_MAX_PRICE, ASYNC_THRESHOLD_SECONDS } from "../../content/docs-facts.ts";
@@ -72,6 +72,15 @@ const toc = [
     <h2 id="connect-title" class="t-section">Add the server</h2>
     <p class="t-body">Strale runs a hosted MCP server at <code>{hosted}</code> (streamable HTTP, no install). You can also run the <code>{PACKAGES.mcp}</code> package on your machine over stdio.</p>
     <p class="t-body">The hosted server is listed in Glama’s directory of remote MCP servers: <a class="link" href="https://glama.ai/mcp/connectors/io.github.strale-io/strale">Strale on Glama</a>.</p>
+    {/* App links do nothing for a reader of the Markdown version. */}
+    <div class="install-links" data-text-version="skip">
+      <h3 id="install-title" class="t-subhead">Add it with one click</h3>
+      <p class="t-body">Each button opens the app with the hosted server filled in, and the app asks before it adds it. You need the app installed, or a Replit account. No key is included, so you start on the free tools.</p>
+      <div class="row" role="group" aria-labelledby="install-title">
+        {mcpInstallLinks().map((l) => <a class="btn btn-secondary" href={l.href}>Add to {l.client}</a>)}
+      </div>
+    </div>
+    <h3 class="t-subhead">Add it by hand</h3>
     <CodeBlock id="mcp-config" title="MCP client config" panels={[
       { label: "Hosted, no key", lang: "json", code: hostedNoKey },
       { label: "Hosted, with key (optional)", lang: "json", code: hostedKey },
@@ -81,6 +90,7 @@ const toc = [
     <ul class="doc-list t-body">
       <li><strong>Claude Desktop.</strong> For the hosted server, add <code>{hosted}</code> as a custom connector under Settings → Connectors. For the local server, merge the Local (npx) JSON into <code>claude_desktop_config.json</code> and restart the app. On macOS the file is in <code>~/Library/Application Support/Claude/</code>; on Windows it is in <code>%APPDATA%\Claude\</code>.</li>
       <li><strong>Cursor.</strong> Put the same JSON in <code>.cursor/mcp.json</code>.</li>
+      <li><strong>VS Code.</strong> Run <code>MCP: Add Server</code> from the Command Palette and give it <code>{hosted}</code>.</li>
       <li><strong>Any other MCP client.</strong> Point it at <code>{hosted}</code> over streamable HTTP. To use a key, send <code>Authorization: Bearer</code> with it.</li>
       <li><strong>Local.</strong> Needs Node.js 20 or later. The server reads <code>STRALE_API_KEY</code> from its environment. Leave it out to use free tools only.</li>
     </ul>
@@ -175,3 +185,7 @@ const toc = [
     </div>
   </section>
 </DocsNav>
+
+<style>
+  .install-links { display: grid; gap: var(--space-24); }
+</style>
