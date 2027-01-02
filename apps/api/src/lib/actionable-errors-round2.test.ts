@@ -5,7 +5,7 @@ import { load } from "js-yaml";
 import { apiError, recoveryDetails } from "./errors.js";
 import { CapabilityRefusalError, refusalDetails } from "./capability-refusal.js";
 import { categorizeError } from "./quality-capture.js";
-import { anyStepRetryable, stepFailure, stepFailureEntries, type StepFailure } from "./solution-step-failure.js";
+import { anyStepRetryable, chargedRunNextStep, stepFailure, stepFailureEntries, type StepFailure } from "./solution-step-failure.js";
 import { targetUnavailable } from "./upstream-result.js";
 
 function source(file: string) {
@@ -72,7 +72,7 @@ function solutionDetails(refundRequired: boolean, outcomeRetryable: boolean, fai
   const execResult = { errors: failures.map(f => `${f.capability_slug}: x`), failures };
   const outcome = { retryable: outcomeRetryable, error_message: refundRequired ? "why nothing was charged" : null };
   const bundleRetryable = run(decl.initializer!, src, { refundRequired, outcome, anyStepRetryable, execResult });
-  return run(prop.initializer, src, { refundRequired, outcome, bundleRetryable, stepFailureEntries, execResult, gated: stop.gated, withheldStep: stop.withheldStep ?? false });
+  return run(prop.initializer, src, { refundRequired, outcome, bundleRetryable, anyStepRetryable, chargedRunNextStep, stepFailureEntries, execResult, gated: stop.gated, withheldStep: stop.withheldStep ?? false });
 }
 const transient = stepFailure("vat-validate", new Error("HTTP 503"));
 const siteRefusal = stepFailure("meta-extract", targetUnavailable("URL", 404));
@@ -86,6 +86,10 @@ it.each([true, false])("solution retry advice follows refundRequired=%s", refund
   expect(run(price.initializer!, src, { refundRequired, sol: { priceCents: 25 } })).toBe(refundRequired ? 0 : 25);
   expect(details.next_step).toMatch(refundRequired ? /refund.*retry/i : /rerun.*charges the solution price again/i);
   expect(details.errors).toEqual([{ capability_slug: "vat-validate", ...transient.details }]);
+});
+it("a charged run is not told to pay again for steps that would answer the same", () => {
+  expect(solutionDetails(false, true, [inputFix]).next_step).toMatch(/^Do not rerun this with the same input/);
+  expect(solutionDetails(false, true, [inputFix, transient]).next_step).toMatch(/^Inspect the failed steps before retrying/);
 });
 it("a refunded bundle whose every step a retry cannot change is not retryable, and keeps each step's advice", () => {
   const details = solutionDetails(true, true, [siteRefusal, inputFix]);

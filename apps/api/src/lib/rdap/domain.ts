@@ -1,6 +1,6 @@
 import { discardBody, safeFetch } from "../safe-fetch.js";
 import { MAX_WHOIS_RESPONSE_BYTES, readJsonWithLimit } from "../resource-limits.js";
-import { STOPPED_ENDINGS, endingNotCovered } from "./stopped-endings.js";
+import { STOPPED_ENDINGS, endingNotCovered, isStoppedEnding } from "./stopped-endings.js";
 
 const BOOTSTRAP_URL = "https://data.iana.org/rdap/dns.json";
 const BOOTSTRAP_TTL_MS = 24 * 60 * 60 * 1000;
@@ -85,7 +85,7 @@ function bootstrapBases(document: BootstrapDocument): Map<string, string> {
  * others (.wales, .bot, .jobs) to Nominet's.
  */
 export async function getRdapBase(tld: string): Promise<string | null> {
-  if (STOPPED_ENDINGS.includes(tld)) throw endingNotCovered(tld);
+  if (isStoppedEnding(tld)) throw endingNotCovered(tld);
   const bases = await rdapBases();
   const base = bases.get(tld);
   if (!base) return null;

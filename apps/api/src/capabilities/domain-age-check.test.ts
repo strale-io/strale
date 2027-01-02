@@ -524,6 +524,7 @@ describe("domain-age-check asks only registries that allow it (DEC-20270102-H)",
   it.each([
     ["example.uk", "uk"], ["www.example.co.uk", "uk"], ["example.no", "no"], ["example.fr", "fr"],
     ["https://example.com.br/", "br"], ["example.biz", "biz"], ["EXAMPLE.CO.UK.", "uk"],
+    ["example.us", "us"], ["example.re", "re"], ["example.paris", "paris"],
   ])("%s is refused, unbilled, and nobody is asked, IANA included", async (domain, ending) => {
     expectNotCovered(await execute({ domain }).catch((e: unknown) => e), ending);
     expect(state.fetch).not.toHaveBeenCalled();

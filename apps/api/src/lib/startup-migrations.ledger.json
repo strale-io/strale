@@ -2077,9 +2077,10 @@
       "added": "2027-01-02",
       "columns_written": [
         "solutions.description",
+        "solutions.input_schema",
         "solutions.long_description"
       ],
-      "sha256": "d6e9bc5ba5b117285b2d13a48ad73d0881044ca8d6b29ff8aff3689adccd2af8"
+      "sha256": "04b9354e8285cef7c5eacfc7950c24c136594d36db10503a2e722e585545e561"
     },
     {
       "id": "M171",
@@ -3196,9 +3197,10 @@
       "column": "solutions.input_schema",
       "blocks": [
         "M112",
-        "M117"
+        "M117",
+        "M170"
       ],
-      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M112 (block 0171) writes only the solutions and steps it names by slug (the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
+      "note": "Added 2026-12-22 when M117 (block 0177) joined this column. M112 (block 0171) writes only the solutions and steps it names by slug (the repaired bundles), never website-launch-check; M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug. M170 (block 0231, 2027-01-02) replaces only the description of one input (domain in kyb-complete-%, sender_domain in invoice-verify-%), and only when it is exactly the old sentence. M112 writes the whole column only while it equals its own old value, which still has the old sentence, so neither matches what the other wrote; M117's bundle matches neither prefix."
     },
     {
       "column": "solutions.price_cents",

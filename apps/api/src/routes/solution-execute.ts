@@ -48,7 +48,7 @@ import { validateX402Input } from "../lib/x402-input-validation.js";
 import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
 import { bundleAnswer, replayedBundle } from "../lib/solution-replay.js";
 import { replayBody } from "../lib/do/idempotency.js";
-import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
+import { anyStepRetryable, chargedRunNextStep, stepFailureEntries } from "../lib/solution-step-failure.js";
 import {
   assessOutput,
   outcomeOfBundleRun,
@@ -763,7 +763,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
           ...(refundRequired && !gated ? { charged: false, reason: outcome.error_message } : {}),
           retryable: bundleRetryable,
           next_step: !refundRequired
-            ? "Inspect the failed steps before retrying; a rerun charges the solution price again."
+            ? chargedRunNextStep(anyStepRetryable(execResult.failures))
             : bundleRetryable
               ? "This run was refunded; retry with exponential backoff after checking the failed steps."
               : gated

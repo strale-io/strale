@@ -555,7 +555,34 @@ function algorithmicFallback(checkResults: Record<string, any>, context: string,
   };
 }
 
+/**
+ * What a bundle stores for a check Strale does not offer for this input
+ * (solution-executor.ts). Matched on the exact shape, so that a result which
+ * found something can't pass for one.
+ */
+const isNotCovered = (result: any): boolean =>
+  result?.skipped === true && result.not_covered === true && typeof result.reason === "string" && Object.keys(result).length === 3;
+
+/**
+ * A check we do not offer for this input says nothing about the company. It is
+ * therefore kept out of the assessment on every path, the model's prompt
+ * included: it can't be counted as passed or failed, raise the risk or get
+ * advice to retry. The summary then says what was not offered.
+ */
 registerCapability("risk-narrative-generate", async (input: CapabilityInput) => {
+  const all = Object.entries((input.check_results ?? {}) as Record<string, any>);
+  const notCovered = all.filter(([, result]) => isNotCovered(result));
+  if (notCovered.length === 0) return assess(input);
+  const answer = await assess({ ...input, check_results: Object.fromEntries(all.filter(([, result]) => !isNotCovered(result))) });
+  const output = answer.output as Record<string, unknown>;
+  const said = notCovered.map(([, result]) => `${result.reason.trim().replace(/\.$/, "")}.`);
+  return {
+    ...answer,
+    output: { ...output, summary: [output.summary, ...said].join(" "), raw_checks: input.check_results },
+  };
+});
+
+async function assess(input: CapabilityInput) {
   const checkResults = input.check_results as Record<string, any> | undefined;
   if (!checkResults || typeof checkResults !== "object" || Object.keys(checkResults).length === 0) {
     throw new Error("'check_results' is required and must be a non-empty object.");
@@ -782,4 +809,4 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
       provenance: { source: "algorithmic-fallback", fetched_at: new Date().toISOString() },
     };
   }
-});
+}

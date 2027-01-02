@@ -7,7 +7,7 @@ import { MAX_RETRY_AFTER_MS } from "../lib/retry.js";
 import { requireHost, toBareHost, toRegistrableDomain } from "../lib/target-input.js";
 import { lookupRdapRegistration, type RdapRegistration } from "../lib/rdap/domain.js";
 import { REVIEWED_RDAP, type RdapRegistry } from "../lib/rdap/registries.js";
-import { STOPPED_ENDINGS, endingNotCovered } from "../lib/rdap/stopped-endings.js";
+import { endingNotCovered, isStoppedEnding, whoisNotOffered } from "../lib/rdap/stopped-endings.js";
 import { WHOIS_SERVERS } from "./lib/whois-servers.js";
 import { WHOIS_NOT_REGISTERED, WHOIS_RATE_LIMITED, WHOIS_REFUSED } from "./lib/whois-replies.js";
 
@@ -66,7 +66,7 @@ registerCapability("whois-lookup", async (input: CapabilityInput) => {
     );
   }
   const tld = cleaned.slice(cleaned.lastIndexOf(".") + 1);
-  if (STOPPED_ENDINGS.includes(tld)) throw endingNotCovered(tld);
+  if (isStoppedEnding(tld)) throw endingNotCovered(tld);
   const rdap = REVIEWED_RDAP[tld];
   const server = WHOIS_SERVERS[tld];
   if (!rdap && !server) {
@@ -74,6 +74,7 @@ registerCapability("whois-lookup", async (input: CapabilityInput) => {
       `'domain' must be under an ending whose registry Strale can ask; .${tld} is not one of them, so this domain cannot be looked up.`,
       "domain",
       "Send 'domain' under a supported ending, such as .com, .net, .org, .io, .ai, .dev, .app, .se, .de or .eu.",
+      whoisNotOffered(tld),
     );
   }
 
