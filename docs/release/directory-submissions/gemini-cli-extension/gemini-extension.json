@@ -1,0 +1,22 @@
+{
+  "name": "strale",
+  "version": "1.0.0",
+  "description": "Pay-per-call tools for agents: company records, EU VAT checks, sanctions and PEP screening, validators and web page reading. Free tools need no key.",
+  "mcpServers": {
+    "strale": {
+      "type": "http",
+      "url": "https://api.strale.io/mcp?src=gemini-cli",
+      "headers": {
+        "Authorization": "Bearer ${STRALE_API_KEY}"
+      }
+    }
+  },
+  "settings": [
+    {
+      "name": "Strale API key",
+      "description": "Optional. Needed for paid tools only; leave it empty to use the free tools. Get one at https://strale.io/signup",
+      "envVar": "STRALE_API_KEY",
+      "sensitive": true
+    }
+  ]
+}

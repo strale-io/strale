@@ -24,6 +24,16 @@ submitted: all four stay with whoever holds the GitHub and Cursor accounts.
 and the Docker repository is archived, so only the Cursor and Cline
 submissions below are still to be made.
 
+**Added 2027-01-02:** five more places, each in its own file, none submitted.
+
+| Place | State | What it waits for |
+| --- | --- | --- |
+| [Vercel AI SDK tools registry](vercel-ai-tools-registry.md) | open | our AI SDK section live, then a pull request |
+| [gold-402](gold-402.md) | already listed, old text | an issue asking for the correction |
+| [Gemini CLI extensions gallery](gemini-cli-extensions.md) | open | Petter: a small public repository |
+| [Dify marketplace](dify-marketplace.md) | open | Petter: yes to a new plugin package |
+| [x402.org ecosystem page](x402-org-ecosystem.md) | closed | nothing |
+
 The survey of live listings, including which are stale, is
 `docs/research/2026-11-06-distribution-listings-audit.md`.
 

@@ -88,6 +88,13 @@ const extrasPy = [
 
 const frameworks = [
   {
+    id: "ai-sdk",
+    name: "Vercel AI SDK",
+    install: "npm install strale-ai-sdk ai zod",
+    code: `import { generateText, isStepCount } from "ai";\nimport { straleTools } from "strale-ai-sdk";\n\nconst { text } = await generateText({\n  model: "openai/gpt-5-mini",\n  prompt: "Look up UK company 00445790 and tell me its status and registered address.",\n  tools: straleTools({ maxPriceCents: 50 }), // at most €0.50 per call\n  stopWhen: isStepCount(5),\n});\n\nconsole.log(text);`,
+    note: "AI SDK 7 and Node.js 22 or later. Gives the model two tools, strale_search and strale_execute. Reads STRALE_API_KEY; without a key, search and the free tools still run.",
+  },
+  {
     id: "langchain",
     name: "LangChain",
     install: "pip install langchain-strale",
@@ -120,11 +127,11 @@ const toc = [
 ---
 <DocsNav
   title="Use the SDKs"
-  description="Call Strale tools from TypeScript or Python, and use the LangChain, CrewAI and Composio packages."
+  description="Call Strale tools from TypeScript or Python, and use the Vercel AI SDK, LangChain, CrewAI and Composio packages."
   current="sdks"
   label="Docs · SDKs"
   heading="Use the SDKs"
-  lead="TypeScript and Python clients for the same calls as the REST API, plus packages for three agent frameworks."
+  lead="TypeScript and Python clients for the same calls as the REST API, plus packages for four agent frameworks."
   toc={toc}
 >
   <section id="first-call" aria-labelledby="first-call-title">

@@ -997,20 +997,18 @@ surfaces:
   - id: x402-org-ecosystem-listing
     surface: x402.org ecosystem page
     kind: registry-listing
-    target: x402-foundation/x402
-    status: unknown
-    status_date: 2026-08-12
-    evidence: archive/sessions/audit-output/parallel-audits-2026-08-12/distribution-playbook.md
+    target: x402.org/ecosystem
+    status: closed
+    status_date: 2027-01-02
+    evidence: docs/release/directory-submissions/x402-org-ecosystem.md
     notes: >-
-      distribution-playbook.md verified Strale absent from
-      x402.org/ecosystem as of 2026-08-12. Submission is a PR to
-      x402-foundation/x402 (repo moved from coinbase/x402) adding
-      `typescript/site/app/ecosystem/partners-data/strale/metadata.json`
-      plus a logo PNG; a draft metadata.json exists in the document. No PR
-      has been opened, per this batch's read-only boundary and DEC-20260422-A.
+      The page answers 404 and its source folder is gone from
+      x402-foundation/x402. What replaced it (x402-foundation/community-tools)
+      lists open-source developer tools and says it does not take a hosted
+      service that is only paid for over x402. Nothing to submit.
     watch:
       read: none
-      why: "No page about us is known."
+      why: "The page no longer exists."
 
   - id: onyx-bazaar-listing
     surface: Onyx Bazaar
@@ -1034,17 +1032,61 @@ surfaces:
     surface: gold-402
     kind: directory
     target: Haustorium12/gold-402
-    status: unknown
-    status_date: 2026-08-12
-    evidence: archive/sessions/audit-output/parallel-audits-2026-08-12/traffic-generation-plan.md
+    status: listed
+    status_date: 2027-01-02
+    evidence: https://raw.githubusercontent.com/Haustorium12/gold-402/main/directory/apis.md
     notes: >-
-      traffic-generation-plan.md verified Strale absent as of 2026-08-12.
-      Submission is a one-line PR (`[Name](url) -- Description.`),
-      hand-verified by the maintainer against a live endpoint answering
-      `X-Payment`, with no marketing language permitted.
+      Listed in directory/apis.md under Business Intelligence with old text
+      ("Trust layer", "250+", "SQS"). The correction to ask for is in
+      docs/release/directory-submissions/gold-402.md.
+    watch:
+      read: list
+      address: https://raw.githubusercontent.com/Haustorium12/gold-402/main/directory/apis.md
+      shows: [counts, sentences, prices, links]
+      fix: pull-request
+      how: "Open an issue at Haustorium12/gold-402 with the text in docs/release/directory-submissions/gold-402.md."
+
+  - id: gemini-cli-extensions-gallery
+    surface: Gemini CLI extensions gallery
+    kind: registry-listing
+    target: geminicli.com/extensions
+    status: proposed
+    status_date: 2027-01-02
+    evidence: docs/release/directory-submissions/gemini-cli-extensions.md
+    notes: >-
+      Open. Listed by a daily crawl of public repositories; needs a small
+      public repository of its own, which is Petter's to create.
     watch:
       read: none
-      why: "No page about us is known."
+      why: "Not listed yet."
+
+  - id: vercel-ai-tools-registry
+    surface: Vercel AI SDK tools registry
+    kind: directory
+    target: vercel/ai
+    status: proposed
+    status_date: 2027-01-02
+    evidence: docs/release/directory-submissions/vercel-ai-tools-registry.md
+    notes: >-
+      Open. One entry in content/tools-registry/registry.ts for
+      strale-ai-sdk, by pull request.
+    watch:
+      read: none
+      why: "Not listed yet."
+
+  - id: dify-marketplace
+    surface: Dify marketplace
+    kind: registry-listing
+    target: langgenius/dify-plugins
+    status: proposed
+    status_date: 2027-01-02
+    evidence: docs/release/directory-submissions/dify-marketplace.md
+    notes: >-
+      Open, but it takes plugins and Strale has none. A plugin is a new public
+      package, so Petter decides first.
+    watch:
+      read: none
+      why: "Not listed yet."
 
   - id: signal402-listing
     surface: Signal402
@@ -1086,20 +1128,17 @@ surfaces:
     kind: registry-listing
     target: claude.ai
     status: unknown
-    status_date: 2026-08-12
-    evidence: archive/sessions/audit-output/parallel-audits-2026-08-12/distribution-playbook.md
+    status_date: 2027-01-01
+    evidence: docs/claude-connector-listing.md
     notes: >-
-      distribution-playbook.md verified Strale not listed as of 2026-08-12.
-      Submission (`claude.ai/admin-settings/directory/submissions/new`) is
-      gated on two hard requirements: a Team or Enterprise Claude.ai
-      organization (admin settings do not exist on individual plans), and
-      mandatory OAuth 2.0 for authenticated services -- Strale's MCP uses
-      Bearer API-key auth. Also required: tool `title` and
-      `readOnlyHint`/`destructiveHint` annotations, a privacy-policy URL, a
-      docs URL, test-account credentials, 7 compliance acknowledgments, and
-      3-5 PNG screenshots. The document recommends raising this as a
-      scoping question rather than building an OAuth wrapper in a
-      Quick-mode session; not actioned.
+      Not submitted. Checked against Anthropic's pages on 2027-01-01: any paid
+      Claude plan can submit, at claude.ai/directory/manage (Submit new, MCP
+      connector). The connector with sign-up inside Claude (OAuth) is live at
+      https://api.strale.io/mcp/connector and the full submission text is in the
+      evidence file. Waiting on Petter: a paid plan, the directory terms for
+      Moonlighter AB and the seven acknowledgements. Replaces the 2026-08-12
+      note that it needed a Team or Enterprise plan and an OAuth server we
+      did not have.
     watch:
       read: none
       why: "No page about us is known."

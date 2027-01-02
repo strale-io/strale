@@ -33,6 +33,7 @@ Checkbox:
 - `straleio` — generic Python SDK; does not claim any framework integration
 - `straleio` (npm) — generic TypeScript SDK; does not claim any framework integration
 - `straleio-langchain` (npm) — `StraleFallbackTool` extends LangChain's `Tool` (`@langchain/core/tools`); production smoke test of 0.1.1 passed 2026-11-06 (`archive/receipts/2026-11-06-check-npm-four-packages-production-smoke.json`)
+- `strale-ai-sdk` (npm) — builds its two tools with the AI SDK's `tool()`; passes `check-framework-packages.mjs`. Added 2027-01-02 on the production smoke test of 0.1.0 (`archive/receipts/2026-11-12-check-strale-ai-sdk-and-strale-cli-0-1-0-production-smoke.json`) and a run with `ai` 7.1.23
 
 **Deprecated / yanked** (do NOT reference in new PRs):
 - `strale-semantic-kernel` (npm) — deprecated on npm 2026-11-06 (decided 2026-10-29; see `docs/release/directory-submissions/package-housekeeping.md`): built on `semantic-kernel` on npm, an unofficial community port (`afshinm/semantic-kernel-js`), not Microsoft's
