@@ -11,18 +11,27 @@
 // and the travelling packet are kept on tablets and phones instead of collapsing to a button grid.
 import type { Tool } from "../lib/site-data";
 import { formatEur, plural } from "../lib/format";
+import ukRecord from "../../../api/test/fixtures/tier-coverage/uk-company-data.json";
 
 interface Props { tools: Tool[]; libraryCount: number; headline: string; support: string }
 const { tools, libraryCount, headline, support } = Astro.props;
 const bySlug = new Map(tools.map((t) => [t.slug, t]));
 
 type Glyph = "company" | "check" | "card" | "web" | "ref" | "dev";
-interface Port { slug: string; label: string; x: number; y: number; glyph: Glyph; ask: string; input: Record<string, unknown>; fields: string[]; src: string }
+interface Port { slug: string; label: string; x: number; y: number; glyph: Glyph; ask: string; input: Record<string, unknown>; fields: string[]; src: string; example?: Record<string, unknown> }
 // Editorial: a short label for the port, the question an agent might ask ({key} is filled from the input), and the input.
 // Wherever the published example echoes an input key, the example's own value is used, so question, call and result always agree.
 // x, y place the port on the board (fractions); fields pick which keys of the published example to show.
+// `example` is a recorded answer shown instead of the published example, which must still carry the same fields.
+//
+// UK companies stands in for Swedish companies while Bolagsverket refuses our lookups (since 22 December 2026).
+// Put Swedish back when swedish-company-data answers again: its scheduled known-answer tests pass and a real call
+// returns a company record (handoff/_general/from-code/2026-12-24-pause-swedish-bundles.md). Then replace the first
+// line of PORTS with this one, and remove `ukRecord`:
+//   { slug: "swedish-company-data", label: "Swedish companies", x: 0.07, y: 0.2, glyph: "company", ask: "Is {org_number} an active company?", input: { org_number: "556703-7485" }, fields: ["company_name", "status", "registered_date"], src: "Bolagsverket" },
+// The UK tool's published example is a small private company, so this shows the repository's recorded answer for Tesco PLC.
 const PORTS: Port[] = [
-  { slug: "swedish-company-data", label: "Swedish companies", x: 0.07, y: 0.2, glyph: "company", ask: "Is {org_number} an active company?", input: { org_number: "556703-7485" }, fields: ["company_name", "status", "registered_date"], src: "Bolagsverket" },
+  { slug: "uk-company-data", label: "UK companies", x: 0.07, y: 0.2, glyph: "company", ask: "Is {company_number} an active company?", input: { company_number: ukRecord.company_number }, fields: ["company_name", "status", "incorporation_date"], src: "Companies House", example: ukRecord },
   { slug: "vat-validate", label: "VAT check", x: 0.16, y: 0.5, glyph: "check", ask: "Check this VAT number before we invoice.", input: { vat_number: "SE556703748501" }, fields: ["valid", "company_name", "country_code"], src: "EU VIES" },
   { slug: "iban-validate", label: "IBAN check", x: 0.07, y: 0.8, glyph: "card", ask: "Is this IBAN well formed?", input: { iban: "SE4550000000058398257466" }, fields: ["valid", "country_code", "bank_code"], src: "ISO 13616 check" },
   { slug: "url-to-markdown", label: "Web page to text", x: 0.93, y: 0.2, glyph: "web", ask: "Read {url} for me.", input: { url: "https://example.com" }, fields: ["title", "word_count"], src: "fetched live" },
@@ -37,8 +46,9 @@ const PORTS: Port[] = [
 const norm = (v: unknown) => String(v).replace(/[\s-]/g, "").toUpperCase();
 const ports = PORTS.flatMap((p) => {
   const t = bySlug.get(p.slug);
-  const example = (t?.output_schema as { example?: Record<string, unknown> } | undefined)?.example;
-  if (!t || !example || p.fields.some((f) => !(f in example))) return [];
+  const published = (t?.output_schema as { example?: Record<string, unknown> } | undefined)?.example;
+  if (!t || !published || p.fields.some((f) => !(f in published))) return [];
+  const example = p.example ?? published;
   const usable = (v: unknown) => (typeof v === "string" && v.trim() !== "") || typeof v === "number";
   const input = Object.fromEntries(Object.entries(p.input).map(([k, v]) => [k, usable(example[k]) ? example[k] : v]));
   if ("iban" in input) {
