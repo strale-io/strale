@@ -10,8 +10,9 @@
  *
  * An error from that UPDATE does not say that nothing was written. The database
  * may have committed it and the connection may have broken before we heard so.
- * So every write that ends a call goes through `confirmedEnd`, which reads the
- * record before anyone is told what the call cost.
+ * So the writes that end a call go through `confirmedEnd`, which reads the record
+ * before anyone is told what the call cost. The two that end an x402 call as
+ * failed (dispatch.ts) do not need it: no payment was taken.
  */
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { getDb } from "../../db/index.js";
@@ -28,10 +29,11 @@ const CLOSED = "The call took too long and was closed, so its answer was not kep
 
 /** Thrown where a result arrives for a call that is already closed, to undo what came with it. Never the tool's fault (execution-outcome.ts). */
 export class CallAlreadyClosedError extends Error {
-  constructor(transactionId: string) {
+  constructor(transactionId: string, had: "result" | "failure" = "result") {
     super(CLOSED);
     this.name = "CallAlreadyClosedError";
-    logWarn("late-call-result-dropped", "the call ended after it had been closed", { transaction_id: transactionId });
+    if (had === "result") logWarn("late-call-result-dropped", "the call ended after it had been closed", { transaction_id: transactionId });
+    else logWarn("late-call-failure-not-written", "the call had ended before its failure was written", { transaction_id: transactionId });
   }
 }
 
@@ -94,9 +96,10 @@ export async function recordedEnd(db: Pick<Db, "select">, transactionId: string,
   if (row.status !== "completed") {
     return ended(`${CLOSED} You were not charged.`, { retryable: true, fix: "Send the call again with a new Idempotency-Key." });
   }
+  const free = row.isFreeTier || row.priceCents === 0;
   if (answerIsNotKept(slug)) {
     // The record has no answer to read (not-kept-outputs.ts), so a new call is the only way to one.
-    return row.isFreeTier || row.priceCents === 0
+    return free
       ? ended("The call finished, but its answer could not be sent and was not kept. You were not charged.",
         { retryable: false, fix: "Send a new call with a new Idempotency-Key." })
       : ended("The call finished, but its answer could not be sent and was not kept. You were charged for it.",
@@ -105,6 +108,6 @@ export async function recordedEnd(db: Pick<Db, "select">, transactionId: string,
           next_step: "Do not retry automatically: a new call is charged again. Send one only if you still want the answer.",
         });
   }
-  return ended("The call finished, but its answer could not be sent.",
-    { retryable: false, fix: `Read the answer with GET /v1/transactions/${transactionId}.` });
+  return ended(`The call finished, but its answer could not be sent. You were ${free ? "not " : ""}charged for it.`,
+    { retryable: false, fix: `Read the answer with GET /v1/transactions/${transactionId}. That costs nothing.` });
 }

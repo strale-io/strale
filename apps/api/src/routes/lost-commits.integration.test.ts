@@ -40,6 +40,12 @@ vi.mock("../lib/log.js", async (original) => {
   return { ...real, logError: (...args: Parameters<typeof real.logError>) => { logged.hook(args[0]); real.logError(...args); } };
 });
 
+const notKept = vi.hoisted(() => ({ slug: "" }));
+vi.mock("../lib/not-kept-outputs.js", async (original) => {
+  const real = await original<typeof import("../lib/not-kept-outputs.js")>();
+  return { ...real, outputForPersistence: (slug: string, output: unknown) => (slug === notKept.slug ? { answer_not_kept: true } : real.outputForPersistence(slug, output)) };
+});
+
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
 const START = 1_000;
@@ -114,6 +120,7 @@ describeMaybe("a call whose last commit succeeds without us hearing it", () => {
   afterEach(async () => {
     line.heal();
     logged.hook = () => {};
+    notKept.slug = "";
     await db.delete(walletReservations).where(eq(walletReservations.userId, userId));
     await db.delete(walletTransactions).where(eq(walletTransactions.walletId, walletId));
     await db.update(wallets).set({ balanceCents: START }).where(eq(wallets.id, walletId));
@@ -207,10 +214,22 @@ describeMaybe("a call whose last commit succeeds without us hearing it", () => {
     expect(line.lost() - before).toBe(1);
     expect(await records()).toMatchObject([{ status: "failed" }]);
     expect(await balance()).toBe(START);
-    if (way === "a job") return;
+    if (way === "a job") {
+      // What follows the write still happens.
+      await vi.waitFor(async () => {
+        const [job] = await records();
+        expect(await db.select().from(transactionQuality).where(eq(transactionQuality.transactionId, job!.id))).toMatchObject([{ errorType: expect.any(String) }]);
+      }, 5_000);
+      return;
+    }
     expect(JSON.stringify(told)).not.toContain(ANSWER);
-    if (way === "a call in a batch") expect(told).toMatchObject({ charged_cents: 0, wallet_balance_cents: START });
-    else expect(JSON.stringify(told)).toMatch(/not charged|refunded/);
+    if (way === "a call in a batch") {
+      expect(told).toMatchObject({ charged_cents: 0, wallet_balance_cents: START, results: [{ error: { error_code: "execution_failed" } }] });
+      return;
+    }
+    // The code for "ran, failed, not charged", and not the one for "we do not know".
+    expect(told.error_code ?? told.result?.status).toBe(way === "a bundle" ? "failed" : "execution_failed");
+    expect(JSON.stringify(told)).toMatch(/not charged|refunded/);
   }, 60_000);
 
   it.each(x402)("%s is answered, and nobody is sent after a refund", async (_way, price, call) => {
@@ -233,6 +252,22 @@ describeMaybe("a call whose last commit succeeds without us hearing it", () => {
     whenToolEnds = () => line.loseNext(THE_END);
     const failed = await send("/v1/do", { capability_slug: tools.free, inputs: { fail: true } }, {});
     expect(await failed.text()).toContain("the source refused");
+  }, 60_000);
+
+  it.each(["for a moment", "until the call is over"])("a free call without an account whose record cannot be read %s is not called a failure of the tool", async (how) => {
+    whenToolEnds = () => line.loseNext(THE_END, { thenDown: true });
+    if (how === "for a moment") logged.hook = (label) => { if (label === "call-end-not-confirmed") line.heal(); };
+    const res = await send("/v1/do", { capability_slug: tools.free, inputs: {} }, {});
+    const told = await res.json() as any;
+    line.heal();
+    const [row] = await records();
+    expect(row).toMatchObject({ status: "completed", priceCents: 0 });
+    expect(res.status).toBe(500);
+    expect(told).toMatchObject({
+      error_code: "transaction_finalization_failed",
+      message: "The answer to this call could not be sent. You were not charged.",
+      details: { retryable: true, transaction_id: row!.id, fix: "Send the call again." },
+    });
   }, 60_000);
 
   it.each(x402)("%s whose tool failed takes no payment", async (_way, _price, call) => {
@@ -276,6 +311,23 @@ describeMaybe("a call whose last commit succeeds without us hearing it", () => {
     expect(await balance()).toBe(START - price);
   }, 60_000);
 
+  // The record cannot be read at first, and can when the answer is made: then it says what the call cost.
+  it.each(wallet.filter(([way]) => way !== "a job" && way !== "a call in a batch"))("%s that is finished but not answered says whether it was charged", async (_way, price, call) => {
+    whenToolEnds = () => line.loseNext(THE_END, { thenDown: true });
+    logged.hook = (label) => { if (label === "call-end-not-confirmed") line.heal(); };
+    const res = await call(false);
+    const told = await res.json() as any;
+    const [row] = await records();
+    expect(row).toMatchObject({ status: "completed" });
+    expect(await balance()).toBe(START - price);
+    expect(res.status).toBe(500);
+    expect(told).toMatchObject({
+      error_code: "transaction_finalization_failed",
+      message: `The call finished, but its answer could not be sent. You were ${price ? "" : "not "}charged for it.`,
+      details: { retryable: false, transaction_id: row!.id, fix: `Read the answer with GET /v1/transactions/${row!.id}. That costs nothing.` },
+    });
+  }, 60_000);
+
   it("a batch without a key says where to look", async () => {
     whenToolEnds = () => line.loseNext(THE_END, { thenDown: true });
     const res = await send("/v1/do/batch", { capability_slug: tools.paid, inputs: [{}], max_total_price_cents: PRICE }, { Authorization: `Bearer ${apiKey}` });
@@ -292,6 +344,15 @@ describeMaybe("a call whose last commit succeeds without us hearing it", () => {
       charged_cents: PRICE, released_cents: 0, wallet_balance_cents: START - PRICE,
       results: [{ status: "completed", transaction_id: row!.id, price_cents: PRICE, output: { ok: ANSWER } }],
     });
+  }, 60_000);
+
+  it("a batch item whose answer is not kept is still sent when its end is read afterwards", async () => {
+    notKept.slug = tools.paid;
+    whenToolEnds = () => line.loseNext(THE_END, { thenDown: true });
+    logged.hook = (label) => { if (label === "batch-item-settle-failed") line.heal(); };
+    const res = await WALLET["a call in a batch"][1](false);
+    expect(await records()).toMatchObject([{ status: "completed", output: { answer_not_kept: true } }]);
+    expect(await res.json()).toMatchObject({ charged_cents: PRICE, results: [{ status: "completed", price_cents: PRICE, output: { ok: ANSWER } }] });
   }, 60_000);
 
   it("takes only its own write for a recorded one", async () => {

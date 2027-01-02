@@ -27,7 +27,7 @@ import { CallAlreadyClosedError, confirmedEnd, outcomeUnknown, recordedEnd, stil
 import { Hono, type Context } from "hono";
 import { deployCommitOrNull } from "../lib/receipt/deploy-identity.js";
 import { settleExecutionReceipt } from "../lib/receipt/settle.js";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import {
   computeIdempotencyFingerprint,
@@ -473,6 +473,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
       const completedAt = new Date();
       try {
         const ended = await confirmedEnd(db, transactionId, completedAt, () => db.transaction(async (tx) => {
+          await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
           const rows = await tx.update(transactions)
             .set({
               status: "failed",
@@ -651,6 +652,7 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo?: Bundle
     try {
       const completedAt = new Date();
       await confirmedEnd(db, transactionId, completedAt, () => db.transaction(async (tx) => {
+        await tx.execute(sql`SET LOCAL lock_timeout = '5s'`);
         const recorded = await tx.update(transactions)
           .set({
             status: txStatus,
