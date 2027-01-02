@@ -37,10 +37,18 @@ function readManifest(slug: string, cache?: Map<string, Record<string, unknown>>
   return existsSync(p) ? (parse(readFileSync(p, "utf8")) as Record<string, any>) : null;
 }
 
+// Fields a test fixture sets so that a test run costs nothing. A visitor's example must not carry them:
+// copied into a real call, they return a test answer instead of a check.
+const TEST_ONLY_INPUTS = ["test_outcome"];
+
+function publicExample(input: Record<string, unknown> | null): Record<string, unknown> | null {
+  return input && Object.fromEntries(Object.entries(input).filter(([k]) => !TEST_ONLY_INPUTS.includes(k)));
+}
+
 function extras(m: Record<string, any> | null): ManifestExtras {
   return {
     output_field_reliability: m?.output_field_reliability ?? {},
-    example_input: m?.test_fixtures?.known_answer?.input ?? m?.test_fixtures?.health_check_input ?? null,
+    example_input: publicExample(m?.test_fixtures?.known_answer?.input ?? m?.test_fixtures?.health_check_input ?? null),
     gdpr_art_22_classification: m?.gdpr_art_22_classification,
   };
 }
