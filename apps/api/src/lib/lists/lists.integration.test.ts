@@ -264,7 +264,7 @@ describeMaybe("check a list — real wallet path", () => {
     await drain();
     expect((await items(id)).map((i) => i.state)).toEqual(["done", "queued", "queued"]);
     expect(await balance(userId)).toBe(97);
-    expect((await call(apiKey, "GET", `/lists/${id}/file`)).text).toContain("The list stopped before this row.");
+    expect((await call(apiKey, "GET", `/lists/${id}/file`)).text).toContain("The list had not reached this row when this file was made.");
 
     await call(apiKey, "POST", `/lists/${id}/start`, JSON.stringify({ max_total_price_cents: 9 }));
     await drain();
@@ -292,6 +292,23 @@ describeMaybe("check a list — real wallet path", () => {
     expect(await balance(userId)).toBe(100);
     const dearer = await call(apiKey, "POST", `/lists/${id}/start`, JSON.stringify({ max_total_price_cents: 6 }));
     expect([dearer.status, dearer.json.error_code]).toEqual([409, "budget_exceeded"]);
+  }, 60_000);
+
+  it("waits out a full hourly limit, and stops when one check costs more than the whole limit", async () => {
+    const { userId, apiKey } = await seedUser(100);
+    const id = (await upload(apiKey, file(2), "&max_total_price_cents=6")).json.list.id as string;
+    await client`UPDATE users SET max_spend_per_hour_cents = 5 WHERE id = ${userId}`;
+    await drain();
+    expect((await call(apiKey, "GET", `/lists/${id}`)).json.list).toMatchObject({ status: "running", waiting: { reason: "hourly_limit" }, checked: 1, charged_cents: 3 });
+    await client`UPDATE users SET max_spend_per_hour_cents = 2 WHERE id = ${userId}`;
+    await client`UPDATE check_lists SET not_before = now() WHERE id = ${id}`;
+    await drain();
+    expect((await call(apiKey, "GET", `/lists/${id}`)).json.list).toMatchObject({ status: "stopped", stop_reason: "account_hourly_limit_too_low", waiting: null, left: 1, charged_cents: 3 });
+    await client`UPDATE users SET max_spend_per_hour_cents = 100 WHERE id = ${userId}`;
+    expect((await call(apiKey, "POST", `/lists/${id}/start`, JSON.stringify({ max_total_price_cents: 6 }))).json.list.status).toBe("running");
+    await drain();
+    expect((await call(apiKey, "GET", `/lists/${id}`)).json.list).toMatchObject({ status: "done", charged_cents: 6 });
+    expect(await balance(userId)).toBe(94);
   }, 60_000);
 
   // ─── Free monthly calls ───
@@ -404,6 +421,7 @@ describeMaybe("check a list — real wallet path", () => {
     // While a call's hash is still pending its content must stay, or the hash could never be checked.
     await client`UPDATE transactions SET compliance_hash_state = 'pending' WHERE user_id = ${userId}`;
     expect(await purge.purgeExpiredLists()).toMatchObject({ deleted: 0, waiting: 1, callsCleared: 0 });
+    expect((await callsOf(userId)).every((t) => t.idempotencyFingerprint)).toBe(true);
     expect((await items(id)).every((i) => i.value === null && i.cells === null)).toBe(true);
     await client`UPDATE transactions SET compliance_hash_state = 'complete' WHERE user_id = ${userId}`;
     await client`UPDATE check_lists SET expires_at = now() WHERE id = ${id}`;
@@ -413,7 +431,7 @@ describeMaybe("check a list — real wallet path", () => {
     const calls = await callsOf(userId);
     expect(calls).toHaveLength(2);
     for (const t of calls) {
-      expect(t).toMatchObject({ input: {}, output: null, priceCents: PRICE, status: "completed", deletionReason: "check_list_retention" });
+      expect(t).toMatchObject({ input: {}, output: null, idempotencyKey: null, idempotencyFingerprint: null, priceCents: PRICE, status: "completed", deletionReason: "check_list_retention" });
       expect(JSON.stringify(t)).not.toContain("secret");
     }
     expect(await balance(userId)).toBe(94);
@@ -597,6 +615,31 @@ describeMaybe("check a list — real wallet path", () => {
       expect((await call(u.apiKey, "GET", `/lists/${u.id}`)).json.list).toMatchObject({ status: "done", failed: 4, charged_cents: 0 });
       expect((await items(u.id))[0]!.error).toBe("The call was interrupted before it finished. Not charged.");
     }
+  }, 60_000);
+
+  it("settles the other calls of a crash when one cannot be settled, says which in the log, and tries it again", async () => {
+    const u = await start(2, "secret");
+    expect(await claimFor(1_000)).toHaveLength(2);
+    const expire = () => client`UPDATE check_list_items SET claimed_at = now() - interval '5 minutes' WHERE list_id = ${u.id} AND state = 'running'`;
+    await expire();
+    const { getDb } = await import("../../db/index.js");
+    const { log } = await import("../log.js");
+    const logged = vi.spyOn(log, "error");
+    let broken = true;
+    const flaky = new Proxy(getDb(), { get(d, name) {
+      if (name === "transaction" && broken) { broken = false; return () => Promise.reject(new Error("one bad row")); }
+      const v = Reflect.get(d, name); return typeof v === "function" ? v.bind(d) : v;
+    } });
+    try {
+      expect(await runner.recoverStale(flaky)).toBe(1);
+      const lines = logged.mock.calls.filter(([, label]) => label === "check-list-recover-failed");
+      expect(lines).toHaveLength(1);
+      expect(lines[0]![0]).toMatchObject({ list_id: u.id, call_no: expect.any(Number) });
+    } finally { logged.mockRestore(); }
+    expect((await items(u.id)).map((i) => i.state).sort()).toEqual(["queued", "running"]);
+    await expire();
+    expect(await runner.recoverStale()).toBe(1);
+    expect((await items(u.id)).map((i) => i.state)).toEqual(["queued", "queued"]);
   }, 60_000);
 
   it("deletes a file while its calls hang, with the switch off, and the calls' content within a day", async () => {

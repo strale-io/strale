@@ -427,6 +427,7 @@ transactionsRoute.delete(
           auditTrail: null,
           provenance: null,
           idempotencyKey: null,
+          idempotencyFingerprint: null,
         })
         .where(eq(transactions.id, id));
 

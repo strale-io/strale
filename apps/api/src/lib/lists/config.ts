@@ -23,10 +23,11 @@ import { toFetchUrl } from "../target-input.js";
 /**
  * The one launch switch, for the API and the website (apps/web reads this
  * constant at build through code-facts.ts). 0: every /v1/lists route answers
- * 404, nothing runs, and /check-a-list is not built. Turning it on is the
- * founder's: the page makes new public statements.
+ * 404, nothing runs, /check-a-list is not built and the API document does not
+ * name the routes. Switched on by the founder on 2027-01-02. Switching it off is
+ * this one constant; stored files are deleted all the same (jobs/check-lists.ts).
  */
-export const CHECK_A_LIST_LIVE = 0;
+export const CHECK_A_LIST_LIVE = 1;
 
 export function checkAListLive(): boolean {
   return Number(CHECK_A_LIST_LIVE) === 1;

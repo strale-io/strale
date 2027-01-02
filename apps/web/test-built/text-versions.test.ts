@@ -11,7 +11,7 @@ const files = readdirSync(dist, { recursive: true }).map(String);
 const read = (file: string) => readFileSync(resolve(dist, file), "utf8");
 const pages = files.filter((f) => f.endsWith(".html"));
 /** The pages that ask not to be indexed. In a preview every page carries noindex, so the names are written here. */
-const PRIVATE = ["404.html", "audit.html"];
+const PRIVATE = ["404.html", "audit.html", "check-a-list.html"];
 const publicPages = pages.filter((f) => !PRIVATE.includes(f));
 const textFile = (page: string) => page.replace(/\.html$/, ".md");
 const SITE = "https://strale.io";

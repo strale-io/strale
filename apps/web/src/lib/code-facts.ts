@@ -78,8 +78,8 @@ export const AUTO_TOPUP_MAX_CHARGES_PER_DAY = constant("apps/api/src/lib/auto-to
 export const AUTO_TOPUP_MAX_AMOUNT_CENTS = constant("apps/api/src/lib/auto-topup.ts", "AUTO_TOPUP_MAX_AMOUNT_CENTS");
 
 /**
- * Check a list (apps/api/src/lib/lists/config.ts). CHECK_A_LIST_LIVE is the launch switch: 0 until
- * Petter approves the page, and while 0 the page is not built and its routes answer 404.
+ * Check a list (apps/api/src/lib/lists/config.ts). CHECK_A_LIST_LIVE is the launch switch, on
+ * since 2 January 2027. While 0 the page is not built and its routes answer 404.
  */
 const LISTS = "apps/api/src/lib/lists/config.ts";
 export const CHECK_A_LIST_LIVE = constant(LISTS, "CHECK_A_LIST_LIVE") === 1;

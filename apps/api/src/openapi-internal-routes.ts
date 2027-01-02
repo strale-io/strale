@@ -25,17 +25,6 @@ const groups: Array<{ reason: string; routes: string[] }> = [
     "POST /v1/monitors/:id/resume",
     "DELETE /v1/monitors/:id",
   ] },
-  { reason: "Check a list, switched off (CHECK_A_LIST_LIVE in lib/lists/config.ts is 0), so every route answers 404. Publishing them belongs to switching it on (routes/lists.ts).", routes: [
-    "ALL /v1/lists",
-    "ALL /v1/lists/*",
-    "POST /v1/lists",
-    "GET /v1/lists",
-    "GET /v1/lists/:id",
-    "POST /v1/lists/:id/start",
-    "POST /v1/lists/:id/stop",
-    "POST /v1/lists/:id/delete",
-    "GET /v1/lists/:id/file",
-  ] },
   { reason: "Discovery, website redirect or protocol transport; described by its own protocol rather than the REST OpenAPI contract.", routes: [
     "GET /openapi.json",
     "OPTIONS /mcp",

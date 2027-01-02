@@ -2,11 +2,14 @@
  * Audit 2026-12-20: auto top-up (card charges) and async jobs (callbacks and
  * the 90-day purge) wrote no heartbeat, so a stalled loop never showed on
  * /health/jobs. Each now marks success on a clean tick and only then.
+ * Checked lists are held to the same: their tick deletes customers' files.
  */
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const markJobSuccess = vi.fn();
 const markJobNotStarted = vi.fn();
+const purgeExpiredLists = vi.fn();
 const state = { topUpThrows: false, purgeThrows: false, offersLive: true };
 
 vi.mock("../lib/job-heartbeats.js", () => ({ markJobSuccess, markJobNotStarted }));
@@ -37,6 +40,9 @@ vi.mock("../lib/stripe-webhook-events.js", () => ({ checkStripeWebhookEvents: as
 vi.mock("../lib/topup-bonus.js", () => ({ topUpOffersLive: () => state.offersLive }));
 vi.mock("../lib/jobs/callbacks.js", () => ({ claimDueCallbacks: async () => [], sendClaimed: vi.fn() }));
 
+vi.mock("../lib/lists/purge.js", () => ({ purgeExpiredLists }));
+vi.mock("../lib/lists/runner.js", () => ({ recoverStale: async () => 0, stopOverdue: async () => 0, startListRunner: vi.fn() }));
+
 const savedStripe = process.env.STRIPE_SECRET_KEY;
 
 beforeEach(() => {
@@ -44,6 +50,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   markJobSuccess.mockReset();
   markJobNotStarted.mockReset();
+  purgeExpiredLists.mockReset().mockResolvedValue({ deleted: 0, waiting: 0, callsCleared: 0, hitCap: false });
   Object.assign(state, { topUpThrows: false, purgeThrows: false, offersLive: true });
   process.env.STRIPE_SECRET_KEY = "sk_test_dummy";
 });
@@ -121,5 +128,32 @@ describe("async jobs heartbeat", () => {
     startAsyncJobs();
     await vi.advanceTimersByTimeAsync(51_000);
     expect(markJobSuccess).not.toHaveBeenCalled();
+  });
+});
+
+describe("checked lists: deletion on a timer", () => {
+  it("deletes what is due 40 seconds after the start and every minute from then on", async () => {
+    const { startCheckLists } = await import("./check-lists.js");
+    startCheckLists();
+    await vi.advanceTimersByTimeAsync(41_000);
+    expect(purgeExpiredLists).toHaveBeenCalledTimes(1);
+    expect(markJobSuccess).toHaveBeenCalledWith("check-lists");
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(purgeExpiredLists).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not mark success when the deletion fails, and tries again a minute later", async () => {
+    purgeExpiredLists.mockRejectedValue(new Error("db down"));
+    const { startCheckLists } = await import("./check-lists.js");
+    startCheckLists();
+    await vi.advanceTimersByTimeAsync(101_000);
+    expect(purgeExpiredLists).toHaveBeenCalledTimes(2);
+    expect(markJobSuccess).not.toHaveBeenCalled();
+  });
+
+  it("is started by the API process, under no condition", () => {
+    const entry = readFileSync(new URL("../index.ts", import.meta.url), "utf8");
+    // At the top level of main(): two spaces in, so inside no if.
+    expect(entry).toMatch(/^ {2}const \{ startCheckLists \} = await import\("\.\/jobs\/check-lists\.js"\);\n {2}startCheckLists\(\);$/m);
   });
 });

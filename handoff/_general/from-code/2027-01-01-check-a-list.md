@@ -1,7 +1,9 @@
-Intent: let someone with a spreadsheet, or an agent with one API call, check up to 1,000 emails, IBANs or websites at today's prices. Built and switched off.
+Intent: let someone with a spreadsheet, or an agent with one API call, check up to 1,000 emails, IBANs or websites at today's prices. Switched on by Petter on 2 January 2027
+("turn it on but also show me the page").
 
-- **Switch:** `CHECK_A_LIST_LIVE` in `apps/api/src/lib/lists/config.ts`. At 0 the page is not built and `/v1/lists` answers 404. Turning
-  it on needs Petter's yes to the page's sentences, and the routes moved from `openapi-internal-routes.ts` to the public API document.
+- **Switch:** `CHECK_A_LIST_LIVE` in `apps/api/src/lib/lists/config.ts`. At 0 the page is not built, `/v1/lists` answers 404 and the
+  API document leaves the routes out. They are described in `openapi-lists.ts`. Switching off: set it to 0 and list the routes in
+  `openapi-internal-routes.ts` again (a test says so).
 - **How it charges:** each call is one ordinary `POST /v1/do` with its own idempotency key, so a repeat after a crash returns the
   stored answer and never a second charge. A list never costs more than the total the buyer confirmed. What it cost is read from the
   calls' transactions, not kept a second time.
@@ -16,6 +18,11 @@ Intent: let someone with a spreadsheet, or an agent with one API call, check up 
   before, only an account that ran out of free calls had its own closed. Watch `free_calls_closed` in the `reservation-reconcile` log line.
 - **Deletion:** the file and answers go 7 days after upload, unstarted files after 24 hours (`lib/lists/purge.ts`), whatever the
   switch says and whatever the calls are doing. An upload's `Idempotency-Key` leaves a hash for 90 days, so a late repeat is refused.
+- **The hash of the input goes too:** `transactions.idempotency_fingerprint` is now in `customer-content.ts`, so a deleted list, the 90-day
+  and 3-year sweeps, account closure and `DELETE /v1/transactions/{id}` all clear it. The integrity hash does not cover it. Rows redacted
+  before this keep theirs.
+- **Hourly spend limits:** a list waits while the hour can make room. When one call costs more than the whole limit, it stops with
+  `account_hourly_limit_too_low` or `key_hourly_limit_too_low`, and can be continued once the limit is raised.
 - **DNS:** when the caller's domain does not answer but Strale's resolver does, the failure no longer counts towards closing the tool
   for everyone (`dnsFailure` in `capabilities/lib/bounded-dns.ts`). A null MX (RFC 7505) now reads as "accepts no email" in both email tools;
   `mx-lookup`, `domain-reputation`, `email-deliverability-check` and `email-auth-check` still count it as a mail server.
@@ -25,4 +32,7 @@ Intent: let someone with a spreadsheet, or an agent with one API call, check up 
   `x402-discovery-metadata.ts` and the stored health check, which still passes but now answers `valid: false`) and the bundle
   examples in the database (`john@`, `sales@`). They need one change together, with a migration.
 - **Left out:** VAT numbers. No terms on file say that the EU's VIES service may be used in bulk. Domain age: registries limit automated volume.
-- **Open for Petter:** email lists at the bulk price, 7 days, the sentences.
+- **Not linked yet:** the page is in no menu and no sitemap, and is `noindex`, so a person reaches it only by its address.
+- **Privacy page:** section 6 states the deletion times in Petter's words (DEC-20270102-P). If `LIST_KEEP_DAYS` or
+  `LIST_QUOTE_KEEP_HOURS` changes, that text is his to change.
+- **Open for Petter:** where the page is linked from.

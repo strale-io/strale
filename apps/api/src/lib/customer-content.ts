@@ -68,6 +68,11 @@ export const CUSTOMER_CONTENT_COLUMNS: readonly CustomerContentColumn[] = [
     clearsTo: "null",
     why: "caller-chosen, and callers choose meaningful strings",
   },
+  {
+    column: "idempotency_fingerprint",
+    clearsTo: "null",
+    why: "an unsalted hash of the input, so a short value such as an email address can be found again by guessing",
+  },
 ] as const;
 
 /** Just the names — for schema checks, docs, and privacy questions. */

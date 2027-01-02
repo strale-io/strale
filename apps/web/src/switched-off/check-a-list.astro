@@ -2,10 +2,11 @@
 // Check a list: upload a CSV of email addresses, IBANs or websites, see the most it can cost, pay
 // from the Strale balance, download the same file with the answers added.
 //
-// Switched off: astro.config.mjs builds this page only while CHECK_A_LIST_LIVE
-// (apps/api/src/lib/lists/config.ts) is 1. It is noindex, and in no menu or sitemap. The key is kept as on
-// /topup: sessionStorage, this tab only. Words about a list: src/lib/check-a-list.ts; browser
-// script: src/scripts/check-a-list.ts; prices: the live catalogue; limits: code-facts.
+// astro.config.mjs builds this page only while its switch, CHECK_A_LIST_LIVE
+// (apps/api/src/lib/lists/config.ts), is 1; that is why it is not in src/pages. It is noindex,
+// and in no menu or sitemap. The key is kept as on /topup: sessionStorage, this tab only. Words
+// about a list: src/lib/check-a-list.ts; browser script: src/scripts/check-a-list.ts; prices: the
+// live catalogue; limits: code-facts.
 import Base from "../layouts/Base.astro";
 import CodeBlock from "../components/CodeBlock.astro";
 import { getSiteData, API_BASE } from "../lib/site-data";

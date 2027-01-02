@@ -25,7 +25,7 @@ import { useTestDatabase } from "../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
 import { capabilities, transactions, users, wallets } from "../db/schema.js";
 import { computeIntegrityHash, GENESIS_HASH } from "../lib/integrity-hash.js";
-import { CUSTOMER_CONTENT_CLEAR_SQL } from "../lib/customer-content.js";
+import { CUSTOMER_CONTENT_CLEAR_SQL, CUSTOMER_CONTENT_COLUMNS } from "../lib/customer-content.js";
 
 if (process.env.DATABASE_URL_TEST) {
   process.env.FRONTEND_URL ??= "https://strale.io";
@@ -196,6 +196,36 @@ describeMaybe("90-day-redacted rows on the verify and audit surfaces", () => {
     expect(body.redacted).toBe(false);
     expect(body.hash_valid).toBe(true);
     expect(body.deletion_reason).toBeUndefined();
+  });
+
+  it("a customer's own delete clears every column that can hold their content", async () => {
+    const { apiKey, txnId } = await seed(false);
+    await db
+      .update(transactions)
+      .set({
+        error: "Example AB was not found",
+        auditTrail: { company: "Example AB" },
+        idempotencyKey: `order-${txnId}`,
+        idempotencyFingerprint: "a".repeat(64),
+      })
+      .where(eq(transactions.id, txnId));
+    const read = async () =>
+      (await db.execute(sql`SELECT * FROM transactions WHERE id = ${txnId}`))[0] as Record<string, unknown>;
+    const before = await read();
+    for (const { column } of CUSTOMER_CONTENT_COLUMNS) expect(before[column], column).not.toBeNull();
+
+    const res = await app.request(`http://localhost/v1/transactions/${txnId}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    expect(res.status).toBe(200);
+
+    const after = await read();
+    for (const { column, clearsTo } of CUSTOMER_CONTENT_COLUMNS) {
+      expect(after[column], column).toEqual(clearsTo === "empty_json" ? {} : null);
+    }
+    expect(after.integrity_hash).toBe(before.integrity_hash);
+    expect(after.price_cents).toBe(before.price_cents);
   });
 
   it("the audit record says its content was removed under the 90-day rule", async () => {

@@ -156,7 +156,7 @@ export function renderList(
     const a = answers.get(key);
     if (a?.state === "done" && a.cells) return [...a.cells.map(short), a.checkedAt ?? ""];
     if (a?.state === "failed") return only("Could not be checked", short(a.error ?? "The check did not finish. Not charged."), a.checkedAt ?? "");
-    return only("Not checked", "The list stopped before this row.");
+    return only("Not checked", "The list had not reached this row when this file was made.");
   };
 
   const out: string[][] = [];

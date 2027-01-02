@@ -23,7 +23,7 @@ const list = (over) => ({
 const file = { name: 'Kunder.csv', mimeType: 'text/csv', buffer: Buffer.from('Name,Email\nA,a@example.org\nB,b@example.org\n') };
 
 /** `answer(method, path, body)` gives the reply; every call is recorded. */
-async function open(answer, slowBalance = false) {
+async function open(answer, slowBalance = false, history = () => []) {
   const browser = await chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
   const page = await browser.newPage();
   const calls = [];
@@ -36,7 +36,7 @@ async function open(answer, slowBalance = false) {
       if (slowBalance && calls.filter((c) => c.endsWith('/wallet/balance')).length > 1) return;
       return r.fulfill({ json: { balance_cents: 200 } });
     }
-    if (path === '/lists' && req.method() === 'GET') return r.fulfill({ json: { lists: [] } });
+    if (path === '/lists' && req.method() === 'GET') return r.fulfill({ json: { lists: history() } });
     return r.fulfill(answer(req.method(), path, req.postData()));
   });
   await page.goto('https://strale.io/check-a-list');
@@ -79,6 +79,20 @@ test('Start works at once, also while the page still fetches the balance', async
   } finally { await browser.close(); }
 });
 
+test('a started list does not stay "Not started" under "Your lists"', async () => {
+  let now = list();
+  const { browser, page } = await open((_method, path) => {
+    if (path.endsWith('/start')) now = list({ status: 'running' });
+    return { json: { list: now } };
+  }, false, () => [now]);
+  try {
+    await see(page);
+    await page.locator('[data-history-rows]', { hasText: 'Not started' }).waitFor();
+    await page.locator('[data-start]').click();
+    await page.locator('[data-history-rows]', { hasText: 'Running' }).waitFor({ timeout: 2000 });
+  } finally { await browser.close(); }
+});
+
 test('a call refused for coming too fast is sent again, not shown to the buyer', async () => {
   let refused = 0;
   const { browser, page } = await open(() => refused++ ? { json: { list: list() } } : { status: 429, json: { error_code: 'rate_limited', message: 'Rate limit exceeded', details: { retry_after_seconds: 1 } } });
@@ -117,5 +131,33 @@ test('too little balance: nothing starts, and topping up is one click away', asy
     assert.match(await page.locator('[data-current-error]').innerText(), /Nothing was charged\.$/);
     assert.equal(await page.locator('[data-topup]').getAttribute('href'), '/topup');
     assert.equal(await page.locator('[data-topup]').isVisible(), true);
+  } finally { await browser.close(); }
+});
+
+test('a list that has not been started can be deleted, once, and the page is ready for another file', async () => {
+  let stored = [];
+  const { browser, page, calls } = await open((_method, path) => {
+    if (path.endsWith('/delete')) { stored = []; return { json: { id: 'a', deleted: true } }; }
+    stored = [list({ columns: ['Name', 'Email'] })];
+    return { json: { list: stored[0] } };
+  }, false, () => stored);
+  const asked = [];
+  page.on('dialog', (d) => { asked.push(d.message()); return asked.length === 1 ? d.dismiss() : d.accept(); });
+  try {
+    await see(page);
+    await page.locator('[data-history-rows]', { hasText: 'Not started' }).waitFor();
+    await page.locator('[data-delete]').click(); // "Cancel" deletes nothing
+    assert.equal(calls.some((c) => c.endsWith('/delete')), false);
+    await page.locator('[data-delete]').click();
+    await page.locator('[data-current]').waitFor({ state: 'hidden' });
+    await page.locator('[data-history]').waitFor({ state: 'hidden' });
+    assert.deepEqual(asked, Array(2).fill('Delete this file? This cannot be undone.'));
+    assert.equal(await page.locator('#list-file').inputValue(), '');
+    assert.equal(await page.locator('[data-column-field]').isVisible(), false);
+    // Pricing another file does not ask for the deleted one to be deleted again.
+    await page.setInputFiles('#list-file', file);
+    await see(page);
+    await page.locator('[data-quote]').waitFor();
+    assert.deepEqual(calls.filter((c) => c.endsWith('/delete')), ['POST /lists/a/delete']);
   } finally { await browser.close(); }
 });

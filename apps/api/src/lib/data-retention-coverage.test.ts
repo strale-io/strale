@@ -56,7 +56,7 @@ describe("the sweep sees every transaction", () => {
     // redact less than the other without any test noticing.
     const { CUSTOMER_CONTENT_COLUMN_NAMES } = await import("./customer-content.js");
     expect(customerContentPurge()).toContain("CUSTOMER_CONTENT_CLEAR_SQL");
-    for (const col of ["input", "output", "error", "audit_trail", "provenance"]) {
+    for (const col of ["input", "output", "error", "audit_trail", "provenance", "idempotency_key", "idempotency_fingerprint"]) {
       expect(CUSTOMER_CONTENT_COLUMN_NAMES, `${col} must be on the list`).toContain(col);
     }
   });

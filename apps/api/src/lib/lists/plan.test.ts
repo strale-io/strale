@@ -37,8 +37,8 @@ const problem = (text: string, tool = email, wanted?: string) => {
 const known = (p: ListPlan) => ({ delimiter: p.delimiter, hasHeader: p.hasHeader, column: p.column });
 const done = (...cells: string[]): ItemAnswer => ({ state: "done", cells, error: null, checkedAt: "2027-01-01 10:00:00" });
 
-it("is switched off", () => {
-  expect(CHECK_A_LIST_LIVE).toBe(0);
+it("is switched on", () => {
+  expect(CHECK_A_LIST_LIVE).toBe(1);
 });
 
 describe("reading a file", () => {
@@ -160,7 +160,7 @@ describe("the download", () => {
       "Olle;A@b.se;Domain accepts email;;No;;2027-01-01 10:00:00",
       "Tom;;Not checked;The cell is empty.;;;",
       "Per;p@q.se;Could not be checked;The lookup timed out. Not charged.;;;",
-      "Eva;e@f.se;Not checked;The list stopped before this row.;;;",
+      "Eva;e@f.se;Not checked;The list had not reached this row when this file was made.;;;",
       "",
     ]);
   });
@@ -208,6 +208,21 @@ describe("the words for an answer", () => {
     expect(failed("external service unavailable: website a.se: URL did not answer, the site refused the connection; retry later.")).toMatchObject({ kind: "failed", error: "The website did not answer. Not charged." });
     expect(failed("Invalid URL format")).toMatchObject({ kind: "failed", error: "Invalid URL format. Not charged." });
   });
+
+  it("cuts a long reason between characters, so that the database can store it", () => {
+    const s = settlementFor({ httpStatus: 500, body: { error_code: "execution_failed", details: { error: `${"x".repeat(299)}\u{1F600} and more` } } }, website, ["a.se"]);
+    expect(s).toMatchObject({ kind: "failed", error: `${"x".repeat(299)}. Not charged.` });
+  });
+
+  it.each([["spend_cap_exceeded", "account_hourly_limit_too_low"], ["key_hourly_cap_exceeded", "key_hourly_limit_too_low"]])(
+    "%s: waits while the hour can make room, and stops when one call costs more than the whole limit", (code, reason) => {
+      const over = (details: object) => settlementFor({ httpStatus: 429, body: { error_code: code, message: "x", details } }, website, ["a.se"]);
+      const wait = { kind: "again", waitSeconds: 300, wait: "hourly_limit" };
+      expect(over({ spent_cents: 9, requested_cents: 3, limit_cents: 10, retry_after_seconds: 60 })).toEqual(wait);
+      expect(over({ spent_cents: 9, requested_cents: 3, limit_cents: 10 })).toEqual(wait); // the wait could not be worked out
+      expect(over({ spent_cents: 0, requested_cents: 3, limit_cents: 3 })).toEqual(wait);
+      expect(over({ spent_cents: 0, requested_cents: 3, limit_cents: 2 })).toEqual({ kind: "stop", reason });
+    });
 
   it.each(["request_in_progress", "internal_error", "transaction_finalization_failed"])(
     "does not say \"Not charged\" after %s: what the call cost is read from its transaction", (code) => {

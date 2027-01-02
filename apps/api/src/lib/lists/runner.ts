@@ -32,6 +32,7 @@ import { getDb } from "../../db/index.js";
 import { log, logError } from "../log.js";
 import { dispatchToolCall, loadActor, readOutcome, type DispatchResult } from "../monitors/dispatch.js";
 import { isShuttingDown, trackBackgroundTask } from "../shutdown.js";
+import { sliceStorable } from "../storable-json.js";
 import {
   LIST_ACCOUNT_CONCURRENCY,
   LIST_ACCOUNT_STARTS_PER_SECOND,
@@ -62,6 +63,8 @@ export type StopReason =
   | "free_calls_used_up"
   | "key_revoked"
   | "key_total_cap_reached"
+  | "account_hourly_limit_too_low"
+  | "key_hourly_limit_too_low"
   | "tool_unavailable"
   | "account_closed"
   | "took_too_long";
@@ -154,7 +157,7 @@ export type Settlement =
 /** Why a call failed: the tool's own reason in one line, and that it cost nothing. */
 function notCharged(raw: unknown, tool: ListTool): string {
   const line = typeof raw !== "string" ? "" : /^(?:external service|upstream) unavailable\b/i.test(raw) ? tool.noAnswer
-    : raw.slice(0, 2_000).replace(/\s+/g, " ").replace(/ ?You were not charged\.?/gi, "").trim().slice(0, MAX_ERROR_CHARS);
+    : sliceStorable(sliceStorable(raw, 2_000).replace(/\s+/g, " ").replace(/ ?You were not charged\.?/gi, "").trim(), MAX_ERROR_CHARS);
   return `${line ? (/[.!?]$/.test(line) ? line : `${line}.`) : "The check did not finish."} Not charged.`;
 }
 
@@ -177,7 +180,12 @@ export function settlementFor(r: DispatchResult, tool: ListTool, values: readonl
     case "rate_limited": return { kind: "again", waitSeconds: 2, wait: null };
     case "capability_unavailable": return { kind: "again", waitSeconds: 60, wait: "tool_busy" };
     case "spend_cap_exceeded":
-    case "key_hourly_cap_exceeded": return { kind: "again", waitSeconds: 300, wait: "hourly_limit" };
+    case "key_hourly_cap_exceeded":
+      // A call dearer than the whole limit never fits. Not read from a missing
+      // retry_after_seconds: that is also missing when it could not be worked out.
+      return Number(details?.requested_cents) > Number(details?.limit_cents)
+        ? { kind: "stop", reason: o.errorCode === "spend_cap_exceeded" ? "account_hourly_limit_too_low" : "key_hourly_limit_too_low" }
+        : { kind: "again", waitSeconds: 300, wait: "hourly_limit" };
     case "insufficient_balance": return { kind: "stop", reason: "insufficient_balance" };
     case "budget_exceeded": return { kind: "stop", reason: "price_changed" };
     case "key_total_cap_exceeded": return { kind: "stop", reason: "key_total_cap_reached" };
@@ -293,13 +301,19 @@ export async function recoverStale(db: Db = getDb(), limit = 100): Promise<numbe
   `));
   let recovered = 0;
   for (const { list_id, call_no, ...ended } of stale) {
-    const call = await take(db, list_id, call_no, "running");
-    const tool = call && listToolBySlug(call.slug);
-    if (!tool) continue; // settled or deleted meanwhile
-    recovered++;
-    await settle(db, call, ended.status === null
-      ? { kind: "again", waitSeconds: 0, wait: null }
-      : settlementFromLedger({ ...ended, status: ended.status }, tool, call.values));
+    // One call that cannot be settled must not keep the others waiting. take()
+    // has renewed its lease, so it is tried again after the rest.
+    try {
+      const call = await take(db, list_id, call_no, "running");
+      const tool = call && listToolBySlug(call.slug);
+      if (!tool) continue; // settled or deleted meanwhile
+      await settle(db, call, ended.status === null
+        ? { kind: "again", waitSeconds: 0, wait: null }
+        : settlementFromLedger({ ...ended, status: ended.status }, tool, call.values));
+      recovered++;
+    } catch (err) {
+      logError("check-list-recover-failed", err, { list_id, call_no });
+    }
   }
   if (recovered) log.info({ label: "check-list-recovered", count: recovered }, "check-list-recovered");
   return recovered;
