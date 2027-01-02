@@ -4,69 +4,80 @@ The one plan. It answers four questions: what is being done, what comes next, wh
 
 Outcome: the first revenue bar in `docs/company/GOALS.md` held two weeks running, counted in cash (DEC-20261220-A)
 Outcome date: 2027-01-31
-As of: 2026-12-23. Last checked against code and production: 2026-12-23
+As of: 2027-01-02. Last checked against code and production: 2027-01-02
 Moat: not found yet; the candidate is official-source company and compliance data (DEC-20261023-B), together with a broad library that keeps growing at low cost
 Distribution: agents that pay per call over x402, wallet users through MCP and the packages, and platforms that resell Strale's tools to their own users
 
-Rules: only the master session edits this file, in a state PR. No revenue figures: the repository is public. An item is done with evidence, never by intention. Finished rows move to BACKLOG.md weekly.
+Rules: only the master session edits this file, in a state PR. No revenue figures, no partner terms and no private research: the repository is public. An item is done with evidence, never by intention. Finished rows move to BACKLOG.md weekly.
 
-**The order.** Three tracks run side by side: correct answers and clean source terms, revenue work, and new tools. New tools are a standing track, not spare-time work: we do not know in advance what will sell, and a tool that is cheap to build and run costs little to try. Each one still meets the four conditions of DEC-20261223-A (recorded in #1278): the source's terms are checked, relevant tests are in place, the website is updated, and the tool description and outside texts are updated. A new tool never delays a fix for a wrong answer or a wrong charge.
+**The full list.** On 2 January the open work of the earlier sessions was collected and checked: 380 items, each with one place. That list holds private research, so it is kept outside this repository, on the private bus in the channel `strale-plans` (master plan 8304735915; its four inventories 8304736321, 8304736776, 8304737243 and 8304737705). Read it before choosing new work. This file carries its public part.
 
-**The bar for new items.** Something enters this file ahead of the queue only if it charges wrongly, gives a wrong compliance answer, leaks data or takes the service down. Everything else goes to BACKLOG.md first. Hardening continues, but it does not crowd out revenue, and legal work that can be fixed along the way does not block.
+**The direction (DEC-20270102-L, [how we work](../company/HOW-WE-WORK.md)).** A large library, sold in more and more places, is the strategy: nobody knows where demand will come from. What is finished goes on sale at once. Agents find new tools, new channels and faults on their own. Wrong answers and wrong charges are still fixed first.
+
+**The order.** Three tracks run side by side, and none waits for another: put finished work on sale, open more channels, and build the agents that keep both going (P-042, P-050, P-051).
+
+**The bar for new items.** Something enters this file ahead of the queue only if it charges wrongly, gives a wrong compliance answer, leaks data or takes the service down. Everything else goes to BACKLOG.md first.
+
+**What we keep.** A tool, page or offer that costs next to nothing to keep stays up, whether or not it has sold. Weak ones get a better text or another channel. A tool comes off sale only when its answers are wrong or it stops working, when its source forbids the use, or when it costs more than it brings in.
 
 ## Milestones
 
 | Id | Date | What is true |
 |---|---|---|
-| M1 | 2026-12-31 | No tool on sale shows a failed company as active in the countries found on 23 December, the source-terms fixes are live, the finished tools are on sale, and the monitor trial is running |
-| M2 | 2027-01-17 | The founder has the monitor trial's result, the weekly numbers are read every week, and the first two batches of new tools are on sale |
-| M3 | 2027-01-31 | Answers sold on every payment route are checked automatically, every source has a terms record that is re-read on a schedule, and a merged tool goes on sale in one step |
+| M1 | 2027-01-04 | Everything the founder approved on 2 January is live: five tools, the list page, the website texts, the source stops, and our own public pages corrected |
+| M2 | 2027-01-10 | Everything already built is on sale; a tool goes on sale the day it passes; agents hand out work, find new tools and fix faults every day; the first round of listings that need a person is submitted |
+| M3 | 2027-01-31 | New platforms and the referral offer are live; answers sold on every payment route are checked; the price changes of 1 February are ready |
 
 ## Items
 
+Ids continue from the earlier plan. Rows that finished since 23 December are in BACKLOG.md.
+
 | Id | Class | Milestone | Owner | Item | Done when | Status |
 |---|---|---|---|---|---|---|
-| P-001 | launch-blocker | M1 | fleet | Failed companies shown as active: Denmark, Sweden, Poland, Austria (#1305), then Germany (#1275), then France, Latvia and Slovakia (#1291). Belgium, the US and Lithuania (#1281) are merged | all merged, one live lookup per country | in-progress #1305 |
-| P-002 | launch-blocker | M1 | fleet | Source terms, part 1: the three paused holiday tools come back on a permitted source (#1276); Brazil stays off sale until a source permits resale. The pause (#1280), email check (#1282) and weather (#1285) are live | the holiday tools answer a live call; one weather and one email answer seen from outside | in-progress #1276 |
-| P-003 | launch-blocker | M1 | fleet | Source terms, part 2: the three crypto-data tools are off sale and their pages lead to the tool list (#1295); one may come back if its source agrees. The compliance-data supplier has given written permission to continue until the agreement is signed (was B-23) | the source's answer on the crypto tool is on file; the founder has decided on the agreement | in-progress #1295 |
-| P-004 | soon-after | M2 | fleet | Source terms, part 3: run the page-speed test on our own Lighthouse | live on our own measurement; the three bundles that use it still pass; being built 23 December | open |
-| P-005 | launch-blocker | M1 | founder | Put the 10-keyword ranking tool on sale. On sale since 23 December; a real answer still has to be seen from outside. The US carrier check moved to P-010 | it answers a live call and is in the catalogue | open |
-| P-006 | soon-after | M1 | fleet | Paid monitors: one-week trial on our own account | result and recommendation given to the founder | in-progress #1277 |
-| P-007 | soon-after | M1 | fleet | Failed paid calls: read the numbers after four rounds of fixes, then fix the biggest cause that is ours | weekly reading recorded; the next cause named and fixed | open |
-| P-008 | launch-blocker | M1 | founder | Release composio-strale: the published version can charge twice after a slow answer; fixed in source (#1286); the founder has agreed to the release | new version on PyPI and tested as a stranger would install it | open |
-| P-009 | soon-after | M1 | fleet | New tools, the standing rule and its check (DEC-20261223-A) | merged; a tool that misses a condition fails the check | in-progress #1278 |
-| P-010 | soon-after | M1 | fleet | New tools, batch 1: US medical devices and US vehicle recalls (#1292), UK planning and flood limits (#1289), US carrier check (#1284 merged). The founder has classified the first, third and fourth as handling personal data | on sale and answering a live call | in-progress #1292 |
-| P-011 | soon-after | M2 | fleet | New tools, batch 2: UK public tenders and security identifiers (#1301), official economic figures (#1300), then US federal awards and US bank check. Then a new batch about every week from the source list (#1274) while cost and upkeep stay low | batch 2 on sale; the next batch named here | in-progress #1301 |
-| P-012 | soon-after | M2 | fleet | Finished tools that never went on sale, about a dozen: check terms and readiness of each, then list or retire it (includes B-8, C-8). The first six are in #1298 | every one is on sale or retired with a reason | in-progress #1298 |
-| P-013 | soon-after | M1 | fleet | Charge the normal price when a domain lookup finds only mail or name-server records | live, checked with one call | done #1279 |
-| P-014 | soon-after | M1 | fleet | Restart the routine: daily run, weekly revenue review, free callers, budget, failed calls (was B-25). The scheduled daily run starts but has no access to the repository | five weekly rows current; a scheduled run finishes by itself | open |
-| P-015 | soon-after | M2 | fleet | Resellers and platforms: act on each reply the same day, chase on the dates in OUTBOX.yaml | each platform is live, declined or closed | open |
-| P-016 | soon-after | M2 | fleet | Which channel brings paying customers, and which new tools get used (was B-10) | one weekly table with payers by source and first calls per new tool | open |
-| P-017 | soon-after | M2 | fleet | Tests must not learn a wrong answer; each company register gets one failed company as a test case; seven registers that are free to test get a scheduled test | merged; a planted wrong answer fails | in-progress #1299 |
-| P-018 | soon-after | M3 | fleet | Check answers sold over x402 the way wallet answers are checked | a bad answer over x402 is caught in a test and in production | in-progress #1297 |
-| P-019 | soon-after | M3 | fleet | A terms record for every source, required by CI, and re-read every week by a scheduled check (was part of B-24) | no source without a record; the first weekly read has run | in-progress #1276 |
-| P-020 | soon-after | M3 | fleet | One-step launch: a merged tool goes on sale and is checked without hand work | one new tool launched that way | open |
-| P-021 | soon-after | M2 | founder | Launch paid monitors: price, wording, email alerts, prepaid x402 | the founder's decision, then live or dropped | open |
-| P-022 | soon-after | M2 | fleet | Privacy and Terms text that matches what the system does; refund at account closure; an unsubscribe link in reminder emails | drafts approved by the founder and live | open |
-| P-023 | soon-after | M2 | fleet | Release the other packages in one batch: strale-mcp, strale-capabilities, crewai-strale, and the texts that go with new tools | published and tested; directory listings match | open |
-| P-024 | soon-after | M2 | founder | Listings that need a person: Claude connector directory, Zapier, the open directories (was B-11, B-14, A-11, B-17) | each submitted, or dropped | open |
-| P-025 | soon-after | M2 | fleet | Make supplier and invoice checks easy to find in search | "verify a supplier before paying" returns the right tools; in the search tests | open |
-| P-026 | soon-after | M3 | fleet | Reference answers for sanctions and PEP screening (was A-6) | a dated test set with its result on file | open |
-| P-027 | nice-to-have | M3 | fleet | Shorter instruction files for sessions (#1241) | merged after the founder's yes | done #1241 |
-| P-028 | launch-blocker | M1 | fleet | No charge without a usable answer or after a lost one: bundles whose only result is a summary (#1302), bundles that found nothing about the subject, and the other client packages (#1303), which can charge twice after a slow answer | merged; tests cover each case; the packages are released under P-023 | in-progress #1302 |
-| P-029 | soon-after | M1 | fleet | Price the PEP check above what it costs us (#1304) | live on both payment routes | in-progress #1304 |
+| P-030 | launch-blocker | M1 | fleet | A lost database connection no longer stops the API | live, and the error rate is unchanged | in-progress #1565 |
+| P-031 | launch-blocker | M1 | fleet | Sources: Hacker News search off sale, five website endings stopped without charge, the Brazilian lookup back (DEC-20270102-D, DEC-20270102-G, DEC-20270102-H) | a stopped lookup costs nothing and the Brazilian one answers, both seen from outside | open |
+| P-032 | soon-after | M1 | fleet | Five approved tools: local businesses, open jobs, free images, topic interest, public posts (DEC-20270102-E, DEC-20270102-F) | each is on sale and answers a live call | in-progress #1541 |
+| P-033 | soon-after | M1 | fleet | The page where a customer uploads a list (DEC-20270102-J) | live, used once from start to finish, and the founder has seen it | open |
+| P-034 | soon-after | M1 | fleet | Approved website texts: homepage questions, search titles, five example answers, where sign-ups come from (DEC-20270102-I) | live | in-progress #1473 |
+| P-035 | soon-after | M1 | fleet | Our own public pages and install links corrected, with examples for x402 buyers | no page of ours carries an old address or count | open |
+| P-020 | launch-blocker | M1 | fleet | Same-day launch: a tool goes on sale the day it passes its tests | one new tool launched that way | in-progress #1549 |
+| P-036 | soon-after | M2 | fleet | The n8n page with three ready workflows, then a new node version | page live; the new version installs in a clean n8n | in-progress #1509 |
+| P-037 | soon-after | M2 | fleet | Speech to text | on sale; two real recordings come back right | in-progress #1531 |
+| P-038 | soon-after | M2 | founder | Monthly plans for website care. The Terms text, the alert mails and the VAT question go to the founder before any sale | the founder's answer, then live or dropped | in-progress #1524 |
+| P-039 | launch-blocker | M2 | fleet | Company checks: no charge without a company record, and names compared with the company asked for | live; each case seen from outside | in-progress #1485 |
+| P-040 | soon-after | M2 | fleet | Product recall texts survive a restart | live after one deploy | in-progress #1550 |
+| P-008 | soon-after | M2 | founder | Release the new composio-strale. PyPI still has 0.1.6 | new version on PyPI, tested as a stranger would install it | open |
+| P-012 | soon-after | M2 | fleet | Every finished tool goes on sale as soon as P-020 is live and it passes; none waits for a date | none waits without a fault that is being fixed | in-progress |
+| P-014 | soon-after | M2 | fleet | The weekly readings: revenue, free callers, budget, failed calls, and buyers by source (with P-007 and P-016) | every weekly row in RECURRING.yaml is current | open |
+| P-015 | soon-after | M2 | fleet | Resellers and platforms: draft each reply the same day, chase on the dates in OUTBOX.yaml | each platform is live, declined or closed | open |
+| P-024 | soon-after | M2 | founder | Listings that need a person, done by the founder's browser agent with prepared prompts: first round Claude's connector directory, Zapier, Apify, Cursor, Cline and Context7 | each submitted, or dropped | in-progress |
+| P-041 | soon-after | M2 | fleet | The daily mail check | it runs for three mornings; drafts only, nothing sent | open |
+| P-042 | soon-after | M2 | fleet | The driver: every hour it reads the plan, starts the next work, restarts what has stalled and finishes merges after review. An alarm goes off if it goes quiet | one week without work standing still | open |
+| P-050 | soon-after | M2 | fleet | The scout: every day it reads what sells on other marketplaces and what our own customers searched for without finding, checks the source's terms, and builds the next tools | new tools go on sale each week without the founder asking for them | open |
+| P-051 | soon-after | M2 | fleet | The fixer: every day it reads failed calls, wrong answers and alarms, finds the cause and ships the fix after review | each new fault has a fix or a reason within a day | open |
+| P-043 | soon-after | M3 | fleet | New platforms after a 72-hour notice: Gemini CLI, Vercel's AI SDK registry, x402.org, gold-402 and Dify | each submitted; the notice is in DECISION-QUEUE.md | open |
+| P-044 | soon-after | M3 | fleet | Lists of 50 in one call | live on both payment routes | open |
+| P-045 | soon-after | M3 | fleet | Rewards for people who bring buyers, inside the founder's limits | the founder has read the offer; live | open |
+| P-046 | soon-after | M3 | fleet | New bundles from tools we already have | three on sale with a real answer each | open |
+| P-025 | soon-after | M3 | fleet | Make supplier and invoice checks easy to find in our own search | "verify a supplier before paying" returns the right tools; in the search tests | open |
+| P-047 | soon-after | M3 | fleet | Comparison pages and country guides, in small batches | live, and the next batch has started | open |
+| P-023 | soon-after | M3 | founder | Release the other packages in one batch, without the old texts and the old default limit | published and tested; listings match | open |
+| P-048 | launch-blocker | M3 | fleet | The four announced price rises, and the monthly allowance at the Belgian register | live on 1 February, neither earlier nor later | open |
+| P-049 | launch-blocker | M1 | fleet | A bundle asked only for its price (`dry_run`) must not run or charge; the bundle route ignored it | a price request on a live bundle leaves the balance unchanged | in-progress |
+| P-022 | soon-after | M2 | fleet | Refund at account closure: the closing answer says what the Terms promise (DEC-20270102-K) | a closed test account gets its balance, the last day to ask and the address | open |
+| P-026 | soon-after | M3 | fleet | Reference answers for sanctions and PEP screening | a dated test set with its result on file | open |
+| P-003 | soon-after | M3 | founder | Data agreement with the compliance-data supplier. Written permission covers us until it is signed | the founder has decided | open |
+| P-021 | nice-to-have | M3 | fleet | Monitors paid per run: one test week first | result and recommendation given to the founder | open |
 
 ## Waiting on the founder
 
 Ordered by what matters most. Codes come last.
 
-1. Answer the eight yes-or-no questions of 23 December; 5 minutes. Recommended: yes to all. They cover a standby source for sanctions checks, one paid test of the US company lookup, the spam-list check, personal-data marking of six tools, headlines and snippets in the news tools, two compliance texts, a monthly paid test round, and what happens to a balance when an account closes. (P-012, P-022, P-026)
-2. Start the monitor trial and set one Railway value; 5 minutes. Agreed 23 December, written steps sent. (P-006)
-3. Start the composio-strale release from written steps; 10 minutes. Agreed 23 December; the steps come when #1286 is merged. (P-008)
-4. Start one onboarding run for each batch of new tools; a few minutes each, steps sent when the batch is merged. (P-010, P-011, P-012)
-5. Sign the data agreement with the compliance-data supplier. Not urgent: we may continue until it is signed. (P-003)
-6. Decide on launching paid monitors, after the trial week. (P-021)
-7. Approve the Privacy and Terms wording. Drafts come first. (P-022)
-8. Submit the Claude connector and the Zapier app; about an hour together. Recommended: the connector first. (P-024)
+1. Give the prepared prompts to the browser agent, one at a time. The Swedish register's fault report comes first, then the mail check. (P-024, P-041)
+2. Send the drafts in Outlook when they are ready. (P-015, P-031)
+3. Read the Terms text, the alert mails and the VAT question for the monthly plans. Drafts come first. (P-038)
+4. Read the new texts for the company checks, old beside new. (P-039)
+5. Start the package releases from written steps. (P-008, P-023, P-036)
+6. Decide on the data agreement. Not urgent. (P-003)
 
 Smaller questions that can wait are listed in BACKLOG.md.

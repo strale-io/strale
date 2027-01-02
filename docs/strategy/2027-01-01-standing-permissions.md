@@ -117,7 +117,8 @@ Everything else in those texts still binds. An item that was already in
 
 DEC-20261023-A (data access) stays, with one limited exception: a public source that
 is not about people, and whose terms say nothing, may be used after a 72-hour notice.
-Its "never" lane is unchanged, and a page that a search picked still needs its own yes
+Since 2 January 2027 the same holds for an official register that names people
+(DEC-20270102-D). Its "never" lane is unchanged, and a page that a search picked still needs its own yes
 (DEC-20261230-A).
 
 Unchanged: DEC-20261221-A (mail is drafted, never sent); DEC-20260428-B; DEC-20261027-B,

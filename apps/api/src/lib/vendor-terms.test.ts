@@ -441,15 +441,26 @@ describe("recorded vendor terms (DEC-20261023-A: resale terms verified and recor
     });
   }
 
-  it("an unverified vendor still in use names a decision-queue entry that is OPEN and your_call", () => {
-    const queue = readFileSync(resolve(SRC, "../../../docs/company/DECISION-QUEUE.md"), "utf8");
+  it("an unverified vendor still in use is an OPEN question for Petter, or one Petter has accepted by name", () => {
+    const root = resolve(SRC, "../../..");
+    const queue = readFileSync(resolve(root, "docs/company/DECISION-QUEUE.md"), "utf8");
     const open = queue.slice(queue.indexOf("## OPEN"), queue.indexOf("## DECIDED"));
+    const decisions = readFileSync(resolve(root, "docs/decisions/ACTIVE.md"), "utf8").split("\n");
     for (const r of VENDOR_TERMS_RECORDS.filter((x) => x.resale === "unverified" && x.capabilities.length > 0)) {
       const dq = r.decision_ref.match(/DQ-\d+/)?.[0];
       expect(dq, `${r.vendor} has no DQ reference`).toBeDefined();
       const line = open.split("\n").find((l) => l.startsWith(`**${dq}**`));
-      expect(line, `${dq} is not in the OPEN section`).toBeDefined();
-      expect(line).toContain("`your_call`");
+      if (line) {
+        expect(line).toContain("`your_call`");
+        continue;
+      }
+      // Not open: the row must cite the active decision by Petter that answers this very question.
+      const accepted = r.decision_ref.match(/(DEC-\d{8}-[A-Z]) \(accepted by Petter/)?.[1];
+      expect(accepted, `${r.vendor}: ${dq} is not OPEN, and no acceptance by Petter is cited`).toBeDefined();
+      const entry = decisions.find((l) => l.startsWith(`- **${accepted}** (`) && /^- \*\*[^*]+\*\* \([^)]*\bactive\b/.test(l));
+      expect(entry, `${accepted} is not an active decision`).toBeDefined();
+      expect(entry).toContain("Decided by Petter");
+      expect(entry, `${accepted} does not answer ${dq}`).toContain(dq!);
     }
   });
 

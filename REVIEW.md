@@ -58,6 +58,10 @@ The incidents behind the rules, so a reviewer knows what to look for:
 
 ## Always check (every reviewed change)
 
+**Does it hold back something ready?** (`docs/company/HOW-WE-WORK.md`.) A waiting period, extra approval, test
+week, removal for lack of sales or "later" that no rule asks for is a finding. "Nobody has approved this" is a
+finding only when the step is on the "Only Petter decides" list in `AGENTS.md`, or a rule you can name asks for it.
+
 Each line names its rule. The full text is the file with that heading in
 `docs/governance/protocols/`.
 
@@ -107,7 +111,7 @@ Each line names its rule. The full text is the file with that heading in
       `apps/api/src/startup-migrations/blocks/`, registers it in `BLOCKS`
       (`apps/api/src/lib/startup-migrations.ts`) and adds a ledger entry, and never edits an old block.
       `npm run migrations:check` passes.
-- [ ] **Data access** (DEC-20261023-A, which replaces the scraping doctrine).
+- [ ] **Data access** (`SOURCE_RULES.md`, DEC-20261023-A).
       A new upstream fetch belongs to an allowed lane: no logins, no getting
       around blocks, no commercial aggregators, no resale against vendor terms.
       It honours robots.txt with an honest user agent, records the acquisition

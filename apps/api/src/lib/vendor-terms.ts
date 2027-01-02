@@ -158,13 +158,16 @@ export type VendorTermsRecord = VendorTermsFields & {
   | { resale: "permitted"; basis: "written_permission"; permission: VendorPermission }
   | { resale: "prohibited" | "unverified"; basis?: "published_terms"; permission?: never }
   | {
-    /** The terms say nothing. Usable only for public data that is not about people, after a 72-hour
-     *  notice (DEC-20270101-A, number 2). vendor-terms:check holds the row to its notice. */
+    /** The terms say nothing. Usable only for public data that is not about people, or that comes from
+     *  an official register that names people, after a 72-hour notice (DEC-20270101-A, number 2;
+     *  DEC-20270102-D). vendor-terms:check holds the row to its notice. */
     resale: "silent"; basis?: never; permission?: never;
     /** Its line under `## NOTICES` in docs/company/DECISION-QUEUE.md, as "N-<number>". */
     notice?: string;
     public_source?: boolean;
     about_people?: boolean;
+    /** True when about_people is true and the data comes from an official register. */
+    official_register?: boolean;
   }
   | { resale: "prohibited" | "unverified"; basis: "written_permission"; permission: VendorPermission }
 );

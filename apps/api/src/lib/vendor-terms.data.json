@@ -998,13 +998,13 @@
     "how_read": "Read the FAQ on opencnpj.org, the service's published API description and the MIT licence and README of github.com/Hitmasu/OpenCNPJ (all HTTP 200), and the text of Decreto 8.777/2016 on the Chamber of Deputies' site.",
     "findings": [
       "FAQ, on using the service in a company or service: 'Sim. O uso é gratuito, inclusive para fins comerciais. Não oferecemos suporte dedicado.'",
-      "Not settled: the FAQ names commercial use, not resale, so whether each lookup may be sold is the open question in DQ-54. brazilian-company-data stays paused (DEACTIVATED, block 0181) until it is answered.",
+      "Not settled: the FAQ names commercial use, not resale, so resale stays recorded as unverified. Petter accepted selling each lookup on 2027-01-02 (DEC-20270102-D, DQ-54). brazilian-company-data is paused (DEACTIVATED, block 0181) until the change that puts it back on sale.",
       "FAQ, on limits: 'O OpenCNPJ não trabalha com uma cota pública fixa para o uso normal da API. O endpoint não exige chave, cadastro ou plano pago, e picos temporários, inclusive acima de 100 requisições por segundo, são aceitos quando o padrão de uso continua sendo consulta pontual por CNPJ.' Strale asks for one CNPJ per customer call and never sweeps.",
       "The data is the tax authority's open CNPJ dataset. Decreto 8.777/2016 art. 4: open data '…são de livre utilização pelos Poderes Públicos e pela sociedade'; art. 3 IV: 'permissão irrestrita de reuso das bases de dados publicadas em formato aberto'; art. 2 III: reuse is limited only to crediting the author or source. The answer credits both.",
       "Not found: a licence statement specific to the CNPJ dataset. The tax authority's own open-data page answered 404 on the address tried, so the general open-data decree is the basis for the data itself.",
       "The copy is refreshed monthly, not live; the answer carries its date in data_as_of. No service level is promised. Personal names of partners stay subject to Brazilian data-protection law."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-54 (open); DEC-20261023-A"
+    "decision_ref": "DEC-20270102-D (accepted by Petter on 2027-01-02); docs/company/DECISION-QUEUE.md DQ-54"
   },
   {
     "vendor": "vacanza/holidays (public-holiday library)",
@@ -1111,10 +1111,10 @@
     "how_read": "Read the about page (HTTP 200).",
     "findings": [
       "'The data is used directly from regulatory sources.' The page lists each source with its licence; the register of charities in England and Wales is listed under the Open Government Licence, which allows commercial use with a credit.",
-      "The site's code is under the MIT License. The page states no terms for paid or automated use of the hosted service itself, so that question is open.",
+      "The site's code is under the MIT License. The page states no terms for paid or automated use of the hosted service itself, so resale stays recorded as unverified. Petter accepted our use on 2027-01-02 (DEC-20270102-D).",
       "Free of charge and without a key; Strale reads one charity per customer call."
     ],
-    "decision_ref": "DEC-20261023-A; docs/company/DECISION-QUEUE.md DQ-51 (open: ask the operator, or move to the Charity Commission's own API)"
+    "decision_ref": "DEC-20270102-D (accepted by Petter on 2027-01-02); docs/company/DECISION-QUEUE.md DQ-51"
   },
   {
     "vendor": "Sudreg (Croatian court register open data)",
@@ -1287,7 +1287,7 @@
       "Downloading the whole list is a separate paid service at $1000 a year per server, and a private mirror's operator may do what they like with the file '(except share it with others)' (340). Strale downloads nothing; it makes one DNS query per call.",
       "Not settled: no page says whether the answer to a lookup may be passed on in a paid API. Nothing read forbids it, but silence is not permission, so resale stays unverified and the manifest's data_access checks stay pending."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-52 (open); DEC-20261023-A, allowed with checks, checks pending"
+    "decision_ref": "DEC-20270102-D (accepted by Petter on 2027-01-02); docs/company/DECISION-QUEUE.md DQ-52"
   },
   {
     "vendor": "Spamhaus (free public DNSBL mirrors)",
@@ -1453,7 +1453,7 @@
       "Verisign's WHOIS notice on the same data is stricter: 'The compilation, repackaging, dissemination or other use of this Data is expressly prohibited without the prior written consent of VeriSign.' The RDAP terms have no such line, so whois-lookup never asks that WHOIS server: while RDAP is down, a .com or .net lookup fails, unbilled. domain-age-check still asks it when RDAP fails (DQ-56).",
       "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+    "decision_ref": "DEC-20270102-D (accepted by Petter on 2027-01-02); docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
     "vendor": "Public Interest Registry (RDAP: .org)",
@@ -1471,7 +1471,7 @@
       "'agree to use the data only for lawful purposes, and under no circumstances may this data be used to: a) allow, enable, or otherwise support the transmission by e-mail, telephone, or facsimile of mass unsolicited, commercial advertising or solicitations to entities other than the registrar's own existing customers and b) enable high volume, automated, electronic processes that send queries or data to the systems of Public Interest Registry or any ICANN-accredited registrar, except as reasonably necessary to register domain names or modify existing registrations.'",
       "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+    "decision_ref": "DEC-20270102-D (accepted by Petter on 2027-01-02); docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
     "vendor": "Identity Digital (RDAP: .info, .ai)",
@@ -1491,7 +1491,7 @@
       "'Queries to the RDAP services are throttled. If too many queries are received from a single IP address within a specified time, the service will begin to reject further queries for a period of time'. A few queries from the build container were answered HTTP 429; during review one named a Retry-After of 79720 seconds (about 22 hours).",
       "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+    "decision_ref": "DEC-20270102-D (accepted by Petter on 2027-01-02); docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
     "vendor": "Google Registry (RDAP: .dev, .app)",
@@ -1509,9 +1509,9 @@
       "'It is intended solely for query-based access on an experimental basis and should not be used for or relied upon for any other purpose.' whois-lookup makes one query per call, but selling the answer can be read as another purpose, so this line may bar our use.",
       "'You may only use the information contained in the RDAP Domain Database for lawful purposes.' Mass solicitation and 'high volume, automated electronic processes' are barred.",
       "'Do not compile, repackage, disseminate, or otherwise use the information contained in the RDAP Domain Database in its entirety, or in any substantial portion, without our prior written permission.' One record per call is not a substantial portion; collecting records would be.",
-      "Whether an answer may be passed on in a paid API is not settled by these terms, so resale is recorded as unverified and put to Petter in DQ-56. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
+      "Whether an answer may be passed on in a paid API is not settled by these terms, so resale is recorded as unverified. Petter accepted keeping these endings on 2027-01-02 (DEC-20270102-D). whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+    "decision_ref": "DEC-20270102-D (accepted by Petter on 2027-01-02); docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
     "vendor": "NIXI (RDAP: .in)",
@@ -1529,7 +1529,7 @@
       "'This service is intended only for query-based access'; data 'only for lawful purposes', no mass solicitation, no 'high volume, automated, electronic processes that send queries or data to the systems of any Registrar or any Registry'.",
       "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+    "decision_ref": "DEC-20270102-D (accepted by Petter on 2027-01-02); docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
     "vendor": "SGNIC (RDAP: .sg)",
@@ -1547,7 +1547,7 @@
       "The service 'enables the public to check the existence and status of .sg Domain Names'. Bulk access, harmful high-volume querying and marketing use are barred.",
       "Nothing read forbids passing a single answer on in a paid API, and nothing expressly permits it either, so resale is recorded as unverified. whois-lookup makes one query per call, keeps the operator's throttling (an HTTP 401, 403 or 429 ends the call, with no other route tried) and returns no contact details."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+    "decision_ref": "DEC-20270102-D (accepted by Petter on 2027-01-02); docs/company/DECISION-QUEUE.md DQ-56"
   },
   {
     "vendor": "Nominet (WHOIS: .uk)",
@@ -1565,9 +1565,9 @@
     "how_read": "Read the 'Terms of Service' notice inside a live .uk RDAP answer, which links to this page; the page itself answered HTTP 403. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
     "findings": [
       "'You are explicitly prohibited from extracting, copying and/or using or re-using in any form and by any means (electronically or not) all or part (quantitatively or qualitatively) of the contents of the RDAP database without prior and explicit permission from the Registry Operator. Any copying or transmission of data for commercial purposes violates this prohibition.'",
-      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-62; nothing was changed."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
     "vendor": "Norid (WHOIS: .no)",
@@ -1585,9 +1585,9 @@
     "how_read": "Read the terms page of the domain lookup service in English; the Norwegian version takes precedence. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
     "findings": [
       "'Any and all commercial use of data from the lookup service, including targeted advertising, is forbidden.'",
-      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-62; nothing was changed."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
     "vendor": "Afnic (WHOIS: .fr)",
@@ -1605,9 +1605,9 @@
     "how_read": "Read the 'Afnic Whois Terms of Use' on Afnic's WHOIS page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
     "findings": [
       "'Complete or partial reproduction and/or use of the Afnic database without the express permission of Afnic is strictly forbidden.'",
-      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-62; nothing was changed."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
     "vendor": "Nic.br (WHOIS: .br)",
@@ -1625,9 +1625,9 @@
     "how_read": "Read the 'Use and Privacy Policy' notice inside a live .br RDAP answer, which links to this page. The WHOIS server's own notice was not read: port 43 is blocked from the checking session.",
     "findings": [
       "'Distribution, commercialization, reproduction, and use for advertising or similar purposes are expressly prohibited.'",
-      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-62; nothing was changed."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
     "vendor": "GoDaddy Registry (WHOIS: .biz)",
@@ -1646,9 +1646,9 @@
     "findings": [
       "'the copying, compilation, repackaging, dissemination or other use of the information provided by the Service is explicitly forbidden without prior and explicit permission by Registry Services LLC.'",
       "GoDaddy Registry also runs .us, which IANA lists no RDAP service for; no terms for its WHOIS were found, and the same may apply.",
-      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-56; nothing was changed."
+      "In use since before 2026-12-24, over WHOIS in whois-lookup. Keeping it, asking the registry in writing or stopping it is put to Petter in DQ-62; nothing was changed."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-56"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-62"
   },
   {
     "vendor": "Contracts Finder (UK government)",

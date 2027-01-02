@@ -1,6 +1,6 @@
 # Backlog: everything not in the plan's current items
 
-Companion to [PLAN.md](PLAN.md). As of 2026-12-23. Nothing here is being worked on unless PLAN.md says so. The master moves a row up when it earns its place under the plan's bar, and moves finished plan rows down to the last section.
+Companion to [PLAN.md](PLAN.md). As of 2027-01-02. Nothing here is being worked on unless PLAN.md says so. The master moves a row up when it earns its place under the plan's bar, and moves finished plan rows down to the last section.
 
 Sources read to build it: the founder's requests since 18 December, 86 handoffs, the open parts of the 105 pull requests merged since 19 December, every program register, the decision queue, the ideas list, the mail log, the recurring list and all open issues.
 
@@ -24,6 +24,8 @@ Tools already researched, in rough order. Each needs the four conditions of DEC-
 
 ## Next in line, fleet
 
+- The MCP server refuses `null` for optional fields such as `max_price_cents`, which breaks CrewAI's older adapter and perhaps other clients.
+- `json-repair` cannot repair Python's `True`, `False` and `None`.
 - Finish the Coinbase Bazaar comparison: which tools on sale over x402 are missing there, and tell the founder.
 - Weekly free-allowance review, due 12 December and missed.
 - Component totals shown on about 45 bundles do not match their steps.
@@ -68,7 +70,7 @@ Asked one at a time when they matter, not in a batch.
 - ai-act-assess: relist or retire. Outside lawyer's review of the data-access rule. Four old public gists and eight articles with old claims.
 - The line in CLAUDE.md that still calls Notion the only task list.
 - Test rows in the production database: approved for deletion on 20 December, then dropped by a session; confirm or reopen.
-- Passing on SpamCop answers in the paid email check (DQ-52, in #1282). Recommended: yes.
+- Passing on SpamCop answers in the paid email check (DQ-52, in #1282). Answered yes on 2 January 2027 (DEC-20270102-D).
 - Two latency settings that need the database (DQ-27).
 - Railway auto-redeploy token (platform-hardening T1), and deleting any old PyPI upload token (distribution T12).
 - The five listing corrections in `handoff/_general/from-code/2026-12-23-weekly-listings.md` and the G2 account (distribution T2).
@@ -113,6 +115,26 @@ Dates and full rows are in `docs/company/OUTBOX.yaml`. n8n review by mid-January
 | C-8 | P-012 |
 | D-1 to D-4, D-7 | Closed, apart from issue 240, which stays parked |
 | D-5, D-6, D-8 | This file, parked |
+
+## Finished since 23 December
+
+Plan rows that left PLAN.md on 2 January 2027, with the change that closed them.
+
+- P-001, failed companies shown as active: #1305, #1275 and #1291, after #1281.
+- P-002, permitted sources for the holiday tools (#1276). The Brazilian lookup moved to P-031.
+- P-003, its crypto half: #1295. The data agreement stays in the plan.
+- P-004, the page-speed test runs on our own Lighthouse: the live catalogue names it as the source.
+- P-005, the 10-keyword ranking tool is in the catalogue.
+- P-009, the rule for new tools and its check: #1278.
+- P-010 and P-011, the first two batches are built: #1292, #1289, #1300, #1301. What is still in its test days is P-012.
+- P-013 (#1279), P-017 (#1299), P-018 (#1297), P-027 (#1241), P-029 (#1304).
+- P-028, no charge without a usable answer: #1302 and #1303. The package releases are P-023.
+- P-006, the monitor trial's limits: #1277. The test week itself is P-021.
+- P-007 and P-016, the weekly readings, are part of P-014.
+
+Left the plan unfinished, and stay open here:
+
+- P-019, a terms record for every source: CI requires it since #1276; the weekly re-read is to be confirmed.
 
 ## Finished since 19 December
 

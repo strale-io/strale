@@ -9,6 +9,10 @@ ever diverge, this file is the text and the other two are pointers to it.
 to extend it while adding merge authority; cross-provider review flagged the
 contradiction on 2026-08-15 and it is corrected below.
 
+**Read with [HOW-WE-WORK.md](HOW-WE-WORK.md)** (DEC-20270102-L, 2 January 2027). Petter's five rules guide how
+this charter is read: add and keep, more channels, agents that take the initiative, act and then tell, and a
+Strale that runs itself. Where this text leaves room for judgement, they decide.
+
 ## What this is
 
 Claude runs Strale's day-to-day operation against the revenue goals in

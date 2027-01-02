@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "2b3a12d88c98c3de88eb3707aa891f3f311740d0536f4eb94ecbecb512d3ba26",
+      "sha256": "e6780fd950ae6348ff4722d4e89f52175cd30049210ae8356ec86a0db54b4084",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -23,6 +23,7 @@
         "apps/api/src/startup-migrations/blocks/0194-reprice-officer-pep-screen.ts",
         "docs/FOUNDER_PROFILE.md",
         "docs/README.md",
+        "docs/company/HOW-WE-WORK.md",
         "docs/lanes/codex/ops-read-money-checks-brief.md",
         "docs/operations/operator-actions.yaml",
         "docs/operations/orchestrator-carryover-facts.md",
@@ -229,7 +230,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "e72b068a3b0133f5fdefccc3c2dcdbf73de3388a32593c3c7026fdf501f31fbb",
+      "sha256": "8a31d94f909c00b9a03b787b7a559ad1e806f040d19b5dbc90758511bda2e3d5",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -258,7 +259,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "70c34e0f1b0c1cdb289f092b109ffbdeca446e4bc99db404b63f81d67e855065",
+      "sha256": "b1cbbbee4d3298cc6bba58b7c7db4cfd341d1d121970352080c9ea5ccce7766b",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
@@ -388,7 +389,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "09e81837ba9bbfae8d7a6ecf750d05c3c6765e704a0816bad595f59f0e421d8e",
+      "sha256": "c657a0ee9c29b813f194d907bef2def4662c2e94ae5ea172601210c4c028f63d",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".claude/skills/onboard-capability/SKILL.md",
@@ -426,6 +427,7 @@
         "design/tokens/candidates/open-flow.json",
         "docs/README.md",
         "docs/company/DECISION-QUEUE.md",
+        "docs/company/HOW-WE-WORK.md",
         "docs/company/OUTBOX.yaml",
         "docs/company/drafts/distribution/06-third-party-fixes/README.md",
         "docs/design/2026-10-29-x402-batch-payment.md",
