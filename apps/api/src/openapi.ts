@@ -293,7 +293,7 @@ export const openApiSpec = {
       },
       DoRequest: {
         type: "object" as const,
-        description: "Provide either capability_slug (direct execution) or task (semantic matching).",
+        description: "Provide either capability_slug (direct execution) or task (semantic matching). `max_total_price_cents`, which is for POST /v1/do/batch, is refused here with HTTP 400 before anything runs, and so is a `dry_run`, `require_fresh` or `max_latency_ms` of any other type than listed (`\"true\"` is not `true`).",
         properties: {
           task: { type: "string" as const, description: "Natural language task description. The system finds the best matching capability.", example: "Validate this IBAN: DE89370400440532013000" },
           capability_slug: { type: "string" as const, description: "Direct capability slug to execute. With an API key and an `Idempotency-Key`, the exact slug of a solution (a bundled check) runs that bundle.", example: "iban-validate" },

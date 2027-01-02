@@ -21,7 +21,7 @@ import { persistCallCost } from "../lib/persist-call-cost.js";
 import { refusalDetails } from "../lib/capability-refusal.js";
 import { runAsCaller } from "../lib/caller-scope.js";
 import { clearCostDeadline } from "../lib/call-cost.js";
-import { CALL_OPTION_KEYS, readCallOptions } from "../lib/do/call-options.js";
+import { CALL_OPTION_KEYS, NOT_RUN, readCallOptions } from "../lib/do/call-options.js";
 import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { setCreditsHeaders } from "../lib/do/dispatch.js";
 import { CallAlreadyClosedError, confirmedEnd, outcomeUnknown, recordedEnd, stillOpen } from "../lib/do/late-call.js";
@@ -207,8 +207,8 @@ export async function runBundle(c: Context<AppEnv>, slug: string, viaDo = false)
     const misplaced = envelopeKeysIn(inputs as Record<string, unknown>, new Set(CALL_OPTION_KEYS), solSchema?.properties as Record<string, unknown> | undefined);
     if (misplaced.length > 0) {
       const names = misplaced.map((k) => `'${k}'`).join(", ");
-      return c.json(apiError("invalid_request", `Nothing reads ${names} inside 'inputs'. Nothing ran and you were not charged.`, {
-        fix: `Move ${names} out of 'inputs', to the top level of the request body.`,
+      return c.json(apiError("invalid_request", `Nothing reads ${names} inside 'inputs'. ${NOT_RUN}`, {
+        fix: `Move ${names} out of 'inputs', to the top level of the request body.${misplaced.includes("dryRun") ? " The option is named 'dry_run'." : ""}`,
         confused_keys: misplaced,
         charged: false,
       }), 400);

@@ -76,13 +76,13 @@ describe("/a2a with a placeholder Authorization header", () => {
   it("message/send refuses an option it would not pass on, instead of running and charging", async () => {
     const fetched = vi.fn();
     globalThis.fetch = fetched as unknown as typeof fetch;
-    for (const option of [{ dry_run: true }, { dry_run: "true" }, { require_fresh: true }, { max_latency_ms: 2000 }, { max_total_price_cents: 5 }]) {
+    for (const option of [{ dry_run: true }, { dry_run: "true" }, { dryRun: true }, { require_fresh: true }, { max_latency_ms: 2000 }, { max_total_price_cents: 5 }]) {
       const res = await rpc({
         method: "message/send",
         params: { skillId: "vat-validate", message: { parts: [{ kind: "data", data: { vat_number: "x" } }] }, ...option },
       }, "Bearer sk_live_real");
       const { error } = await res.json();
-      expect(error).toMatchObject({ code: -32602, message: expect.stringContaining("Nothing ran and you were not charged."), data: { details: { charged: false } } });
+      expect(error).toMatchObject({ code: -32602, message: expect.stringContaining("This request did not run and was not charged. An earlier request with the same Idempotency-Key is not affected."), data: { details: { charged: false } } });
     }
     expect(fetched).not.toHaveBeenCalled();
   });

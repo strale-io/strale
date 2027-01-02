@@ -34,6 +34,9 @@ const LONG = 1_000_000;
 type Behaviour = "ok" | "slow" | "partial" | "fail" | "slow-fail" | "gated";
 type Body = Record<string, any>;
 
+/** How every option refusal ends. A key already used may belong to a call that was charged. */
+const NOT_RUN = "This request did not run and was not charged. An earlier request with the same Idempotency-Key is not affected.";
+
 describeDb("POST /v1/do with a bundle's exact slug", () => {
   let client: ReturnType<typeof postgres>;
   let db: ReturnType<typeof drizzle>;
@@ -224,7 +227,7 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
         const { status, body } = await call(extra);
         expect(status).toBe(400);
         expect(body.message).toContain(`'${name}' is not supported for a`);
-        expect(body.message).toContain("Nothing ran and you were not charged.");
+        expect(body.message).toContain(NOT_RUN);
       }
       await expectUntouched();
     });
@@ -237,19 +240,30 @@ describeDb("POST /v1/do with a bundle's exact slug", () => {
     const answers = [await viaDo(extra), await viaSolutions(extra), await viaDo({ ...extra, capability_slug: second })];
     for (const { status, body } of answers) {
       expect([status, body.error_code, body.details?.charged]).toEqual([400, "invalid_request", false]);
-      expect(body.message).toMatch(new RegExp(`^'${Object.keys(extra)[0]}' must be .* Nothing ran and you were not charged\\.$`));
+      expect(body.message).toMatch(new RegExp(`^'${Object.keys(extra)[0]}' must be `));
+      expect(body.message.endsWith(` ${NOT_RUN}`)).toBe(true);
+    }
+    await expectUntouched();
+  });
+
+  // Ignored, it meant a run and a charge.
+  it.each([true, "true", 1])("refuses 'dryRun': %j and names 'dry_run'", async (dryRun) => {
+    for (const { status, body } of [await viaDo({ dryRun }), await viaSolutions({ dryRun }), await viaDo({ dryRun, capability_slug: second })]) {
+      expect([status, body.error_code, body.details?.charged]).toEqual([400, "invalid_request", false]);
+      expect(body.message).toBe(`'dryRun' is not an option here; its name is 'dry_run'. ${NOT_RUN}`);
+      expect(body.details.fix).toContain("'dry_run'");
     }
     await expectUntouched();
   });
 
   it("runs when these options are sent as null or false, which ask for nothing", async () => {
-    const off = { dry_run: false, require_fresh: false, max_latency_ms: null, max_total_price_cents: null };
+    const off = { dry_run: false, require_fresh: false, max_latency_ms: null, max_total_price_cents: null, dryRun: false };
     for (const call of [viaDo, viaSolutions]) expect((await call(off)).status).toBe(200);
     expect((await viaSolutions({ dry_run: null })).status).toBe(200);
     expect(await balance()).toBe(START - 3 * PRICE);
   });
 
-  it.each([{ dry_run: true }, { max_price_cents: 1 }])("refuses %j inside 'inputs', where nothing reads it", async (option) => {
+  it.each([{ dry_run: true }, { dryRun: true }, { max_price_cents: 1 }])("refuses %j inside 'inputs', where nothing reads it", async (option) => {
     for (const call of [viaDo, viaSolutions]) {
       const { status, body } = await call({ inputs: { probe: "a", ...option } });
       expect([status, body.details?.confused_keys]).toEqual([400, Object.keys(option)]);

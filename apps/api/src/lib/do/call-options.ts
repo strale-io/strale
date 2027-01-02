@@ -17,8 +17,16 @@ const VALID = {
 
 type Option = keyof typeof VALID | "max_price_cents" | "max_total_price_cents";
 
-/** For finding these options where they are not read: inside `inputs`. */
-export const CALL_OPTION_KEYS: readonly Option[] = ["dry_run", "require_fresh", "max_latency_ms", "max_price_cents", "max_total_price_cents"];
+/** For finding these options where they are not read, as inside `inputs`. `dryRun` is the spelling of camelCase clients. */
+export const CALL_OPTION_KEYS: readonly string[] = [
+  "dry_run", "dryRun", "require_fresh", "max_latency_ms", "max_price_cents", "max_total_price_cents",
+] satisfies (Option | "dryRun")[];
+
+/** Ends every refusal here. "You were not charged" alone could be read as being about an earlier call with the same key. */
+export const NOT_RUN = "This request did not run and was not charged. An earlier request with the same Idempotency-Key is not affected.";
+
+/** null is left out, and `false` asks for nothing, so neither needs refusing. */
+export const asksForSomething = (value: unknown): boolean => value !== undefined && value !== null && value !== false;
 
 export interface CallOptions {
   dryRun: boolean;
@@ -38,17 +46,23 @@ export function readCallOptions(
   body: Record<string, unknown>,
   unsupported: Unsupported,
 ): { options: CallOptions; refusal?: undefined } | { options?: undefined; refusal: ApiError } {
+  // Ignored, it was a run and a charge. Not read as dry_run either: the route has one spelling.
+  if (asksForSomething(body.dryRun)) {
+    return { refusal: apiError("invalid_request", `'dryRun' is not an option here; its name is 'dry_run'. ${NOT_RUN}`, {
+      fix: "Send 'dry_run': true for a quote, or leave 'dryRun' out.",
+      charged: false,
+    }) };
+  }
   for (const [name, [expected, valid]] of Object.entries(VALID)) {
     if (body[name] === undefined || body[name] === null || valid(body[name])) continue;
-    return { refusal: apiError("invalid_request", `'${name}' must be ${expected}. Nothing ran and you were not charged.`, {
+    return { refusal: apiError("invalid_request", `'${name}' must be ${expected}. ${NOT_RUN}`, {
       fix: `Send '${name}' as ${expected}, without quotes, or leave it out.`,
       charged: false,
     }) };
   }
-  // `false` asks for nothing, so there is nothing to refuse.
-  const option = unsupported.options.find((name) => body[name] !== undefined && body[name] !== null && body[name] !== false);
+  const option = unsupported.options.find((name) => asksForSomething(body[name]));
   if (option) {
-    return { refusal: apiError("invalid_request", `'${option}' is not supported for ${unsupported.what}. Nothing ran and you were not charged.`, {
+    return { refusal: apiError("invalid_request", `'${option}' is not supported for ${unsupported.what}. ${NOT_RUN}`, {
       fix: unsupported.fix(option),
       charged: false,
     }) };
