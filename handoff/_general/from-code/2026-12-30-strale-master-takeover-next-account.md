@@ -275,7 +275,7 @@ Newest first: where this section and an older one differ, this one is right.
 - **#1485** (bundles look for the name the register gave, a3a660e3): GO. With #1368 and #1370 it merges only after Petter's yes to the changed texts, and the list of texts is being corrected before they see it.
 - **Being built from main:** `claude/public-examples-closed` (published example answers closed by default for tools that return fetched content; errors no longer name our settings) and `claude/storable-inputs` (a broken character in a buyer's text must not leave a paid sale unrecorded). The second is a money path: fresh review.
 - **#1314 (1 January price)** still needs main merged in and a short review of the difference before midnight; the reminder is at 20:35.
-- **Health check 10:10:** production is main (0d533574), 291 tools. Two more failed calls (09:06 and 09:28) from the account already being looked into; #1484 will show the tool and the cause.
+- **Health check 10:10:** production is main (0d533574), 291 tools. A few more failed calls; #1484 will show the tool and the cause.
 
 # Status 31 December 08:35
 
