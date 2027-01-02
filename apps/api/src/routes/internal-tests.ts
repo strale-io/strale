@@ -25,6 +25,7 @@ import {
 import { generateTestInput } from "../lib/test-input-generator.js";
 import { categorizeFailureReason, toLegacyCategory, sanitizeErrorMessage } from "../lib/trust-helpers.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
+import { mayPublishExampleOutput } from "../lib/example-output-policy.js";
 import { runDependencyHealthChecks } from "../lib/dependency-health.js";
 import { getCredentialStatus } from "../lib/credential-health.js";
 import { classifyFieldVolatility, makeVolatilityAwareCheck } from "../lib/field-volatility.js";
@@ -696,6 +697,14 @@ internalTestsRoute.get("/capabilities/:slug/example-output", async (c) => {
   const slug = c.req.param("slug");
   // Nothing to show: this tool's answers are not kept (lib/not-kept-outputs.ts).
   if (answerIsNotKept(slug)) return c.json(apiError("not_found", `No example is kept for '${slug}'.`), 404);
+
+  // Before the cache and the query, and with the answer a tool without an
+  // example gives: some answers hold web pages' text that nobody has reviewed.
+  // Which tools and why: lib/example-output-policy.ts. The screening classes
+  // are refused in the query below.
+  if (!mayPublishExampleOutput(slug)) {
+    return c.json(apiError("not_found", `No successful test output found for '${slug}'.`), 404);
+  }
 
   const cacheKey = `example-output:${slug}`;
   const cached = getCached<any>(cacheKey);

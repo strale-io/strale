@@ -17,7 +17,8 @@ is the likely cause, not a proven one. It hurts because every deploy empties the
 3. The CPSC's error record is recognised as such and the log keeps its text. It is not asked again on the spot: the platform
    already tries a failed call once more a second later. A register with an unreadable record is still refused whole. One
    more than 50 recalls shorter than the saved copy is refused too, also after a deploy; since when it has been shorter is
-   saved with the copy, so deploys do not restart that day.
+   saved with the copy, so deploys do not restart that day. When the saved copy cannot be read in time, a shorter reading may answer, but it does
+   not replace the saved copy: that one is taken up as soon as the database answers.
 
 **Why an outage lasted ten minutes.** After three failed calls in a row the platform rests a tool (`source_health`), for 5
 minutes at first. So one bad moment right after a deploy cost more than that moment. A saved copy keeps those calls from failing.
@@ -29,7 +30,7 @@ unnoticed, as before.
 ## After the deploy
 
 `select source, records, read_at, octet_length(data) from source_copies` must show one row with about 10,150 records after the
-first scheduled test. After the next deploy the log must show `cpsc-register-saved-copy-used`.
+first scheduled test. The read-only check role cannot see this table, so run it in Railway's database view. After the next deploy the log must show `cpsc-register-saved-copy-used`.
 
 ## Resume
 

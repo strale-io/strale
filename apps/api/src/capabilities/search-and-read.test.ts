@@ -412,6 +412,19 @@ describe("[success] what is listed but not read", () => {
     expect(asked("daily-news.test")).toEqual([]);
   });
 
+  it.each(["news.ycombinator.com/item?id=1", "www.ycombinator.com/companies/x", "hn.algolia.com/?q=x"])("%s is never asked, as a result or after one or two redirects", async (address) => {
+    const host = address.split("/")[0]!;
+    on(address, page());
+    const skipped = { not_read_reason: "site_not_allowed", read: false, snippet: null, text: null };
+    expect(await outcome(address)).toMatchObject(skipped);
+    expect(await outcome("site.test/x", answer(302, { location: u(address) }))).toMatchObject(skipped);
+    on("second.test/x", answer(301, { location: u(address) }));
+    expect(await outcome("first.test/x", answer(302, { location: u("second.test/x") }))).toMatchObject(skipped);
+    expect(asked("second.test")).toEqual(["/x"]);
+    // Not even its robots.txt.
+    expect(log.filter(r => r.host === host)).toEqual([]);
+  });
+
   it("a page robots.txt disallows is never requested, nor one whose robots.txt fails", async () => {
     on("site.test/robots.txt", answer(200, { "content-type": "text/plain" }, "User-agent: *\nDisallow: /x"));
     expect((await outcome("site.test/x", page())).not_read_reason).toBe("robots_disallowed");

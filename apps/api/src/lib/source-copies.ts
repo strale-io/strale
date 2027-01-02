@@ -25,11 +25,14 @@ export async function readSourceCopy(source: string): Promise<(SourceCopy & { fe
   return { format, readAt: row.readAt.getTime(), records, data: Buffer.from(data), fewer: fewerRecords !== null && fewerSince ? { records: fewerRecords, since: fewerSince.getTime() } : null };
 }
 
-/** Keeps the newest reading: of two processes that save at once, the older reading never replaces the newer. Says whether this one was kept. */
-export async function saveSourceCopy(source: string, copy: SourceCopy): Promise<boolean> {
+/**
+ * Keeps the newest reading: of two processes that save at once, the older reading never replaces the newer. Nor does one
+ * with over `mostLost` fewer records than the copy has, unless that is null. Says whether this one was kept.
+ */
+export async function saveSourceCopy(source: string, copy: SourceCopy, mostLost: number | null): Promise<boolean> {
   const row = { format: copy.format, readAt: new Date(copy.readAt), records: copy.records, data: copy.data, fewerRecords: null, fewerSince: null };
   const kept = await getDb().insert(sourceCopies).values({ source, ...row })
-    .onConflictDoUpdate({ target: sourceCopies.source, set: row, setWhere: sql`${sourceCopies.readAt} < excluded.read_at` })
+    .onConflictDoUpdate({ target: sourceCopies.source, set: row, setWhere: sql`${sourceCopies.readAt} < excluded.read_at${mostLost === null ? sql`` : sql` and ${sourceCopies.records} - ${mostLost}::int <= excluded.records`}` })
     .returning({ source: sourceCopies.source });
   return kept.length > 0;
 }

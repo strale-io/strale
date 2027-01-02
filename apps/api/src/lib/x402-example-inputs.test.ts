@@ -17,6 +17,7 @@
  *  4. a 400 body never carries an invented `example_*` value;
  *  5. the reviewed-example exception stays as narrow as it is documented.
  */
+import { mayPublishExampleOutput } from "./example-output-policy.js";
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import yaml from "js-yaml";
@@ -146,6 +147,13 @@ describe("the reviewed-example exception stays narrow", () => {
       expect(manifest(slug).test_fixtures?.health_check_input, slug).toEqual(row.value);
       expect(row.reason.length, slug).toBeGreaterThan(20);
     }
+  });
+  it("search-and-read publishes its reviewed search, which names no person, and no output, here or as the public test example", () => {
+    const example = { query: "IANA example domains RFC 2606", pages: 1 };
+    expect(publishedInputExample({ kind: "capability", slug: "search-and-read" }, manifest("search-and-read").input_schema)).toEqual(example);
+    expect(getDiscoveryMetadata("capability", "search-and-read")?.inputExample).toEqual(example);
+    expect(getDiscoveryMetadata("capability", "search-and-read")?.outputExample).toBeUndefined();
+    expect(mayPublishExampleOutput("search-and-read")).toBe(false);
   });
   it("an edited manifest input is withheld again until the reviewed row is updated", () => {
     const edited = { ...manifest("ens-resolve"), test_fixtures: { health_check_input: { name: "someone-private.eth" } } };

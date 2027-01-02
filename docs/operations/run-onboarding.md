@@ -142,9 +142,18 @@ are public. So a reason says only what kind of failure it was, the HTTP status i
 there was one, and which `test_results` row has the full text. What the supplier or
 the tool wrote is never in it.
 
-**Read the stored result of every failed check before you list the tool.** Once a
+The answer itself is not stored, only a hash of it, because it can hold text of web
+pages or a supplier that nobody has reviewed. For a failed answer the reason is
+stored in full.
+
+**Read the stored reason of every failed check before you list the tool.** Once a
 tool is listed, the public test pages can show its results from the last 30 days,
 failed checks included, and a supplier's error text can name a person.
+
+Once a tool is on sale, `example-output` on the public test pages shows its newest
+passed answer in full. A paid check gives it nothing to show, but another test run
+could. If the tool's answers hold text of pages that are picked while it runs, add
+it to `apps/api/src/lib/example-output-policy.ts` before you list it.
 
 The results are kept as normal test results. A `health_monitor_events` row of
 type `paid_tool_check` names them, with a hash of each question and expected

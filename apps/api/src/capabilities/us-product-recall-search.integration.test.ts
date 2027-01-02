@@ -61,14 +61,25 @@ describeMaybe("the saved copy of the CPSC register", () => {
     const copy = (readAt: number) => ({ format: 1, readAt, records: 10_200, data: Buffer.alloc(3_000_000, readAt % 251) });
     for (let i = 1; i <= 10; i++) {
       const older = copy(i * 10_000), newer = copy(i * 10_000 + 5_000);
-      await Promise.all(i % 2 ? [a.saveSourceCopy("cpsc-register", older), b.saveSourceCopy("cpsc-register", newer)] : [a.saveSourceCopy("cpsc-register", newer), b.saveSourceCopy("cpsc-register", older)]);
+      await Promise.all(i % 2 ? [a.saveSourceCopy("cpsc-register", older, 50), b.saveSourceCopy("cpsc-register", newer, 50)] : [a.saveSourceCopy("cpsc-register", newer, 50), b.saveSourceCopy("cpsc-register", older, 50)]);
       const kept = await a.readSourceCopy("cpsc-register");
       expect(kept!.readAt).toBe(newer.readAt);
       // The bytes of one reading, never a mixture.
       expect(kept!.data.equals(newer.data)).toBe(true);
     }
-    expect(await a.saveSourceCopy("cpsc-register", copy(50_000))).toBe(false);
+    expect(await a.saveSourceCopy("cpsc-register", copy(50_000), 50)).toBe(false);
     expect((await client`SELECT count(*)::int AS n FROM source_copies`)[0].n).toBe(1);
+  }, 60_000);
+
+  it("keeps the fuller of two readings, unless told that the shorter one is right", async () => {
+    const { saveSourceCopy, readSourceCopy } = await startProcess();
+    const copy = (readAt: number, records: number) => ({ format: 1, readAt, records, data: Buffer.from("x") });
+    expect(await saveSourceCopy("cpsc-register", copy(1_000, 10_300), 50)).toBe(true);
+    expect(await saveSourceCopy("cpsc-register", copy(2_000, 10_249), 50)).toBe(false);
+    expect((await readSourceCopy("cpsc-register"))!.records).toBe(10_300);
+    expect(await saveSourceCopy("cpsc-register", copy(2_000, 10_250), 50)).toBe(true);
+    expect(await saveSourceCopy("cpsc-register", copy(3_000, 10_150), null)).toBe(true);
+    expect((await readSourceCopy("cpsc-register"))!.records).toBe(10_150);
   }, 60_000);
 
   it("keeps since when the source has been sending fewer, until a newer whole reading is saved", async () => {
@@ -76,11 +87,11 @@ describeMaybe("the saved copy of the CPSC register", () => {
     const copy = (readAt: number) => ({ format: 1, readAt, records: 10_300, data: Buffer.from("x") });
     await noteFewer("cpsc-register", { records: 1, since: 1_000 });
     expect(await readSourceCopy("cpsc-register")).toBeNull();
-    await saveSourceCopy("cpsc-register", copy(1_000));
+    await saveSourceCopy("cpsc-register", copy(1_000), 50);
     await noteFewer("cpsc-register", { records: 10_200, since: 2_000 });
-    expect(await saveSourceCopy("cpsc-register", copy(500))).toBe(false);
+    expect(await saveSourceCopy("cpsc-register", copy(500), 50)).toBe(false);
     expect((await readSourceCopy("cpsc-register"))!.fewer).toEqual({ records: 10_200, since: 2_000 });
-    await saveSourceCopy("cpsc-register", copy(3_000));
+    await saveSourceCopy("cpsc-register", copy(3_000), 50);
     expect((await readSourceCopy("cpsc-register"))!.fewer).toBeNull();
   }, 60_000);
 });

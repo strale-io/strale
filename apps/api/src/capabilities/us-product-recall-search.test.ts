@@ -1,3 +1,4 @@
+import { DrizzleQueryError } from "drizzle-orm/errors";
 import { readFileSync } from "node:fs";
 import { brotliDecompressSync } from "node:zlib";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,9 +19,9 @@ vi.mock("../lib/log.js", async (original) => ({ ...(await original<typeof import
 const store = vi.hoisted(() => ({ row: null as any, read: null as null | (() => Promise<any>), save: null as null | (() => Promise<any>) }));
 vi.mock("../lib/source-copies.js", () => ({
   readSourceCopy: async () => (store.read ? store.read() : store.row && { ...store.row }),
-  saveSourceCopy: async (_source: string, copy: any) => {
+  saveSourceCopy: async (_source: string, copy: any, mostLost: number | null) => {
     if (store.save) return store.save();
-    if (store.row && store.row.readAt >= copy.readAt) return false;
+    if (store.row && (store.row.readAt >= copy.readAt || (mostLost !== null && store.row.records - mostLost > copy.records))) return false;
     store.row = { ...copy, fewer: null };
     return true;
   },
@@ -905,6 +906,54 @@ describe("the saved copy of the register", () => {
     expect(calls).toEqual([]);
     await vi.advanceTimersByTimeAsync(200);
     expect((await waiting).total_matches).toBe(LEAST);
+  });
+
+  it("[upstream-failure] is not replaced by a shorter reading that came while it could not be read", async () => {
+    await readAndSave(small(10_300));
+    deploy();
+    at(HOUR);
+    serve(whole(small(10_200)));
+    // Too slow for the first caller, who gets the reading. It is compared with the saved copy once that can be read.
+    let give!: () => void;
+    store.read = () => new Promise((go) => { give = () => go({ ...store.row }); });
+    const waiting = run({ query: "item" });
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect((await waiting).register.recalls).toBe(10_200);
+    give();
+    await until(() => logged(logInfo).includes("cpsc-register-saved-copy-used"));
+    expect((await run({ query: "item" })).register).toMatchObject({ recalls: 10_300, read_at: "2026-12-24T08:00:00.000Z" });
+    expect(store.row).toMatchObject({ records: 10_300, readAt: NOW });
+
+    // The same when the database fails at first and works again by the time the reading is saved.
+    deploy();
+    let tries = 0;
+    store.read = async () => { if (++tries === 1) throw new Error("connection refused"); return { ...store.row }; };
+    expect((await run({ query: "item" })).register.recalls).toBe(10_200);
+    await until(() => logged(logInfo).includes("cpsc-register-saved-copy-used"));
+    expect((await run({ query: "item" })).register.recalls).toBe(10_300);
+    expect(store.row).toMatchObject({ records: 10_300, readAt: NOW });
+  });
+
+  it("gives up a database that never answers after 20 seconds, so that a later call can use it again", async () => {
+    await readAndSave(small());
+    deploy();
+    serve(down);
+    store.read = () => new Promise(() => {});
+    const waiting = run({ query: "item" }).catch((e) => e);
+    await vi.advanceTimersByTimeAsync(11_100);
+    expect((await waiting).message).toContain("send the call again in a minute");
+    await vi.advanceTimersByTimeAsync(9_000);
+    await until(() => logged(logWarn).includes("cpsc-register-saved-copy-unusable"));
+    store.read = null;
+    expect((await run({ query: "item" })).total_matches).toBe(LEAST);
+  });
+
+  it("logs what the database said, and not the query", async () => {
+    store.read = store.save = () => Promise.reject(new DrizzleQueryError("select data from source_copies", [], new Error('relation "source_copies" does not exist')));
+    serve(whole(small()));
+    await run({ query: "item" });
+    await until(() => logWarn.mock.calls.length === 2);
+    expect(logWarn.mock.calls.map(([, , fields]) => fields.err)).toEqual(Array(2).fill('relation "source_copies" does not exist'));
   });
 
   it("is still used when it takes longer than 3 seconds and the source fails meanwhile", async () => {
