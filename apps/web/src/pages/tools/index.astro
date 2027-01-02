@@ -17,7 +17,7 @@ const tools = allTools(data);
 const countries = coverage(data);
 const x402Solutions = new Map(data.x402.solutions.map((x) => [x.slug, x]));
 const contact = data.facts.static.controller?.contact_email;
-const index = (parts: (string | undefined | null)[]) => parts.filter(Boolean).join(" ").toLowerCase();
+const index = (parts: (string | undefined | null)[]) => parts.filter(Boolean).join(" ");
 
 // A group opens at this many tools; the rest wait behind "Show all".
 const OPEN = 6;
@@ -85,6 +85,10 @@ const single = data.solutions.filter((s) => !familyOf(s.slug)).sort((a, b) => a.
         <button class="link-quiet cat-clear" type="button" data-clear hidden>Clear filters</button>
       </div>
 
+      <section class="results" data-results aria-label="Search results" hidden>
+        <ul class="cards" role="list"></ul>
+      </section>
+
       {groups.map((g) => (
         <section class="group" data-group={g.id} aria-labelledby={`g-${g.id}`}>
           <header class="group-head">
@@ -93,7 +97,7 @@ const single = data.solutions.filter((s) => !familyOf(s.slug)).sort((a, b) => a.
           </header>
           <ul class="cards" role="list" data-list>
             {g.list.map((t, i) => (
-              <li class="card-tool" data-extra={i >= OPEN ? "1" : undefined} data-job={t.job} data-free={t.free ? "1" : undefined} data-x402={t.x402 ? "1" : undefined} data-country={t.country?.iso} data-search={index([t.name, t.slug, t.description, t.category, ...(t.search_tags ?? []), t.country?.name, ...Object.keys(t.input_schema?.properties ?? {})])}>
+              <li class="card-tool" data-extra={i >= OPEN ? "1" : undefined} data-job={t.job} data-free={t.free ? "1" : undefined} data-x402={t.x402 ? "1" : undefined} data-country={t.country?.iso} data-description={t.description} data-category={t.category} data-geography={t.geography} data-tags={JSON.stringify(t.search_tags ?? [])} data-extra-text={index([t.country?.name, ...Object.keys(t.input_schema?.properties ?? {})])}>
                 <a class="card-tool-link" href={`/tools/${t.slug}`} data-spotlight>
                   <span class="card-tool-name">{t.name}</span>
                   <span class="card-tool-desc">{firstSentence(t.description)}</span>
@@ -223,7 +227,7 @@ const single = data.solutions.filter((s) => !familyOf(s.slug)).sort((a, b) => a.
   .cat-count { color: var(--text-muted); font-size: var(--type-small-size); }
   .cat-clear { font-size: var(--type-ui-size); background: none; border: 0; padding: 0; cursor: pointer; }
   .group { display: grid; gap: var(--space-16); }
-  .group[hidden], .empty-state[hidden] { display: none; }
+  .group[hidden], .results[hidden], .empty-state[hidden] { display: none; }
   .group-head { display: grid; gap: var(--space-4); }
   .group-head .t-compact { max-width: var(--measure-body); }
   .group-more { justify-self: start; }

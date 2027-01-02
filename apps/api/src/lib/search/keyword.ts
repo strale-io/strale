@@ -181,7 +181,7 @@ export function createKeywordIndex<T extends SearchItem>(items: readonly T[]) {
   // live for the catalogue's ten-minute lifetime.
   function search(
     query: string,
-    options: { geo?: string; type?: T["type"]; prefix?: boolean } = {}
+    options: { geo?: string; type?: T["type"]; prefix?: boolean; include?: (item: T) => boolean } = {}
   ): KeywordHit<T>[] {
     query = query.slice(0, MAX_KEYWORD_QUERY_CHARS);
     const extracted = extractCountries(query, (t) => df.has(t) || df.has(stem(t)));
@@ -259,6 +259,9 @@ export function createKeywordIndex<T extends SearchItem>(items: readonly T[]) {
     const scored: KeywordHit<T>[] = [];
     for (const doc of docs) {
       if (options.type && doc.item.type !== options.type) continue;
+      // A caller's own filters apply before the relative cutoff, so a strong hit that is
+      // filtered out cannot take the remaining matches with it.
+      if (options.include && !options.include(doc.item)) continue;
       const genericId = GENERIC_ID_SLUGS.has(doc.item.slug);
       const registryIdentity = /(?:company-data|registry-identity)$/.test(doc.item.slug);
       const sameCountry = [...countries].some((c) => doc.countries.has(c));
