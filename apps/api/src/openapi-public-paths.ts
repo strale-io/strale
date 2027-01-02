@@ -44,7 +44,7 @@ execute.requestBody = { required: true, content: { "application/json": { schema:
   type: "object", required: ["inputs"], properties: {
     inputs: { type: "object", additionalProperties: true },
     max_price_cents: { type: "integer", minimum: 1 },
-    dry_run: { type: "boolean", default: false, description: "If true, answers with the price and whether the wallet covers it. Nothing runs, nothing is charged, and an `Idempotency-Key` is not used up." },
+    dry_run: { type: "boolean", default: false, description: "If true, answers with the price and whether the wallet covers it. Nothing runs, nothing is charged, and an `Idempotency-Key` can still be used for the real call." },
   },
 } } } };
 execute.description =

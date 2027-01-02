@@ -534,7 +534,7 @@ async function handleMessageSend(
       : `Leave out 'params.${option}', or call POST /v1/do, which supports it.`,
   });
   if (refusal) {
-    return c.json({ jsonrpc: "2.0", error: { code: -32602, message: `Invalid params: ${refusal.message}`, data: { details: refusal.details } }, id });
+    return c.json({ jsonrpc: "2.0", error: { code: -32602, message: `Invalid params: ${refusal.message}`, data: { details: { ...refusal.details, fix: refusal.details?.fix } } }, id });
   }
 
   // Extract text and structured data from message parts

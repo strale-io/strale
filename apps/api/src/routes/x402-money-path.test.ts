@@ -289,19 +289,19 @@ describe.each(["test-capability", "solutions/test-solution"])("a call option sen
   });
   const ran = () => state.executor.mock.calls.length + state.solution.mock.calls.length;
 
-  it.each([{ dry_run: true }, { dry_run: "true" }, { dryRun: true }, { require_fresh: true }, { max_latency_ms: 5 }])("refuses %j before the payment is verified", async (option) => {
+  it.each([{ dry_run: true }, { dry_run: "true" }, { dryRun: true }, { require_fresh: true }, { max_latency_ms: 5 }, { max_price_cents: 5 }])("refuses %j before the payment is claimed", async (option) => {
     const res = await send({ value: "test", ...option });
     const body = await res.json();
     expect([res.status, body.error_code]).toEqual([400, "invalid_request"]);
     expect(body.message).toBe(`Nothing reads '${Object.keys(option)[0]}' on a call paid over x402. This request did not run and no payment was taken for it.`);
     expect(body.details).toMatchObject({ charged: false, confused_keys: Object.keys(option), fix: expect.any(String) });
-    expect(state.events).toEqual([]);
+    expect(state.events).toEqual(["verify"]);
     expect(ran()).toBe(0);
   });
 
   it("refuses one in the query too", async () => {
     expect((await send({ value: "test" }, { query: "?dry_run=true" })).status).toBe(400);
-    expect(state.events).toEqual([]);
+    expect(state.events).toEqual(["verify"]);
   });
 
   it("still answers an unpaid request with its 402", async () => {

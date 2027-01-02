@@ -438,9 +438,9 @@ export async function extractInputs(
 /**
  * The 400 for a paid request that carries an option this rail does not read,
  * such as `dry_run`, or null. Dropped, the option left a caller paying for what
- * they had asked not to buy. Called before the payment is verified, so nothing
- * is claimed; an unpaid request never gets here and keeps its 402, which is the
- * quote. A field that the tool itself declares is an input, not an option.
+ * they had asked not to buy. Called after the payment is verified, like every read
+ * of the body, and before it is claimed, so nothing is taken. An unpaid request
+ * never gets here and keeps its 402, which is the quote. A field that the tool itself declares is an input, not an option.
  */
 function unreadCallOption(query: Record<string, string>, inputs: unknown, schema: Record<string, unknown> | null): ApiError | null {
   const sent: Record<string, unknown> = { ...query, ...(inputs && typeof inputs === "object" && !Array.isArray(inputs) ? inputs : {}) };
@@ -1413,16 +1413,6 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
       return c.json({ details: { retryable: true, next_step: "Retry with exponential backoff or choose another enabled tool from GET /x402/catalog." }, error: "x402 payments not configured." }, 503);
     }
 
-    let schemaInputs: Record<string, unknown>;
-    try {
-      schemaInputs = await extractInputs(c, sol.inputSchema);
-    } catch (err) {
-      if ((err as { name?: string })?.name === "BodyLimitError") throw err;
-      return c.json({ details: { fix: "Send a valid JSON object with Content-Type: application/json." }, error: "Invalid request body. Expected JSON." }, 400);
-    }
-    const unread = unreadCallOption(c.req.query(), schemaInputs, sol.inputSchema);
-    if (unread) return c.json(unread, 400);
-
     const solRebuild = build402(
       sol.name, sol.description, sol.x402PriceUsd,
       resourceUrl,
@@ -1458,6 +1448,15 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
     // processed and recorded, return the cached row instead of re-running.
     // Only safe AFTER verify so an unverified replay can't probe for the
     // existence of cached rows.
+    let schemaInputs: Record<string, unknown>;
+    try {
+      schemaInputs = await extractInputs(c, sol.inputSchema);
+    } catch (err) {
+      if ((err as { name?: string })?.name === "BodyLimitError") throw err;
+      return c.json({ details: { fix: "Send a valid JSON object with Content-Type: application/json." }, error: "Invalid request body. Expected JSON." }, 400);
+    }
+    const unread = unreadCallOption(c.req.query(), schemaInputs, sol.inputSchema);
+    if (unread) return c.json(unread, 400);
     // Before the payment is claimed: an input that cannot be recorded is never paid for.
     if (nestsTooDeep(schemaInputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const schemaFailure = validateDispatchInput(sol.slug, "x402", sol.inputSchema, schemaInputs);
@@ -1846,16 +1845,6 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       return c.json({ details: { retryable: true, next_step: "Retry with exponential backoff or choose another enabled tool from GET /x402/catalog." }, error: "x402 payments not configured." }, 503);
     }
 
-    let schemaInputs: Record<string, unknown>;
-    try {
-      schemaInputs = await extractInputs(c, cap.inputSchema);
-    } catch (err) {
-      if ((err as { name?: string })?.name === "BodyLimitError") throw err;
-      return c.json({ details: { fix: "Send a valid JSON object with Content-Type: application/json." }, error: "Invalid request body. Expected JSON." }, 400);
-    }
-    const unread = unreadCallOption(c.req.query(), schemaInputs, cap.inputSchema);
-    if (unread) return c.json(unread, 400);
-
     // Rebuild the same requirement so verify carries the discovery
     // outputSchema (v1 Bazaar indexing path) and the canonical resource URL.
     // The same handle is reused at settle time below.
@@ -1890,6 +1879,15 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     // Cert-audit C9: replay dedup. Same logic as the solutions handler —
     // if this payment authorization already produced a recorded transaction,
     // return the cached output and don't re-execute or re-settle.
+    let schemaInputs: Record<string, unknown>;
+    try {
+      schemaInputs = await extractInputs(c, cap.inputSchema);
+    } catch (err) {
+      if ((err as { name?: string })?.name === "BodyLimitError") throw err;
+      return c.json({ details: { fix: "Send a valid JSON object with Content-Type: application/json." }, error: "Invalid request body. Expected JSON." }, 400);
+    }
+    const unread = unreadCallOption(c.req.query(), schemaInputs, cap.inputSchema);
+    if (unread) return c.json(unread, 400);
     // Before the payment is claimed: an input that cannot be recorded is never paid for.
     if (nestsTooDeep(schemaInputs)) return c.json({ details: { fix: NESTS_TOO_DEEP.fix }, error: NESTS_TOO_DEEP.message }, 400);
     const schemaFailure = validateDispatchInput(cap.slug, "x402", cap.inputSchema, schemaInputs);
