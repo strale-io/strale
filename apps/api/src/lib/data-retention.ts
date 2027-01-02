@@ -214,7 +214,10 @@ export const INVOCATION_FACT_RETENTION_DAYS = 180;
  */
 export const DIGEST_SNAPSHOT_RETENTION_DAYS = 30;
 
-/** Ordinary operational events in `health_monitor_events`. */
+/**
+ * Ordinary operational events in `health_monitor_events`. Takedowns by a person
+ * are among them. RECORD_COMPLETE_DAYS in same-day-launch.ts must stay shorter.
+ */
 export const HEALTH_EVENT_RETENTION_DAYS = 180;
 
 /**

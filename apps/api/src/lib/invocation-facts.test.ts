@@ -266,6 +266,17 @@ function servingSource(file: string): string {
     expect(batch).toContain("executeWithRetry((inp) =>");
     return body + batch + readFileSync(join(SRC, "lib/do/dispatch.ts"), "utf8");
   }
+  if (file === join(SRC, "lib/launch-call.ts")) {
+    // The real call before a new tool goes on sale is a free call by our own
+    // account, through the same function and so the same executeWithRetry.
+    // launch-call.pglite.test.ts reads the facts it leaves.
+    expect(body).toContain('from "./do/dispatch.js"');
+    expect(body).toContain("await executeFreeTierAuthenticated({");
+    const dispatch = readFileSync(join(SRC, "lib/do/dispatch.ts"), "utf8");
+    const start = dispatch.indexOf("export async function executeFreeTierAuthenticated(");
+    expect(dispatch.slice(start, dispatch.indexOf("\n}\n", start))).toContain("await executeWithRetry(executor, executionInput, capability,");
+    return body + dispatch;
+  }
   if (file !== join(SRC, "routes/do.ts")) return body;
   expect(body).toContain('from "../lib/do/dispatch.js"');
   for (const fn of ["executeFreeTier", "executeFreeTierAuthenticated", "executeSync", "executeAsync"]) {
@@ -328,6 +339,7 @@ describe("no serving path may skip the fact", () => {
 
     expect(covered).toEqual([
       "capabilities/guarded-executor.ts",
+      "lib/launch-call.ts",
       "lib/solution-executor.ts",
       "routes/do-batch.ts",
       "routes/do.ts",

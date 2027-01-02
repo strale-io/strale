@@ -5,7 +5,8 @@
  *   On sale:   every scheduled test has passes as its latest three results, and
  *              one real call through the customer's path has succeeded, all with
  *              the tool's current version.
- *   Off sale:  the same test fails twice in a row.
+ *   Off sale:  the same test fails twice in a row. Not while most of the tools
+ *              fail together: then the fault is most likely ours.
  *   Back on:   when it meets the first rule again, on evidence from after the takedown.
  *
  * It covers only the tools in isNewTool(). Every other hidden tool stays with
@@ -50,15 +51,26 @@ export function isNewTool(tool: { slug: string; createdAt: Date }): boolean {
 /** health_monitor_events.action_taken of this rule's own takedown. */
 export const TAKEN_OFF = "taken_off_failed_tests";
 
+/**
+ * How long a missing record still means "nobody took it off". A takedown by a
+ * person is deleted after 180 days (lib/data-retention.ts), this rule's own
+ * events after three years. So this rule reads "no later event" as true only
+ * while everything that happened since would still be on record. After that the
+ * tool stays hidden until a person lists it.
+ */
+export const RECORD_COMPLETE_DAYS = 170;
+
 export const SAME_DAY_CONFIG = {
   passesInARow: 3,
   failuresInARow: 2,
   /**
-   * Passes closer together than this count as one: they would prove the same
-   * moment. Free tools are tested about once an hour, so three rounds take two
-   * to three hours.
+   * Passes closer together than this count as one, and so do failures: they
+   * would prove the same moment. Free tools are tested about once an hour, so
+   * three rounds take two to three hours.
    */
-  minMinutesBetweenPasses: 30,
+  minMinutesBetweenResults: 30,
+  /** Fewer failing tools than this are never read as an outage of our own. */
+  minToolsInOutage: 3,
   /** A brake against a fault in this job. A batch of 15 fits. */
   maxLaunchesPerDay: 20,
   /** A failed real call is tried again after an hour, at most this often a day. */
@@ -77,6 +89,7 @@ export interface SuiteResult {
 export interface ScheduledSuite {
   id: string;
   name: string;
+  type: string;
   /** Newest first. */
   results: SuiteResult[];
 }
@@ -93,26 +106,56 @@ export function isOurOwnFailure(r: SuiteResult): boolean {
   return r.failureClassification === "test_infrastructure" || OUR_OWN.some((p) => p.test(r.failureReason ?? ""));
 }
 
-/** How many of the latest results are passes, counted at least the minimum spacing apart. */
-export function passesInARow(results: SuiteResult[], since: Date): number {
-  let count = 0;
-  let previous: Date | null = null;
+/**
+ * The latest results that all passed (or all failed), newest first, leaving out
+ * any that came within the minimum spacing of the one before.
+ */
+function streak(results: SuiteResult[], passed: boolean, since: Date): SuiteResult[] {
+  const counted: SuiteResult[] = [];
   for (const r of results) {
     if (r.executedAt <= since) break;
     if (isOurOwnFailure(r)) continue;
-    if (!r.passed) break;
-    if (previous && previous.getTime() - r.executedAt.getTime() < SAME_DAY_CONFIG.minMinutesBetweenPasses * 60_000) continue;
-    previous = r.executedAt;
-    count++;
+    if (r.passed !== passed) break;
+    const newer = counted.at(-1);
+    if (newer && newer.executedAt.getTime() - r.executedAt.getTime() < SAME_DAY_CONFIG.minMinutesBetweenResults * 60_000) continue;
+    counted.push(r);
   }
-  return count;
+  return counted;
 }
 
-/** The two newest results that say something about the tool are both failures. */
-export function failedTwiceInARow(results: SuiteResult[], since: Date): boolean {
-  const about = results.filter((r) => r.executedAt > since && !isOurOwnFailure(r));
-  return about.length >= SAME_DAY_CONFIG.failuresInARow
-    && about.slice(0, SAME_DAY_CONFIG.failuresInARow).every((r) => !r.passed);
+export const passesInARow = (results: SuiteResult[], since: Date): number => streak(results, true, since).length;
+
+export const failedTwiceInARow = (results: SuiteResult[], since: Date): boolean =>
+  streak(results, false, since).length >= SAME_DAY_CONFIG.failuresInARow;
+
+export interface ToolOnSale {
+  suites: ScheduledSuite[];
+  /** Older results do not count: when it went on sale, or the last outage. */
+  since: Date;
+}
+
+/**
+ * Whether most of the tools on sale fail at the same time. When our own network
+ * or name lookup is down, every test fails as if its supplier were down, and
+ * nothing in a single result tells the two apart.
+ *
+ * It looks at the time since the failures that would take a tool off began, and
+ * only at the types of test that fail: a test that needs no network still passes
+ * in an outage and would hide it.
+ */
+export function failingTogether(tools: ToolOnSale[]): boolean {
+  const failed = tools.flatMap((t) => t.suites
+    .filter((s) => failedTwiceInARow(s.results, t.since))
+    .map((s) => ({ type: s.type, from: streak(s.results, false, t.since).at(-1)!.executedAt.getTime() })));
+  const from = Math.min(...failed.map((f) => f.from));
+  const latest = tools
+    .map((t) => t.suites
+      .filter((s) => failed.some((f) => f.type === s.type))
+      .map((s) => s.results.find((r) => !isOurOwnFailure(r)))
+      .filter((r) => r !== undefined && r.executedAt > t.since && r.executedAt.getTime() >= from))
+    .filter((results) => results.length > 0);
+  const failing = latest.filter((results) => results.some((r) => !r!.passed)).length;
+  return failing >= SAME_DAY_CONFIG.minToolsInOutage && failing * 2 > latest.length;
 }
 
 export interface WaitingTool {
@@ -131,16 +174,33 @@ export interface WaitingTool {
   lastListingEventAt: Date | null;
 }
 
+type ListingRecord = Pick<WaitingTool, "slug" | "createdAt" | "visible" | "lifecycleState" | "lastListingEvent" | "lastListingEventAt">;
+
 /**
  * Whether this rule decides about a hidden tool at all: a new tool still in the
- * state onboarding leaves it in, or one this rule took off itself. Once a tool
- * has been on sale its state is "active", so a takedown by anyone else keeps it
- * out even after the record of that takedown is gone.
+ * state onboarding leaves it in, or one this rule took off itself.
+ *
+ * The state does not say that a person took a tool off: an unpublish writes only
+ * an event, and a restored tool is "validating" again. Only the events say it,
+ * so this asks for a complete record (RECORD_COMPLETE_DAYS) of the time since
+ * the tool was made, or since this rule's own takedown.
  */
-export function isCovered(t: Pick<WaitingTool, "slug" | "createdAt" | "visible" | "lifecycleState" | "lastListingEvent">): boolean {
+export function isCovered(t: ListingRecord, now: Date): boolean {
   if (t.visible || !isNewTool(t)) return false;
+  const from = t.lastListingEventAt ?? t.createdAt;
+  if (now.getTime() - from.getTime() >= RECORD_COMPLETE_DAYS * 24 * 60 * 60_000) return false;
   if (t.lastListingEvent === null) return t.lifecycleState === "validating" || t.lifecycleState === "probation";
   return t.lastListingEvent === TAKEN_OFF && t.lifecycleState === "active";
+}
+
+/**
+ * A hidden new tool the older job must leave alone: this rule decides about it,
+ * or no takedown is on record although it is hidden. The older job would read
+ * the second as "never listed" and sell it after a green week, without the real
+ * call and even if a person had taken it off.
+ */
+export function olderJobMustSkip(t: ListingRecord, now: Date): boolean {
+  return isNewTool(t) && (t.lastListingEvent === null || t.lastListingEvent.startsWith("promoted") || isCovered(t, now));
 }
 
 export type LaunchStep =
@@ -159,7 +219,7 @@ export interface LaunchEvidence {
 
 /** What to do with one hidden tool now. Every condition stands on its own. */
 export function nextStep(t: WaitingTool, e: LaunchEvidence, now: Date): LaunchStep {
-  if (!isCovered(t)) return { action: "ignore" };
+  if (!isCovered(t, now)) return { action: "ignore" };
   const hold = (reason: string): LaunchStep => ({ action: "hold", reason });
   if (!t.isActive) return hold("switched off");
   if (t.deactivationReason !== null) return hold("has a deactivation reason");

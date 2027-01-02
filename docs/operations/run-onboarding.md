@@ -178,8 +178,16 @@ a solution waited for.
 - **The real call** runs the code a customer's call runs, as our own system account at
   price 0, with the tool's first known answer as input. It is recorded and never counted
   as customer use. A failed one is tried again after an hour, at most four times a day.
-- **Off sale** when the same test fails twice in a row. One alert says which test. It
-  comes back by itself on new evidence. A stop in our own test machinery does not count.
+- **Off sale** when the same test fails twice in a row, at least 30 minutes apart. One
+  alert says which test, and is sent again if it could not be delivered. The tool comes
+  back by itself on new evidence. A stop in our own test machinery does not count.
+- **Not taken off** while most of the tools this rule put on sale fail the same kind of
+  test together (at least three of them). That looks like a fault of ours, such as no
+  outgoing network. One alert a day says so, and the failures so far stop counting. If
+  they keep failing they stay on sale until someone finds the fault or unpublishes them.
+- **Taken off by a person** stays off. The record of that is deleted after 180 days, so
+  the rule also lets go of every tool still hidden 170 days after it was made, or after
+  the rule took it off. From then on only a person can put it on sale.
 - **How fast it is gone:** a call is refused at once. The public list and the x402
   catalogue follow within a minute, search and the MCP server within ten.
 - **Not covered:** tools created before 2 January 2027 (except the 15 that were waiting
@@ -187,7 +195,21 @@ a solution waited for.
   (`paid_prepaid`) and manual-review maintenance classes. Those keep the older job or
   need a person.
 - At most 20 tools go on sale in 24 hours. The website follows within about an hour and a
-  half (`.github/workflows/web-catalogue-refresh.yml`).
+  half (`.github/workflows/web-catalogue-refresh.yml`). If three rebuilds do not help, that
+  workflow stops asking for more and fails every hour until the site matches.
+- **The three passes start over after 30 days.** `apps/api/src/jobs/db-retention.ts` deletes
+  the record of when a version was first seen, and the next look counts it as new. Only a
+  tool that has waited that long notices.
+- **What counts as a change:** the tool's own code, its manifest and its price. A change in
+  shared code under `apps/api/src/lib/` or in an npm package is not seen, so the passes and
+  the real call from before it still count.
+- **Startup blocks 0191 and 0212** used to list `us-medical-device-check`,
+  `us-drug-label-lookup` and `fda-safety-search` after a green week, without the real call.
+  Block 0228 retires them, so these three follow the rule above. At the first start with
+  block 0228 the two still run once before it. A tool they have listed stays on sale and is
+  not taken off after two failures. The header of block 0212 still says that it also runs
+  once a day (`runDailyListing`). That is out of date: the daily run is gone, and old blocks
+  are never edited.
 
 To see why a tool waits, read the `same-day-launch-tick` log line: `held` names the reason.
 

@@ -1,9 +1,10 @@
 /** The same-day launch rule (DEC-20270102-B), one condition at a time. */
 import { describe, expect, it } from "vitest";
 import {
-  failedTwiceInARow, isCovered, isNewTool, isOurOwnFailure, nextStep, NEW_TOOLS_SINCE, passesInARow, TAKEN_OFF,
-  type LaunchEvidence, type SuiteResult, type WaitingTool,
+  failedTwiceInARow, failingTogether, isCovered, isNewTool, isOurOwnFailure, nextStep, NEW_TOOLS_SINCE, olderJobMustSkip,
+  passesInARow, RECORD_COMPLETE_DAYS, TAKEN_OFF, type LaunchEvidence, type SuiteResult, type WaitingTool,
 } from "./same-day-launch.js";
+import { HEALTH_EVENT_RETENTION_DAYS } from "./data-retention.js";
 
 const NOW = new Date("2027-01-10T12:00:00Z");
 const ago = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000);
@@ -19,14 +20,14 @@ const tool: WaitingTool = {
 };
 const ready: LaunchEvidence = {
   suites: [
-    { id: "1", name: "known_answer", results: rounds(true, true, true) },
-    { id: "2", name: "negative", results: rounds(true, true, true) },
+    { id: "1", name: "known_answer", type: "known_answer", results: rounds(true, true, true) },
+    { id: "2", name: "negative", type: "negative", results: rounds(true, true, true) },
   ],
   versionSince: LONG_AGO,
   calls: [{ at: ago(5), passed: true }],
 };
 const step = (t: Partial<WaitingTool> = {}, e: Partial<LaunchEvidence> = {}) => nextStep({ ...tool, ...t }, { ...ready, ...e }, NOW).action;
-const suites = (...results: SuiteResult[][]) => results.map((r, i) => ({ id: `${i}`, name: `test ${i}`, results: r }));
+const suites = (...results: SuiteResult[][]) => results.map((r, i) => ({ id: `${i}`, name: `test ${i}`, type: "known_answer", results: r }));
 
 describe("going on sale", () => {
   it("launches when every test has three passes and the real call succeeded", () => expect(step()).toBe("launch"));
@@ -87,9 +88,32 @@ describe("which hidden tools it may touch", () => {
   });
   it("covers a tool it took off itself, on evidence from after the takedown only", () => {
     const off = { lifecycleState: "active", lastListingEvent: TAKEN_OFF };
-    expect(isCovered({ ...tool, ...off })).toBe(true);
+    expect(isCovered({ ...tool, ...off, lastListingEventAt: ago(1000) }, NOW)).toBe(true);
     expect(step({ ...off, lastListingEventAt: ago(1000) })).toBe("launch");
     expect(step({ ...off, lastListingEventAt: ago(60) })).toBe("hold");
+  });
+});
+
+describe("how long a missing takedown record means anything", () => {
+  const days = (n: number) => ago(n * 24 * 60);
+  const waiting = { ...tool, slug: "us-bank-check" };
+  const off = { ...waiting, lifecycleState: "active", lastListingEvent: TAKEN_OFF };
+  it("is shorter than a person's takedown is kept", () => expect(RECORD_COMPLETE_DAYS).toBeLessThan(HEALTH_EVENT_RETENTION_DAYS));
+  it("counts from when the tool was made, or from this rule's own takedown", () => {
+    expect(isCovered({ ...waiting, createdAt: days(169) }, NOW)).toBe(true);
+    expect(isCovered({ ...waiting, createdAt: days(170) }, NOW)).toBe(false);
+    expect(isCovered({ ...off, createdAt: days(400), lastListingEventAt: days(169) }, NOW)).toBe(true);
+    expect(isCovered({ ...off, createdAt: days(400), lastListingEventAt: days(170) }, NOW)).toBe(false);
+  });
+  it("keeps a new tool from the older job unless a takedown is on record that this rule does not decide about", () => {
+    const old = { ...waiting, createdAt: days(400) };
+    expect(olderJobMustSkip(waiting, NOW)).toBe(true);
+    expect(olderJobMustSkip(old, NOW)).toBe(true);
+    expect(olderJobMustSkip({ ...old, lastListingEvent: "promoted_with_x402", lastListingEventAt: days(300) }, NOW)).toBe(true);
+    expect(olderJobMustSkip({ ...off, lastListingEventAt: days(1) }, NOW)).toBe(true);
+    expect(olderJobMustSkip({ ...off, lastListingEventAt: days(171) }, NOW)).toBe(false);
+    expect(olderJobMustSkip({ ...off, lastListingEvent: "quarantined", lastListingEventAt: days(1) }, NOW)).toBe(false);
+    expect(olderJobMustSkip({ ...old, slug: "german-company-data" }, NOW)).toBe(false);
   });
 });
 
@@ -100,11 +124,42 @@ describe("coming off sale", () => {
     expect(failedTwiceInARow(rounds(false), LONG_AGO)).toBe(false);
     expect(failedTwiceInARow(rounds(false, false, true), LONG_AGO)).toBe(true);
   });
+  it("counts failures within half an hour as one", () => {
+    const at = (...minutes: number[]) => minutes.map((m) => result(m, false, "wrong answer"));
+    expect(failedTwiceInARow(at(10, 14), LONG_AGO)).toBe(false);
+    expect(failedTwiceInARow([...at(10, 14), result(50)], LONG_AGO)).toBe(false);
+    expect(failedTwiceInARow(at(10, 39.9), LONG_AGO)).toBe(false);
+    expect(failedTwiceInARow(at(10, 40), LONG_AGO)).toBe(true);
+    expect(failedTwiceInARow(at(10, 14, 60), LONG_AGO)).toBe(true);
+  });
   it("does not count failures from before it went on sale", () => expect(failedTwiceInARow(rounds(false, false), ago(30))).toBe(false));
   it("does not count a failure of our own machinery, and does not let one hide a real pair", () => {
     expect(isOurOwnFailure(ours)).toBe(true);
     expect(failedTwiceInARow([ours, ...rounds(false)], LONG_AGO)).toBe(false);
     expect(failedTwiceInARow([ours, ...rounds(false, false)], LONG_AGO)).toBe(true);
     expect(passesInARow([ours, ...rounds(true, true, true)], LONG_AGO)).toBe(3);
+  });
+});
+
+describe("an outage of our own", () => {
+  const known = (...marks: boolean[]) => ({ since: LONG_AGO, suites: [
+    { id: "1", name: "known answer", type: "known_answer", results: rounds(...marks) },
+    { id: "2", name: "bad input", type: "negative", results: rounds(true, true, true) },
+  ] });
+  const many = (n: number, ...marks: boolean[]) => Array.from({ length: n }, () => known(...marks));
+  it.each<[string, boolean, ReturnType<typeof known>[]]>([
+    ["every tool fails", true, many(15, false, false, true)],
+    ["one has failed twice and most of the others once", true, [...many(1, false, false), ...many(9, false, true), ...many(5, true, true)]],
+    ["half of them fail", false, [...many(5, false, false), ...many(5, true, true)]],
+    ["one of many fails", false, [...many(1, false, false), ...many(14, true, true)]],
+    ["two are on sale and both fail", false, many(2, false, false)],
+    ["most failed once and none twice", false, many(15, false, true)],
+    ["nothing is on sale", false, []],
+  ])("when %s: %s", (_what, held, tools) => expect(failingTogether(tools)).toBe(held));
+
+  it("leaves out tools that were not tested since it began, and failures from before the last one", () => {
+    const untested = { since: LONG_AGO, suites: [{ id: "1", name: "k", type: "known_answer", results: [result(600)] }, { id: "2", name: "n", type: "negative", results: rounds(true) }] };
+    expect(failingTogether([...many(3, false, false), ...Array.from({ length: 10 }, () => untested)])).toBe(true);
+    expect(failingTogether(many(15, false, false).map((t) => ({ ...t, since: ago(5) })))).toBe(false);
   });
 });

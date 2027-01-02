@@ -67,7 +67,7 @@ import { sourceTermsFor } from "../lib/vendor-terms.js";
 import { shouldExecuteAsync } from "../lib/execution-routing.js";
 import { logError, logWarn } from "../lib/log.js";
 import { registerJobSync } from "../lib/job-coordinator.js";
-import { isCovered, TAKEN_OFF } from "../lib/same-day-launch.js";
+import { olderJobMustSkip, TAKEN_OFF } from "../lib/same-day-launch.js";
 
 const STARTUP_DELAY_MS = 20 * 60 * 1000; // after the floor's 15min, so the two never race a boot
 const INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -382,17 +382,27 @@ export async function runCapabilityPromotionOnce(): Promise<{
       // New tools go on sale by DEC-20270102-B alone (jobs/same-day-launch.ts).
       // Left in here, one would also go on sale after a green week without a
       // real call, and one that rule took off would be flagged every day.
-      const added = await sql.unsafe<Array<{ slug: string; created_at: Date | string }>>(
-        "SELECT slug, created_at FROM capabilities WHERE visible = false",
-      );
-      const createdAt = new Map(added.map((r) => [r.slug, new Date(r.created_at)]));
-      const rows = evidence.filter((r) => !isCovered({
-        slug: r.slug,
-        createdAt: createdAt.get(r.slug) ?? new Date(0),
-        visible: r.visible,
-        lifecycleState: r.lifecycle_state,
-        lastListingEvent: r.last_listing_event,
-      }));
+      const dates = await sql.unsafe<Array<{ slug: string; created_at: Date | string; event_at: Date | string | null }>>(`
+        SELECT c.slug, c.created_at, le.created_at AS event_at FROM capabilities c
+        LEFT JOIN LATERAL (
+          SELECT e.created_at FROM health_monitor_events e
+          WHERE e.capability_slug = c.slug AND ${LISTING_EVENT_MATCH_SQL}
+          ORDER BY e.created_at DESC LIMIT 1
+        ) le ON true
+        WHERE c.visible = false`);
+      const datesOf = new Map(dates.map((d) => [d.slug, d]));
+      const now = new Date();
+      const rows = evidence.filter((r) => {
+        const d = datesOf.get(r.slug);
+        return !olderJobMustSkip({
+          slug: r.slug,
+          createdAt: new Date(d?.created_at ?? 0),
+          visible: r.visible,
+          lifecycleState: r.lifecycle_state,
+          lastListingEvent: r.last_listing_event,
+          lastListingEventAt: d?.event_at ? new Date(d.event_at) : null,
+        }, now);
+      });
 
       const decisions = evaluatePromotion(toPromotionStats(rows), DEFAULT_PROMOTION_CONFIG);
       const promoted: string[] = [];

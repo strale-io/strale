@@ -13,6 +13,7 @@
  *   launch_call           passed | failed          the real call, with its transaction
  *   capability_promotion  promoted[_with_x402]     on sale, details.rule names the decision
  *   capability_promotion  taken_off_failed_tests   off sale again
+ *   launch_hold           outage                   most tools fail together, so none was taken off
  */
 import { and, eq, isNull, sql as dsql } from "drizzle-orm";
 import postgres from "postgres";
@@ -26,12 +27,14 @@ import { makeLaunchCall, type LaunchCallResult } from "../lib/launch-call.js";
 import { logError, logWarn } from "../lib/log.js";
 import {
   failedTwiceInARow,
+  failingTogether,
   isCovered,
   nextStep,
   SAME_DAY_CONFIG,
   SAME_DAY_RULE,
   TAKEN_OFF,
   type ScheduledSuite,
+  type ToolOnSale,
   type WaitingTool,
 } from "../lib/same-day-launch.js";
 import { toolVersion } from "../lib/tool-version.js";
@@ -39,6 +42,8 @@ import { sourceTermsFor } from "../lib/vendor-terms.js";
 import { isEnforceMode, LISTING_EVENT_MATCH_SQL } from "./capability-promotion.js";
 
 const JOB = "same-day-launch";
+const HOLD = "launch_hold";
+const DAY_MS = 24 * 60 * 60 * 1000;
 const INTERVAL_MS = 15 * 60 * 1000;
 const STARTUP_DELAY_MS = 5 * 60 * 1000;
 const ADVISORY_LOCK_ID = 20270102;
@@ -97,7 +102,7 @@ const TOOLS_SQL = `
   ORDER BY c.created_at, c.slug`;
 
 const SUITES_SQL = `
-  SELECT ts.id, ts.test_name, r.passed, r.executed_at, r.failure_reason, r.failure_classification
+  SELECT ts.id, ts.test_name, ts.test_type, r.passed, r.executed_at, r.failure_reason, r.failure_classification
   FROM test_suites ts
   LEFT JOIN LATERAL (
     SELECT tr.passed, tr.executed_at, tr.failure_reason, tr.failure_classification
@@ -136,12 +141,12 @@ export async function runSameDayLaunchOnce(
       const tools = await sql.unsafe<ToolRow[]>(TOOLS_SQL);
       const suitesOf = async (slug: string): Promise<ScheduledSuite[]> => {
         const rows = await sql.unsafe<Array<{
-          id: string; test_name: string; passed: boolean | null; executed_at: Date | string | null;
+          id: string; test_name: string; test_type: string; passed: boolean | null; executed_at: Date | string | null;
           failure_reason: string | null; failure_classification: string | null;
         }>>(SUITES_SQL, [slug]);
         const suites = new Map<string, ScheduledSuite>();
         for (const r of rows) {
-          const suite = suites.get(r.id) ?? { id: r.id, name: r.test_name, results: [] };
+          const suite = suites.get(r.id) ?? { id: r.id, name: r.test_name, type: r.test_type, results: [] };
           suites.set(r.id, suite);
           if (r.executed_at !== null) {
             suite.results.push({
@@ -156,15 +161,33 @@ export async function runSameDayLaunchOnce(
       };
 
       // Off sale first, so a broken tool never waits for a batch of launches.
-      for (const t of tools.filter((x) => x.visible && x.launched_by_rule)) {
+      const [{ held_at }] = await sql.unsafe<Array<{ held_at: Date | string | null }>>(
+        `SELECT MAX(created_at) AS held_at FROM health_monitor_events WHERE event_type = '${HOLD}'`);
+      const onSale: Array<ToolOnSale & { tool: ToolRow }> = [];
+      for (const tool of tools.filter((x) => x.visible && x.launched_by_rule)) {
         try {
-          const since = new Date(t.last_event_at ?? 0);
-          const failed = (await suitesOf(t.slug)).filter((s) => failedTwiceInARow(s.results, since));
-          if (failed.length > 0 && await takeOff(t, failed)) result.takenOff.push(t.slug);
+          const since = new Date(Math.max(new Date(tool.last_event_at ?? 0).getTime(), new Date(held_at ?? 0).getTime()));
+          onSale.push({ tool, suites: await suitesOf(tool.slug), since });
         } catch (err) {
-          logError("same-day-launch-tool-failed", err, { slug: t.slug });
+          logError("same-day-launch-tool-failed", err, { slug: tool.slug });
         }
       }
+      if (failingTogether(onSale)) {
+        // The failures so far stop counting, or tools would come off one by one as the rest recover.
+        await getDb().insert(healthMonitorEvents).values({
+          eventType: HOLD, tier: 2, actionTaken: "outage", details: { rule: SAME_DAY_RULE },
+        });
+      } else {
+        for (const { tool, suites, since } of onSale) {
+          try {
+            const failed = suites.filter((s) => failedTwiceInARow(s.results, since));
+            if (failed.length > 0 && await takeOff(tool, failed)) result.takenOff.push(tool.slug);
+          } catch (err) {
+            logError("same-day-launch-tool-failed", err, { slug: tool.slug });
+          }
+        }
+      }
+      await tellWhatHappened(sql);
 
       const [{ n }] = await sql.unsafe<Array<{ n: number }>>(`
         SELECT COUNT(*)::int AS n FROM health_monitor_events
@@ -174,7 +197,7 @@ export async function runSameDayLaunchOnce(
 
       for (const t of tools) {
         const tool = toWaitingTool(t);
-        if (!isCovered(tool)) continue;
+        if (!isCovered(tool, new Date())) continue;
         try {
           const version = deps.version(t.slug, t.price_cents);
           const versionSince = version === null ? null : await firstSeen(sql, t.slug, version);
@@ -188,7 +211,7 @@ export async function runSameDayLaunchOnce(
           let step = nextStep(tool, { suites, versionSince, calls }, new Date());
           if ((step.action === "call" || step.action === "launch") && left <= 0) {
             step = { action: "hold", reason: `${SAME_DAY_CONFIG.maxLaunchesPerDay} tools already went on sale in the last 24 hours` };
-            await alertOnce(`${JOB}:brake`, 24 * 60 * 60 * 1000, {
+            await alertOnce(`${JOB}:brake`, DAY_MS, {
               severity: "warning",
               subject: "New tools are waiting: the daily limit for launches is reached",
               body: `${SAME_DAY_CONFIG.maxLaunchesPerDay} tools went on sale in 24 hours, which is the brake in ${SAME_DAY_RULE}. The rest go on sale as the day passes. If you did not expect that many, look at the capability_promotion events.`,
@@ -304,30 +327,47 @@ async function putOnSale(t: ToolRow, reason: string, version: string | null): Pr
 }
 
 async function takeOff(t: ToolRow, failed: ScheduledSuite[]): Promise<boolean> {
-  const names = failed.map((s) => s.name).join(", ");
   const why = failed[0].results.find((r) => !r.passed)?.failureReason?.slice(0, 300) ?? "no reason recorded";
-  const eventId = await getDb().transaction(async (tx) => {
+  return getDb().transaction(async (tx) => {
     const res = await tx.update(capabilities)
       .set({ visible: false, x402Enabled: false, updatedAt: new Date() })
       .where(and(eq(capabilities.slug, t.slug), eq(capabilities.visible, true), sameListingEvent(t)));
-    if (!changedOne(res)) return null;
-    const [event] = await tx.insert(healthMonitorEvents).values({
+    if (!changedOne(res)) return false;
+    await tx.insert(healthMonitorEvents).values({
       eventType: "capability_promotion",
       capabilitySlug: t.slug,
       tier: 2,
       actionTaken: TAKEN_OFF,
       details: { mode: "enforce", rule: SAME_DAY_RULE, dec: SAME_DAY_RULE, tests: failed.map((s) => s.name), reason: why },
-    }).returning({ id: healthMonitorEvents.id });
-    return event.id;
+    });
+    return true;
   });
-  if (eventId === null) return false;
-  // Keyed by the takedown, so each one is told once.
-  await alertOnce(`${JOB}:${eventId}`, 365 * 24 * 60 * 60 * 1000, {
-    severity: "warning",
-    subject: `${t.slug} was taken off sale: a test failed twice in a row`,
-    body: `Failed twice in a row: ${names}.\nLast reason: ${why}\n\nIt is hidden from the API, x402 and search. It goes back on sale by itself once every test has passed three times in a row and one real call has succeeded (${SAME_DAY_RULE}).`,
-  }).catch((err) => logError("same-day-launch-alert-failed", err, { slug: t.slug }));
-  return true;
+}
+
+/**
+ * Tells about every recent takedown and outage. Every tick goes over them
+ * again: alertOnce lets each through once, and a send that failed is tried
+ * again. One alert per takedown, one a day for outages. An event leaves this
+ * list (23 hours) before alertOnce forgets that it was told (a day).
+ */
+async function tellWhatHappened(sql: postgres.Sql): Promise<void> {
+  const events = await sql.unsafe<Array<{ id: string; event_type: string; capability_slug: string; details: { tests: string[]; reason: string } }>>(`
+    SELECT id, event_type, capability_slug, details FROM health_monitor_events
+    WHERE (event_type = '${HOLD}' OR (event_type = 'capability_promotion' AND action_taken = '${TAKEN_OFF}'))
+      AND created_at > NOW() - INTERVAL '23 hours'
+    ORDER BY created_at`);
+  for (const e of events) {
+    const outage = e.event_type === HOLD;
+    await alertOnce(`${JOB}:${outage ? "outage" : e.id}`, DAY_MS, outage ? {
+      severity: "critical",
+      subject: "Most new tools on sale fail their tests together: none was taken off",
+      body: `This looks like a fault of ours (outgoing network, name lookup or a deploy), not of each tool, so ${SAME_DAY_RULE} held every takedown. The failures so far no longer count. If they all keep failing, they stay on sale: find the fault, or unpublish by hand.`,
+    } : {
+      severity: "warning",
+      subject: `${e.capability_slug} was taken off sale: a test failed twice in a row`,
+      body: `Failed twice in a row: ${e.details.tests.join(", ")}.\nLast reason: ${e.details.reason}\n\nIt is hidden from the API, x402 and search. It goes back on sale by itself once every test has passed three times in a row and one real call has succeeded (${SAME_DAY_RULE}).`,
+    }).catch((err) => logError("same-day-launch-alert-failed", err, { event: e.id }));
+  }
 }
 
 export function startSameDayLaunch(): void {

@@ -21,6 +21,15 @@ const good = async () => ({ output: { name: "A Bank" }, provenance: { source: "t
 const rows = async () => (await pg.query<Record<string, unknown>>(
   `SELECT t.id, t.status, t.price_cents, t.client_meta, u.email FROM transactions t JOIN users u ON u.id = t.user_id JOIN capabilities c ON c.id = t.capability_id WHERE c.slug = $1`, [SLUG])).rows;
 
+/** The invocation facts, which are written in the background. */
+const facts = () => vi.waitFor(async () => {
+  const { rows: found } = await pg.query<Record<string, unknown>>(
+    `SELECT i.rail, i.context_kind, i.success, i.is_free_tier, u.email FROM capability_invocations i LEFT JOIN users u ON u.id = i.user_id WHERE i.capability_slug = $1`, [SLUG]);
+  expect(found).not.toEqual([]);
+  return found;
+});
+const FACT = { rail: "v1_do", context_kind: "customer_paid", is_free_tier: false, email: "system@strale.internal" };
+
 beforeAll(async () => { await realSchemaDdl(); pg = await realSchemaDb(); }, 60_000);
 beforeEach(async () => {
   SLUG = `tool-${++nth}`;
@@ -45,11 +54,13 @@ describe("makeLaunchCall", { timeout: 30_000 }, () => {
     expect(more).toEqual([]);
     expect(row).toMatchObject({ id: result.transactionId, status: "completed", price_cents: 0, client_meta: { client_header: "strale-launch-check" } });
     expect(isInternalAccountEmail(row.email as string)).toBe(true);
+    expect(await facts()).toEqual([{ ...FACT, success: true }]);
   });
   it("fails when the tool fails, and records that", async () => {
     tool.run = async () => { throw new Error("upstream answered HTTP 500"); };
     expect(await makeLaunchCall(SLUG)).toMatchObject({ passed: false, transactionId: expect.any(String) });
     expect((await rows())[0]).toMatchObject({ status: "failed" });
+    expect(await facts()).toEqual([{ ...FACT, success: false }]);
   });
   it.each([["paid_prepaid", "cost_class = 'paid_prepaid'"], ["unclassified", "cost_class = NULL"], ["switched off", "is_active = false"]])(
     "never runs a tool that is %s", async (_why, over) => {

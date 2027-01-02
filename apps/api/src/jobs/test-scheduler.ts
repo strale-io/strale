@@ -1,4 +1,5 @@
-import { NEW_TOOLS_SINCE, SAME_DAY_RULE, TAKEN_OFF, WAITING_WHEN_DECIDED } from "../lib/same-day-launch.js";
+import { NEW_TOOLS_SINCE, RECORD_COMPLETE_DAYS, SAME_DAY_RULE, TAKEN_OFF, WAITING_WHEN_DECIDED } from "../lib/same-day-launch.js";
+import { LISTING_EVENT_MATCH_SQL } from "./capability-promotion.js";
 import { checksCompleted, observeJobOutcome } from "../lib/job-run-context.js";
 import { markJobSuccess, persistJobSuccess } from "../lib/job-heartbeats.js";
 /**
@@ -359,7 +360,8 @@ export function minRetestIntervalHours(
 
 /**
  * True for a test that DEC-20270102-B needs an answer from today: of a new tool
- * waiting to go on sale (or taken off by that rule), or one whose latest result
+ * waiting to go on sale (or taken off by that rule and by nobody since: the
+ * hidden half below is isCovered in SQL), or one whose latest result
  * failed while that rule has the tool on sale, since a second failure takes it
  * off. Such a test runs about once an hour: 50 minutes here, because a test only
  * ever runs in its own minute and a full hour would often miss it by seconds.
@@ -383,11 +385,14 @@ export const SAME_DAY_ROUNDS = sql`(
               AND e.action_taken LIKE 'promoted%' AND e.details->>'rule' = ${SAME_DAY_RULE})
     AND (SELECT NOT q.passed FROM test_results q WHERE q.test_suite_id = ts.id ORDER BY q.executed_at DESC LIMIT 1)
   ELSE
-    c.lifecycle_state IN ('validating', 'probation')
-    OR (SELECT e.action_taken FROM health_monitor_events e
-        WHERE e.capability_slug = c.slug AND e.event_type = 'capability_promotion'
-          AND (e.action_taken LIKE 'promoted%' OR e.action_taken = ${TAKEN_OFF})
-        ORDER BY e.created_at DESC LIMIT 1) = ${TAKEN_OFF}
+    COALESCE(
+      (SELECT CASE WHEN e.action_taken = ${TAKEN_OFF} AND c.lifecycle_state = 'active'
+                   THEN e.created_at ELSE '-infinity' END
+       FROM health_monitor_events e
+       WHERE e.capability_slug = c.slug AND ${sql.raw(LISTING_EVENT_MATCH_SQL)}
+       ORDER BY e.created_at DESC LIMIT 1),
+      CASE WHEN c.lifecycle_state IN ('validating', 'probation') THEN c.created_at END
+    ) > NOW() - make_interval(days => ${RECORD_COMPLETE_DAYS}::int)
   END IS TRUE
 )`;
 

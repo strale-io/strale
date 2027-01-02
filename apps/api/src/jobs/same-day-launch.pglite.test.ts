@@ -9,6 +9,7 @@ let pg: PGlite;
 /** Another instance holding the lock. PGlite is one session, so its own lock never refuses. */
 let lockTaken = false;
 const alerts = vi.hoisted(() => [] as string[]);
+const alerting = vi.hoisted(() => ({ told: new Set<string>(), broken: false }));
 
 /** PGlite reports affectedRows where postgres.js, which the job reads, reports count. */
 type Queryable = { query: (text: string, ...rest: unknown[]) => Promise<{ affectedRows?: number }> };
@@ -38,11 +39,21 @@ vi.mock("postgres", () => ({
       { unsafe: async (text: string, values: unknown[] = []) => (await pg.query(text, values)).rows, end: async () => {} },
     ),
 }));
-vi.mock("../lib/alert-once.js", () => ({ alertOnce: async (_key: string, _ms: number, a: { subject: string }) => { alerts.push(a.subject); return true; } }));
+vi.mock("../lib/alert-once.js", () => ({
+  alertOnce: async (key: string, _ms: number, a: { subject: string }) => {
+    if (alerting.broken) throw new Error("the alert bus is down");
+    if (alerting.told.has(key)) return false;
+    alerting.told.add(key);
+    alerts.push(a.subject);
+    return true;
+  },
+}));
 
 const { runSameDayLaunchOnce } = await import("./same-day-launch.js");
 const { WAITING_WHEN_DECIDED } = await import("../lib/same-day-launch.js");
 const { SAME_DAY_ROUNDS } = await import("./test-scheduler.js");
+const { runCapabilityPromotionOnce } = await import("./capability-promotion.js");
+const { cleanupOldTestData } = await import("../lib/data-retention.js");
 
 const A = "us-bank-check";
 const calls: string[] = [];
@@ -57,7 +68,7 @@ async function add(slug: string, over = ""): Promise<void> {
   await pg.query(
     `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, price_cents, avg_latency_ms, maintenance_class,
                                is_active, visible, lifecycle_state, x402_enabled, x402_method, cost_class, created_at)
-     VALUES ($1, 'n', 'd', 'compliance', '{}', '{}', 10, 1000, 'free-stable-api', true, false, 'validating', false, 'GET', 'free_unlimited', '2026-12-25')`, [slug]);
+     VALUES ($1, 'n', 'd', 'compliance', '{}', '{}', 10, 1000, 'free-stable-api', true, false, 'validating', false, 'GET', 'free_unlimited', now() - interval '6 days')`, [slug]);
   if (over) await pg.query(`UPDATE capabilities SET ${over} WHERE slug = $1`, [slug]);
   for (const type of ["known_answer", "negative"]) {
     await pg.query(
@@ -83,6 +94,24 @@ const later = async (minutes: number) => {
   await pg.query(`UPDATE health_monitor_events SET created_at = created_at - make_interval(mins => $1)`, [minutes]);
   await pg.query(`UPDATE test_results SET executed_at = executed_at - make_interval(mins => $1)`, [minutes]);
 };
+const newestEvents = async () =>
+  (await pg.query<{ action_taken: string }>(`SELECT action_taken FROM health_monitor_events WHERE event_type IN ('lifecycle_transition', 'capability_promotion') ORDER BY created_at DESC`)).rows.map((r) => r.action_taken);
+/** The older daily job, after a green week by its own gates. */
+const olderJob = async () => {
+  await pg.query(`INSERT INTO test_results (test_suite_id, capability_slug, passed, response_time_ms, executed_at)
+                  SELECT s.id, s.capability_slug, true, 10, now() - make_interval(days => d, hours => h)
+                  FROM test_suites s, generate_series(0, 6) d, generate_series(1, 3) h`);
+  return runCapabilityPromotionOnce();
+};
+/** Half a year passes, the real purge runs, and then the tool passes everything again. */
+const halfAYearLater = async () => {
+  await later(181 * 24 * 60);
+  await pg.query(`UPDATE capabilities SET created_at = created_at - interval '181 days'`);
+  await cleanupOldTestData();
+  await run();
+  await later(200); await green(A);
+  return run();
+};
 
 beforeAll(async () => {
   vi.stubEnv("DATABASE_URL", "postgres://unused.invalid/test");
@@ -93,6 +122,7 @@ beforeEach(async () => {
   vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", "true");
   pg = await realSchemaDb();
   calls.length = 0; alerts.length = 0; version = "v1"; callPasses = true; lockTaken = false;
+  alerting.told.clear(); alerting.broken = false;
 }, 30_000);
 
 describe("same-day launch", { timeout: 60_000 }, () => {
@@ -137,7 +167,7 @@ describe("same-day launch", { timeout: 60_000 }, () => {
     await pg.query(`INSERT INTO health_monitor_events (event_type, tier, action_taken, details)
                     SELECT 'capability_promotion', 1, 'promoted', '{"mode":"enforce","rule":"DEC-20270102-B"}' FROM generate_series(1, 5)`);
     const sixteenth = "japanese-company-data";
-    await add(sixteenth, `created_at = '2027-01-05'`); await green(sixteenth);
+    await add(sixteenth, `created_at = now()`); await green(sixteenth);
     expect((await run()).launched).toEqual([]);
     expect(calls).toHaveLength(15);
     await later(25 * 60); await green(sixteenth);
@@ -165,8 +195,12 @@ describe("same-day launch", { timeout: 60_000 }, () => {
     await tested(A, 130, false, "negative"); await tested(A, 130, true, "known_answer");
     await tested(A, 100, false, "%", "Capability 'x' has exhausted its daily test budget (free_quota). Customer traffic is unaffected.");
     expect((await run()).takenOff).toEqual([]);
+    await tested(A, 125, false, "negative");
+    expect((await run()).takenOff).toEqual([]);
     await tested(A, 70, false, "negative");
+    alerting.broken = true;
     expect((await run()).takenOff).toEqual([A]);
+    alerting.broken = false;
     expect(await state(A)).toEqual({ visible: false, x402_enabled: false, lifecycle_state: "active" });
     await run();
     expect(alerts).toHaveLength(1);
@@ -175,6 +209,54 @@ describe("same-day launch", { timeout: 60_000 }, () => {
     expect((await run()).launched).toEqual([A]);
     expect(calls).toEqual([A, A]);
     expect(await state(A)).toEqual(ON);
+  });
+
+  it("never brings back a tool a person took off after this rule did, once that record is purged", async () => {
+    await add(A); await green(A); await run();
+    await later(300);
+    await tested(A, 130, false); await tested(A, 70, false);
+    expect((await run()).takenOff).toEqual([A]);
+    await later(10);
+    await event(A, "lifecycle_transition", "Unpublished by admin", {}, 0);
+    calls.length = 0;
+    const out = await halfAYearLater();
+    expect(await newestEvents()).toEqual(["taken_off_failed_tests", "promoted_with_x402"]);
+    expect(out.launched).toEqual([]);
+    expect(calls).toEqual([]);
+    expect((await olderJob()).promoted).toEqual([]);
+    expect(await state(A)).toMatchObject({ visible: false });
+  });
+
+  it.each([
+    ["unpublished by a person before it was ever on sale", ["Unpublished by admin"]],
+    ["suspended and restored to testing", ["validating → suspended: source blocked us", "suspended → validating: restored by admin"]],
+  ])("never brings back a waiting tool %s, once that record is purged", async (_what, actions) => {
+    await add(A);
+    for (const [i, action] of actions.entries()) await event(A, "lifecycle_transition", action, {}, 10 - i);
+    const out = await halfAYearLater();
+    expect(await newestEvents()).toEqual([]);
+    expect(out.launched).toEqual([]);
+    expect(calls).toEqual([]);
+    expect((await olderJob()).promoted).toEqual([]);
+    expect(await state(A)).toMatchObject({ visible: false });
+  });
+
+  it("takes nothing off while most tools fail together, tells once, and still takes off one that keeps failing", async () => {
+    const slugs = WAITING_WHEN_DECIDED;
+    for (const slug of slugs) { await add(slug); await green(slug); }
+    expect((await run()).launched).toHaveLength(15);
+    await later(300);
+    for (const slug of slugs) for (const m of [130, 70]) await tested(slug, m, false, "known_answer", "getaddrinfo ENOTFOUND");
+    expect((await run()).takenOff).toEqual([]);
+    expect((await run()).takenOff).toEqual([]);
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toContain("fail their tests together");
+    expect((await pg.query(`SELECT 1 FROM health_monitor_events WHERE event_type = 'launch_hold'`)).rows).toHaveLength(1);
+    // The outage is over, and one tool really is broken.
+    await later(130);
+    for (const slug of slugs) for (const m of [70, 10]) await tested(slug, m, slug !== A, "known_answer");
+    expect((await run()).takenOff).toEqual([A]);
+    expect(alerts).toHaveLength(2);
   });
 
   it("leaves tools that went on sale another way alone", async () => {
@@ -224,5 +306,25 @@ describe("same-day launch", { timeout: 60_000 }, () => {
     expect(await fast()).toBe(false);
     await tested(A, 0, false);
     expect(await fast()).toBe(true);
+    await pg.query(`UPDATE capabilities SET visible = false`);
+    await event(A, "capability_promotion", "taken_off_failed_tests", { mode: "enforce" }, 0);
+    expect(await fast()).toBe(true);
+    await later(1);
+    await event(A, "lifecycle_transition", "Unpublished by admin", {}, 0);
+    expect(await fast()).toBe(false);
+  });
+
+  it("does not test a tool hourly that a person took off before it was ever on sale, or that waits too long", async () => {
+    const fast = async () => ((await drizzle(pg).execute(sql`
+      SELECT bool_or(${SAME_DAY_ROUNDS}) AS fast FROM capabilities c JOIN test_suites ts ON ts.capability_slug = c.slug`)).rows[0] as { fast: boolean }).fast;
+    await add(A);
+    expect(await fast()).toBe(true);
+    await event(A, "lifecycle_transition", "validating → probation: passed", {}, 2);
+    expect(await fast()).toBe(true);
+    await event(A, "lifecycle_transition", "Unpublished by admin", {}, 1);
+    expect(await fast()).toBe(false);
+    await pg.query(`DELETE FROM health_monitor_events WHERE event_type = 'lifecycle_transition'`);
+    await pg.query(`UPDATE capabilities SET created_at = now() - interval '171 days'`);
+    expect(await fast()).toBe(false);
   });
 });
