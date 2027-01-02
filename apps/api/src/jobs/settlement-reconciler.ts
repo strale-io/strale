@@ -247,23 +247,27 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
 
         // From here the money definitely moved — we hold a settlement id.
         const existing = await db
-          .select({ id: transactions.id })
+          .select({ id: transactions.id, status: transactions.status })
           .from(transactions)
           .where(eq(transactions.x402SettlementId, intent.settlementId))
           .limit(1);
 
         if (existing.length > 0) {
+          // The request may have left an orphan row before it turned out that
+          // its record was written. Left open, it asks an operator to refund a
+          // call that was delivered. A row without an answer stays open: that
+          // payment is owed back. Before the mark, because a marked intent is
+          // not looked at again.
+          if (existing[0].status === "completed") {
+            await db
+              .update(x402OrphanSettlements)
+              .set({ reconciledAt: new Date(), reconciliationStatus: "already_recorded" })
+              .where(and(eq(x402OrphanSettlements.settlementId, intent.settlementId), isNull(x402OrphanSettlements.reconciledAt)));
+          }
           await markRecordedBySettlement(db, {
             settlementId: intent.settlementId,
             transactionId: existing[0].id,
           });
-          // The request may have left an orphan row before it turned out that
-          // its record was written. Left open, it asks an operator to refund a
-          // call that was delivered.
-          await db
-            .update(x402OrphanSettlements)
-            .set({ reconciledAt: new Date(), reconciliationStatus: "already_recorded" })
-            .where(and(eq(x402OrphanSettlements.settlementId, intent.settlementId), isNull(x402OrphanSettlements.reconciledAt)));
           summary.discharged += 1;
           continue;
         }

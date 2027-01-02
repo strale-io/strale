@@ -210,6 +210,19 @@ describeMaybe("a crashed x402 settlement is recoverable", () => {
     expect(remaining.map((r) => r.paymentHash)).not.toContain(paymentHash);
   }, 120_000);
 
+  it("leaves the refund entry open when the paid call has no answer", async () => {
+    const settlementId = `wp5-set-${randomUUID().slice(0, 8)}`;
+    await seedIntent({ state: "settled", settlementId });
+    await db.insert(transactions).values({
+      userId: null, capabilityId: null, status: "failed", input: {}, priceCents: 25,
+      paymentMethod: "x402", x402SettlementId: settlementId, completedAt: new Date(),
+    });
+    await db.insert(x402OrphanSettlements).values({ settlementId, priceUsd: "0.2700", priceCents: 25, rawArgs: {}, failureReason: "the connection broke" });
+    await reconcile();
+    expect(await db.select().from(x402OrphanSettlements).where(eq(x402OrphanSettlements.settlementId, settlementId)))
+      .toMatchObject([{ reconciliationStatus: null, reconciledAt: null }]);
+  }, 120_000);
+
   it("discharges an intent whose transaction row already exists", async () => {
     // Bookkeeping only: the row landed, the mark did not. No money question.
     const settlementId = `wp5-set-${randomUUID().slice(0, 8)}`;
